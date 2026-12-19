@@ -1,0 +1,1281 @@
+package com.example.data.service
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothServerSocket
+import android.bluetooth.BluetoothSocket
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
+import android.util.Base64
+import androidx.core.content.ContextCompat
+import com.example.domain.model.ActivityCondition
+import com.example.domain.model.BluetoothAdapterStatus
+import com.example.domain.model.BluetoothPeer
+import com.example.domain.model.ConditionAckStatus
+import com.example.domain.model.ConditionType
+import com.example.domain.model.ConnectionPhase
+import com.example.domain.model.ConsentParameter
+import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.ParameterParticipantVote
+import com.example.domain.model.ParticipantProfile
+import com.example.domain.model.PartnerConnectionState
+import com.example.domain.model.PartnerProfileSummary
+import com.example.domain.model.SessionLifecycleStatus
+import com.example.domain.repository.BluetoothTransportService
+import com.example.domain.repository.CryptographicSigningService
+import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingSelfieDecision
+import com.example.domain.repository.IncomingSelfiePayload
+import com.example.ui.developer.DeveloperModeConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.BufferedWriter
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.security.KeyFactory
+import java.security.KeyPair
+import java.security.KeyPairGenerator
+import java.security.MessageDigest
+import java.security.PrivateKey
+import java.security.SecureRandom
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.X509EncodedKeySpec
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
+import javax.crypto.Cipher
+import javax.crypto.KeyAgreement
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+/**
+ * Ephemeral ECDH P-256 + AES-256-GCM session cipher for post-handshake Bluetooth RFCOMM frames.
+ */
+internal object BluetoothSessionCipher {
+    const val ENVELOPE_FORMAT = "AES-GCM-V1"
+
+    fun generateEphemeralEcKeyPair(): KeyPair {
+        val generator = KeyPairGenerator.getInstance("EC")
+        generator.initialize(ECGenParameterSpec("secp256r1"))
+        return generator.generateKeyPair()
+    }
+
+    fun deriveSessionAesKey(
+        localPrivateKey: PrivateKey,
+        peerPublicKeyBase64: String,
+        localInstallId: String,
+        peerInstallId: String,
+        localNonce: String,
+        peerNonce: String
+    ): SecretKey? = runCatching {
+        val peerPubBytes = Base64.decode(peerPublicKeyBase64, Base64.NO_WRAP)
+        val peerPubKey = KeyFactory.getInstance("EC")
+            .generatePublic(X509EncodedKeySpec(peerPubBytes))
+        val ka = KeyAgreement.getInstance("ECDH")
+        ka.init(localPrivateKey)
+        ka.doPhase(peerPubKey, true)
+        val sharedSecret = ka.generateSecret()
+
+        val sortedIds = listOf(localInstallId, peerInstallId).sorted().joinToString("|")
+        val sortedNonces = listOf(localNonce, peerNonce).sorted().joinToString("|")
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update("ConsentMate-BT-AEAD-v1|".toByteArray(Charsets.UTF_8))
+        digest.update(sharedSecret)
+        digest.update("|$sortedIds::$sortedNonces".toByteArray(Charsets.UTF_8))
+        SecretKeySpec(digest.digest(), "AES")
+    }.getOrNull()
+
+    fun encryptFrame(
+        payloadJson: JSONObject,
+        sessionKey: SecretKey,
+        seq: Long,
+        msgId: String
+    ): JSONObject {
+        val aad = "ConsentMate-BT-AEAD-v1|seq=$seq|msgId=$msgId".toByteArray(Charsets.UTF_8)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, sessionKey)
+        cipher.updateAAD(aad)
+        val ciphertext = cipher.doFinal(payloadJson.toString().toByteArray(Charsets.UTF_8))
+        return JSONObject().apply {
+            put("enc", ENVELOPE_FORMAT)
+            put("seq", seq)
+            put("msgId", msgId)
+            put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            put("ct", Base64.encodeToString(ciphertext, Base64.NO_WRAP))
+        }
+    }
+
+    fun decryptFrame(
+        envelope: JSONObject,
+        sessionKey: SecretKey,
+        lastAcceptedSeq: Long,
+        seenMsgIds: MutableSet<String>
+    ): Pair<Long, JSONObject>? = runCatching {
+        if (envelope.optString("enc") != ENVELOPE_FORMAT) return null
+        val seq = envelope.optLong("seq", -1L)
+        val msgId = envelope.optString("msgId", "")
+        if (seq <= lastAcceptedSeq || msgId.isBlank() || seenMsgIds.contains(msgId)) {
+            return null
+        }
+        val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
+        val ct = Base64.decode(envelope.getString("ct"), Base64.NO_WRAP)
+        val aad = "ConsentMate-BT-AEAD-v1|seq=$seq|msgId=$msgId".toByteArray(Charsets.UTF_8)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, sessionKey, GCMParameterSpec(128, iv))
+        cipher.updateAAD(aad)
+        val plainBytes = cipher.doFinal(ct)
+        seenMsgIds.add(msgId)
+        seq to JSONObject(String(plainBytes, Charsets.UTF_8))
+    }.getOrNull()
+}
+
+/**
+ * Genuine Android Classic Bluetooth RFCOMM 1-to-1 transport service.
+ * - Enforces strictly one active partner session per installation.
+ * - Rejects any third-party incoming connection when locked to two participants.
+ * - Performs mutual HELLO profile, ephemeral ECDH + ECDSA public-key exchange + 6-digit SAS verification.
+ * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
+ */
+class AndroidBluetoothTransportService(
+    private val context: Context,
+    private val signingService: CryptographicSigningService? = null
+) : BluetoothTransportService {
+
+    companion object {
+        private const val SERVICE_NAME = "ConsentMateOneToOneSession"
+        private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+    private val btAdapter: BluetoothAdapter? get() = btManager?.adapter
+
+    private val _connectionState = MutableStateFlow(PartnerConnectionState())
+    override val connectionState: StateFlow<PartnerConnectionState> = _connectionState.asStateFlow()
+
+    private val _incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
+    override val incomingSelfieFrame: StateFlow<IncomingSelfiePayload?> = _incomingSelfieFrame.asStateFlow()
+
+    private val _incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
+    override val incomingSelfieDecision: StateFlow<IncomingSelfieDecision?> = _incomingSelfieDecision.asStateFlow()
+
+    private val _incomingSelfieReset = MutableStateFlow<String?>(null)
+    override val incomingSelfieReset: StateFlow<String?> = _incomingSelfieReset.asStateFlow()
+
+    private val _incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
+    override val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?> = _incomingParameterSyncEvents.asStateFlow()
+
+    private val _incomingParameterSyncStream = MutableSharedFlow<IncomingParameterSyncEvent>(extraBufferCapacity = 256)
+    override val incomingParameterSyncStream: Flow<IncomingParameterSyncEvent> = _incomingParameterSyncStream.asSharedFlow()
+
+    private val _thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
+    override val thirdPartyRejectionEvents: StateFlow<String?> = _thirdPartyRejectionEvents.asStateFlow()
+
+    @Volatile private var serverSocket: BluetoothServerSocket? = null
+    @Volatile private var activeSocket: BluetoothSocket? = null
+    @Volatile private var socketWriter: BufferedWriter? = null
+    @Volatile private var lockedPeerAddress: String? = null
+    @Volatile private var lockedPeerInstallationId: String? = null
+    @Volatile private var localNonce: String = ""
+    @Volatile private var localProfileSnapshot: ParticipantProfile? = null
+    @Volatile private var ephemeralKeyPair: KeyPair? = null
+    @Volatile private var sessionCipherKey: SecretKey? = null
+    private val outboundSeq = AtomicLong(0L)
+    @Volatile private var lastInboundSeq: Long = 0L
+    private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+    @Volatile private var isClosingIntentionally = false
+    @Volatile private var receiverRegistered = false
+
+    private val bluetoothReceiver = object : BroadcastReceiver() {
+        @SuppressLint("MissingPermission")
+        override fun onReceive(ctx: Context, intent: Intent) {
+            when (intent.action) {
+                BluetoothDevice.ACTION_FOUND -> {
+                    val device: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE)
+                        .takeIf { it != Short.MIN_VALUE }?.toInt()
+                    device?.let { found ->
+                        val name = if (hasConnectPermission()) {
+                            found.name ?: "Bluetooth Device (${found.address.takeLast(5)})"
+                        } else {
+                            "Bluetooth Device"
+                        }
+                        val peer = BluetoothPeer(
+                            address = found.address,
+                            deviceName = name,
+                            isBonded = hasConnectPermission() && found.bondState == BluetoothDevice.BOND_BONDED,
+                            rssi = rssi
+                        )
+                        _connectionState.update { state ->
+                            val merged = (state.discoveredPeers.filterNot { it.address == peer.address } + peer)
+                                .sortedByDescending { it.isBonded }
+                            state.copy(discoveredPeers = merged)
+                        }
+                    }
+                }
+
+                BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
+                    _connectionState.update { state ->
+                        if (state.phase == ConnectionPhase.SCANNING) {
+                            state.copy(
+                                phase = ConnectionPhase.IDLE,
+                                statusMessage = if (state.discoveredPeers.isEmpty()) {
+                                    "Scan finished. No nearby ConsentMate devices detected."
+                                } else {
+                                    "Scan finished. Select a paired ConsentMate device or start Host Listening."
+                                }
+                            )
+                        } else state
+                    }
+                }
+
+                BluetoothAdapter.ACTION_STATE_CHANGED -> {
+                    refreshAdapterAndBondedDevices()
+                }
+            }
+        }
+    }
+
+    init {
+        registerReceiversIfNeeded()
+        refreshAdapterAndBondedDevices()
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun refreshAdapterAndBondedDevices() {
+        val adapter = btAdapter
+        val adapterStatus = when {
+            adapter == null -> BluetoothAdapterStatus.UNAVAILABLE
+            adapter.isEnabled -> BluetoothAdapterStatus.AVAILABLE_ENABLED
+            else -> BluetoothAdapterStatus.AVAILABLE_DISABLED
+        }
+
+        val bonded = if (adapterStatus == BluetoothAdapterStatus.AVAILABLE_ENABLED && hasConnectPermission()) {
+            runCatching {
+                adapter?.bondedDevices?.map { dev ->
+                    BluetoothPeer(
+                        address = dev.address,
+                        deviceName = dev.name ?: dev.address,
+                        isBonded = true
+                    )
+                }.orEmpty()
+            }.getOrDefault(emptyList())
+        } else {
+            emptyList()
+        }
+
+        _connectionState.update { current ->
+            val merged = (bonded + current.discoveredPeers)
+                .distinctBy { it.address }
+            val statusMsg = when (adapterStatus) {
+                BluetoothAdapterStatus.UNAVAILABLE ->
+                    "No Bluetooth hardware radio is available on this device/emulator."
+                BluetoothAdapterStatus.AVAILABLE_DISABLED ->
+                    "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner."
+                BluetoothAdapterStatus.AVAILABLE_ENABLED ->
+                    if (current.phase == ConnectionPhase.IDLE) {
+                        "Bluetooth active. ${bonded.size} paired device(s) available."
+                    } else current.statusMessage
+            }
+            current.copy(
+                adapterStatus = adapterStatus,
+                discoveredPeers = merged,
+                statusMessage = statusMsg
+            )
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun startDiscovery() {
+        val adapter = btAdapter
+        if (adapter == null || !adapter.isEnabled) {
+            refreshAdapterAndBondedDevices()
+            return
+        }
+        if (!hasScanPermission() || !hasConnectPermission()) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    errorMessage = "Bluetooth scan/connect permissions are required."
+                )
+            }
+            return
+        }
+        if (_connectionState.value.sessionLockedToTwoParticipants) {
+            _connectionState.update {
+                it.copy(errorMessage = "Session is locked to two participants. Close the active session to pair with someone else.")
+            }
+            return
+        }
+
+        runCatching {
+            if (adapter.isDiscovering) adapter.cancelDiscovery()
+            val started = adapter.startDiscovery()
+            _connectionState.update {
+                it.copy(
+                    phase = if (started) ConnectionPhase.SCANNING else ConnectionPhase.ERROR,
+                    statusMessage = if (started) {
+                        "Scanning nearby Bluetooth devices..."
+                    } else {
+                        "Android could not start Bluetooth discovery."
+                    },
+                    errorMessage = null
+                )
+            }
+        }.onFailure { err ->
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    errorMessage = err.message ?: "Bluetooth discovery failed."
+                )
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun stopDiscovery() {
+        if (hasScanPermission()) {
+            runCatching { btAdapter?.cancelDiscovery() }
+        }
+        _connectionState.update { state ->
+            if (state.phase == ConnectionPhase.SCANNING) {
+                state.copy(phase = ConnectionPhase.IDLE, statusMessage = "Bluetooth discovery stopped.")
+            } else state
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun startListeningAsHost(localProfile: ParticipantProfile) {
+        val adapter = btAdapter
+        if (adapter == null || !adapter.isEnabled) {
+            refreshAdapterAndBondedDevices()
+            return
+        }
+        if (!hasConnectPermission()) {
+            _connectionState.update {
+                it.copy(phase = ConnectionPhase.ERROR, errorMessage = "Bluetooth connect permission required.")
+            }
+            return
+        }
+        if (_connectionState.value.sessionLockedToTwoParticipants && activeSocket?.isConnected == true) {
+            _connectionState.update {
+                it.copy(errorMessage = "Active 1-to-1 session already locked. Third participants cannot join.")
+            }
+            return
+        }
+
+        localProfileSnapshot = localProfile
+        isClosingIntentionally = false
+        stopServerSocketOnly()
+
+        scope.launch {
+            runCatching {
+                val srv = adapter.listenUsingRfcommWithServiceRecord(SERVICE_NAME, SERVICE_UUID)
+                serverSocket = srv
+                _connectionState.update {
+                    it.copy(
+                        phase = ConnectionPhase.LISTENING,
+                        statusMessage = "Listening for one ConsentMate partner connection...",
+                        errorMessage = null
+                    )
+                }
+
+                while (!isClosingIntentionally) {
+                    val incoming = try {
+                        srv.accept()
+                    } catch (_: Exception) {
+                        break
+                    } ?: continue
+
+                    val incomingAddr = incoming.remoteDevice.address
+                    val lockedAddr = lockedPeerAddress
+                    val currentlyConnected = activeSocket?.isConnected == true
+
+                    // Strict 1-to-1 session enforcement: reject any 3rd device or concurrent extra connection
+                    if (currentlyConnected || (lockedAddr != null && lockedAddr != incomingAddr)) {
+                        rejectThirdPartySocket(incoming, "Session locked to two participants.")
+                        continue
+                    }
+
+                    val peer = BluetoothPeer(
+                        address = incomingAddr,
+                        deviceName = incoming.remoteDevice.name ?: incomingAddr,
+                        isBonded = incoming.remoteDevice.bondState == BluetoothDevice.BOND_BONDED
+                    )
+                    handleConnectedSocket(incoming, peer, localProfile)
+                }
+            }.onFailure { err ->
+                if (!isClosingIntentionally) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            errorMessage = err.message ?: "Unable to open Bluetooth listener."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    override fun connectToPeer(peer: BluetoothPeer, localProfile: ParticipantProfile) {
+        val adapter = btAdapter
+        if (adapter == null || !adapter.isEnabled) {
+            refreshAdapterAndBondedDevices()
+            return
+        }
+        if (!hasConnectPermission()) {
+            _connectionState.update {
+                it.copy(phase = ConnectionPhase.ERROR, errorMessage = "Bluetooth connect permission required.")
+            }
+            return
+        }
+        val lockedAddr = lockedPeerAddress
+        if (_connectionState.value.sessionLockedToTwoParticipants && lockedAddr != null && lockedAddr != peer.address) {
+            _connectionState.update {
+                it.copy(
+                    rejectedThirdPartyAttempts = it.rejectedThirdPartyAttempts + 1,
+                    errorMessage = "Session locked to your active partner. Third participants are blocked."
+                )
+            }
+            return
+        }
+
+        localProfileSnapshot = localProfile
+        isClosingIntentionally = false
+        stopDiscovery()
+
+        scope.launch {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.CONNECTING,
+                    statusMessage = "Connecting to ${peer.deviceName}...",
+                    errorMessage = null
+                )
+            }
+            runCatching {
+                val device = adapter.getRemoteDevice(peer.address)
+                val socket = device.createRfcommSocketToServiceRecord(SERVICE_UUID)
+                socket.connect()
+                handleConnectedSocket(socket, peer, localProfile)
+            }.onFailure { err ->
+                _connectionState.update {
+                    it.copy(
+                        phase = if (lockedPeerAddress != null) {
+                            ConnectionPhase.DISCONNECTED_RECOVERABLE
+                        } else {
+                            ConnectionPhase.ERROR
+                        },
+                        errorMessage = "Connection failed: ${err.message ?: "Ensure partner is listening in ConsentMate and Bluetooth-paired."}"
+                    )
+                }
+            }
+        }
+    }
+
+    override fun reconnectLockedPartner(localProfile: ParticipantProfile) {
+        val peer = _connectionState.value.connectedPeer ?: return
+        connectToPeer(peer, localProfile)
+    }
+
+    override fun confirmSasMatch() {
+        val current = _connectionState.value
+        if (current.phase != ConnectionPhase.AWAITING_SAS_CONFIRMATION) return
+
+        sendJsonFrame(JSONObject().apply {
+            put("type", "SAS_ACK")
+        })
+
+        _connectionState.update { state ->
+            val bothConfirmed = true && state.remoteSasConfirmed
+            state.copy(
+                localSasConfirmed = true,
+                phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else ConnectionPhase.AWAITING_SAS_CONFIRMATION,
+                statusMessage = if (bothConfirmed) {
+                    "1-to-1 partner session authenticated and locked."
+                } else {
+                    "Code confirmed locally. Waiting for partner to confirm on their phone..."
+                }
+            )
+        }
+    }
+
+    override fun sendSelfieImage(
+        sessionId: String,
+        jpegBytes: ByteArray,
+        sha256: String,
+        faceCount: Int
+    ): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        val encoded = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "SELFIE_IMAGE")
+            put("sessionId", sessionId)
+            put("sha256", sha256)
+            put("faceCount", faceCount)
+            put("jpegBase64", encoded)
+        })
+    }
+
+    override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "SELFIE_DECISION")
+            put("sessionId", sessionId)
+            put("imageSha256", imageSha256)
+            put("approved", approved)
+        })
+    }
+
+    override fun sendSelfieReset(sessionId: String): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "SELFIE_RESET")
+            put("sessionId", sessionId)
+        })
+    }
+
+    override fun sendParameterVote(
+        parameterId: String,
+        vote: ParameterParticipantVote,
+        note: String
+    ): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_VOTE")
+            put("parameterId", parameterId)
+            put("vote", vote.name)
+            put("note", note)
+        })
+    }
+
+    override fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_ADD")
+            put("id", parameter.id)
+            put("category", parameter.category.name)
+            put("title", parameter.title)
+            put("description", parameter.description)
+            put("localVote", parameter.localVote.name)
+            put("updatedAtMillis", parameter.updatedAtMillis)
+            put("versionIntroduced", parameter.versionIntroduced)
+        })
+    }
+
+    override fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_COND_ADD")
+            put("parameterId", parameterId)
+            put("conditionId", condition.id)
+            put("conditionType", condition.type.name)
+            put("description", condition.description)
+            put("senderAck", condition.localAck.name)
+            put("updatedAtMillis", condition.updatedAtMillis)
+        })
+    }
+
+    override fun sendActivityConditionAck(
+        parameterId: String,
+        conditionId: String,
+        ack: ConditionAckStatus
+    ): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_COND_ACK")
+            put("parameterId", parameterId)
+            put("conditionId", conditionId)
+            put("ack", ack.name)
+        })
+    }
+
+    override fun sendParameterFinalConfirmation(
+        confirmed: Boolean,
+        versionNumber: Int,
+        canonicalDigest: String,
+        signatureBase64: String?,
+        signerPublicKeyBase64: String?,
+        signerKeySha256: String?
+    ): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_FINAL_CONFIRM")
+            put("confirmed", confirmed)
+            put("versionNumber", versionNumber)
+            put("canonicalDigest", canonicalDigest)
+            if (!signatureBase64.isNullOrBlank()) put("signatureBase64", signatureBase64)
+            if (!signerPublicKeyBase64.isNullOrBlank()) put("signerPublicKeyBase64", signerPublicKeyBase64)
+            if (!signerKeySha256.isNullOrBlank()) put("signerKeySha256", signerKeySha256)
+        })
+    }
+
+    override fun sendConsentWithdrawal(reason: String): Boolean {
+        if (!_connectionState.value.sessionLockedToTwoParticipants) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "CONSENT_WITHDRAW")
+            put("reason", reason)
+        })
+    }
+
+    override fun sendVersionSyncSnapshot(
+        sessionId: String,
+        versionNumber: Int,
+        status: SessionLifecycleStatus,
+        withdrawalReason: String?,
+        canonicalDigest: String,
+        parameters: List<ConsentParameter>
+    ): Boolean {
+        if (!_connectionState.value.isAuthenticated) return false
+        val paramsArray = JSONArray().apply {
+            parameters.forEach { p ->
+                val condArray = JSONArray().apply {
+                    p.conditions.forEach { c ->
+                        put(JSONObject().apply {
+                            put("id", c.id)
+                            put("type", c.type.name)
+                            put("description", c.description)
+                            put("proposedByLocal", c.proposedByLocal)
+                            put("senderAck", c.localAck.name)
+                            put("receiverAck", c.partnerAck.name)
+                            put("updatedAtMillis", c.updatedAtMillis)
+                        })
+                    }
+                }
+                put(JSONObject().apply {
+                    put("id", p.id)
+                    put("category", p.category.name)
+                    put("title", p.title)
+                    put("description", p.description)
+                    put("isStandard", p.isStandardCatalogueItem)
+                    put("senderVote", p.localVote.name)
+                    put("receiverVote", p.partnerVote.name)
+                    put("senderResponded", p.hasLocalResponded)
+                    put("receiverResponded", p.hasPartnerResponded)
+                    put("note", p.note)
+                    put("updatedAtMillis", p.updatedAtMillis)
+                    put("versionIntroduced", p.versionIntroduced)
+                    put("conditions", condArray)
+                })
+            }
+        }
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "VERSION_SYNC")
+            put("sessionId", sessionId)
+            put("versionNumber", versionNumber)
+            put("status", status.name)
+            put("withdrawalReason", withdrawalReason ?: "")
+            put("canonicalDigest", canonicalDigest)
+            put("parameters", paramsArray)
+        })
+    }
+
+    override fun closePartnerSession() {
+        isClosingIntentionally = true
+        runCatching {
+            sendJsonFrame(JSONObject().apply { put("type", "SESSION_CLOSED") })
+        }
+        closeActiveSocketOnly()
+        stopServerSocketOnly()
+        lockedPeerAddress = null
+        lockedPeerInstallationId = null
+        localNonce = ""
+        ephemeralKeyPair = null
+        sessionCipherKey = null
+        outboundSeq.set(0L)
+        lastInboundSeq = 0L
+        seenInboundMsgIds.clear()
+        _incomingSelfieFrame.value = null
+        _incomingSelfieDecision.value = null
+        _incomingSelfieReset.value = null
+        _incomingParameterSyncEvents.value = null
+        _connectionState.update { state ->
+            PartnerConnectionState(
+                adapterStatus = state.adapterStatus,
+                phase = ConnectionPhase.IDLE,
+                discoveredPeers = state.discoveredPeers,
+                statusMessage = "Partner session closed."
+            )
+        }
+    }
+
+    private fun handleConnectedSocket(
+        socket: BluetoothSocket,
+        peer: BluetoothPeer,
+        localProfile: ParticipantProfile
+    ) {
+        activeSocket = socket
+        socketWriter = BufferedWriter(OutputStreamWriter(socket.outputStream, Charsets.UTF_8))
+        localNonce = generateNonceHex()
+        val ecdhPair = runCatching { BluetoothSessionCipher.generateEphemeralEcKeyPair() }.getOrNull()
+        ephemeralKeyPair = ecdhPair
+        sessionCipherKey = null
+        outboundSeq.set(0L)
+        lastInboundSeq = 0L
+        seenInboundMsgIds.clear()
+
+        _connectionState.update {
+            it.copy(
+                phase = ConnectionPhase.HANDSHAKING,
+                connectedPeer = peer,
+                localSasConfirmed = false,
+                remoteSasConfirmed = false,
+                statusMessage = "Exchanging participant handshake with ${peer.deviceName}...",
+                errorMessage = null
+            )
+        }
+
+        val keyMeta = signingService?.generateDeviceSigningKeyIfNeeded()
+
+        // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
+        val hello = JSONObject().apply {
+            put("type", "HELLO")
+            put("installationId", localProfile.installationId)
+            put("displayName", localProfile.displayName)
+            put("age", localProfile.calculatedAgeYears() ?: 0)
+            put("gender", localProfile.gender?.label ?: "")
+            put("lat", localProfile.meetingLatitude ?: 0.0)
+            put("lng", localProfile.meetingLongitude ?: 0.0)
+            put("adultDeclared", localProfile.adultDeclarationConfirmed)
+            put("wallClockMillis", System.currentTimeMillis())
+            put("timezoneId", java.util.TimeZone.getDefault().id)
+            put("elapsedRealtimeMillis", SystemClock.elapsedRealtime())
+            if (keyMeta != null && keyMeta.keyGenerated) {
+                put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
+                put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
+            }
+            if (ecdhPair != null) {
+                put("ecdhPubKeyBase64", Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP))
+            }
+            put("nonce", localNonce)
+        }
+        sendJsonFrame(hello)
+
+        // Read loop on dedicated thread/coroutine
+        scope.launch {
+            runCatching {
+                val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
+                while (!isClosingIntentionally) {
+                    val line = reader.readLine() ?: break
+                    handleIncomingJsonLine(line, peer, localProfile)
+                }
+            }
+            // Socket ended
+            if (!isClosingIntentionally) {
+                closeActiveSocketOnly()
+                _connectionState.update { state ->
+                    if (state.sessionLockedToTwoParticipants) {
+                        state.copy(
+                            phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                            bluetoothInterruptionCount = state.bluetoothInterruptionCount + 1,
+                            statusMessage = "Connection to ${peer.deviceName} dropped. Reconnect to the same partner or close session."
+                        )
+                    } else {
+                        state.copy(
+                            phase = ConnectionPhase.IDLE,
+                            connectedPeer = null,
+                            statusMessage = "Bluetooth connection closed before authentication."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun emitSyncEvent(event: IncomingParameterSyncEvent) {
+        _incomingParameterSyncEvents.value = event
+        _incomingParameterSyncStream.tryEmit(event)
+    }
+
+    private fun handleIncomingJsonLine(
+        line: String,
+        peer: BluetoothPeer,
+        localProfile: ParticipantProfile
+    ) {
+        val rawJson = runCatching { JSONObject(line) }.getOrNull() ?: return
+        val activeKey = sessionCipherKey
+        val json: JSONObject = if (rawJson.optString("enc") == BluetoothSessionCipher.ENVELOPE_FORMAT) {
+            if (activeKey == null) return
+            val decrypted = BluetoothSessionCipher.decryptFrame(
+                envelope = rawJson,
+                sessionKey = activeKey,
+                lastAcceptedSeq = lastInboundSeq,
+                seenMsgIds = seenInboundMsgIds
+            ) ?: return
+            lastInboundSeq = decrypted.first
+            decrypted.second
+        } else {
+            val frameType = rawJson.optString("type")
+            if (activeKey != null && frameType != "SESSION_LOCKED" && frameType != "HELLO") {
+                // Reject unencrypted post-handshake injection once AEAD channel is active
+                return
+            }
+            rawJson
+        }
+        when (json.optString("type")) {
+            "HELLO" -> {
+                val peerInstallId = json.optString("installationId", "")
+                val expectedLockedId = lockedPeerInstallationId
+                if (expectedLockedId != null && expectedLockedId != peerInstallId) {
+                    rejectThirdPartySocket(activeSocket, "Installation ID mismatch for locked 1-to-1 session.")
+                    return
+                }
+                val partnerClock = if (json.has("wallClockMillis")) json.getLong("wallClockMillis") else null
+                val localClockNow = System.currentTimeMillis()
+                val skewMillis = partnerClock?.let { it - localClockNow }
+                val summary = PartnerProfileSummary(
+                    installationId = peerInstallId,
+                    displayName = json.optString("displayName", peer.deviceName),
+                    calculatedAge = json.optInt("age", 0),
+                    genderLabel = json.optString("gender", ""),
+                    latitude = json.optDouble("lat", 0.0),
+                    longitude = json.optDouble("lng", 0.0),
+                    adultDeclared = json.optBoolean("adultDeclared", false),
+                    partnerWallClockMillis = partnerClock,
+                    partnerTimezoneId = json.optString("timezoneId", "").ifBlank { null },
+                    partnerElapsedRealtimeMillis = if (json.has("elapsedRealtimeMillis")) json.getLong("elapsedRealtimeMillis") else null,
+                    signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
+                    signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
+                )
+                val peerNonce = json.optString("nonce", "")
+                val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
+                val localPair = ephemeralKeyPair
+                if (localPair != null && peerEcdhPub.isNotBlank() && peerNonce.isNotBlank()) {
+                    sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
+                        localPrivateKey = localPair.private,
+                        peerPublicKeyBase64 = peerEcdhPub,
+                        localInstallId = localProfile.installationId,
+                        peerInstallId = peerInstallId,
+                        localNonce = localNonce,
+                        peerNonce = peerNonce
+                    )
+                }
+                val sasCode = computeSasCode(
+                    localProfile.installationId,
+                    peerInstallId,
+                    localNonce,
+                    peerNonce
+                )
+
+                val partnerEligible = summary.calculatedAge >= 18 && summary.adultDeclared
+                if (!partnerEligible) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            partnerSummary = summary,
+                            sasVerificationCode = null,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner does not satisfy the 18+ age and independent adult declaration requirement."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
+                }
+
+                lockedPeerAddress = peer.address
+                lockedPeerInstallationId = peerInstallId
+
+                _connectionState.update {
+                    it.copy(
+                        phase = ConnectionPhase.AWAITING_SAS_CONFIRMATION,
+                        partnerSummary = summary,
+                        sasVerificationCode = sasCode,
+                        clockSkewMillis = skewMillis,
+                        sessionLockedToTwoParticipants = true,
+                        statusMessage = "Verify 6-digit code matches partner's phone."
+                    )
+                }
+            }
+
+            "SAS_ACK" -> {
+                _connectionState.update { state ->
+                    val bothConfirmed = state.localSasConfirmed && true
+                    state.copy(
+                        remoteSasConfirmed = true,
+                        phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
+                        statusMessage = if (bothConfirmed) {
+                            "1-to-1 partner session authenticated and locked."
+                        } else {
+                            "Partner confirmed the code. Confirm on this device to complete pairing."
+                        }
+                    )
+                }
+            }
+
+            "SELFIE_IMAGE" -> {
+                val encoded = json.optString("jpegBase64", "")
+                val bytes = runCatching { Base64.decode(encoded, Base64.NO_WRAP) }.getOrNull() ?: return
+                _incomingSelfieFrame.value = IncomingSelfiePayload(
+                    sessionId = json.optString("sessionId", ""),
+                    jpegBytes = bytes,
+                    sha256 = json.optString("sha256", ""),
+                    senderFaceCount = json.optInt("faceCount", 0),
+                    receivedAtMillis = System.currentTimeMillis()
+                )
+            }
+
+            "SELFIE_DECISION" -> {
+                _incomingSelfieDecision.value = IncomingSelfieDecision(
+                    sessionId = json.optString("sessionId", ""),
+                    imageSha256 = json.optString("imageSha256", ""),
+                    approved = json.optBoolean("approved", false),
+                    decidedAtMillis = System.currentTimeMillis()
+                )
+            }
+
+            "SELFIE_RESET" -> {
+                _incomingSelfieReset.value = json.optString("sessionId", "")
+            }
+
+            "PARAM_VOTE" -> {
+                val paramId = json.optString("parameterId", "")
+                val voteName = json.optString("vote", ParameterParticipantVote.NOT_DECIDED.name)
+                val vote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
+                    ?: ParameterParticipantVote.NOT_DECIDED
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.PartnerVoteUpdated(
+                        parameterId = paramId,
+                        partnerVote = vote,
+                        note = json.optString("note", ""),
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "PARAM_ADD" -> {
+                val category = ConsentParameterCategory.fromSerializedName(json.optString("category"))
+                val partnerVote = ParameterParticipantVote.entries.firstOrNull {
+                    it.name == json.optString("localVote", ParameterParticipantVote.NOT_DECIDED.name)
+                } ?: ParameterParticipantVote.NOT_DECIDED
+                val param = ConsentParameter(
+                    id = json.optString("id", UUID.randomUUID().toString().take(8)),
+                    category = category,
+                    title = json.optString("title", "Custom Parameter"),
+                    description = json.optString("description", ""),
+                    localVote = ParameterParticipantVote.NOT_DECIDED,
+                    partnerVote = partnerVote,
+                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis()),
+                    versionIntroduced = json.optInt("versionIntroduced", 1),
+                    hasLocalResponded = false,
+                    hasPartnerResponded = partnerVote != ParameterParticipantVote.NOT_DECIDED,
+                    isStandardCatalogueItem = false
+                )
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.CustomParameterAdded(
+                        parameter = param,
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "PARAM_COND_ADD" -> {
+                val paramId = json.optString("parameterId", "")
+                val cond = ActivityCondition(
+                    id = json.optString("conditionId", UUID.randomUUID().toString().take(8)),
+                    type = ConditionType.fromName(json.optString("conditionType")),
+                    description = json.optString("description", ""),
+                    proposedByLocal = false,
+                    localAck = ConditionAckStatus.PENDING,
+                    partnerAck = ConditionAckStatus.fromName(json.optString("senderAck", ConditionAckStatus.ACKNOWLEDGED.name)),
+                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis())
+                )
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.PartnerConditionAdded(
+                        parameterId = paramId,
+                        condition = cond,
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "PARAM_COND_ACK" -> {
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.PartnerConditionAckUpdated(
+                        parameterId = json.optString("parameterId", ""),
+                        conditionId = json.optString("conditionId", ""),
+                        partnerAck = ConditionAckStatus.fromName(json.optString("ack")),
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "PARAM_FINAL_CONFIRM" -> {
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+                        confirmed = json.optBoolean("confirmed", false),
+                        versionNumber = json.optInt("versionNumber", 0),
+                        canonicalDigest = json.optString("canonicalDigest", ""),
+                        signatureBase64 = json.optString("signatureBase64", "").ifBlank { null },
+                        signerPublicKeyBase64 = json.optString("signerPublicKeyBase64", "").ifBlank { null },
+                        signerKeySha256 = json.optString("signerKeySha256", "").ifBlank { null },
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "CONSENT_WITHDRAW" -> {
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.PartnerWithdrewConsent(
+                        reason = json.optString("reason", "Consent withdrawn by partner"),
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "VERSION_SYNC" -> {
+                val statusName = json.optString("status", SessionLifecycleStatus.ACTIVE.name)
+                val status = SessionLifecycleStatus.entries.firstOrNull { it.name == statusName }
+                    ?: SessionLifecycleStatus.ACTIVE
+                val paramsArray = json.optJSONArray("parameters")
+                val parsedParams = buildList {
+                    if (paramsArray != null) {
+                        for (i in 0 until paramsArray.length()) {
+                            val obj = paramsArray.optJSONObject(i) ?: continue
+                            val cat = ConsentParameterCategory.fromSerializedName(obj.optString("category"))
+                            val partnerSenderVote = ParameterParticipantVote.entries.firstOrNull {
+                                it.name == obj.optString("senderVote")
+                            } ?: ParameterParticipantVote.NOT_DECIDED
+                            val partnerReceiverVote = ParameterParticipantVote.entries.firstOrNull {
+                                it.name == obj.optString("receiverVote")
+                            } ?: ParameterParticipantVote.NOT_DECIDED
+                            val condArr = obj.optJSONArray("conditions")
+                            val parsedConds = buildList {
+                                if (condArr != null) {
+                                    for (j in 0 until condArr.length()) {
+                                        val cObj = condArr.optJSONObject(j) ?: continue
+                                        add(
+                                            ActivityCondition(
+                                                id = cObj.optString("id"),
+                                                type = ConditionType.fromName(cObj.optString("type")),
+                                                description = cObj.optString("description", ""),
+                                                proposedByLocal = !cObj.optBoolean("proposedByLocal", true),
+                                                localAck = ConditionAckStatus.fromName(cObj.optString("receiverAck")),
+                                                partnerAck = ConditionAckStatus.fromName(cObj.optString("senderAck")),
+                                                updatedAtMillis = cObj.optLong("updatedAtMillis", System.currentTimeMillis())
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                            add(
+                                ConsentParameter(
+                                    id = obj.optString("id"),
+                                    category = cat,
+                                    title = obj.optString("title"),
+                                    description = obj.optString("description"),
+                                    localVote = partnerReceiverVote,
+                                    partnerVote = partnerSenderVote,
+                                    note = obj.optString("note", ""),
+                                    updatedAtMillis = obj.optLong("updatedAtMillis", System.currentTimeMillis()),
+                                    versionIntroduced = obj.optInt("versionIntroduced", 1),
+                                    hasLocalResponded = obj.optBoolean("receiverResponded", partnerReceiverVote != ParameterParticipantVote.NOT_DECIDED),
+                                    hasPartnerResponded = obj.optBoolean("senderResponded", partnerSenderVote != ParameterParticipantVote.NOT_DECIDED),
+                                    isStandardCatalogueItem = obj.optBoolean("isStandard", true),
+                                    conditions = parsedConds
+                                )
+                            )
+                        }
+                    }
+                }
+                emitSyncEvent(
+                    IncomingParameterSyncEvent.VersionReconciliationReceived(
+                        sessionId = json.optString("sessionId", ""),
+                        partnerVersionNumber = json.optInt("versionNumber", 0),
+                        partnerStatus = status,
+                        partnerWithdrawalReason = json.optString("withdrawalReason", "").ifBlank { null },
+                        partnerCanonicalDigest = json.optString("canonicalDigest", ""),
+                        partnerParameters = parsedParams,
+                        receivedAtMillis = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            "SESSION_LOCKED" -> {
+                _connectionState.update {
+                    it.copy(
+                        phase = ConnectionPhase.ERROR,
+                        errorMessage = "Partner's phone is already in a locked 1-to-1 session."
+                    )
+                }
+                closeActiveSocketOnly()
+            }
+
+            "SESSION_CLOSED" -> {
+                closePartnerSession()
+            }
+        }
+    }
+
+    private fun rejectThirdPartySocket(socket: BluetoothSocket?, reason: String) {
+        runCatching {
+            if (socket != null) {
+                val writer = BufferedWriter(OutputStreamWriter(socket.outputStream, Charsets.UTF_8))
+                writer.write(JSONObject().apply {
+                    put("type", "SESSION_LOCKED")
+                    put("reason", reason)
+                }.toString())
+                writer.newLine()
+                writer.flush()
+                socket.close()
+            }
+        }
+        _connectionState.update {
+            it.copy(rejectedThirdPartyAttempts = it.rejectedThirdPartyAttempts + 1)
+        }
+        _thirdPartyRejectionEvents.value = "Blocked extra participant connection attempt ($reason)."
+    }
+
+    @Synchronized
+    private fun sendJsonFrame(json: JSONObject): Boolean {
+        val writer = socketWriter ?: return false
+        val frameType = json.optString("type")
+        val cipherKey = sessionCipherKey
+        val wireJson = if (cipherKey != null && frameType != "HELLO" && frameType != "SESSION_LOCKED") {
+            val seq = outboundSeq.incrementAndGet()
+            val msgId = UUID.randomUUID().toString()
+            BluetoothSessionCipher.encryptFrame(json, cipherKey, seq, msgId)
+        } else {
+            json
+        }
+        return runCatching {
+            writer.write(wireJson.toString())
+            writer.newLine()
+            writer.flush()
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun closeActiveSocketOnly() {
+        runCatching { socketWriter?.close() }
+        runCatching { activeSocket?.close() }
+        socketWriter = null
+        activeSocket = null
+    }
+
+    private fun stopServerSocketOnly() {
+        runCatching { serverSocket?.close() }
+        serverSocket = null
+    }
+
+    private fun computeSasCode(
+        idA: String,
+        idB: String,
+        nonceA: String,
+        nonceB: String
+    ): String {
+        val sortedIds = listOf(idA, idB).sorted().joinToString("|")
+        val sortedNonces = listOf(nonceA, nonceB).sorted().joinToString("|")
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest("$sortedIds::$sortedNonces".toByteArray(Charsets.UTF_8))
+        val value = ((digest[0].toInt() and 0x7F) shl 24) or
+            ((digest[1].toInt() and 0xFF) shl 16) or
+            ((digest[2].toInt() and 0xFF) shl 8) or
+            (digest[3].toInt() and 0xFF)
+        return (value % 1_000_000).toString().padStart(6, '0')
+    }
+
+    private fun generateNonceHex(): String {
+        val bytes = ByteArray(16)
+        SecureRandom().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun hasScanPermission(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH) ==
+                PackageManager.PERMISSION_GRANTED
+        }
+
+    private fun hasConnectPermission(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH) ==
+                PackageManager.PERMISSION_GRANTED
+        }
+
+    private fun registerReceiversIfNeeded() {
+        if (receiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_FOUND)
+            addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        }
+        ContextCompat.registerReceiver(
+            context,
+            bluetoothReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        receiverRegistered = true
+    }
+
+    override fun simulateDeveloperAuthenticatedSession() {
+        if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
+        val dummyPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "Alex Taylor (Test Phone)", isBonded = true, rssi = -45)
+        val dummySummary = PartnerProfileSummary(
+            installationId = "dev_partner_inst_999",
+            displayName = "Alex Taylor",
+            calculatedAge = 27,
+            genderLabel = "Male",
+            latitude = 12.9718,
+            longitude = 77.5948,
+            adultDeclared = true,
+            partnerWallClockMillis = System.currentTimeMillis(),
+            partnerTimezoneId = "Asia/Kolkata",
+            partnerElapsedRealtimeMillis = SystemClock.elapsedRealtime(),
+            signingPublicKeyBase64 = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0...",
+            signingPublicKeySha256 = "dev_partner_sha256_preview"
+        )
+        _connectionState.value = PartnerConnectionState(
+            adapterStatus = BluetoothAdapterStatus.AVAILABLE_ENABLED,
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = dummyPeer,
+            partnerSummary = dummySummary,
+            sasVerificationCode = "482910",
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true,
+            statusMessage = "Developer Mode: Authenticated 1-to-1 Bluetooth link with Alex Taylor."
+        )
+    }
+
+    override fun simulateDeveloperBluetoothDrop() {
+        if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
+        _connectionState.update {
+            it.copy(
+                phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                statusMessage = "Developer Mode: Bluetooth connection dropped. Shared edits paused."
+            )
+        }
+    }
+}

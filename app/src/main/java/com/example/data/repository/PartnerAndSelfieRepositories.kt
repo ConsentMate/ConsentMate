@@ -1,0 +1,353 @@
+package com.example.data.repository
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import com.example.data.local.LocalEncryptedStorageManager
+import com.example.domain.model.ApprovalDecision
+import com.example.domain.model.BluetoothPeer
+import com.example.domain.model.JointSelfiePhase
+import com.example.domain.model.JointSelfieState
+import com.example.domain.model.ParticipantProfile
+import com.example.domain.model.PartnerConnectionState
+import com.example.domain.repository.BluetoothTransportService
+import com.example.domain.repository.FaceDetectionService
+import com.example.domain.repository.PartnerConnectionRepository
+import com.example.domain.repository.SelfieConfirmationRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.security.MessageDigest
+
+class AndroidBluetoothPartnerRepository(
+    private val transportService: BluetoothTransportService
+) : PartnerConnectionRepository {
+
+    override val connectionState: StateFlow<PartnerConnectionState> = transportService.connectionState
+
+    override fun refreshDevices() = transportService.refreshAdapterAndBondedDevices()
+    override fun startDiscovery() = transportService.startDiscovery()
+    override fun stopDiscovery() = transportService.stopDiscovery()
+    override fun startHostListening(localProfile: ParticipantProfile) =
+        transportService.startListeningAsHost(localProfile)
+    override fun connectToPeer(peer: BluetoothPeer, localProfile: ParticipantProfile) =
+        transportService.connectToPeer(peer, localProfile)
+    override fun confirmSasMatch() = transportService.confirmSasMatch()
+    override fun reconnectLockedPartner(localProfile: ParticipantProfile) =
+        transportService.reconnectLockedPartner(localProfile)
+    override fun disconnectSession() = transportService.closePartnerSession()
+    override fun simulateDeveloperAuthenticatedSession() = transportService.simulateDeveloperAuthenticatedSession()
+    override fun simulateDeveloperBluetoothDrop() = transportService.simulateDeveloperBluetoothDrop()
+}
+
+class LocalSelfieConfirmationRepository(
+    private val faceDetectionService: FaceDetectionService,
+    private val encryptedStorage: LocalEncryptedStorageManager,
+    private val bluetoothTransport: BluetoothTransportService,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+) : SelfieConfirmationRepository {
+
+    private val _selfieState = MutableStateFlow(JointSelfieState())
+    override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
+
+    init {
+        // Handle incoming original selfie transferred from the connected partner phone
+        scope.launch {
+            bluetoothTransport.incomingSelfieFrame.collect { payload ->
+                if (payload == null) return@collect
+                val actualSha = sha256Hex(payload.jpegBytes)
+                if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
+                    _selfieState.update {
+                        it.copy(
+                            phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                            statusMessage = "Received image failed integrity check. Please capture a new joint selfie."
+                        )
+                    }
+                    return@collect
+                }
+
+                val bitmap = BitmapFactory.decodeByteArray(payload.jpegBytes, 0, payload.jpegBytes.size)
+                if (bitmap == null) {
+                    _selfieState.update {
+                        it.copy(
+                            phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                            statusMessage = "Received selfie image could not be decoded."
+                        )
+                    }
+                    return@collect
+                }
+
+                val detection = faceDetectionService.detectFaces(bitmap).getOrNull()
+                val faceCount = detection?.faceCount ?: 0
+                if (faceCount < 2) {
+                    _selfieState.update {
+                        it.copy(
+                            phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                            detectedFaceCount = faceCount,
+                            faceBoxes = detection?.boundingBoxes.orEmpty(),
+                            statusMessage = "Partner sent a selfie, but on-device detection found $faceCount face(s). Both participants must be visible."
+                        )
+                    }
+                    return@collect
+                }
+
+                val fileName = selfieFileName(payload.sessionId)
+                val encryptedFile = encryptedStorage.writeEncryptedBytes(fileName, payload.jpegBytes)
+                _selfieState.value = JointSelfieState(
+                    phase = JointSelfiePhase.PENDING_DUAL_APPROVAL,
+                    sessionId = payload.sessionId,
+                    encryptedFilePath = encryptedFile.name,
+                    imageSha256 = actualSha,
+                    capturedByLocalDevice = false,
+                    detectedFaceCount = faceCount,
+                    faceBoxes = detection?.boundingBoxes.orEmpty(),
+                    localDecision = ApprovalDecision.PENDING,
+                    partnerDecision = ApprovalDecision.PENDING,
+                    capturedAtMillis = payload.receivedAtMillis,
+                    statusMessage = "Partner captured joint selfie ($faceCount faces detected). Both participants must independently approve this exact image.",
+                    transferStatusMessage = "Original image received and encrypted locally (SHA-256: ${actualSha.take(12).uppercase()})."
+                )
+            }
+        }
+
+        // Handle independent approval or rejection from the partner's phone, strictly bound to exact imageSha256
+        scope.launch {
+            bluetoothTransport.incomingSelfieDecision.collect { decision ->
+                if (decision == null) return@collect
+                val current = _selfieState.value
+                val sameSession = current.sessionId == decision.sessionId
+                val sameExactImage = !current.imageSha256.isNullOrBlank() &&
+                    current.imageSha256.equals(decision.imageSha256, ignoreCase = true)
+                val reviewablePhase = current.phase == JointSelfiePhase.PENDING_DUAL_APPROVAL ||
+                    current.phase == JointSelfiePhase.APPROVED_BY_BOTH
+                if (!sameSession || !sameExactImage || !reviewablePhase) return@collect
+
+                val partnerChoice = if (decision.approved) {
+                    ApprovalDecision.APPROVED
+                } else {
+                    ApprovalDecision.REJECTED
+                }
+                applyDecisionUpdate(local = current.localDecision, partner = partnerChoice)
+            }
+        }
+
+        // Clear any stale approvals if partner initiates a retake
+        scope.launch {
+            bluetoothTransport.incomingSelfieReset.collect { resetSessionId ->
+                if (resetSessionId.isNullOrBlank()) return@collect
+                val current = _selfieState.value
+                if (current.sessionId == resetSessionId || current.sessionId.isBlank()) {
+                    deleteCurrentEncryptedSelfie()
+                    _selfieState.value = JointSelfieState(
+                        phase = JointSelfiePhase.CAMERA_READY,
+                        sessionId = resetSessionId,
+                        statusMessage = "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie."
+                    )
+                }
+            }
+        }
+    }
+
+    override suspend fun processCapturedSelfie(
+        sessionId: String,
+        bitmap: Bitmap,
+        jpegBytes: ByteArray
+    ) {
+        _selfieState.update {
+            it.copy(
+                phase = JointSelfiePhase.PROCESSING_CAPTURE,
+                sessionId = sessionId,
+                localDecision = ApprovalDecision.PENDING,
+                partnerDecision = ApprovalDecision.PENDING,
+                imageSha256 = null,
+                statusMessage = "Running on-device face detection..."
+            )
+        }
+
+        val detectionResult = faceDetectionService.detectFaces(bitmap)
+        if (detectionResult.isFailure) {
+            _selfieState.update {
+                it.copy(
+                    phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                    statusMessage = "On-device face detection failed. Please retake in clear lighting."
+                )
+            }
+            return
+        }
+
+        val faces = detectionResult.getOrThrow()
+        if (faces.faceCount < 2) {
+            _selfieState.update {
+                it.copy(
+                    phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                    detectedFaceCount = faces.faceCount,
+                    faceBoxes = faces.boundingBoxes,
+                    statusMessage = "Detected ${faces.faceCount} face(s). Both participants' faces must be clearly detected before continuing."
+                )
+            }
+            return
+        }
+
+        val sha256 = sha256Hex(jpegBytes)
+        val fileName = selfieFileName(sessionId)
+        val encryptedFile = withContext(Dispatchers.IO) {
+            encryptedStorage.writeEncryptedBytes(fileName, jpegBytes)
+        }
+
+        val transferred = bluetoothTransport.sendSelfieImage(
+            sessionId = sessionId,
+            jpegBytes = jpegBytes,
+            sha256 = sha256,
+            faceCount = faces.faceCount
+        )
+
+        _selfieState.value = JointSelfieState(
+            phase = JointSelfiePhase.PENDING_DUAL_APPROVAL,
+            sessionId = sessionId,
+            encryptedFilePath = encryptedFile.name,
+            imageSha256 = sha256,
+            capturedByLocalDevice = true,
+            detectedFaceCount = faces.faceCount,
+            faceBoxes = faces.boundingBoxes,
+            localDecision = ApprovalDecision.PENDING,
+            partnerDecision = ApprovalDecision.PENDING,
+            capturedAtMillis = System.currentTimeMillis(),
+            statusMessage = "${faces.faceCount} faces detected. Review this image and confirm independently on both phones.",
+            transferStatusMessage = if (transferred) {
+                "Original image transferred to partner phone via Bluetooth (SHA-256: ${sha256.take(12).uppercase()})."
+            } else {
+                "Encrypted locally; active Bluetooth connection is required before partner can approve this image."
+            }
+        )
+    }
+
+    override suspend fun loadDecryptedSelfieBitmap(): Bitmap? = withContext(Dispatchers.IO) {
+        val fileName = _selfieState.value.encryptedFilePath ?: return@withContext null
+        val bytes = runCatching { encryptedStorage.readEncryptedBytes(fileName) }.getOrNull()
+            ?: return@withContext null
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    override fun approveLocalSelfie() {
+        val current = _selfieState.value
+        val sha = current.imageSha256 ?: return
+        if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL) return
+        bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = true)
+        applyDecisionUpdate(local = ApprovalDecision.APPROVED, partner = current.partnerDecision)
+    }
+
+    override fun rejectLocalSelfie() {
+        val current = _selfieState.value
+        val sha = current.imageSha256
+        if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
+            current.phase != JointSelfiePhase.APPROVED_BY_BOTH
+        ) return
+        if (!sha.isNullOrBlank()) {
+            bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = false)
+        }
+        applyDecisionUpdate(local = ApprovalDecision.REJECTED, partner = current.partnerDecision)
+    }
+
+    override fun resetForNewCapture(sessionId: String) {
+        deleteCurrentEncryptedSelfie()
+        bluetoothTransport.sendSelfieReset(sessionId)
+        _selfieState.value = JointSelfieState(
+            phase = JointSelfiePhase.CAMERA_READY,
+            sessionId = sessionId,
+            statusMessage = "Position both participants clearly inside the live camera frame."
+        )
+    }
+
+    override fun clearSessionSelfie() {
+        deleteCurrentEncryptedSelfie()
+        _selfieState.value = JointSelfieState()
+    }
+
+    override fun simulateDeveloperApprovedSelfie() {
+        _selfieState.value = JointSelfieState(
+            phase = JointSelfiePhase.APPROVED_BY_BOTH,
+            sessionId = "SES-DEV-TEST-101",
+            encryptedFilePath = "selfie_dev_test.enc",
+            imageSha256 = "dev_test_image_sha256_abcdef0123456789",
+            capturedByLocalDevice = true,
+            detectedFaceCount = 2,
+            localDecision = ApprovalDecision.APPROVED,
+            partnerDecision = ApprovalDecision.APPROVED,
+            capturedAtMillis = System.currentTimeMillis(),
+            statusMessage = "Developer Mode: Joint selfie approved by both participants (2 faces detected)."
+        )
+    }
+
+    override fun simulateDeveloperRejectedSelfie() {
+        _selfieState.value = JointSelfieState(
+            phase = JointSelfiePhase.REJECTED,
+            sessionId = "SES-DEV-TEST-101",
+            statusMessage = "Developer Mode: Joint selfie rejected. Approvals invalidated."
+        )
+    }
+
+    private fun applyDecisionUpdate(local: ApprovalDecision, partner: ApprovalDecision) {
+        when {
+            local == ApprovalDecision.REJECTED || partner == ApprovalDecision.REJECTED -> {
+                deleteCurrentEncryptedSelfie()
+                _selfieState.update {
+                    it.copy(
+                        phase = JointSelfiePhase.REJECTED,
+                        encryptedFilePath = null,
+                        imageSha256 = null,
+                        localDecision = ApprovalDecision.REJECTED.takeIf { local == ApprovalDecision.REJECTED } ?: ApprovalDecision.PENDING,
+                        partnerDecision = ApprovalDecision.REJECTED.takeIf { partner == ApprovalDecision.REJECTED } ?: ApprovalDecision.PENDING,
+                        statusMessage = if (local == ApprovalDecision.REJECTED) {
+                            "You rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session."
+                        } else {
+                            "Your partner rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session."
+                        }
+                    )
+                }
+            }
+            local == ApprovalDecision.APPROVED && partner == ApprovalDecision.APPROVED -> {
+                _selfieState.update {
+                    it.copy(
+                        phase = JointSelfiePhase.APPROVED_BY_BOTH,
+                        localDecision = local,
+                        partnerDecision = partner,
+                        statusMessage = "Both participants independently approved the exact same joint selfie."
+                    )
+                }
+            }
+            else -> {
+                _selfieState.update {
+                    it.copy(
+                        phase = JointSelfiePhase.PENDING_DUAL_APPROVAL,
+                        localDecision = local,
+                        partnerDecision = partner,
+                        statusMessage = if (local == ApprovalDecision.APPROVED) {
+                            "Approved on this phone. Waiting for partner's independent approval..."
+                        } else {
+                            "Partner approved. Review the image and make your independent decision."
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun deleteCurrentEncryptedSelfie() {
+        _selfieState.value.encryptedFilePath?.let { path ->
+            runCatching { encryptedStorage.deleteFile(path) }
+        }
+    }
+
+    private fun selfieFileName(sessionId: String): String =
+        "selfie_${sessionId.ifBlank { "current" }}.enc"
+
+    private fun sha256Hex(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+}

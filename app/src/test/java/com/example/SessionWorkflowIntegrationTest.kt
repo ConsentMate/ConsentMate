@@ -1,0 +1,785 @@
+package com.example
+
+import android.graphics.Bitmap
+import com.example.data.local.LocalEncryptedStorageManager
+import com.example.data.repository.LocalConsentSessionRepository
+import com.example.data.repository.LocalSelfieConfirmationRepository
+import com.example.domain.model.AgreementStatus
+import com.example.domain.model.ApprovalDecision
+import com.example.domain.model.BluetoothPeer
+import com.example.domain.model.ConnectionPhase
+import com.example.domain.model.ConsentFinalisationEvaluator
+import com.example.domain.model.ConsentParameter
+import com.example.domain.model.ConsentReport
+import com.example.domain.model.DeviceKeyMetadata
+import com.example.domain.model.DeviceSignatureResult
+import com.example.domain.model.FaceDetectionResult
+import com.example.domain.model.JointSelfiePhase
+import com.example.domain.model.JointSelfieState
+import com.example.domain.model.ParameterParticipantVote
+import com.example.domain.model.ParticipantGender
+import com.example.domain.model.ParticipantProfile
+import com.example.domain.model.PartnerConnectionState
+import com.example.domain.model.PartnerProfileSummary
+import com.example.domain.model.PublisherAttestationInfo
+import com.example.domain.model.ReconciliationStatus
+import com.example.domain.model.ReportFormat
+import com.example.domain.model.SessionLifecycleStatus
+import com.example.domain.model.SessionRecordVersion
+import com.example.domain.model.SignatureArchitectureStatus
+import com.example.domain.model.TimeIntegritySnapshot
+import com.example.domain.repository.BluetoothTransportService
+import com.example.domain.repository.CryptographicSigningService
+import com.example.domain.repository.FaceDetectionService
+import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingSelfieDecision
+import com.example.domain.repository.IncomingSelfiePayload
+import com.example.domain.repository.ReportDocumentExporter
+import com.example.domain.repository.TimeAndIntegrityService
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import sun.misc.Unsafe
+import java.io.File
+import java.nio.file.Files
+import java.security.KeyFactory
+import java.security.KeyPairGenerator
+import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SessionWorkflowIntegrationTest {
+
+    private class FakeBluetoothTransport : BluetoothTransportService {
+        override val connectionState = MutableStateFlow(PartnerConnectionState())
+        override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
+        override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
+        override val incomingSelfieReset = MutableStateFlow<String?>(null)
+        override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
+        override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
+
+        var sentConfirmations = 0
+        var sentWithdrawals = 0
+        var sentVersionSyncs = 0
+        var lastSentDigest: String? = null
+
+        override fun refreshAdapterAndBondedDevices() {}
+        override fun startDiscovery() {}
+        override fun stopDiscovery() {}
+        override fun startListeningAsHost(localProfile: ParticipantProfile) {}
+        override fun connectToPeer(peer: BluetoothPeer, localProfile: ParticipantProfile) {}
+        override fun confirmSasMatch() {}
+        override fun sendSelfieImage(sessionId: String, jpegBytes: ByteArray, sha256: String, faceCount: Int) = true
+        override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean) = true
+        override fun sendSelfieReset(sessionId: String) = true
+        override fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String) =
+            connectionState.value.isAuthenticated
+        override fun sendCustomParameterAdded(parameter: ConsentParameter) = connectionState.value.isAuthenticated
+        override fun sendParameterFinalConfirmation(
+            confirmed: Boolean,
+            versionNumber: Int,
+            canonicalDigest: String,
+            signatureBase64: String?,
+            signerPublicKeyBase64: String?,
+            signerKeySha256: String?
+        ): Boolean {
+            sentConfirmations++
+            lastSentDigest = canonicalDigest
+            return true
+        }
+        override fun sendConsentWithdrawal(reason: String): Boolean {
+            sentWithdrawals++
+            return connectionState.value.isAuthenticated
+        }
+        override fun sendVersionSyncSnapshot(
+            sessionId: String,
+            versionNumber: Int,
+            status: SessionLifecycleStatus,
+            withdrawalReason: String?,
+            canonicalDigest: String,
+            parameters: List<ConsentParameter>
+        ): Boolean {
+            sentVersionSyncs++
+            return connectionState.value.isAuthenticated
+        }
+        override fun reconnectLockedPartner(localProfile: ParticipantProfile) {}
+        override fun closePartnerSession() {}
+        override fun simulateDeveloperAuthenticatedSession() {}
+        override fun simulateDeveloperBluetoothDrop() {}
+    }
+
+    private class JvmEcdsaSigningService : CryptographicSigningService {
+        private val keyPair = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp256r1"))
+        }.generateKeyPair()
+        private val pubB64 = Base64.getEncoder().encodeToString(keyPair.public.encoded)
+        private val pubSha = sha256Hex(keyPair.public.encoded)
+
+        override fun inspectDeviceSigningKey() = DeviceKeyMetadata(
+            keyGenerated = true,
+            publicKeyBase64 = pubB64,
+            publicKeySha256Preview = pubSha.take(16)
+        )
+
+        override fun generateDeviceSigningKeyIfNeeded() = inspectDeviceSigningKey()
+
+        override fun signConfirmationPayload(payload: ByteArray): DeviceSignatureResult {
+            val sig = Signature.getInstance("SHA256withECDSA").apply {
+                initSign(keyPair.private)
+                update(payload)
+            }.sign()
+            return DeviceSignatureResult(
+                publicKeyBase64 = pubB64,
+                publicKeySha256 = pubSha,
+                signatureBase64 = Base64.getEncoder().encodeToString(sig)
+            )
+        }
+
+        override fun verifyConfirmationSignature(
+            payload: ByteArray,
+            signatureBase64: String,
+            publicKeyBase64: String
+        ): Boolean = runCatching {
+            val pubBytes = Base64.getDecoder().decode(publicKeyBase64)
+            val sigBytes = Base64.getDecoder().decode(signatureBase64)
+            val pubKey = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(pubBytes))
+            Signature.getInstance("SHA256withECDSA").apply {
+                initVerify(pubKey)
+                update(payload)
+            }.verify(sigBytes)
+        }.getOrDefault(false)
+
+        override fun getPublisherAttestationInfo() = PublisherAttestationInfo(
+            packageId = "com.consentmate.app",
+            versionName = "1.0.0",
+            versionCode = 1L,
+            apkSigningCertSha256 = "TEST-APK-DIGEST"
+        )
+
+        override fun verifyRecordChain(versions: List<SessionRecordVersion>): Boolean {
+            if (versions.isEmpty()) return true
+            val ascending = versions.sortedBy { it.versionNumber }
+            return ascending.first().previousVersionSha256 == "GENESIS" &&
+                ascending.zipWithNext().all { (a, b) -> b.previousVersionSha256 == a.recordSha256 }
+        }
+
+        private fun sha256Hex(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02X".format(it) }
+    }
+
+    private class FakeTimeIntegrityService : TimeAndIntegrityService {
+        override fun captureSnapshot(
+            profile: ParticipantProfile,
+            bluetoothInterruptionCount: Int,
+            clockSkewMillis: Long?
+        ) = TimeIntegritySnapshot(
+            capturedAtWallClockMillis = 1_700_000_000_000L,
+            utcIsoTimestamp = "2023-11-14T22:13:20Z",
+            timezoneId = "UTC",
+            timezoneOffsetLabel = "+00:00",
+            monotonicElapsedRealtimeMillis = 5000L,
+            uptimeMillis = 4000L,
+            bootCount = 1,
+            bluetoothInterruptionCount = bluetoothInterruptionCount,
+            crossDeviceClockSkewMillis = clockSkewMillis
+        )
+    }
+
+    private class TempReportExporter : ReportDocumentExporter {
+        private val tempDir: File = Files.createTempDirectory("cm_test_reports").toFile()
+        override fun exportReport(
+            format: ReportFormat,
+            report: ConsentReport,
+            version: SessionRecordVersion,
+            profile: ParticipantProfile,
+            connectionState: PartnerConnectionState,
+            selfieState: JointSelfieState,
+            deviceKeyMetadata: DeviceKeyMetadata,
+            publisherInfo: PublisherAttestationInfo
+        ): Result<File> = runCatching {
+            File(tempDir, "${report.id}.${format.extension}").apply {
+                writeText("Report ${report.id} v${report.versionNumber} sha=${report.recordSha256}")
+            }
+        }
+        override fun getExportedFile(fileName: String) = File(tempDir, fileName).takeIf { it.exists() }
+        override fun deleteExportedFile(fileName: String) { File(tempDir, fileName).delete() }
+        override fun wipeAllExportedFiles() { tempDir.listFiles()?.forEach { it.delete() } }
+        override fun inspectExportStorage() = 0 to 0L
+    }
+
+    private fun fixture(): Triple<LocalConsentSessionRepository, FakeBluetoothTransport, JvmEcdsaSigningService> {
+        val transport = FakeBluetoothTransport()
+        val partnerSigning = JvmEcdsaSigningService()
+        val localSigning = JvmEcdsaSigningService()
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val repo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport,
+            encryptedStorage = LocalEncryptedStorageManager(Files.createTempDirectory("cm_secure").toFile()),
+            signingService = localSigning,
+            reportExporter = TempReportExporter(),
+            scope = scope
+        )
+
+        val peer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "Partner Pixel", isBonded = true)
+        val partnerSummary = PartnerProfileSummary(
+            installationId = "CM-PARTNER-B",
+            displayName = "Alex Partner",
+            calculatedAge = 24,
+            genderLabel = "Male",
+            latitude = 37.77,
+            longitude = -122.41,
+            adultDeclared = true,
+            signingPublicKeyBase64 = partnerSigning.inspectDeviceSigningKey().publicKeyBase64,
+            signingPublicKeySha256 = partnerSigning.inspectDeviceSigningKey().publicKeySha256Preview
+        )
+        transport.connectionState.value = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = peer,
+            partnerSummary = partnerSummary,
+            sasVerificationCode = "123456",
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
+        val profile = ParticipantProfile(
+            firstName = "Jordan",
+            lastName = "Local",
+            dateOfBirthMillis = 900_000_000_000L,
+            gender = ParticipantGender.FEMALE,
+            meetingLatitude = 37.77,
+            meetingLongitude = -122.41,
+            adultDeclarationConfirmed = true,
+            installationId = "CM-LOCAL-A"
+        )
+        repo.syncParticipantContext(profile, transport.connectionState.value)
+        return Triple(repo, transport, partnerSigning)
+    }
+
+    private val localProfile = ParticipantProfile(
+        firstName = "Jordan",
+        lastName = "Local",
+        dateOfBirthMillis = 900_000_000_000L,
+        gender = ParticipantGender.FEMALE,
+        meetingLatitude = 37.77,
+        meetingLongitude = -122.41,
+        adultDeclarationConfirmed = true,
+        installationId = "CM-LOCAL-A"
+    )
+
+    private val approvedSelfie = JointSelfieState(
+        phase = JointSelfiePhase.APPROVED_BY_BOTH,
+        sessionId = "SES-LOCAL-101",
+        encryptedFilePath = "selfie_SES-LOCAL-101.enc",
+        imageSha256 = "AABBCCDD11223344",
+        detectedFaceCount = 2,
+        localDecision = ApprovalDecision.APPROVED,
+        partnerDecision = ApprovalDecision.APPROVED
+    )
+
+    @Test
+    fun `rejects stale partner confirmation and tampered signature before gating report export`() {
+        val (repo, transport, partnerSigning) = fixture()
+        val conn = transport.connectionState.value
+
+        repo.parameters.value.forEach { param ->
+            repo.setLocalParameterVote(param.id, ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+            transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                parameterId = param.id,
+                partnerVote = ParameterParticipantVote.AGREE,
+                note = "",
+                receivedAtMillis = 1_700_000_000_500L
+            )
+        }
+        val versionBeforeChange = repo.sessionState.value.currentVersionNumber
+        val digestAtV1 = repo.sessionState.value.currentCanonicalParameterDigest
+
+        // Partner tries confirming with a stale digest -> must be rejected
+        val staleSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|OLD_DIGEST".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = 1,
+            canonicalDigest = "OLD_DIGEST",
+            signatureBase64 = staleSig.signatureBase64,
+            signerPublicKeyBase64 = staleSig.publicKeyBase64,
+            signerKeySha256 = staleSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_001_000L
+        )
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "STALE-CONFIRM-BLOCKED" })
+
+        // Partner sends a valid digest signed by wrong payload -> ECDSA signature check blocks it
+        val tamperedSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|WRONG".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = 1,
+            canonicalDigest = digestAtV1,
+            signatureBase64 = tamperedSig.signatureBase64,
+            signerPublicKeyBase64 = tamperedSig.publicKeyBase64,
+            signerKeySha256 = tamperedSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_002_000L
+        )
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "SIG-VERIFY-FAILED" })
+
+        // Matching canonical digest with valid ECDSA signature + local confirm unlocks export
+        val validPartnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digestAtV1".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = 1,
+            canonicalDigest = digestAtV1,
+            signatureBase64 = validPartnerSig.signatureBase64,
+            signerPublicKeyBase64 = validPartnerSig.publicKeyBase64,
+            signerKeySha256 = validPartnerSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_003_000L
+        )
+        assertTrue(repo.sessionState.value.partnerParametersConfirmed)
+
+        // Report still locked until local participant also confirms
+        assertTrue(
+            repo.generateReport(
+                ReportFormat.PDF,
+                localProfile,
+                conn,
+                approvedSelfie,
+                DeviceKeyMetadata(),
+                partnerSigning.getPublisherAttestationInfo()
+            ).isFailure
+        )
+
+        repo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie)
+        assertTrue(repo.sessionState.value.bothConfirmedFinalParameters)
+
+        val v1Report = repo.generateReport(
+            ReportFormat.PDF,
+            localProfile,
+            conn,
+            approvedSelfie,
+            DeviceKeyMetadata(keyGenerated = true),
+            partnerSigning.getPublisherAttestationInfo()
+        ).getOrThrow()
+        assertEquals(SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES, v1Report.signatureStatus)
+
+        // Changing a confirmed parameter creates a new version, resets confirmations, and preserves earlier report unchanged
+        repo.setLocalParameterVote("aft-communication", ParameterParticipantVote.DO_NOT_AGREE, localProfile, conn, approvedSelfie)
+        assertFalse(repo.sessionState.value.bothConfirmedFinalParameters)
+        assertFalse(repo.sessionState.value.localParametersConfirmed)
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertEquals(versionBeforeChange + 1, repo.sessionState.value.currentVersionNumber)
+        assertEquals(1, repo.reports.value.size)
+        assertEquals(v1Report.recordSha256, repo.reports.value.first().recordSha256)
+        assertNotEquals(digestAtV1, repo.sessionState.value.currentCanonicalParameterDigest)
+    }
+
+    @Test
+    fun `disconnection pauses shared edits requires reconciliation on reconnect and preserves offline withdrawal`() {
+        val (repo, transport, partnerSigning) = fixture()
+        val connected = transport.connectionState.value
+
+        repo.setLocalParameterVote("aft-communication", ParameterParticipantVote.AGREE, localProfile, connected, approvedSelfie)
+        val digestBeforeDrop = repo.sessionState.value.currentCanonicalParameterDigest
+
+        // Connection drops
+        val disconnected = connected.copy(
+            phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+            bluetoothInterruptionCount = 1
+        )
+        transport.connectionState.value = disconnected
+        repo.onConnectionLostDuringSession(localProfile, disconnected)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+
+        // Shared parameter vote must be paused while disconnected
+        val versionBeforePausedAttempt = repo.sessionState.value.currentVersionNumber
+        repo.setLocalParameterVote("bound-physical", ParameterParticipantVote.AGREE, localProfile, disconnected, approvedSelfie)
+        assertEquals(versionBeforePausedAttempt, repo.sessionState.value.currentVersionNumber)
+        assertEquals(ParameterParticipantVote.NOT_DECIDED, repo.parameters.value.first { it.id == "bound-physical" }.localVote)
+
+        // Reconnect requires reconciliation before unlocking edits
+        val reconnected = connected.copy(bluetoothInterruptionCount = 1)
+        transport.connectionState.value = reconnected
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, reconnected)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertEquals(ReconciliationStatus.AWAITING_PARTNER_SYNC, repo.sessionState.value.reconciliationStatus)
+
+        // Partner replies with matching digest -> unlocks cleanly
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.VersionReconciliationReceived(
+            sessionId = "SES-LOCAL-101",
+            partnerVersionNumber = 1,
+            partnerStatus = SessionLifecycleStatus.ACTIVE,
+            partnerWithdrawalReason = null,
+            partnerCanonicalDigest = digestBeforeDrop,
+            partnerParameters = repo.parameters.value,
+            receivedAtMillis = 1_700_000_005_000L
+        )
+        assertFalse(repo.sessionState.value.requiresReconciliation)
+        assertEquals(ReconciliationStatus.RECONCILED, repo.sessionState.value.reconciliationStatus)
+
+        // Now drop connection again and test immediate offline withdrawal without partner approval
+        transport.connectionState.value = disconnected.copy(bluetoothInterruptionCount = 2)
+        repo.withdrawConsentLocally("Want to stop immediately offline", localProfile, disconnected, approvedSelfie)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals(
+            ParameterParticipantVote.DO_NOT_AGREE,
+            repo.parameters.value.first { it.id == "aft-communication" }.localVote
+        )
+        // PDF export strictly blocked after withdrawal
+        assertTrue(
+            repo.generateReport(
+                ReportFormat.PDF,
+                localProfile,
+                disconnected,
+                approvedSelfie,
+                DeviceKeyMetadata(keyGenerated = true),
+                partnerSigning.getPublisherAttestationInfo()
+            ).isFailure
+        )
+    }
+
+    @Test
+    fun `rejected selfie invalidates prior approvals deletes encrypted image and blocks mismatched hash decisions`() = runTest {
+        val tempDir = Files.createTempDirectory("cm_selfie_test").toFile()
+        val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedBytes(fileName: String, plainBytes: ByteArray): File =
+                File(tempDir, fileName).apply { writeBytes(plainBytes) }
+            override fun deleteFile(fileName: String) {
+                File(tempDir, fileName).delete()
+            }
+        }
+        val fakeDetector = object : FaceDetectionService {
+            override suspend fun detectFaces(bitmap: Bitmap) =
+                Result.success(FaceDetectionResult(faceCount = 2))
+        }
+        val transport = FakeBluetoothTransport()
+        val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        val selfieRepo = LocalSelfieConfirmationRepository(
+            faceDetectionService = fakeDetector,
+            encryptedStorage = fakeStorage,
+            bluetoothTransport = transport,
+            scope = TestScope(dispatcher)
+        )
+
+        val unsafeField = Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }
+        val dummyBitmap = (unsafeField.get(null) as Unsafe).allocateInstance(Bitmap::class.java) as Bitmap
+
+        // Capture selfie 1
+        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "frame-1-bytes".toByteArray())
+        val firstSha = selfieRepo.selfieState.value.imageSha256!!
+        assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
+        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+
+        // Local device approves selfie 1
+        selfieRepo.approveLocalSelfie()
+        assertEquals(ApprovalDecision.APPROVED, selfieRepo.selfieState.value.localDecision)
+
+        // Partner decision referencing a stale / mismatched imageSha256 MUST be ignored
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-SELFIE-1",
+            imageSha256 = "STALE_WRONG_HASH",
+            approved = true,
+            decidedAtMillis = 1_700_000_000_000L
+        )
+        assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
+        assertFalse(selfieRepo.selfieState.value.isAccessUnlocked)
+
+        // Partner rejects exact selfie 1 -> invalidates local approval and wipes encrypted image
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-SELFIE-1",
+            imageSha256 = firstSha,
+            approved = false,
+            decidedAtMillis = 1_700_000_001_000L
+        )
+        val rejectedState = selfieRepo.selfieState.value
+        assertEquals(JointSelfiePhase.REJECTED, rejectedState.phase)
+        assertFalse(rejectedState.isAccessUnlocked)
+        assertNull(rejectedState.imageSha256)
+        assertNull(rejectedState.encryptedFilePath)
+        assertNotEquals(ApprovalDecision.APPROVED, rejectedState.localDecision)
+        assertEquals(ApprovalDecision.REJECTED, rejectedState.partnerDecision)
+        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+
+        // Retake requires fresh capture before stale approval can apply, then fresh dual approval unlocks
+        selfieRepo.resetForNewCapture("SES-SELFIE-1")
+        assertEquals(JointSelfiePhase.CAMERA_READY, selfieRepo.selfieState.value.phase)
+        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "frame-2-bytes".toByteArray())
+        val secondSha = selfieRepo.selfieState.value.imageSha256!!
+        assertNotEquals(firstSha, secondSha)
+
+        // Stale approval for frame-1-bytes must be ignored on frame-2-bytes
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-SELFIE-1",
+            imageSha256 = firstSha,
+            approved = true,
+            decidedAtMillis = 1_700_000_002_000L
+        )
+        assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
+
+        // Dual approval on identical secondSha unlocks
+        selfieRepo.approveLocalSelfie()
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-SELFIE-1",
+            imageSha256 = secondSha,
+            approved = true,
+            decidedAtMillis = 1_700_000_003_000L
+        )
+        assertEquals(JointSelfiePhase.APPROVED_BY_BOTH, selfieRepo.selfieState.value.phase)
+        assertTrue(selfieRepo.selfieState.value.isAccessUnlocked)
+    }
+
+    @Test
+    fun `discuss first and not decided block both direct confirmation and incoming partner confirmation`() {
+        val (repo, transport, partnerSigning) = fixture()
+        val conn = transport.connectionState.value
+
+        // Resolve 5 items as AGREE/AGREE, leave 1 DISCUSS_FIRST (local) and 1 NOT_DECIDED (partner)
+        val params = repo.parameters.value
+        params.dropLast(2).forEach { p ->
+            repo.setLocalParameterVote(p.id, ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+            transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                parameterId = p.id,
+                partnerVote = ParameterParticipantVote.AGREE,
+                note = "",
+                receivedAtMillis = 1_700_000_000_100L
+            )
+        }
+        val discussParam = params[params.size - 2]
+        val notDecidedParam = params.last()
+
+        repo.setLocalParameterVote(discussParam.id, ParameterParticipantVote.DISCUSS_FIRST, localProfile, conn, approvedSelfie)
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+            parameterId = discussParam.id,
+            partnerVote = ParameterParticipantVote.AGREE,
+            note = "",
+            receivedAtMillis = 1_700_000_000_200L
+        )
+        repo.setLocalParameterVote(notDecidedParam.id, ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+
+        // Direct call bypass attempt -> must return failure with exact gate message + outstanding names
+        val confirmAttempt = repo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie)
+        assertTrue(confirmAttempt.isFailure)
+        val errorMsg = confirmAttempt.exceptionOrNull()?.message.orEmpty()
+        assertTrue(errorMsg.contains(ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE))
+        assertTrue(errorMsg.contains(discussParam.title))
+        assertTrue(errorMsg.contains(notDecidedParam.title))
+        assertFalse(repo.sessionState.value.localParametersConfirmed)
+
+        // Incoming partner confirmation attempt while unresolved -> blocked & logged
+        val digestNow = repo.sessionState.value.currentCanonicalParameterDigest
+        val sig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digestNow".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = repo.sessionState.value.currentVersionNumber,
+            canonicalDigest = digestNow,
+            signatureBase64 = sig.signatureBase64,
+            signerPublicKeyBase64 = sig.publicKeyBase64,
+            signerKeySha256 = sig.publicKeySha256,
+            receivedAtMillis = 1_700_000_000_300L
+        )
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "UNRESOLVED-CONFIRM-BLOCKED" })
+
+        // Direct report export bypass attempt -> must fail
+        val reportAttempt = repo.generateReport(
+            format = ReportFormat.PDF,
+            profile = localProfile,
+            connectionState = conn,
+            selfieState = approvedSelfie,
+            deviceKeyMetadata = DeviceKeyMetadata(keyGenerated = true),
+            publisherInfo = partnerSigning.getPublisherAttestationInfo()
+        )
+        assertTrue(reportAttempt.isFailure)
+    }
+
+    @Test
+    fun `disagreements and mutual declines are allowed to resolve without blocking or mislabeling as consent`() {
+        val (repo, transport, partnerSigning) = fixture()
+        val conn = transport.connectionState.value
+        val params = repo.parameters.value
+
+        // 0: AGREE + AGREE -> Mutually Agreed
+        // 1: DO_NOT_AGREE + AGREE -> Not Mutually Agreed (declining NOT blocked because partner agreed)
+        // 2: DO_NOT_AGREE + DO_NOT_AGREE -> Mutually Declined
+        // rest: AGREE + AGREE
+        params.forEachIndexed { idx, p ->
+            when (idx) {
+                1 -> {
+                    transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                        parameterId = p.id,
+                        partnerVote = ParameterParticipantVote.AGREE,
+                        note = "",
+                        receivedAtMillis = 1_700_000_000_100L + idx
+                    )
+                    // Local must NOT be prevented from selecting DO_NOT_AGREE when partner chose AGREE
+                    repo.setLocalParameterVote(p.id, ParameterParticipantVote.DO_NOT_AGREE, localProfile, conn, approvedSelfie)
+                }
+                2 -> {
+                    repo.setLocalParameterVote(p.id, ParameterParticipantVote.DO_NOT_AGREE, localProfile, conn, approvedSelfie)
+                    transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                        parameterId = p.id,
+                        partnerVote = ParameterParticipantVote.DO_NOT_AGREE,
+                        note = "",
+                        receivedAtMillis = 1_700_000_000_100L + idx
+                    )
+                }
+                else -> {
+                    repo.setLocalParameterVote(p.id, ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+                    transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                        parameterId = p.id,
+                        partnerVote = ParameterParticipantVote.AGREE,
+                        note = "",
+                        receivedAtMillis = 1_700_000_000_100L + idx
+                    )
+                }
+            }
+        }
+
+        val resolvedParams = repo.parameters.value
+        assertEquals(AgreementStatus.AGREED, resolvedParams[0].status)
+        assertEquals(AgreementStatus.NOT_MUTUALLY_AGREED, resolvedParams[1].status)
+        assertEquals(AgreementStatus.MUTUALLY_DECLINED, resolvedParams[2].status)
+
+        assertTrue(repo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie).isSuccess)
+        val digest = repo.sessionState.value.currentCanonicalParameterDigest
+        val partnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digest".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = repo.sessionState.value.currentVersionNumber,
+            canonicalDigest = digest,
+            signatureBase64 = partnerSig.signatureBase64,
+            signerPublicKeyBase64 = partnerSig.publicKeyBase64,
+            signerKeySha256 = partnerSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_001_000L
+        )
+        assertTrue(repo.sessionState.value.bothConfirmedFinalParameters)
+
+        val report = repo.generateReport(
+            format = ReportFormat.PDF,
+            profile = localProfile,
+            connectionState = conn,
+            selfieState = approvedSelfie,
+            deviceKeyMetadata = DeviceKeyMetadata(keyGenerated = true),
+            publisherInfo = partnerSigning.getPublisherAttestationInfo()
+        ).getOrThrow()
+
+        val totalCount = params.size
+        assertEquals(totalCount - 2, report.agreedCount)
+        assertEquals(1, report.rejectedCount)
+        assertEquals(1, report.withdrawnCount)
+        assertEquals(0, report.pendingCount)
+        assertEquals(totalCount - 2, report.localAgreedCount)
+        assertEquals(2, report.localDeclinedCount)
+        assertEquals(totalCount - 1, report.partnerAgreedCount)
+        assertEquals(1, report.partnerDeclinedCount)
+        assertTrue(report.unresolvedDraftHistoryCount > 0)
+        assertTrue(report.versionChangeCount > 0)
+
+        val breakdownSection = report.previewSections["5. Activity Breakdown & Classifications"].orEmpty()
+        assertTrue(breakdownSection.contains("Mutually Declined Activities — Non-Consent (1)"))
+        assertTrue(breakdownSection.contains("Participant Disagreements — Not Consent (1)"))
+        assertTrue(breakdownSection.contains("Prior Draft Unresolved Entries"))
+
+        val legalSection = report.previewSections["10. Legal Scope, Medical & Non-Irrevocability Notice"].orEmpty()
+        assertTrue(legalSection.contains(ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE))
+    }
+
+    @Test
+    fun `incomplete discuss first and not decided selections persist cleanly as encrypted drafts across reload`() {
+        val tempDir = Files.createTempDirectory("cm_draft_persist").toFile()
+        val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File =
+                File(tempDir, fileName).apply { writeText(plainText, Charsets.UTF_8) }
+            override fun readEncryptedText(fileName: String): String? =
+                File(tempDir, fileName).takeIf { it.exists() }?.readText(Charsets.UTF_8)
+        }
+        val transport1 = FakeBluetoothTransport()
+        val signing = JvmEcdsaSigningService()
+        val conn = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "Partner Pixel", isBonded = true),
+            partnerSummary = PartnerProfileSummary(
+                installationId = "CM-PARTNER-B",
+                displayName = "Alex Partner",
+                calculatedAge = 24,
+                genderLabel = "Male",
+                latitude = 37.77,
+                longitude = -122.41,
+                adultDeclared = true
+            ),
+            sasVerificationCode = "123456",
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
+        transport1.connectionState.value = conn
+
+        val repo1 = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport1,
+            encryptedStorage = fakeStorage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        repo1.setLocalParameterVote("aft-communication", ParameterParticipantVote.DISCUSS_FIRST, localProfile, conn, approvedSelfie)
+        repo1.setLocalParameterVote("bound-physical", ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+
+        // Simulate returning to app later with a fresh repository instance backed by the same storage
+        val repo2 = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = FakeBluetoothTransport(),
+            encryptedStorage = fakeStorage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertEquals(
+            ParameterParticipantVote.DISCUSS_FIRST,
+            repo2.parameters.value.first { it.id == "aft-communication" }.localVote
+        )
+        assertEquals(
+            ParameterParticipantVote.AGREE,
+            repo2.parameters.value.first { it.id == "bound-physical" }.localVote
+        )
+        assertEquals(
+            ParameterParticipantVote.NOT_DECIDED,
+            repo2.parameters.value.first { it.id == "aft-hygiene" }.localVote
+        )
+    }
+
+    @Test
+    fun `partner withdrawal immediately revokes active consent without requiring local approval`() {
+        val (repo, transport, _) = fixture()
+        val conn = transport.connectionState.value
+
+        repo.parameters.value.forEach { p ->
+            repo.setLocalParameterVote(p.id, ParameterParticipantVote.AGREE, localProfile, conn, approvedSelfie)
+            transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                parameterId = p.id,
+                partnerVote = ParameterParticipantVote.AGREE,
+                note = "",
+                receivedAtMillis = 1_700_000_000_100L
+            )
+        }
+        assertEquals(repo.parameters.value.size, repo.parameters.value.count { it.status == AgreementStatus.AGREED })
+
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerWithdrewConsent(
+            reason = "Partner chose to stop",
+            receivedAtMillis = 1_700_000_005_000L
+        )
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertFalse(repo.sessionState.value.bothConfirmedFinalParameters)
+        assertTrue(repo.parameters.value.none { it.status == AgreementStatus.AGREED })
+        assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "PARTNER-WITHDREW" })
+    }
+}

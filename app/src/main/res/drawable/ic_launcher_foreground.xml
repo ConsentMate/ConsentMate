@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Shield Stroke -->
+    <path
+        android:pathData="M54,20 L80,29 L80,53 C80,70 67,82 54,88 C41,82 28,70 28,53 L28,29 Z"
+        android:strokeWidth="3.2"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="20"
+                android:endX="80"
+                android:endY="88"
+                android:type="linear">
+                <item android:color="#16285A" android:offset="0" />
+                <item android:color="#101B3D" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="28"
+                android:startY="24"
+                android:endX="80"
+                android:endY="78"
+                android:type="linear">
+                <item android:color="#38B6FF" android:offset="0" />
+                <item android:color="#5D96FF" android:offset="0.48" />
+                <item android:color="#A66BFF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Left Silhouette -->
+    <path
+        android:pathData="M43,43 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M33,61 C33,54 38,51 43,51 C47,51 50,53 52,57 L48,66 L35,64 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="33"
+                android:startY="38"
+                android:endX="52"
+                android:endY="66"
+                android:type="linear">
+                <item android:color="#55C2FF" android:offset="0" />
+                <item android:color="#2E6BFF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right Silhouette -->
+    <path
+        android:pathData="M65,43 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M56,57 C58,53 61,51 65,51 C70,51 75,54 75,61 L73,64 L60,66 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="56"
+                android:startY="38"
+                android:endX="75"
+                android:endY="66"
+                android:type="linear">
+                <item android:color="#B388FF" android:offset="0" />
+                <item android:color="#7B4DFF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center Mutual Heart Cradle -->
+    <path
+        android:pathData="M54,75 C54,75 41,67 41,58.5 C41,54.5 44.2,52 47.8,52 C50.4,52 52.7,53.4 54,55.5 C55.3,53.4 57.6,52 60.2,52 C63.8,52 67,54.5 67,58.5 C67,67 54,75 54,75 Z"
+        android:fillColor="#1A2C63"
+        android:strokeWidth="2.0"
+        android:strokeColor="#64A8FF" />
+
+    <!-- Gold Checkmark -->
+    <path
+        android:pathData="M48.5,61.5 L52.5,65.5 L60.5,57"
+        android:fillColor="#00000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#F4C44E" />
+
+    <!-- Gold Orbital Accent Arc -->
+    <path
+        android:pathData="M24,62 C24,74 44,82 68,78 C81,75.8 88,68 85,59"
+        android:fillColor="#00000000"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:strokeColor="#E6BA53" />
+</vector>

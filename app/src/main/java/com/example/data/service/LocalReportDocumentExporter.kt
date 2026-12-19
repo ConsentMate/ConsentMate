@@ -1,0 +1,428 @@
+package com.example.data.service
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import com.example.domain.model.ConsentReport
+import com.example.domain.model.DeviceKeyMetadata
+import com.example.domain.model.JointSelfieState
+import com.example.domain.model.ParticipantProfile
+import com.example.domain.model.PartnerConnectionState
+import com.example.domain.model.PublisherAttestationInfo
+import com.example.domain.model.ReportFormat
+import com.example.domain.model.SessionRecordVersion
+import com.example.domain.repository.ReportDocumentExporter
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/**
+ * Exports ConsentMate reports locally inside app-private `filesDir/exports/`:
+ * - PDF via Android PdfDocument (primary evidence-oriented format)
+ * - DOCX via genuine OpenXML ZIP packaging (editable convenience format)
+ * - XLSX via genuine OpenXML SpreadsheetML ZIP packaging (editable convenience format)
+ */
+class LocalReportDocumentExporter(
+    context: Context
+) : ReportDocumentExporter {
+
+    private val prodExportDir = File(context.filesDir, "exports").apply { mkdirs() }
+    private val sandboxExportDir = File(context.filesDir, "dev_sandbox_exports").apply { mkdirs() }
+
+    @Volatile
+    private var sandboxActive: Boolean = false
+
+    private val activeExportDir: File
+        get() = if (sandboxActive) sandboxExportDir.apply { mkdirs() } else prodExportDir.apply { mkdirs() }
+
+    override fun setSandboxMode(enabled: Boolean) {
+        if (!enabled) {
+            sandboxExportDir.listFiles()?.forEach { it.delete() }
+        }
+        sandboxActive = enabled
+    }
+
+    override fun exportReport(
+        format: ReportFormat,
+        report: ConsentReport,
+        version: SessionRecordVersion,
+        profile: ParticipantProfile,
+        connectionState: PartnerConnectionState,
+        selfieState: JointSelfieState,
+        deviceKeyMetadata: DeviceKeyMetadata,
+        publisherInfo: PublisherAttestationInfo
+    ): Result<File> = runCatching {
+        val safeBase = report.id.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val file = resolveConfinedFile("${safeBase}.${format.extension}")
+        when (format) {
+            ReportFormat.PDF -> writePdf(file, report)
+            ReportFormat.DOCX -> file.writeBytes(buildDocxBytes(report))
+            ReportFormat.XLSX -> file.writeBytes(buildXlsxBytes(report, version))
+        }
+        file
+    }
+
+    override fun getExportedFile(fileName: String): File? {
+        val file = resolveConfinedFile(fileName)
+        return if (file.exists()) file else null
+    }
+
+    override fun deleteExportedFile(fileName: String) {
+        val file = resolveConfinedFile(fileName)
+        if (file.exists()) file.delete()
+    }
+
+    override fun wipeAllExportedFiles() {
+        activeExportDir.listFiles()?.forEach { it.delete() }
+    }
+
+    override fun inspectExportStorage(): Pair<Int, Long> {
+        val files = activeExportDir.listFiles()?.filter { it.isFile }.orEmpty()
+        return files.size to files.sumOf { it.length() }
+    }
+
+    private fun resolveConfinedFile(fileName: String): File {
+        val baseDir = activeExportDir
+        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        val candidate = File(baseDir, safeName)
+        val baseCanonical = baseDir.canonicalPath
+        val targetCanonical = candidate.canonicalPath
+        require(targetCanonical.startsWith(baseCanonical + File.separator)) {
+            "Invalid export path"
+        }
+        return candidate
+    }
+
+    private fun writePdf(file: File, report: ConsentReport) {
+        try {
+            val pdf = PdfDocument()
+            val pageWidth = 595
+            val pageHeight = 842
+            val margin = 40f
+            val maxTextWidth = pageWidth - margin * 2
+
+            val headerPaint = Paint().apply {
+                color = Color.rgb(14, 25, 56)
+                style = Paint.Style.FILL
+            }
+            val titlePaint = Paint().apply {
+                color = Color.WHITE
+                textSize = 18f
+                isFakeBoldText = true
+            }
+            val subtitlePaint = Paint().apply {
+                color = Color.rgb(230, 186, 83)
+                textSize = 10.5f
+            }
+            val sectionTitlePaint = Paint().apply {
+                color = Color.rgb(30, 64, 175)
+                textSize = 12f
+                isFakeBoldText = true
+            }
+            val bodyPaint = Paint().apply {
+                color = Color.rgb(24, 30, 44)
+                textSize = 10f
+            }
+            val footerPaint = Paint().apply {
+                color = Color.rgb(100, 110, 128)
+                textSize = 8.5f
+            }
+
+            var pageNumber = 1
+            var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+            var canvas = page.canvas
+
+            // Banner on page 1
+            canvas.drawRect(0f, 0f, pageWidth.toFloat(), 96f, headerPaint)
+            canvas.drawText("ConsentMate — ${report.title}", margin, 34f, titlePaint)
+            canvas.drawText(
+                "${report.format.classificationLabel} · ${report.id} · ${report.utcIsoTimestamp}",
+                margin,
+                54f,
+                subtitlePaint
+            )
+            canvas.drawText(
+                if (report.isSimulated) {
+                    "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
+                } else {
+                    "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
+                },
+                margin,
+                72f,
+                subtitlePaint
+            )
+            if (report.isSimulated) {
+                canvas.drawText(
+                    "Recorded Decisions at Relevant Time Only — Synthetic Test Record",
+                    margin,
+                    88f,
+                    subtitlePaint
+                )
+            }
+
+            var y = 118f
+
+            fun ensureSpace(needed: Float) {
+                if (y + needed > pageHeight - 54f) {
+                    canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
+                    pdf.finishPage(page)
+                    pageNumber++
+                    page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+                    canvas = page.canvas
+                    y = 48f
+                }
+            }
+
+            report.previewSections.forEach { (heading, content) ->
+                ensureSpace(44f)
+                canvas.drawText(heading, margin, y, sectionTitlePaint)
+                y += 16f
+
+                content.split("\n").forEach { paragraph ->
+                    val wrapped = wrapText(paragraph, bodyPaint, maxTextWidth)
+                    wrapped.forEach { line ->
+                        ensureSpace(16f)
+                        canvas.drawText(line, margin, y, bodyPaint)
+                        y += 14f
+                    }
+                }
+                y += 10f
+            }
+
+            canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
+            pdf.finishPage(page)
+
+            FileOutputStream(file).use { out ->
+                pdf.writeTo(out)
+            }
+            pdf.close()
+        } catch (_: IllegalStateException) {
+            writeFallbackAsciiPdf(file, report)
+        }
+    }
+
+    private fun writeFallbackAsciiPdf(file: File, report: ConsentReport) {
+        val header = buildList {
+            add("ConsentMate - ${report.title}")
+            add("${report.format.classificationLabel} | ${report.id} | ${report.utcIsoTimestamp}")
+            if (report.isSimulated) {
+                add("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE")
+            }
+            report.previewSections.forEach { (k, v) ->
+                add("$k: ${v.replace('\n', ' ').take(180)}")
+            }
+        }
+        val streamContent = buildString {
+            appendLine("BT /F1 11 Tf 40 780 Td")
+            header.take(40).forEach { line ->
+                val clean = line.replace("\\", "\\\\").replace("(", "[").replace(")", "]")
+                appendLine("($clean) Tj 0 -14 Td")
+            }
+            append("ET")
+        }
+        val pdfBytes = """
+            %PDF-1.4
+            1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+            2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+            3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+            4 0 obj << /Length ${streamContent.toByteArray(Charsets.UTF_8).size} >> stream
+            $streamContent
+            endstream endobj
+            5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+            trailer << /Root 1 0 R >>
+            %%EOF
+        """.trimIndent().toByteArray(Charsets.UTF_8)
+        file.writeBytes(pdfBytes)
+    }
+
+    private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
+        if (text.isBlank()) return listOf("")
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        var current = StringBuilder()
+        for (word in words) {
+            val candidate = if (current.isEmpty()) word else "$current $word"
+            if (paint.measureText(candidate) <= maxWidth) {
+                current = StringBuilder(candidate)
+            } else {
+                if (current.isNotEmpty()) lines.add(current.toString())
+                current = StringBuilder(word)
+            }
+        }
+        if (current.isNotEmpty()) lines.add(current.toString())
+        return lines
+    }
+
+    private fun buildDocxBytes(report: ConsentReport): ByteArray {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zip ->
+            zip.putNextEntry(ZipEntry("[Content_Types].xml"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            zip.putNextEntry(ZipEntry("_rels/.rels"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            val bodyXml = buildString {
+                if (report.isSimulated) {
+                    append(docParagraph("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE", bold = true))
+                }
+                append(docParagraph("ConsentMate — ${report.title}", bold = true))
+                append(docParagraph("Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true))
+                append(docParagraph("Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true))
+                append(docParagraph("Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false))
+                append(docParagraph("Record SHA-256: ${report.recordSha256}", bold = false))
+                report.previewSections.forEach { (heading, content) ->
+                    append(docParagraph("", bold = false))
+                    append(docParagraph(heading, bold = true))
+                    content.split("\n").forEach { line ->
+                        append(docParagraph(line, bold = false))
+                    }
+                }
+            }
+
+            zip.putNextEntry(ZipEntry("word/document.xml"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    $bodyXml
+    <w:sectPr/>
+  </w:body>
+</w:document>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+        }
+        return baos.toByteArray()
+    }
+
+    private fun docParagraph(text: String, bold: Boolean): String {
+        val escaped = xmlEscape(text)
+        val rPr = if (bold) "<w:rPr><w:b/></w:rPr>" else ""
+        return "<w:p><w:r>$rPr<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
+    }
+
+    private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion): ByteArray {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zip ->
+            zip.putNextEntry(ZipEntry("[Content_Types].xml"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            zip.putNextEntry(ZipEntry("_rels/.rels"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            zip.putNextEntry(ZipEntry("xl/_rels/workbook.xml.rels"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            zip.putNextEntry(ZipEntry("xl/workbook.xml"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="ConsentMateRecord" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+
+            val rows = mutableListOf<List<String>>()
+            if (report.isSimulated) {
+                rows.add(listOf("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"))
+            }
+            rows.add(listOf("ConsentMate Record Export", report.format.classificationLabel, report.id, report.utcIsoTimestamp))
+            rows.add(listOf("Scope Notice", "Recorded selections represent decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent."))
+            rows.add(listOf("Section", "Detail / Content"))
+            report.previewSections.forEach { (section, body) ->
+                rows.add(listOf(section, body.replace("\n", " | ")))
+            }
+            rows.add(listOf(""))
+            rows.add(listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
+            version.parameterSnapshot.forEach { param ->
+                val condStr = param.conditions.joinToString("; ") {
+                    "${it.type.label}: ${it.description} (Local=${it.localAck.label}, Partner=${it.partnerAck.label})"
+                }
+                rows.add(
+                    listOf(
+                        param.id,
+                        param.category.title,
+                        param.title,
+                        param.statusLabelWithConditions,
+                        param.localVote.label,
+                        param.partnerVote.label,
+                        condStr,
+                        param.note
+                    )
+                )
+            }
+
+            val sheetRowsXml = buildString {
+                rows.forEachIndexed { rIdx, cols ->
+                    val rowNum = rIdx + 1
+                    append("<row r=\"$rowNum\">")
+                    cols.forEachIndexed { cIdx, cellVal ->
+                        val colLetter = ('A' + cIdx).toString()
+                        append("<c r=\"$colLetter$rowNum\" t=\"inlineStr\"><is><t>${xmlEscape(cellVal)}</t></is></c>")
+                    }
+                    append("</row>")
+                }
+            }
+
+            zip.putNextEntry(ZipEntry("xl/worksheets/sheet1.xml"))
+            zip.write(
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>
+    $sheetRowsXml
+  </sheetData>
+</worksheet>""".toByteArray(Charsets.UTF_8)
+            )
+            zip.closeEntry()
+        }
+        return baos.toByteArray()
+    }
+
+    private fun xmlEscape(value: String): String =
+        value.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&apos;")
+}

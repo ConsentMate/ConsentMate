@@ -33,3 +33,10 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Local secrets and release signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.pem

@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Identity & Launcher Labels -->
+    <string name="app_name">ConsentMate</string>
+    <string name="app_tagline">Mutual Understanding. Clear Records.</string>
+    <string name="brand_tagline">Mutual Understanding. Clear Records.</string>
+    <string name="launcher_label_notes">Personal Notes</string>
+    <string name="launcher_label_wellness">Wellness Log</string>
+    <string name="cd_consentmate_logo">ConsentMate emblem</string>
+    <string name="cd_consentmate_emblem">ConsentMate emblem</string>
+    <string name="cd_navigate_back">Navigate back</string>
+
+    <!-- Shared Actions & Statuses -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_apply">Apply</string>
+    <string name="step_x_of_y">Step %1$s of %2$s</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_checked">Checked</string>
+    <string name="status_unchecked">Not checked</string>
+    <string name="email_client_unavailable">No email app is configured on this device to open mailto.</string>
+    <string name="local_only_prefs_notice">Saved on this phone only. Accessibility, theme, and language settings are never transmitted over Bluetooth, copied to a partner profile, or written into shared session records.</string>
+
+    <!-- Branded 5-Second Cold-Launch Screen -->
+    <string name="launch_splash_tap_to_enter">Tap anywhere to enter</string>
+    <string name="launch_splash_countdown_hint">Tap anywhere to enter (%1$ss)</string>
+
+    <!-- WCAG Target Badge & Translation Legal Review Banner -->
+    <string name="wcag_target_badge_label">Accessibility Target: WCAG 2.2 AA</string>
+    <string name="wcag_target_badge_subtitle">Design target — tap to view Accessibility Statement</string>
+    <string name="legal_translation_review_title">Translation Pending Human Legal Review</string>
+    <string name="legal_translation_review_body">Legal and policy wording in %1$s is provided as a localized aid and is flagged for qualified human legal review before formal reliance.</string>
+
+    <!-- Bottom Navigation Tabs -->
+    <string name="nav_session">Session</string>
+    <string name="nav_parameters">Parameters</string>
+    <string name="nav_timeline">Timeline</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_privacy">Privacy</string>
+
+    <!-- Welcome & Pre-Onboarding -->
+    <string name="welcome_badge_local_first">100% Local-First · Offline Peer Link</string>
+    <string name="welcome_about">About</string>
+    <string name="welcome_subtitle">Clear mutual agreements, private device-to-device verification, and tamper-evident records — without cloud accounts or servers.</string>
+    <string name="welcome_pillar1_title">Peer-to-Peer 1-to-1 Lock</string>
+    <string name="welcome_pillar1_desc">Connects two nearby phones via Bluetooth with 6-digit SAS verification, strict third-party blocking, and live sync.</string>
+    <string name="welcome_pillar2_title">Dual Joint Selfie &amp; 18+ Declaration</string>
+    <string name="welcome_pillar2_desc">Requires fresh on-device face count detection, shared image review, and self-declared 18+ eligibility before unlocking parameters.</string>
+    <string name="welcome_pillar3_title">Revocable Versions &amp; Local Exports</string>
+    <string name="welcome_pillar3_desc">Tracks mutual agreement changes across tamper-evident SHA-256 versions, local PDF/DOCX/XLSX exports, and instant offline withdrawal.</string>
+    <string name="welcome_open_workspace">Open Session Workspace</string>
+    <string name="welcome_review_setup">Review Onboarding Steps</string>
+    <string name="welcome_continue_verification">Continue Mutual Verification</string>
+    <string name="welcome_review_profile">Review Legal &amp; Profile Steps</string>
+    <string name="welcome_get_started">Get Started</string>
+
+    <!-- Legal Disclaimer Screen -->
+    <string name="legal_title">Privacy &amp; Legal Notice</string>
+    <string name="legal_subtitle">Transparency &amp; Scope</string>
+    <string name="legal_step_label">Legal Transparency</string>
+    <string name="legal_clause1_title">Participant Details Are Self-Declared</string>
+    <string name="legal_clause1_body">Participant-provided names, dates of birth, gender, and device-derived location coordinates are NOT independently authenticated against any government ID, registry, or external database.</string>
+    <string name="legal_clause2_title">Selfie &amp; Face Detection Limitations</string>
+    <string name="legal_clause2_body">A joint selfie establishes neither legal identity nor age nor consent to sexual activity. On-device face detection only checks that faces appear in the frame and is not identity verification.</string>
+    <string name="legal_clause3_title">Consent Is Continuous &amp; Revocable</string>
+    <string name="legal_clause3_body">Digital records never override present feelings. Either participant may pause, renegotiate, or withdraw consent immediately at any moment, even offline.</string>
+    <string name="legal_clause4_title">Encrypted Local Storage — Not Legal Counsel</string>
+    <string name="legal_clause4_body">ConsentMate stores profiles and session selfies locally in Android Keystore AES-256-GCM encrypted app-private storage with zero cloud upload. ConsentMate does not provide legal advice or guarantee court admissibility.</string>
+    <string name="legal_ack1_label">I understand ConsentMate is a local communication and record aid, not legal advice.</string>
+    <string name="legal_ack2_label">I understand names, DOB, gender, and location are not independently verified, and a selfie establishes neither identity, age, nor consent to sexual activity.</string>
+    <string name="legal_ack3_label">I understand mutual consent is ongoing and can be paused or withdrawn at any time.</string>
+    <string name="legal_validation_required">Please review and check all three acknowledgment statements above before continuing.</string>
+    <string name="legal_continue_button">Acknowledge &amp; Continue</string>
+
+    <!-- Accessibility Settings Screen -->
+    <string name="a11y_settings_title">Accessibility Settings</string>
+    <string name="a11y_settings_subtitle">Local-Only Display, Motion &amp; Focus Controls</string>
+    <string name="a11y_text_size_heading" formatted="false">Text Size (50% to 200%, 5% steps)</string>
+    <string name="a11y_text_size_system_default">System default (%1$s)</string>
+    <string name="a11y_text_size_custom_value">Custom: %1$s</string>
+    <string name="a11y_text_size_no_double_scale_note">Applied directly without double-scaling Android\'s system font setting.</string>
+    <string name="a11y_decrease_text_size">Decrease text scale by 5%</string>
+    <string name="a11y_increase_text_size">Increase text scale by 5%</string>
+    <string name="a11y_reset_system_default">Reset to system default</string>
+    <string name="a11y_text_size_slider_cd">Text scaling percentage from 50 percent to 200 percent in 5 percent steps</string>
+    <string name="a11y_preview_heading">Live Text &amp; Contrast Preview</string>
+    <string name="a11y_preview_sample_title">Clear, Readable Mutual Record</string>
+    <string name="a11y_preview_sample_body">Preview how headings, disclaimers, and parameter controls render at your chosen scale before returning.</string>
+    <string name="a11y_preview_sample_pill">Status Label Visible</string>
+    <string name="a11y_visual_controls_heading">Contrast, Motion &amp; Focus Aids</string>
+    <string name="a11y_high_contrast_title">High Contrast Surfaces &amp; Borders</string>
+    <string name="a11y_high_contrast_desc">Strengthens card outlines, button borders, and text-on-surface contrast.</string>
+    <string name="a11y_reduced_motion_title">Reduced Motion</string>
+    <string name="a11y_reduced_motion_desc">Disables screen slides, pulsing rings, and non-essential animations.</string>
+    <string name="a11y_status_labels_title">Always Show Explicit Status Labels</string>
+    <string name="a11y_status_labels_desc">Pairs icons and written words alongside every status indicator so colour is never used alone.</string>
+    <string name="a11y_focus_outlines_title">Enhanced Keyboard &amp; Switch Focus Outlines</string>
+    <string name="a11y_focus_outlines_desc">Draws a clear high-contrast border around focused interactive controls.</string>
+    <string name="a11y_screen_capture_title">Screen-Capture Protection (FLAG_SECURE)</string>
+    <string name="a11y_screen_capture_desc">Blocks screenshots and screen-recording previews across sensitive screens.</string>
+    <string name="a11y_reset_all_button">Reset All Accessibility Settings to Default</string>
+
+    <!-- Accessibility Statement Screen -->
+    <string name="a11y_statement_title">Accessibility Statement</string>
+    <string name="a11y_statement_subtitle">WCAG 2.2 AA Design &amp; Conformance Target</string>
+    <string name="a11y_stmt_target_title">Design Target — Honest Scope</string>
+    <string name="a11y_stmt_target_body">ConsentMate is designed toward WCAG 2.2 Level AA criteria as a design and engineering target. Because no independent third-party conformance audit has been completed yet, this badge represents an active conformance target rather than an official certification.</string>
+    <string name="a11y_stmt_features_title">Implemented Accessibility Controls</string>
+    <string name="a11y_stmt_features_body" formatted="false">• TalkBack semantic headings, roles, state descriptions, and assertive error live regions.\n• Visible focus outlines and minimum 48dp touch targets across interactive controls.\n• Non-colour status pills pairing icons and explicit text labels.\n• Text scaling from 50% to 200% in exact 5% steps without double-scaling Android\'s system font scale.\n• Reduced motion toggle, High Contrast mode, 10 contrast-checked themes, and 13 Indian languages including Urdu RTL.</string>
+    <string name="a11y_stmt_limitations_title">Known Hardware &amp; Audit Limitations</string>
+    <string name="a11y_stmt_limitations_body">Automated unit tests verify theme contrast ratios, text scaling bounds, and localization parity, while CameraX viewfinders and Bluetooth hardware pairing require live TalkBack and physical device verification by users and reviewers.</string>
+    <string name="a11y_stmt_feedback_title">Accessibility Feedback</string>
+    <string name="a11y_stmt_feedback_body">If you encounter any barrier using TalkBack, switch access, magnification, or regional languages, please contact the publisher directly using the email links below.</string>
+
+    <!-- Privacy Policy Screen (Exact Required Title) -->
+    <string name="privacy_policy_title">How ConsentMate stores, processes, and transmits your Data?</string>
+    <string name="privacy_policy_subtitle">Offline-First Data Handling Disclosure</string>
+    <string name="privacy_collected_title">1. Data You Enter &amp; Device Telemetry</string>
+    <string name="privacy_collected_body">ConsentMate collects only self-declared profile details (name, optional alias, self-declared DOB, gender), device-derived GPS coordinates, an on-device joint selfie captured via CameraX, mutual consent parameter selections, and observational clock/location integrity telemetry (UTC, monotonic uptime, boot count, GNSS/network flags).</string>
+    <string name="privacy_on_device_title">2. Encrypted Local Storage &amp; Zero Servers</string>
+    <string name="privacy_on_device_body">All participant profiles, session state, versions, and joint selfies are stored exclusively on your device inside app-private AES-256-GCM encrypted storage protected by Android Keystore keys. ConsentMate has no backend servers, no cloud storage, no analytics SDKs, no ads, and no INTERNET permission. Android cloud backup is disabled for these files.</string>
+    <string name="privacy_bluetooth_title">3. Direct Phone-to-Phone Bluetooth Transfer</string>
+    <string name="privacy_bluetooth_body">Session data is transmitted strictly peer-to-peer between two paired ConsentMate phones over Bluetooth RFCOMM after mutual 6-digit SAS code confirmation. Accessibility, theme, and language preferences stay local to your phone and are never sent to the partner device.</string>
+    <string name="privacy_exports_title">4. Cryptographic Signing &amp; Report Exports</string>
+    <string name="privacy_exports_body">Each phone generates its own Android Keystore EC P-256 signing key to sign parameter confirmations locally and creates SHA-256 hash-chained snapshots. PDF, DOCX, and XLSX exports are written to app-private cache and leave your device only when you explicitly share them via Android\'s share sheet.</string>
+    <string name="privacy_retention_title">5. Retention, Deletion &amp; Uninstallation Limits</string>
+    <string name="privacy_retention_body">You can purge cached exports, reset the current session, or wipe all local encrypted data at any time from Privacy &amp; Settings. Uninstalling ConsentMate removes app-private encrypted files; however, copies you previously shared externally to messaging apps, email, or external storage cannot be deleted by ConsentMate.</string>
+    <string name="privacy_limits_title">6. Verification &amp; Legal Scope Limits</string>
+    <string name="privacy_limits_body">ConsentMate does not verify government IDs, true legal age, mental capacity, or freedom from coercion. Generating reports does not constitute legal advice and does not claim guaranteed admissibility under BSA 2023 Sections 57, 61, or 63 or any other statute.</string>
+    <string name="publisher_contact_heading">Publisher &amp; Cyber Advisory Contact</string>
+    <string name="publisher_email_subject_privacy">ConsentMate Privacy Policy Inquiry</string>
+    <string name="publisher_email_subject_a11y">ConsentMate Accessibility Feedback</string>
+
+    <!-- Themes & Localization Screen -->
+    <string name="appearance_locale_title">Themes &amp; Language</string>
+    <string name="appearance_locale_subtitle">10 Contrast-Checked Themes · 13 Indian Languages</string>
+    <string name="language_section_heading">App Language</string>
+    <string name="language_dropdown_label">Select Language (Locale)</string>
+    <string name="language_rtl_note">Right-to-Left (RTL) layout active for Urdu</string>
+    <string name="language_immutable_records_note">Changing language updates all screens, labels, and date/number formatting immediately while leaving names, notes, cryptographic digests, timestamps, and archived records intact.</string>
+    <string name="theme_section_heading">Select Theme (Tap to Preview Before Applying)</string>
+    <string name="theme_mode_heading">Brightness Mode</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_preview_banner">Previewing</string>
+    <string name="theme_apply_button">Apply Theme</string>
+    <string name="theme_cancel_preview_button">Cancel Preview</string>
+    <string name="theme_preview_sample_title">Live Theme Preview</string>
+    <string name="theme_preview_sample_body">Contrast-verified surfaces, accents, and badges update live above before you apply changes.</string>
+    <string name="theme_currently_applied">Applied</string>
+
+    <!-- 10 Context-Appropriate Themes -->
+    <string name="theme_name_consentmate_navy">ConsentMate Navy</string>
+    <string name="theme_sub_consentmate_navy">Signature deep navy, electric blue, and subtle gold</string>
+    <string name="theme_name_midnight_violet">Midnight Violet</string>
+    <string name="theme_sub_midnight_violet">Composed indigo-violet palette for low-glare focus</string>
+    <string name="theme_name_sapphire">Sapphire</string>
+    <string name="theme_sub_sapphire">Crisp royal sapphire with clear high-legibility inks</string>
+    <string name="theme_name_arctic_light">Arctic Light</string>
+    <string name="theme_sub_arctic_light">Cool glacier slate and bright daylight clarity</string>
+    <string name="theme_name_slate_professional">Slate Professional</string>
+    <string name="theme_sub_slate_professional">Neutral steel slate with restrained blue-violet accents</string>
+    <string name="theme_name_emerald_secure">Emerald Secure</string>
+    <string name="theme_sub_emerald_secure">Deep forest emerald conveying calm verification</string>
+    <string name="theme_name_warm_ivory">Warm Ivory</string>
+    <string name="theme_sub_warm_ivory">Soft warm paper tone with rich bronze-navy inks</string>
+    <string name="theme_name_graphite">Graphite</string>
+    <string name="theme_sub_graphite">Charcoal neutral palette built for discreet contrast</string>
+    <string name="theme_name_ocean_teal">Ocean Teal</string>
+    <string name="theme_sub_ocean_teal">Measured deep teal with steady cerulean highlights</string>
+    <string name="theme_name_high_contrast">High Contrast</string>
+    <string name="theme_sub_high_contrast">Maximum luminance separation for low-vision clarity</string>
+
+    <!-- Settings & App Info -->
+    <string name="settings_title">Privacy &amp; Settings</string>
+    <string name="settings_subtitle">Encrypted Storage, Accessibility &amp; Discretion</string>
+    <string name="settings_section_personalization">Accessibility, Themes &amp; Language</string>
+    <string name="settings_scale_system_default">System default</string>
+    <string name="settings_a11y_summary">Text size: %1$s · WCAG 2.2 AA design target</string>
+    <string name="settings_storage_heading">Encrypted Local Data &amp; Evidence Storage</string>
+    <string name="settings_storage_sandbox_summary">Encrypted Sandbox (files/secure): %1$s file(s) · %2$s KB (AES-256-GCM)</string>
+    <string name="settings_storage_exports_summary">App-Private Report Cache (files/exports): %1$s file(s) · %2$s KB</string>
+    <string name="settings_manage_reports_btn">Manage &amp; Export Evidence Reports</string>
+    <string name="settings_purge_exports_btn">Purge Cached Export Files Only</string>
+    <string name="settings_privacy_launcher_heading">Privacy Mode &amp; Launcher Appearance</string>
+    <string name="settings_discreet_title">Discreet Mode</string>
+    <string name="settings_discreet_desc">Masks participant and partner names on the dashboard with your alias and strengthens privacy protections.</string>
+    <string name="settings_lock_title">Require Lock on Resume (Preference)</string>
+    <string name="settings_lock_desc">Stores your local preference for biometric/PIN app gating.</string>
+    <string name="settings_launcher_title">Predefined Launcher Appearance</string>
+    <string name="settings_launcher_limitation">Android Limitation: Switching manifest launcher aliases updates the home-screen label asynchronously and cannot alter the system Settings app name.</string>
+    <string name="settings_retention_title">Local Retention Window</string>
+    <string name="settings_retention_days">%1$s days</string>
+    <string name="settings_section_legal_info">Profile, Policies &amp; Application Info</string>
+    <string name="settings_nav_profile_title">Participant Profile (Your Control)</string>
+    <string name="settings_nav_profile_empty">Edit your encrypted local profile</string>
+    <string name="settings_nav_permissions_title">Device Permissions &amp; Readiness</string>
+    <string name="settings_nav_permissions_desc">Review Bluetooth, Location, Camera &amp; Keystore state</string>
+    <string name="settings_nav_legal_title">Privacy &amp; Legal Notices</string>
+    <string name="settings_nav_legal_desc">Review self-declared data scope, selfie limits &amp; BSA 2023 notice</string>
+    <string name="settings_nav_app_info_title">Application Version &amp; Publisher Info</string>
+    <string name="settings_deletion_reality_title">Deletion &amp; Uninstallation Reality</string>
+    <string name="settings_deletion_reality_body">Wiping data here or uninstalling ConsentMate deletes files inside ConsentMate\'s encrypted app-private directory. Previously exported PDF/DOCX/XLSX copies sent to other apps or external folders cannot be guaranteed to disappear on uninstall.</string>
+    <string name="settings_reset_session_btn">Reset Current Session, Versions &amp; Exports</string>
+    <string name="settings_wipe_all_btn">Wipe All Encrypted Local Data</string>
+    <string name="settings_reset_dialog_title">Reset Session &amp; Exports?</string>
+    <string name="settings_reset_dialog_body">This disconnects the 1-to-1 Bluetooth link, deletes the current encrypted joint selfie, and clears session timeline/versions/exports. Your encrypted participant profile remains saved.</string>
+    <string name="settings_reset_dialog_confirm">Reset Session</string>
+    <string name="settings_wipe_dialog_title">Wipe All Encrypted Local Data?</string>
+    <string name="settings_wipe_dialog_body">Complete local deletion: ConsentMate removes all encrypted profiles, joint selfies, recorded session versions, and app-private reports. Copies you previously shared to external apps are NOT deleted automatically.</string>
+    <string name="settings_wipe_dialog_confirm">Permanently Wipe</string>
+    <string name="app_info_title">Application Information</string>
+    <string name="app_info_subtitle">Version, Publisher &amp; Architecture</string>
+    <string name="app_info_offline_title">Strictly Offline-First &amp; Serverless</string>
+    <string name="app_info_offline_body">ConsentMate operates with zero backend servers, cloud storage, third-party APIs, billing, or internet permissions. Participant data and session selfies remain inside AES-256-GCM encrypted app-private storage.</string>
+    <string name="app_info_build_id_title">Publisher Build Identity (Software Only)</string>
+    <string name="app_info_capabilities_title">Implemented On-Device Capabilities</string>
+    <string name="app_info_capabilities_body">• Encrypted 18+ DOB-calculated profiles &amp; Android LocationManager GPS capture\n• Bluetooth RFCOMM 1-to-1 link with 6-digit SAS auth &amp; 3rd-party lock\n• CameraX + ML Kit on-device two-face check &amp; dual-approval gate\n• Mutual parameter selection, versioned confirmations &amp; instant offline withdrawal\n• UTC/monotonic/GNSS/network/boot/GPS integrity timeline\n• Android Keystore EC P-256 signatures, SHA-256 chained versions &amp; local PDF/DOCX/XLSX exports\n• WCAG 2.2 AA target controls, 10 themes &amp; 13 Indian locales</string>
+    <string name="app_info_copyright">© 2026 ConsentMate. All Rights Reserved.</string>
+
+    <!-- Permissions & Readiness Screen -->
+    <string name="perm_title">Permissions &amp; Readiness</string>
+    <string name="perm_subtitle">System-Verified Requirements</string>
+    <string name="perm_step_label">Device Readiness Gate</string>
+    <string name="perm_ready_title">Essential Permissions Confirmed by Android</string>
+    <string name="perm_ready_body">Bluetooth, Location, Camera, and Keystore storage are verified ready.</string>
+    <string name="perm_needed_title">Essential Permissions Required to Continue</string>
+    <string name="perm_needed_body">ConsentMate cannot proceed into a session until Android confirms Bluetooth, Location, and Camera permissions.</string>
+    <string name="perm_essential_label">Essential Requirement</string>
+    <string name="perm_recommended_label">Recommended</string>
+    <string name="perm_request_btn">Request Native Android Permissions</string>
+    <string name="perm_open_settings_btn">Open Android App Settings</string>
+    <string name="perm_continue_ready">Continue to Participant Profile</string>
+    <string name="perm_continue_locked">Grant Essential Permissions to Continue</string>
+    <string name="perm_cd_refresh">Refresh permission status</string>
+
+    <!-- Profile Setup Screen -->
+    <string name="profile_title">Participant Profile</string>
+    <string name="profile_subtitle">Encrypted Local Profile</string>
+    <string name="profile_step_label">Your Self-Declared Profile</string>
+    <string name="profile_self_declared_notice">Date of birth and personal details are self-declared and are NOT verified against a government database. Stored locally in Android Keystore AES-256-GCM encrypted storage.</string>
+    <string name="profile_name_heading">Participant Name</string>
+    <string name="profile_first_name">First Name *</string>
+    <string name="profile_first_name_err">First name is mandatory.</string>
+    <string name="profile_middle_name">Middle Name (Optional)</string>
+    <string name="profile_last_name">Last Name *</string>
+    <string name="profile_last_name_err">Last name is mandatory.</string>
+    <string name="profile_alias">Alias (Optional)</string>
+    <string name="profile_alias_hint">Used on Dashboard when Discreet Mode is active</string>
+    <string name="profile_dob_heading">Date of Birth *</string>
+    <string name="profile_dob_select">Select Date of Birth</string>
+    <string name="profile_dob_confirm">Confirm DOB</string>
+    <string name="profile_dob_hint">Age is calculated automatically from your date of birth and today\'s session date.</string>
+    <string name="profile_dob_age_err">Both participants must be at least 18 years old based on self-declared DOB.</string>
+    <string name="profile_dob_required_err">Please select your date of birth.</string>
+    <string name="profile_age_pill">Age: %1$s yrs</string>
+    <string name="profile_gender_heading">Gender *</string>
+    <string name="profile_gender_male">Male</string>
+    <string name="profile_gender_female">Female</string>
+    <string name="profile_gender_err">Please select Male or Female.</string>
+    <string name="profile_location_heading">Present Meeting Location *</string>
+    <string name="profile_location_captured">Captured</string>
+    <string name="profile_location_hint">Device-derived latitude and longitude are required. Coordinates cannot be entered manually.</string>
+    <string name="profile_location_capture_btn">Capture Device Coordinates</string>
+    <string name="profile_location_refresh_btn">Refresh Device Coordinates</string>
+    <string name="profile_location_acquiring">Acquiring Device Coordinates...</string>
+    <string name="profile_location_err">Device-derived location coordinates are mandatory.</string>
+    <string name="profile_adult_heading">Independent Adult Declaration *</string>
+    <string name="profile_adult_desc">I independently declare that I am 18 years or older, acting freely without coercion, and that my DOB above is self-declared.</string>
+    <string name="profile_adult_err">Please confirm your independent adult (18+) declaration.</string>
+    <string name="profile_continue_btn">Save Encrypted Profile &amp; Continue</string>
+
+    <!-- Bluetooth Connection Screen -->
+    <string name="bt_title">1-to-1 Partner Link</string>
+    <string name="bt_subtitle">Bluetooth RFCOMM Authentication</string>
+    <string name="bt_step_label">One-to-One Partner Pairing</string>
+    <string name="bt_cd_refresh">Refresh Bluetooth devices</string>
+    <string name="bt_scan_btn">Scan</string>
+    <string name="bt_stop_scan_btn">Stop Scan</string>
+    <string name="bt_host_btn">Host Link</string>
+    <string name="bt_listening_btn">Listening</string>
+    <string name="bt_enable_btn">Enable Device Bluetooth</string>
+    <string name="bt_confirm_sas_btn">Confirm Code Matches Partner\'s Screen</string>
+    <string name="bt_reconnect_btn">Reconnect to Locked Partner</string>
+    <string name="bt_disconnect_btn">Close 1-to-1 Partner Session</string>
+    <string name="bt_peers_heading">Paired &amp; Discovered Bluetooth Devices</string>
+    <string name="bt_no_peers">No paired or discovered Bluetooth devices yet. On two physical phones, open Host Link on one phone and Scan on the other.</string>
+    <string name="bt_connect_btn">Connect</string>
+    <string name="bt_continue_ready">Continue to Mandatory Joint Selfie</string>
+    <string name="bt_continue_locked">Authenticate 1-to-1 Partner to Continue</string>
+
+    <!-- Joint Selfie Screen -->
+    <string name="selfie_title">Mandatory Joint Selfie</string>
+    <string name="selfie_subtitle">Dual-Participant Access Control</string>
+    <string name="selfie_step_label">Non-Negotiable Access Gate</string>
+    <string name="selfie_cd_flip">Switch front or rear camera</string>
+    <string name="selfie_notice">Both participants\' faces must be detected on-device, transferred to the partner\'s phone, and independently approved on both phones. On-device face detection does NOT verify identity, age, or consent to sexual activity.</string>
+    <string name="selfie_rejected_title">Joint Selfie Rejected</string>
+    <string name="selfie_retake_btn">Capture a New Selfie</string>
+    <string name="selfie_close_btn">Close Session</string>
+    <string name="selfie_capture_btn">Capture Live Joint Selfie</string>
+    <string name="selfie_approval_heading">Independent Dual Approval</string>
+    <string name="selfie_this_phone">This Phone</string>
+    <string name="selfie_partner_phone">Partner Phone</string>
+    <string name="selfie_approve_btn">Approve</string>
+    <string name="selfie_reject_btn">Reject</string>
+    <string name="selfie_withdraw_btn">Reject &amp; Retake or Close</string>
+    <string name="selfie_continue_ready">Unlock Session Workspace</string>
+    <string name="selfie_continue_locked">Requires Both Approvals to Unlock Session</string>
+
+    <!-- Session Dashboard Screen -->
+    <string name="dash_title">Session Dashboard</string>
+    <string name="dash_pause_btn">Pause</string>
+    <string name="dash_resume_btn">Resume Session</string>
+    <string name="dash_begin_btn">Begin Active Session</string>
+    <string name="dash_end_btn">Conclude Session</string>
+    <string name="dash_checkin_btn">Check-In</string>
+    <string name="dash_reconnect_btn">Reconnect</string>
+    <string name="dash_sync_btn">Sync Version</string>
+    <string name="dash_withdraw_offline_btn">Withdraw Offline</string>
+    <string name="dash_completeness_title">Evidence Completeness</string>
+    <string name="dash_verification_heading">Live Verification &amp; Integrity Status</string>
+    <string name="dash_modules_heading">Workspace &amp; Evidence Modules</string>
+    <string name="dash_end_dialog_title">Conclude Session?</string>
+    <string name="dash_end_dialog_body">Ending this session closes the 1-to-1 Bluetooth link and clears the active selfie access token. Immutable versions and exported drafts stay locally saved until deleted.</string>
+
+    <!-- Consent Parameters Screen -->
+    <string name="params_title">Consent Parameters</string>
+    <string name="params_subtitle">Synced 1-to-1 · Independent Dual Selection</string>
+    <string name="params_filter_all">All (%1$s)</string>
+    <string name="params_locked_selfie">Parameter selection is locked until both participants complete mandatory joint selfie confirmation.</string>
+    <string name="params_confirm_final_btn">Confirm Final Set</string>
+    <string name="params_withdraw_btn">Withdraw</string>
+    <string name="params_withdraw_offline_btn">Withdraw Offline</string>
+    <string name="params_withdraw_dialog_title">Withdraw Consent Immediately?</string>
+    <string name="params_withdraw_dialog_body">Withdrawing consent takes effect immediately, syncs to your partner\'s phone over Bluetooth, records a withdrawal version in the event chain, and supersedes all prior parameter confirmations.</string>
+    <string name="params_withdraw_confirm_btn">Confirm Withdrawal</string>
+    <string name="params_add_cd">Add custom consent parameter</string>
+
+    <!-- Timeline & Version History -->
+    <string name="timeline_title">Evidence Timeline</string>
+    <string name="timeline_subtitle">Time &amp; Location Integrity Audit</string>
+    <string name="timeline_cd_refresh">Refresh time and location telemetry</string>
+    <string name="timeline_integrity_heading">Time &amp; Location Integrity</string>
+    <string name="timeline_consistent_pill">Consistent</string>
+    <string name="timeline_discrepancy_pill">Discrepancy</string>
+    <string name="timeline_observational_note">Device-derived timestamps, GNSS/network flags, and GPS coordinates are observational telemetry only and are NOT independently authenticated facts.</string>
+    <string name="timeline_versions_btn">Inspect Tamper-Evident Version History</string>
+
+    <string name="versions_title">Tamper-Evident Version History</string>
+    <string name="versions_subtitle">Hash-Chained Session Snapshots</string>
+    <string name="versions_chain_intact">SHA-256 Version Chain Intact</string>
+    <string name="versions_chain_broken">Hash Chain Mismatch Detected</string>
+    <string name="versions_chain_desc">Every material change creates a new version referencing the previous version\'s SHA-256 digest in a tamper-evident chain. Previous records are retained intact.</string>
+    <string name="versions_compare_title">Compare Versions</string>
+    <string name="versions_empty_title">No Committed Versions Yet</string>
+    <string name="versions_empty_desc">Update or confirm consent parameters to create Version 1 and initialize the SHA-256 hash chain.</string>
+
+    <!-- Report Centre -->
+    <string name="reports_title">Report Centre</string>
+    <string name="reports_subtitle">PDF Evidence &amp; Editable Exports</string>
+    <string name="reports_bsa_title">Evidentiary Scope &amp; BSA 2023 Notice</string>
+    <string name="reports_bsa_body">PDF is the primary evidence-oriented format; DOCX and XLSX are editable convenience formats. Generating any report does NOT claim compliance, admissibility, or guaranteed acceptance under Bharatiya Sakshya Adhiniyam (BSA) 2023 Sections 57, 61, or 63.</string>
+    <string name="reports_generate_heading">Generate Session Report</string>
+    <string name="reports_gen_pdf">Generate PDF Report</string>
+    <string name="reports_gen_docx">Generate DOCX Report</string>
+    <string name="reports_gen_xlsx">Generate XLSX Report</string>
+    <string name="reports_versions_btn">View Tamper-Evident Version History (%1$s)</string>
+    <string name="reports_sig_heading">Digital Signature Architecture</string>
+    <string name="reports_sig_body">Each device signs confirmations with its own Android Keystore EC P-256 key. No developer private key is embedded. Reports do NOT prove identity, age, mental capacity, or genuine consent, and do NOT guarantee court admissibility.</string>
+    <string name="reports_gen_key_btn">Register Device EC P-256 Key in Keystore</string>
+    <string name="reports_empty_title">No Generated Reports Yet</string>
+    <string name="reports_empty_desc">Confirm the final parameter set with your partner, then generate a PDF (primary), DOCX, or XLSX record above.</string>
+    <string name="reports_preview_btn">Preview</string>
+    <string name="reports_share_btn">Share %1$s</string>
+    <string name="reports_delete_dialog_title">Delete Exported Report?</string>
+    <string name="reports_delete_dialog_body">Deletes the local report record and its app-private PDF/DOCX/XLSX file. External copies previously shared to other apps are unaffected.</string>
+    <string name="reports_delete_confirm_btn">Delete</string>
+</resources>
