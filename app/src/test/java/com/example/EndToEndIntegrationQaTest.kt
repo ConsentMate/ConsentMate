@@ -547,7 +547,7 @@ class EndToEndIntegrationQaTest {
     @Test
     fun scenarioB_developerModeSandboxIsolationAndWatermarking() = runTest {
         assertTrue(DeveloperModeConfig.isDeveloperModeAllowed())
-        assertEquals("12345678", DeveloperModeConfig.DEVELOPER_ACCESS_CODE)
+        assertEquals("12345678", DeveloperAccessCode.value)
 
         val h = buildQaHarness()
 
