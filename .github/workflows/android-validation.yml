@@ -95,20 +95,35 @@ jobs:
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          DEX_STRINGS="$(
-            while IFS= read -r dex; do
-              unzip -p "$APK" "$dex" | strings
-            done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
-          )"
-          for forbidden in \
-            "12345678" \
-            "Development Convenience Access" \
-            "8-Digit Access Code" \
-            "DeveloperTestDashboardScreen" \
-            "DeveloperModeLoginScreen"; do
-            if grep -Fq "$forbidden" <<< "$DEX_STRINGS"; then
-              echo "Developer-only material found in release APK: $forbidden"
-              exit 1
-            fi
-          done
+          DEXDUMP="$(find "$ANDROID_HOME/build-tools" -type f -name dexdump | sort -V | tail -n1)"
+          if [[ -z "$DEXDUMP" ]]; then
+            echo "Android SDK dexdump utility was not found; cannot identify DEX class ownership."
+            exit 1
+          fi
+          found=0
+          while IFS= read -r dex; do
+            dex_file="$(mktemp --suffix=.dex)"
+            dump_file="$(mktemp)"
+            unzip -p "$APK" "$dex" > "$dex_file"
+            "$DEXDUMP" -d "$dex_file" > "$dump_file"
+            for forbidden in \
+              "12345678" \
+              "Development Convenience Access" \
+              "8-Digit Access Code" \
+              "DeveloperTestDashboardScreen" \
+              "DeveloperModeLoginScreen"; do
+              if grep -Fq "$forbidden" < <(unzip -p "$APK" "$dex" | strings); then
+                found=1
+                echo "::error::Developer-only material found in $dex: $forbidden"
+                echo "DEX disassembly context (class/method ownership):"
+                grep -n -F -B 18 -A 8 "$forbidden" "$dump_file" || true
+                echo "Matching DEX string-table entries:"
+                grep -n -F "$forbidden" < <(unzip -p "$APK" "$dex" | strings) || true
+              fi
+            done
+            rm -f "$dex_file" "$dump_file"
+          done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
+          if [[ "$found" -ne 0 ]]; then
+            exit 1
+          fi
           echo "Release APK contains no checked developer-only strings."
