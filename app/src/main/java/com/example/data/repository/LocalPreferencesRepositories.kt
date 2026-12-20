@@ -12,6 +12,7 @@ import com.example.domain.model.PrivacySettings
 import com.example.domain.model.ThemeMode
 import com.example.domain.repository.ProfileRepository
 import com.example.domain.repository.SettingsRepository
+import com.example.ui.developer.DeveloperModeConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -60,6 +61,7 @@ class LocalProfileRepository(
     }
 
     override suspend fun setSandboxMode(enabled: Boolean) {
+        if (enabled && !DeveloperModeConfig.isDeveloperModeAllowed()) return
         if (sandboxActive == enabled) return
         sandboxActive = enabled
         _sandboxModeFlow.value = enabled
