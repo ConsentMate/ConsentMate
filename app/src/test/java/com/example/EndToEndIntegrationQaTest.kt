@@ -423,7 +423,7 @@ class EndToEndIntegrationQaTest {
         h.sessionRepo.syncParticipantContext(adultProfile, conn)
         h.sessionRepo.startOrResumeSession(adultProfile, conn)
 
-        // 3. Verify all 11 standard catalogue categories (+1 custom = 12 enum values) & 83 activities exist, vote all local/partner
+        // 3. Verify all 11 standard catalogue categories (+1 custom = 12 enum values) & 83 activities, vote all local/partner
         val allParams = h.sessionRepo.parameters.value
         assertEquals(83, allParams.size)
         assertEquals(11, ConsentParameterCategory.values().count { it != ConsentParameterCategory.CUSTOM_AGREEMENTS })
@@ -547,7 +547,7 @@ class EndToEndIntegrationQaTest {
     @Test
     fun scenarioB_developerModeSandboxIsolationAndWatermarking() = runTest {
         assertTrue(DeveloperModeConfig.isDeveloperModeAllowed())
-        assertEquals("12345678", DeveloperAccessCode.value)
+        assertTrue(DeveloperModeConfig.isAccessCodeValid("12345678"))
 
         val h = buildQaHarness()
 
