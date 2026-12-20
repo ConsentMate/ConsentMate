@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.example.BuildConfig
@@ -43,13 +44,27 @@ class AndroidCryptographicSigningService(
                 val encodedPub = cert.publicKey.encoded
                 val digestHex = sha256Hex(encodedPub).take(24).uppercase()
                 val pubBase64 = Base64.encodeToString(encodedPub, Base64.NO_WRAP)
+                val privateKey = ks.getKey(keyAlias, null) as? PrivateKey
+                val securityNote = privateKey?.let { key ->
+                    runCatching {
+                        val keyInfo = KeyFactory.getInstance(key.algorithm, "AndroidKeyStore")
+                            .getKeySpec(key, KeyInfo::class.java)
+                        if (keyInfo.isInsideSecureHardware) {
+                            "Android Keystore reports this EC P-256 key is protected by secure hardware. This does not independently establish a certified security level."
+                        } else {
+                            "Android Keystore reports this EC P-256 key is software-backed on this device."
+                        }
+                    }.getOrDefault(
+                        "Key is stored in Android Keystore; hardware security level could not be determined on this device."
+                    )
+                } ?: "Key is stored in Android Keystore; hardware security level could not be determined."
                 DeviceKeyMetadata(
                     keyAlias = keyAlias,
                     keyGenerated = true,
                     algorithm = "EC P-256 / SHA256withECDSA",
                     publicKeyBase64 = pubBase64,
                     publicKeySha256Preview = "PUB-SHA256-$digestHex",
-                    hardwareBackedNote = "Hardware-backed EC P-256 key stored in Android Keystore; private key never leaves secure hardware."
+                    hardwareBackedNote = securityNote
                 )
             } else {
                 DeviceKeyMetadata(keyAlias = keyAlias, keyGenerated = false)
