@@ -102,7 +102,7 @@ internal object BluetoothSessionCipher {
         val sortedTranscript = listOf(
             Triple(localInstallId, localNonce, localEcdhPublicKeyBase64),
             Triple(peerInstallId, peerNonce, peerPublicKeyBase64)
-        ).sortedBy { ${it.first} }
+        ).sortedBy { it.first }
         val context = sortedTranscript.joinToString("|") { "${it.first}:${it.second}:${it.third}" }
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update("ConsentMate-BT-AEAD-v2|".toByteArray(Charsets.UTF_8))
@@ -1252,7 +1252,7 @@ class AndroidBluetoothTransportService(
         val transcript = listOf(
             Triple(idA, nonceA, publicKeyA),
             Triple(idB, nonceB, publicKeyB)
-        ).sortedBy { ${it.first} }
+        ).sortedBy { it.first }
         val canonicalTranscript = transcript.joinToString("|") {
             "${it.first}:${it.second}:${it.third}"
         }
