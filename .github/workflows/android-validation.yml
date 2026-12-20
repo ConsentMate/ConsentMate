@@ -98,7 +98,7 @@ jobs:
           DEX_STRINGS="$(
             while IFS= read -r dex; do
               unzip -p "$APK" "$dex" | strings
-            done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?\\.dex)
+            done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
           )"
           for forbidden in \
             "12345678" \
