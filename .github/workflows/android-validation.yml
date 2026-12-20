@@ -23,8 +23,15 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Retrieve repository source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            | tar -xz --strip-components=1
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
