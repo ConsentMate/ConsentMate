@@ -72,7 +72,7 @@ import javax.crypto.spec.SecretKeySpec
  * Ephemeral ECDH P-256 + AES-256-GCM session cipher for post-handshake Bluetooth RFCOMM frames.
  */
 internal object BluetoothSessionCipher {
-    const val ENVELOPE_FORMAT = "AES-GCM-V1"
+    const val ENVELOPE_FORMAT = "AES-GCM-V2"
 
     fun generateEphemeralEcKeyPair(): KeyPair {
         val generator = KeyPairGenerator.getInstance("EC")
@@ -169,6 +169,7 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
+        private const val HANDSHAKE_PROTOCOL_VERSION = 2
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -783,6 +784,7 @@ class AndroidBluetoothTransportService(
         // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
         val hello = JSONObject().apply {
             put("type", "HELLO")
+            put("protocolVersion", HANDSHAKE_PROTOCOL_VERSION)
             put("installationId", localProfile.installationId)
             put("displayName", localProfile.displayName)
             put("age", localProfile.calculatedAgeYears() ?: 0)
@@ -867,6 +869,17 @@ class AndroidBluetoothTransportService(
         }
         when (json.optString("type")) {
             "HELLO" -> {
+                if (json.optInt("protocolVersion", 0) != HANDSHAKE_PROTOCOL_VERSION) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
+                }
                 val peerInstallId = json.optString("installationId", "")
                 val peerNonce = json.optString("nonce", "")
                 val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
