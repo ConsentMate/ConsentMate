@@ -191,9 +191,7 @@ fun DeveloperModeLoginScreen(
                             text = "Submit Access Code",
                             enabled = !isLockedOut && codeInput.length == 8,
                             onClick = {
-                                if (DeveloperModeConfig.isDeveloperModeAllowed() &&
-                                    codeInput == DeveloperModeConfig.DEVELOPER_ACCESS_CODE
-                                ) {
+                                if (DeveloperModeConfig.isAccessCodeValid(codeInput)) {
                                     onLoginSuccess()
                                 } else {
                                     failedAttempts++
