@@ -67,3 +67,48 @@ jobs:
 
       - name: Run unit tests and assemble debug APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
+
+      # This disposable CI-only key validates the release variant. It is never used for
+      # publishing and is not the application's production upload key.
+      - name: Create ephemeral CI-only release keystore
+        run: |
+          keytool -genkeypair \
+            -keystore my-upload-key.jks \
+            -storepass ConsentMateCiOnly \
+            -alias upload \
+            -keypass ConsentMateCiOnly \
+            -dname "CN=ConsentMate CI Validation,O=OpenAI Test,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 2
+
+      - name: Assemble minified release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ConsentMateCiOnly
+          KEY_PASSWORD: ConsentMateCiOnly
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Verify developer-only material is absent from release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          DEX_STRINGS="$(
+            while IFS= read -r dex; do
+              unzip -p "$APK" "$dex" | strings
+            done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?\\.dex)
+          )"
+          for forbidden in \
+            "12345678" \
+            "Development Convenience Access" \
+            "8-Digit Access Code" \
+            "DeveloperTestDashboardScreen" \
+            "DeveloperModeLoginScreen"; do
+            if grep -Fq "$forbidden" <<< "$DEX_STRINGS"; then
+              echo "Developer-only material found in release APK: $forbidden"
+              exit 1
+            fi
+          done
+          echo "Release APK contains no checked developer-only strings."
