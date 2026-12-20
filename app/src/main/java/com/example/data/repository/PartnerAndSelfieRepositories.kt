@@ -13,6 +13,7 @@ import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.FaceDetectionService
 import com.example.domain.repository.PartnerConnectionRepository
 import com.example.domain.repository.SelfieConfirmationRepository
+import com.example.ui.developer.DeveloperModeConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -269,6 +270,7 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun simulateDeveloperApprovedSelfie() {
+        if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
         _selfieState.value = JointSelfieState(
             phase = JointSelfiePhase.APPROVED_BY_BOTH,
             sessionId = "SES-DEV-TEST-101",
@@ -284,6 +286,7 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun simulateDeveloperRejectedSelfie() {
+        if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
         _selfieState.value = JointSelfieState(
             phase = JointSelfiePhase.REJECTED,
             sessionId = "SES-DEV-TEST-101",
