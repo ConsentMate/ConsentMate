@@ -147,7 +147,41 @@ jobs:
           assert launchers, "No launcher activity aliases found"
           assert all(alias.attrib.get(ANDROID + "exported") == "true" for alias in launchers), "Launcher aliases must remain externally launchable"
 
-          print("Release manifest checks passed: fixed application ID, no INTERNET/broad storage permissions, backup disabled, MainActivity and FileProvider non-exported, launcher aliases retained.")
+          # Verify backup exclusions and FileProvider scope from the source resources
+          # included in this release build.
+          backup = ET.parse("app/src/main/res/xml/backup_rules.xml").getroot()
+          backup_excludes = {
+              (node.attrib.get("domain"), node.attrib.get("path"))
+              for node in backup.findall("exclude")
+          }
+          assert ("sharedpref", ".") in backup_excludes, "SharedPreferences backup exclusion missing"
+          assert ("file", "datastore") in backup_excludes, "DataStore backup exclusion missing"
+          assert ("file", "secure") in backup_excludes, "Encrypted session storage backup exclusion missing"
+          assert ("file", "exports") in backup_excludes, "Report exports backup exclusion missing"
+
+          extraction = ET.parse("app/src/main/res/xml/data_extraction_rules.xml").getroot()
+          for section_name in ("cloud-backup", "device-transfer"):
+              section = extraction.find(section_name)
+              assert section is not None, f"{section_name} rules missing"
+              excluded = {
+                  (node.attrib.get("domain"), node.attrib.get("path"))
+                  for node in section.findall("exclude")
+              }
+              assert ("sharedpref", ".") in excluded, f"{section_name}: SharedPreferences exclusion missing"
+              assert ("file", "datastore") in excluded, f"{section_name}: DataStore exclusion missing"
+              assert ("file", "secure") in excluded, f"{section_name}: encrypted storage exclusion missing"
+              assert ("file", "exports") in excluded, f"{section_name}: report export exclusion missing"
+
+          file_paths = ET.parse("app/src/main/res/xml/file_paths.xml").getroot()
+          declared_paths = [
+              (node.tag, node.attrib.get("name"), node.attrib.get("path"))
+              for node in list(file_paths)
+          ]
+          assert declared_paths == [("files-path", "consentmate_exports", "exports/")], (
+              f"FileProvider scope is broader than the dedicated exports directory: {declared_paths}"
+          )
+
+          print("Release security checks passed: fixed application ID; no INTERNET/broad storage permissions; backup disabled with data exclusions; MainActivity and FileProvider non-exported; launcher aliases retained; FileProvider restricted to exports/.")
           PY
           rm -f release-manifest.xml
 
