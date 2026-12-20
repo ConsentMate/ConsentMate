@@ -89,6 +89,68 @@ jobs:
           KEY_PASSWORD: ConsentMateCiOnly
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
+      - name: Verify release manifest security posture
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKANALYZER="$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n1)"
+          if [[ -z "$APKANALYZER" ]]; then
+            echo "::error::apkanalyzer was not found in the Android SDK."
+            exit 1
+          fi
+          "$APKANALYZER" manifest print "$APK" > release-manifest.xml
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          ANDROID = "{http://schemas.android.com/apk/res/android}"
+          root = ET.parse("release-manifest.xml").getroot()
+          app_id = root.attrib.get("package")
+          assert app_id == "com.consentmate.app", f"Unexpected application ID: {app_id}"
+
+          permissions = {
+              node.attrib.get(ANDROID + "name")
+              for node in root.findall("uses-permission")
+          }
+          assert "android.permission.INTERNET" not in permissions, "INTERNET permission is present in release APK"
+          forbidden = {
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE",
+              "android.permission.MANAGE_EXTERNAL_STORAGE",
+          }
+          assert not (permissions & forbidden), f"Broad storage permissions present: {permissions & forbidden}"
+
+          app = root.find("application")
+          assert app is not None, "Application element is missing"
+          assert app.attrib.get(ANDROID + "allowBackup") == "false", "Android backup is not disabled"
+
+          activities = app.findall("activity")
+          main = next((x for x in activities if x.attrib.get(ANDROID + "name", "").endswith(".MainActivity")), None)
+          assert main is not None, "MainActivity is missing"
+          assert main.attrib.get(ANDROID + "exported") == "false", "MainActivity must not be directly exported"
+
+          providers = app.findall("provider")
+          file_provider = next((x for x in providers if x.attrib.get(ANDROID + "name") == "androidx.core.content.FileProvider"), None)
+          assert file_provider is not None, "FileProvider is missing"
+          assert file_provider.attrib.get(ANDROID + "exported") == "false", "FileProvider must not be exported"
+
+          aliases = app.findall("activity-alias")
+          launchers = [
+              alias for alias in aliases
+              if any(
+                  action.attrib.get(ANDROID + "name") == "android.intent.action.MAIN"
+                  for intent in alias.findall("intent-filter")
+                  for action in intent.findall("action")
+              )
+          ]
+          assert launchers, "No launcher activity aliases found"
+          assert all(alias.attrib.get(ANDROID + "exported") == "true" for alias in launchers), "Launcher aliases must remain externally launchable"
+
+          print("Release manifest checks passed: fixed application ID, no INTERNET/broad storage permissions, backup disabled, MainActivity and FileProvider non-exported, launcher aliases retained.")
+          PY
+          rm -f release-manifest.xml
+
       - name: Verify developer-only material is absent from release APK
         shell: bash
         run: |
