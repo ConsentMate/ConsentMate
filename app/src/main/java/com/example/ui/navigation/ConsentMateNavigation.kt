@@ -75,7 +75,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.ui.components.BrandedLaunchSplashOverlay
-import com.example.ui.developer.DeveloperModeConfig
+import com.example.BuildConfig
 import com.example.ui.screens.AccessibilitySettingsScreen
 import com.example.ui.screens.AccessibilityStatementScreen
 import com.example.ui.screens.ActivityTimelineScreen
@@ -364,70 +364,74 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                                     navController.navigate(ConsentMateDestination.THEME_AND_LANGUAGE.route)
                                 },
                                 onOpenDeveloperLogin = {
-                                    if (DeveloperModeConfig.isDeveloperModeAllowed()) {
+                                    if (BuildConfig.DEBUG) {
                                         navController.navigate(ConsentMateDestination.DEVELOPER_LOGIN.route)
                                     }
                                 }
                             )
                         }
 
-                        composable(ConsentMateDestination.DEVELOPER_LOGIN.route) {
-                            if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
-                                LaunchedEffect(Unit) {
-                                    navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
-                                        popUpTo(0) { inclusive = true }
-                                    }
-                                }
-                            } else {
-                                DeveloperModeLoginScreen(
-                                    onNavigateBack = { navController.popBackStack() },
-                                    onLoginSuccess = {
-                                        viewModel.enterDeveloperSandbox()
-                                        navController.navigate(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
-                                            popUpTo(ConsentMateDestination.WELCOME_SPLASH.route) {
-                                                inclusive = false
-                                            }
-                                        }
-                                    }
-                                )
-                            }
-                        }
-
-                        composable(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
-                            if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
-                                LaunchedEffect(Unit) {
-                                    navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
-                                        popUpTo(0) { inclusive = true }
-                                    }
-                                }
-                            } else {
-                                DeveloperTestDashboardScreen(
-                                    uiState = uiState,
-                                    onSimulateFullUnlock = viewModel::simulateFullUnlock,
-                                    onSimulateUnderageProfile = viewModel::simulateUnderageProfile,
-                                    onSimulateGpsMock = viewModel::simulateGpsMock,
-                                    onSimulateBluetoothDrop = viewModel::simulateBluetoothDrop,
-                                    onSimulateSelfieReject = viewModel::simulateSelfieReject,
-                                    onSimulateConflict = viewModel::simulateConflict,
-                                    onSimulateImmediateWithdrawal = viewModel::simulateImmediateWithdrawal,
-                                    onSimulateCatalogueScenario = viewModel::simulateDeveloperCatalogueScenario,
-                                    onGenerateSyntheticReport = viewModel::generateDeveloperSyntheticReport,
-                                    onResetTestEnvironment = viewModel::resetSessionData,
-                                    onExitDeveloperMode = {
-                                        viewModel.exitDeveloperMode()
+                        if (BuildConfig.DEBUG) {
+                            composable(ConsentMateDestination.DEVELOPER_LOGIN.route) {
+                                if (!BuildConfig.DEBUG) {
+                                    LaunchedEffect(Unit) {
                                         navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
                                             popUpTo(0) { inclusive = true }
                                         }
-                                    },
-                                    onOpenSessionDashboard = {
-                                        navController.navigate(ConsentMateDestination.SESSION_DASHBOARD.route) {
-                                            popUpTo(ConsentMateDestination.WELCOME_SPLASH.route) {
-                                                inclusive = false
+                                    }
+                                } else {
+                                    DeveloperModeLoginScreen(
+                                        onNavigateBack = { navController.popBackStack() },
+                                        onLoginSuccess = {
+                                            viewModel.enterDeveloperSandbox()
+                                            navController.navigate(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
+                                                popUpTo(ConsentMateDestination.WELCOME_SPLASH.route) {
+                                                    inclusive = false
+                                                }
                                             }
                                         }
-                                    }
-                                )
+                                    )
+                                }
                             }
+    
+                            composable(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
+                                if (!BuildConfig.DEBUG) {
+                                    LaunchedEffect(Unit) {
+                                        navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
+                                            popUpTo(0) { inclusive = true }
+                                        }
+                                    }
+                                } else {
+                                    DeveloperTestDashboardScreen(
+                                        uiState = uiState,
+                                        onSimulateFullUnlock = viewModel::simulateFullUnlock,
+                                        onSimulateUnderageProfile = viewModel::simulateUnderageProfile,
+                                        onSimulateGpsMock = viewModel::simulateGpsMock,
+                                        onSimulateBluetoothDrop = viewModel::simulateBluetoothDrop,
+                                        onSimulateSelfieReject = viewModel::simulateSelfieReject,
+                                        onSimulateConflict = viewModel::simulateConflict,
+                                        onSimulateImmediateWithdrawal = viewModel::simulateImmediateWithdrawal,
+                                        onSimulateCatalogueScenario = viewModel::simulateDeveloperCatalogueScenario,
+                                        onGenerateSyntheticReport = viewModel::generateDeveloperSyntheticReport,
+                                        onResetTestEnvironment = viewModel::resetSessionData,
+                                        onExitDeveloperMode = {
+                                            viewModel.exitDeveloperMode()
+                                            navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
+                                                popUpTo(0) { inclusive = true }
+                                            }
+                                        },
+                                        onOpenSessionDashboard = {
+                                            navController.navigate(ConsentMateDestination.SESSION_DASHBOARD.route) {
+                                                popUpTo(ConsentMateDestination.WELCOME_SPLASH.route) {
+                                                    inclusive = false
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+    
+    
                         }
 
                         composable(ConsentMateDestination.LEGAL_DISCLAIMER.route) {
