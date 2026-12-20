@@ -288,18 +288,20 @@ class SecurityTimelineAndAccessibilityQaTest {
         val keyA = BluetoothSessionCipher.deriveSessionAesKey(
             localPrivateKey = kpA.private,
             peerPublicKeyBase64 = pubB,
+            localEcdhPublicKeyBase64 = pubA,
             localInstallId = "INST-A",
             peerInstallId = "INST-B",
-            localNonce = "NONCE-A",
-            peerNonce = "NONCE-B"
+            localNonce = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            peerNonce = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         )
         val keyB = BluetoothSessionCipher.deriveSessionAesKey(
             localPrivateKey = kpB.private,
             peerPublicKeyBase64 = pubA,
+            localEcdhPublicKeyBase64 = pubB,
             localInstallId = "INST-B",
             peerInstallId = "INST-A",
-            localNonce = "NONCE-B",
-            peerNonce = "NONCE-A"
+            localNonce = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            peerNonce = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         )
         assertNotNull(keyA)
         assertNotNull(keyB)
@@ -637,10 +639,12 @@ class SecurityTimelineAndAccessibilityQaTest {
         val pubC = Base64.getEncoder().encodeToString(kpC.public.encoded)
 
         val keyAB = BluetoothSessionCipher.deriveSessionAesKey(
-            kpA.private, pubB, "INST-A", "INST-B", "NONCE-A", "NONCE-B"
+            kpA.private, pubB, pubA, "INST-A", "INST-B",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         )
         val keyCB = BluetoothSessionCipher.deriveSessionAesKey(
-            kpC.private, pubB, "INST-C", "INST-B", "NONCE-C", "NONCE-B"
+            kpC.private, pubB, pubC, "INST-C", "INST-B",
+            "cccccccccccccccccccccccccccccccc", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         )
         assertNotNull(keyAB)
         assertNotNull(keyCB)
