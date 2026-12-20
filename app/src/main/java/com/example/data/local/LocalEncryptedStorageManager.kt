@@ -11,8 +11,10 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Hardware-backed Android Keystore AES-256-GCM encryption manager for app-private storage.
- * All files remain strictly inside app-private filesDir (`secure/`) and are never written
+ * Android Keystore-managed AES-256-GCM encryption manager for app-private storage.
+ * The Android Keystore protects the key material; whether that protection is hardware-backed
+ * depends on the device and is not asserted by this class.
+ * All files remain inside app-private filesDir (`secure/`) and are never written
  * to external storage or public media galleries.
  */
 open class LocalEncryptedStorageManager(baseDir: File) {
