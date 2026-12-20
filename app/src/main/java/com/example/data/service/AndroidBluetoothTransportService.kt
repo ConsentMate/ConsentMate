@@ -83,6 +83,7 @@ internal object BluetoothSessionCipher {
     fun deriveSessionAesKey(
         localPrivateKey: PrivateKey,
         peerPublicKeyBase64: String,
+        localEcdhPublicKeyBase64: String,
         localInstallId: String,
         peerInstallId: String,
         localNonce: String,
@@ -96,12 +97,17 @@ internal object BluetoothSessionCipher {
         ka.doPhase(peerPubKey, true)
         val sharedSecret = ka.generateSecret()
 
-        val sortedIds = listOf(localInstallId, peerInstallId).sorted().joinToString("|")
-        val sortedNonces = listOf(localNonce, peerNonce).sorted().joinToString("|")
+        require(localInstallId.isNotBlank() && peerInstallId.isNotBlank() && localInstallId != peerInstallId)
+        require(localNonce.matches(Regex("[0-9a-f]{32}")) && peerNonce.matches(Regex("[0-9a-f]{32}")))
+        val sortedTranscript = listOf(
+            Triple(localInstallId, localNonce, localEcdhPublicKeyBase64),
+            Triple(peerInstallId, peerNonce, peerPublicKeyBase64)
+        ).sortedBy { ${it.first} }
+        val context = sortedTranscript.joinToString("|") { "${it.first}:${it.second}:${it.third}" }
         val digest = MessageDigest.getInstance("SHA-256")
-        digest.update("ConsentMate-BT-AEAD-v1|".toByteArray(Charsets.UTF_8))
+        digest.update("ConsentMate-BT-AEAD-v2|".toByteArray(Charsets.UTF_8))
         digest.update(sharedSecret)
-        digest.update("|$sortedIds::$sortedNonces".toByteArray(Charsets.UTF_8))
+        digest.update("|$context".toByteArray(Charsets.UTF_8))
         SecretKeySpec(digest.digest(), "AES")
     }.getOrNull()
 
@@ -506,6 +512,17 @@ class AndroidBluetoothTransportService(
     override fun confirmSasMatch() {
         val current = _connectionState.value
         if (current.phase != ConnectionPhase.AWAITING_SAS_CONFIRMATION) return
+        if (sessionCipherKey == null || ephemeralKeyPair == null) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "Secure Bluetooth key agreement is unavailable. Pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly()
+            return
+        }
 
         sendJsonFrame(JSONObject().apply {
             put("type", "SAS_ACK")
@@ -733,6 +750,17 @@ class AndroidBluetoothTransportService(
         socketWriter = BufferedWriter(OutputStreamWriter(socket.outputStream, Charsets.UTF_8))
         localNonce = generateNonceHex()
         val ecdhPair = runCatching { BluetoothSessionCipher.generateEphemeralEcKeyPair() }.getOrNull()
+        if (ecdhPair == null) {
+            closeActiveSocketOnly()
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "This device could not create the temporary Bluetooth encryption key. Pairing was stopped."
+                )
+            }
+            return
+        }
         ephemeralKeyPair = ecdhPair
         sessionCipherKey = null
         outboundSeq.set(0L)
@@ -831,7 +859,7 @@ class AndroidBluetoothTransportService(
             decrypted.second
         } else {
             val frameType = rawJson.optString("type")
-            if (activeKey != null && frameType != "SESSION_LOCKED" && frameType != "HELLO") {
+            if (activeKey != null && frameType != "SESSION_LOCKED") {
                 // Reject unencrypted post-handshake injection once AEAD channel is active
                 return
             }
@@ -840,6 +868,26 @@ class AndroidBluetoothTransportService(
         when (json.optString("type")) {
             "HELLO" -> {
                 val peerInstallId = json.optString("installationId", "")
+                val peerNonce = json.optString("nonce", "")
+                val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
+                val localPair = ephemeralKeyPair
+                if (
+                    peerInstallId.isBlank() ||
+                    peerInstallId == localProfile.installationId ||
+                    !peerNonce.matches(Regex("[0-9a-f]{32}")) ||
+                    peerEcdhPub.isBlank() ||
+                    localPair == null
+                ) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner handshake is incomplete or invalid. Secure pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
+                }
                 val expectedLockedId = lockedPeerInstallationId
                 if (expectedLockedId != null && expectedLockedId != peerInstallId) {
                     rejectThirdPartySocket(activeSocket, "Installation ID mismatch for locked 1-to-1 session.")
@@ -862,24 +910,34 @@ class AndroidBluetoothTransportService(
                     signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
                     signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
                 )
-                val peerNonce = json.optString("nonce", "")
-                val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
-                val localPair = ephemeralKeyPair
-                if (localPair != null && peerEcdhPub.isNotBlank() && peerNonce.isNotBlank()) {
-                    sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
-                        localPrivateKey = localPair.private,
-                        peerPublicKeyBase64 = peerEcdhPub,
-                        localInstallId = localProfile.installationId,
-                        peerInstallId = peerInstallId,
-                        localNonce = localNonce,
-                        peerNonce = peerNonce
-                    )
+                val localEcdhPub = Base64.encodeToString(localPair.public.encoded, Base64.NO_WRAP)
+                sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
+                    localPrivateKey = localPair.private,
+                    peerPublicKeyBase64 = peerEcdhPub,
+                    localEcdhPublicKeyBase64 = localEcdhPub,
+                    localInstallId = localProfile.installationId,
+                    peerInstallId = peerInstallId,
+                    localNonce = localNonce,
+                    peerNonce = peerNonce
+                )
+                if (sessionCipherKey == null) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Secure Bluetooth key agreement failed. Pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
                 }
                 val sasCode = computeSasCode(
                     localProfile.installationId,
                     peerInstallId,
                     localNonce,
-                    peerNonce
+                    peerNonce,
+                    localEcdhPub,
+                    peerEcdhPub
                 )
 
                 val partnerEligible = summary.calculatedAge >= 18 && summary.adultDeclared
@@ -1186,12 +1244,20 @@ class AndroidBluetoothTransportService(
         idA: String,
         idB: String,
         nonceA: String,
-        nonceB: String
+        nonceB: String,
+        publicKeyA: String,
+        publicKeyB: String
     ): String {
-        val sortedIds = listOf(idA, idB).sorted().joinToString("|")
-        val sortedNonces = listOf(nonceA, nonceB).sorted().joinToString("|")
+        require(idA.isNotBlank() && idB.isNotBlank() && idA != idB)
+        val transcript = listOf(
+            Triple(idA, nonceA, publicKeyA),
+            Triple(idB, nonceB, publicKeyB)
+        ).sortedBy { ${it.first} }
+        val canonicalTranscript = transcript.joinToString("|") {
+            "${it.first}:${it.second}:${it.third}"
+        }
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("$sortedIds::$sortedNonces".toByteArray(Charsets.UTF_8))
+            .digest("ConsentMate-BT-SAS-v2|$canonicalTranscript".toByteArray(Charsets.UTF_8))
         val value = ((digest[0].toInt() and 0x7F) shl 24) or
             ((digest[1].toInt() and 0xFF) shl 16) or
             ((digest[2].toInt() and 0xFF) shl 8) or
