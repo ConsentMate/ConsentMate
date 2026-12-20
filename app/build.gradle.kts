@@ -40,7 +40,7 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      buildConfigField("String", "DEVELOPER_ACCESS_CODE", "\""\"")
+      buildConfigField("String", "DEVELOPER_ACCESS_CODE", "\"\"")
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
