@@ -148,7 +148,7 @@ fun DeveloperModeLoginScreen(
                                 }
                             },
                             label = { Text("Access Code") },
-                            placeholder = { Text("12345678") },
+                            placeholder = { Text("••••••••") },
                             singleLine = true,
                             enabled = !isLockedOut,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
