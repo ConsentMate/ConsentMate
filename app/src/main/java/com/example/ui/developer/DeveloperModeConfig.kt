@@ -4,11 +4,14 @@ import com.example.BuildConfig
 
 object DeveloperModeConfig {
     /**
-     * Fixed eight-digit numeric access code for development convenience and solo testing.
-     * The application developer can replace this placeholder constant directly in source code.
-     * Excluded from production release builds via BuildConfig.DEBUG checks.
+     * Developer entry points are available only in debug builds.
+     * The access code is supplied by a build-type-specific BuildConfig field:
+     * the placeholder exists in debug only and is empty in release.
      */
-    const val DEVELOPER_ACCESS_CODE: String = "12345678"
-
     fun isDeveloperModeAllowed(): Boolean = BuildConfig.DEBUG
+
+    fun isAccessCodeValid(candidate: String): Boolean =
+        BuildConfig.DEBUG &&
+            BuildConfig.DEVELOPER_ACCESS_CODE.isNotEmpty() &&
+            candidate == BuildConfig.DEVELOPER_ACCESS_CODE
 }
