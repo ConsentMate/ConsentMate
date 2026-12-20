@@ -112,13 +112,13 @@ jobs:
               "8-Digit Access Code" \
               "DeveloperTestDashboardScreen" \
               "DeveloperModeLoginScreen"; do
-              if grep -Fq "$forbidden" < <(unzip -p "$APK" "$dex" | strings); then
+              # Match a complete DEX string literal, not an arbitrary substring.
+              # This avoids false positives such as 12345678 inside a synthetic SHA-256 fixture.
+              if grep -Fq "\"$forbidden\"" "$dump_file"; then
                 found=1
-                echo "::error::Developer-only material found in $dex: $forbidden"
+                echo "::error::Developer-only DEX literal found in $dex: $forbidden"
                 echo "DEX disassembly context (class/method ownership):"
-                grep -n -F -B 18 -A 8 "$forbidden" "$dump_file" || true
-                echo "Matching DEX string-table entries:"
-                grep -n -F "$forbidden" < <(unzip -p "$APK" "$dex" | strings) || true
+                grep -n -F -B 18 -A 8 "\"$forbidden\"" "$dump_file" || true
               fi
             done
             rm -f "$dex_file" "$dump_file"
