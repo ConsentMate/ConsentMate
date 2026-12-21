@@ -11,11 +11,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-signed-bundle:
-    name: Validate and build production-signed bundle
+  build-signed-artifacts:
+    name: Validate, sign and verify production artifacts
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
 
     steps:
       - name: Retrieve repository source
@@ -74,7 +74,7 @@ jobs:
           printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/ConsentMate-Android-App.jks"
           test -s "${RUNNER_TEMP}/ConsentMate-Android-App.jks"
 
-      - name: Validate and build production-signed Android App Bundle
+      - name: Build production-signed AAB and installable APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/ConsentMate-Android-App.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -85,14 +85,67 @@ jobs:
           test -n "${ANDROID_KEYSTORE_PASSWORD}"
           test -n "${ANDROID_KEY_ALIAS}"
           test -n "${ANDROID_KEY_PASSWORD}"
-          ./gradlew :app:testDebugUnitTest :app:bundleRelease --no-daemon --stacktrace
+          ./gradlew :app:testDebugUnitTest :app:bundleRelease :app:assembleRelease --no-daemon --stacktrace
           test -s app/build/outputs/bundle/release/app-release.aab
+          test -s app/build/outputs/apk/release/app-release.apk
 
-      - name: Upload signed bundle as a short-lived workflow artifact
+      - name: Verify AAB signature and upload certificate fingerprint
+        env:
+          EXPECTED_UPLOAD_CERT_SHA256: "A3:4F:B7:42:4C:05:99:10:B2:D2:85:4F:A1:E0:51:B6:64:6B:4B:32:CE:36:EA:6E:2E:F9:DB:60:7E:53:D8:76"
+        run: |
+          set -euo pipefail
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          jarsigner -verify "${AAB}" > "${RUNNER_TEMP}/aab-jarsigner-verification.txt" 2>&1 || {
+            cat "${RUNNER_TEMP}/aab-jarsigner-verification.txt"
+            echo "::error::AAB JAR signature verification failed."
+            exit 1
+          }
+          ACTUAL="$(keytool -printcert -jarfile "${AAB}" | awk '/SHA256:/{print $2; exit}')"
+          normalize() { printf '%s' "$1" | tr -d ':' | tr '[:lower:]' '[:upper:]'; }
+          if [ -z "${ACTUAL}" ] || [ "$(normalize "${ACTUAL}")" != "$(normalize "${EXPECTED_UPLOAD_CERT_SHA256}")" ]; then
+            echo "::error::AAB signing certificate fingerprint does not match the verified ConsentMate upload certificate."
+            echo "Expected SHA-256: ${EXPECTED_UPLOAD_CERT_SHA256}"
+            echo "Actual SHA-256: ${ACTUAL:-unavailable}"
+            exit 1
+          fi
+          echo "AAB signature verified; upload certificate SHA-256 fingerprint matches the independently verified replacement certificate."
+
+      - name: Verify APK signature and upload certificate fingerprint
+        env:
+          EXPECTED_UPLOAD_CERT_SHA256: "A3:4F:B7:42:4C:05:99:10:B2:D2:85:4F:A1:E0:51:B6:64:6B:4B:32:CE:36:EA:6E:2E:F9:DB:60:7E:53:D8:76"
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(command -v apksigner || true)"
+          if [ -z "${APKSIGNER}" ]; then
+            APKSIGNER="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT}}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          fi
+          test -x "${APKSIGNER}"
+          "${APKSIGNER}" verify --verbose --print-certs "${APK}" > "${RUNNER_TEMP}/apk-signature-verification.txt"
+          ACTUAL="$(awk -F': ' '/certificate SHA-256 digest:/{print $2; exit}' "${RUNNER_TEMP}/apk-signature-verification.txt")"
+          normalize() { printf '%s' "$1" | tr -d ':' | tr '[:lower:]' '[:upper:]'; }
+          if [ -z "${ACTUAL}" ] || [ "$(normalize "${ACTUAL}")" != "$(normalize "${EXPECTED_UPLOAD_CERT_SHA256}")" ]; then
+            cat "${RUNNER_TEMP}/apk-signature-verification.txt"
+            echo "::error::APK signing certificate fingerprint does not match the verified ConsentMate upload certificate."
+            echo "Expected SHA-256: ${EXPECTED_UPLOAD_CERT_SHA256}"
+            echo "Actual SHA-256: ${ACTUAL:-unavailable}"
+            exit 1
+          fi
+          echo "APK signature verified; upload certificate SHA-256 fingerprint matches the independently verified replacement certificate."
+
+      - name: Upload signed AAB for Google Play
         uses: actions/upload-artifact@v4
         with:
           name: ConsentMate-production-signed-AAB
           path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload installable production APK for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConsentMate-production-signed-universal-APK
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
 
