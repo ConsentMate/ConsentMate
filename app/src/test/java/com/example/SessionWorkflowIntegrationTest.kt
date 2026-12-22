@@ -923,13 +923,15 @@ class SessionWorkflowIntegrationTest {
         // Malformed image bytes must be rejected before encrypted storage or transfer.
         selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "not-a-jpeg".toByteArray())
         assertEquals(JointSelfiePhase.FACE_CHECK_FAILED, selfieRepo.selfieState.value.phase)
-        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertTrue(tempDir.listFiles().orEmpty().isEmpty())
 
         // Capture selfie 1 with a JPEG-shaped payload.
         selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x11, 0xFF.toByte(), 0xD9.toByte()))
         val firstSha = selfieRepo.selfieState.value.imageSha256!!
+        val firstFileName = selfieRepo.selfieState.value.encryptedFilePath!!
+        assertFalse(firstFileName.contains("SES-SELFIE-1"))
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
-        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertTrue(File(tempDir, firstFileName).exists())
 
         // Even a matching image hash from a now-obsolete session must be ignored.
         activeSessionId = "SES-OTHER-SESSION"
@@ -991,13 +993,15 @@ class SessionWorkflowIntegrationTest {
         assertNull(rejectedState.encryptedFilePath)
         assertNotEquals(ApprovalDecision.APPROVED, rejectedState.localDecision)
         assertEquals(ApprovalDecision.REJECTED, rejectedState.partnerDecision)
-        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertFalse(File(tempDir, firstFileName).exists())
 
         // Retake requires fresh capture before stale approval can apply, then fresh dual approval unlocks
         selfieRepo.resetForNewCapture("SES-SELFIE-1")
         assertEquals(JointSelfiePhase.CAMERA_READY, selfieRepo.selfieState.value.phase)
         selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x22, 0xFF.toByte(), 0xD9.toByte()))
         val secondSha = selfieRepo.selfieState.value.imageSha256!!
+        val secondFileName = selfieRepo.selfieState.value.encryptedFilePath!!
+        assertNotEquals(firstFileName, secondFileName)
         assertNotEquals(firstSha, secondSha)
 
         // Stale approval for the first image hash must be ignored after a new capture
@@ -1025,7 +1029,7 @@ class SessionWorkflowIntegrationTest {
         selfieRepo.rejectLocalSelfie()
         assertEquals(JointSelfiePhase.REJECTED, selfieRepo.selfieState.value.phase)
         assertTrue(selfieRepo.selfieState.value.transferStatusMessage.contains("could not be delivered"))
-        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertFalse(File(tempDir, secondFileName).exists())
     }
 
     @Test
