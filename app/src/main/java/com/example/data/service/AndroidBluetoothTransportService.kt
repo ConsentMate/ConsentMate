@@ -1162,34 +1162,46 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_VOTE" -> {
-                val paramId = json.optString("parameterId", "")
-                val voteName = json.optString("vote", ParameterParticipantVote.NOT_DECIDED.name)
+                val parameterId = json.optString("parameterId", "")
+                val voteName = json.optString("vote", "")
                 val vote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
-                    ?: ParameterParticipantVote.NOT_DECIDED
+                    ?: return
+                if (parameterId.isBlank() || !json.has("note") || json.opt("note") !is String) return
                 emitSyncEvent(
                     IncomingParameterSyncEvent.PartnerVoteUpdated(
-                        parameterId = paramId,
+                        parameterId = parameterId,
                         partnerVote = vote,
-                        note = json.optString("note", ""),
+                        note = json.optString("note"),
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "PARAM_ADD" -> {
-                val category = ConsentParameterCategory.fromSerializedName(json.optString("category"))
-                val partnerVote = ParameterParticipantVote.entries.firstOrNull {
-                    it.name == json.optString("localVote", ParameterParticipantVote.NOT_DECIDED.name)
-                } ?: ParameterParticipantVote.NOT_DECIDED
+                val parameterId = json.optString("id", "")
+                val categoryName = json.optString("category", "")
+                val category = ConsentParameterCategory.entries.firstOrNull { it.name == categoryName }
+                    ?: return
+                val voteName = json.optString("localVote", "")
+                val partnerVote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
+                    ?: return
+                val title = json.optString("title", "")
+                val description = json.opt("description") as? String ?: return
+                val updatedAt = json.opt("updatedAtMillis") as? Number ?: return
+                val introducedVersion = json.opt("versionIntroduced") as? Number ?: return
+                if (parameterId.isBlank() || title.isBlank() || updatedAt.toLong() < 0L ||
+                    introducedVersion.toInt() <= 0 || updatedAt.toDouble() != updatedAt.toLong().toDouble() ||
+                    introducedVersion.toDouble() != introducedVersion.toInt().toDouble()
+                ) return
                 val param = ConsentParameter(
-                    id = json.optString("id", UUID.randomUUID().toString().take(8)),
+                    id = parameterId,
                     category = category,
-                    title = json.optString("title", "Custom Parameter"),
-                    description = json.optString("description", ""),
+                    title = title,
+                    description = description,
                     localVote = ParameterParticipantVote.NOT_DECIDED,
                     partnerVote = partnerVote,
-                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis()),
-                    versionIntroduced = json.optInt("versionIntroduced", 1),
+                    updatedAtMillis = updatedAt.toLong(),
+                    versionIntroduced = introducedVersion.toInt(),
                     hasLocalResponded = false,
                     hasPartnerResponded = partnerVote != ParameterParticipantVote.NOT_DECIDED,
                     isStandardCatalogueItem = false
@@ -1203,19 +1215,31 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ADD" -> {
-                val paramId = json.optString("parameterId", "")
+                val parameterId = json.optString("parameterId", "")
+                val conditionId = json.optString("conditionId", "")
+                val typeName = json.optString("conditionType", "")
+                val conditionType = ConditionType.entries.firstOrNull { it.name == typeName }
+                    ?: return
+                val description = json.opt("description") as? String ?: return
+                val ackName = json.optString("senderAck", "")
+                val partnerAck = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
+                    ?: return
+                val updatedAt = json.opt("updatedAtMillis") as? Number ?: return
+                if (parameterId.isBlank() || conditionId.isBlank() || updatedAt.toLong() < 0L ||
+                    updatedAt.toDouble() != updatedAt.toLong().toDouble()
+                ) return
                 val cond = ActivityCondition(
-                    id = json.optString("conditionId", UUID.randomUUID().toString().take(8)),
-                    type = ConditionType.fromName(json.optString("conditionType")),
-                    description = json.optString("description", ""),
+                    id = conditionId,
+                    type = conditionType,
+                    description = description,
                     proposedByLocal = false,
                     localAck = ConditionAckStatus.PENDING,
-                    partnerAck = ConditionAckStatus.fromName(json.optString("senderAck", ConditionAckStatus.ACKNOWLEDGED.name)),
-                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis())
+                    partnerAck = partnerAck,
+                    updatedAtMillis = updatedAt.toLong()
                 )
                 emitSyncEvent(
                     IncomingParameterSyncEvent.PartnerConditionAdded(
-                        parameterId = paramId,
+                        parameterId = parameterId,
                         condition = cond,
                         receivedAtMillis = System.currentTimeMillis()
                     )
@@ -1223,34 +1247,52 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ACK" -> {
+                val parameterId = json.optString("parameterId", "")
+                val conditionId = json.optString("conditionId", "")
+                val ackName = json.optString("ack", "")
+                val ack = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
+                    ?: return
+                if (parameterId.isBlank() || conditionId.isBlank()) return
                 emitSyncEvent(
                     IncomingParameterSyncEvent.PartnerConditionAckUpdated(
-                        parameterId = json.optString("parameterId", ""),
-                        conditionId = json.optString("conditionId", ""),
-                        partnerAck = ConditionAckStatus.fromName(json.optString("ack")),
+                        parameterId = parameterId,
+                        conditionId = conditionId,
+                        partnerAck = ack,
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "PARAM_FINAL_CONFIRM" -> {
+                val confirmed = json.opt("confirmed") as? Boolean ?: return
+                val versionNumber = json.opt("versionNumber") as? Number ?: return
+                val canonicalDigest = json.optString("canonicalDigest", "")
+                if (versionNumber.toInt() <= 0 || versionNumber.toDouble() != versionNumber.toInt().toDouble() ||
+                    canonicalDigest.isBlank()
+                ) return
+                val signature = json.optString("signatureBase64", "").ifBlank { null }
+                val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
+                val signerFingerprint = json.optString("signerKeySha256", "").ifBlank { null }
+                if (confirmed && (signature == null || signerKey == null || signerFingerprint == null)) return
                 emitSyncEvent(
                     IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
-                        confirmed = json.optBoolean("confirmed", false),
-                        versionNumber = json.optInt("versionNumber", 0),
-                        canonicalDigest = json.optString("canonicalDigest", ""),
-                        signatureBase64 = json.optString("signatureBase64", "").ifBlank { null },
-                        signerPublicKeyBase64 = json.optString("signerPublicKeyBase64", "").ifBlank { null },
-                        signerKeySha256 = json.optString("signerKeySha256", "").ifBlank { null },
+                        confirmed = confirmed,
+                        versionNumber = versionNumber.toInt(),
+                        canonicalDigest = canonicalDigest,
+                        signatureBase64 = signature,
+                        signerPublicKeyBase64 = signerKey,
+                        signerKeySha256 = signerFingerprint,
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "CONSENT_WITHDRAW" -> {
+                if (!json.has("reason") || json.opt("reason") !is String) return
+                val reason = json.optString("reason").trim().take(500)
                 emitSyncEvent(
                     IncomingParameterSyncEvent.PartnerWithdrewConsent(
-                        reason = json.optString("reason", "Consent withdrawn by partner"),
+                        reason = reason.ifBlank { "Consent withdrawn by partner" },
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
