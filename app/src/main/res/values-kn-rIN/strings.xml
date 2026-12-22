@@ -106,7 +106,7 @@
     <string name="privacy_policy_title">ConsentMate ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಹೇಗೆ ಸಂಗ್ರಹಿಸುತ್ತದೆ, ಸಂಸ್ಕರಿಸುತ್ತದೆ ಮತ್ತು ರವಾನಿಸುತ್ತದೆ?</string>
     <string name="privacy_policy_subtitle">ಆಫ್‌ಲೈನ್-ಮೊದಲ ಡೇಟಾ ನಿರ್ವಹಣೆ ಬಹಿರಂಗಪಡಿಸುವಿಕೆ</string>
     <string name="privacy_collected_title">1. ನೀವು ನಮೂದಿಸುವ ಡೇಟಾ ಮತ್ತು ಸಾಧನ ಟೆಲಿಮೆಟ್ರಿ</string>
-    <string name="privacy_collected_body">ConsentMate ಸ್ವಯಂ-ಘೋಷಿತ ಪ್ರೊಫೈಲ್ ವಿವರಗಳು (ಹೆಸರು, ಉಪನಾಮ, ಜನ್ಮ ದಿನಾಂಕ, ಲಿಂಗ), ಸಾಧನ GPS ನಿರ್ದೇಶಾಂಕಗಳು, CameraX ಜಂಟಿ ಸೆಲ್ಫಿ, ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ ಅಂಶಗಳು ಮತ್ತು ಸಮಯ/ಸ್ಥಳ ಸಮಗ್ರತಾ ಮಾಹಿತಿಯನ್ನು (UTC, monotonic uptime, boot ಸಂಖ್ಯೆ, GNSS/ನೆಟ್‌ವರ್ಕ್ ಸೂಚಕಗಳು) ಮಾತ್ರ ಸಂಗ್ರಹಿಸುತ್ತದೆ.</string>
+    <string name="privacy_collected_body">ConsentMate ಸ್ವಯಂ-ಘೋಷಿತ ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು (ಹೆಸರು, ಐಚ್ಛಿಕ ಅಡ್ಡಹೆಸರು, ಸ್ವಯಂ-ಘೋಷಿತ ಜನ್ಮದಿನಾಂಕ, ಲಿಂಗ), ಸಾಧನದಿಂದ ಪಡೆದ GPS ನಿರ್ದೇಶಾಂಕಗಳನ್ನು, CameraX ಮೂಲಕ ಸಾಧನದಲ್ಲೇ ಸೆರೆಹಿಡಿದ ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು, ಪರಸ್ಪರ ಒಪ್ಪಿಗೆಯ ನಿಯತಾಂಕ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತು ವೀಕ್ಷಣಾತ್ಮಕ ಗಡಿಯಾರ/ಸ್ಥಳ ಸಮಗ್ರತಾ ಟೆಲಿಮೆಟ್ರಿಯನ್ನು (UTC, monotonic uptime, boot count, GNSS/ನೆಟ್‌ವರ್ಕ್ flags) ಮಾತ್ರ ಸಂಗ್ರಹಿಸುತ್ತದೆ.</string>
     <string name="privacy_on_device_title">2. ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸ್ಥಳೀಯ ಸಂಗ್ರಹ ಮತ್ತು ಶೂನ್ಯ ಸರ್ವರ್‌ಗಳು</string>
     <string name="privacy_on_device_body">ಎಲ್ಲಾ ಭಾಗವಹಿಸುವವರ ಪ್ರೊಫೈಲ್‌ಗಳು, ಸೆಷನ್ ಸ್ಥಿತಿ, ಆವೃತ್ತಿಗಳು ಮತ್ತು ಜಂಟಿ ಸೆಲ್ಫಿಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ಮಾತ್ರ, Android Keystore ಕೀಗಳಿಂದ ರಕ್ಷಿಸಲಾದ ಆ್ಯಪ್-ಖಾಸಗಿ AES-256-GCM ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸಂಗ್ರಹದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. ConsentMate ಗೆ ಬ್ಯಾಕೆಂಡ್ ಸರ್ವರ್‌ಗಳು, ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ, ಅನಾಲಿಟಿಕ್ಸ್ SDKಗಳು ಅಥವಾ ಜಾಹೀರಾತುಗಳಿಲ್ಲ; INTERNET ಅನುಮತಿಯೂ ಇಲ್ಲ. ಈ ಫೈಲ್‌ಗಳಿಗೆ Android ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.</string>
     <string name="privacy_bluetooth_title">3. ನೇರ ಫೋನ್-ನಿಂದ-ಫೋನ್ Bluetooth ವರ್ಗಾವಣೆ</string>
