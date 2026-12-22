@@ -181,6 +181,27 @@ internal fun strictBluetoothPositiveInt(value: Any?): Int? {
     return longValue.toInt()
 }
 
+internal fun strictBluetoothNonNegativeLong(value: Any?): Long? {
+    val number = value as? Number ?: return null
+    val longValue = number.toLong()
+    if (longValue < 0L || number.toDouble() != longValue.toDouble()) return null
+    return longValue
+}
+
+internal fun strictBluetoothText(value: Any?): String? =
+    (value as? String)?.takeIf { it.isNotBlank() }
+
+internal fun isValidBluetoothEcdhPublicKey(publicKeyBase64: String): Boolean =
+    runCatching {
+        require(publicKeyBase64.isNotBlank())
+        val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+        val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(encoded))
+        val ecKey = key as? java.security.interfaces.ECPublicKey ?: return false
+        require(ecKey.params.curve.field.fieldSize == 256)
+        require(ecKey.params.generator == ecKey.params.generator)
+        true
+    }.getOrDefault(false)
+
 class AndroidBluetoothTransportService(
     private val context: Context,
     private val signingService: CryptographicSigningService? = null
@@ -1011,7 +1032,7 @@ class AndroidBluetoothTransportService(
         when (incomingType) {
             "HELLO" -> {
                 if (activeKey != null || phaseAtReceipt != ConnectionPhase.HANDSHAKING) return
-                if (json.optInt("protocolVersion", 0) != HANDSHAKE_PROTOCOL_VERSION) {
+                if (strictBluetoothPositiveInt(json.opt("protocolVersion")) != HANDSHAKE_PROTOCOL_VERSION) {
                     _connectionState.update {
                         it.copy(
                             phase = ConnectionPhase.ERROR,
@@ -1022,11 +1043,11 @@ class AndroidBluetoothTransportService(
                     closeActiveSocketOnly(sourceSocket)
                     return
                 }
-                val peerInstallId = json.optString("installationId", "")
-                val peerNonce = json.optString("nonce", "")
-                val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
-                val peerSigningPub = json.optString("signingPublicKeyBase64", "")
-                val peerSigningFingerprint = json.optString("signingPublicKeySha256", "")
+                val peerInstallId = strictBluetoothText(json.opt("installationId")).orEmpty()
+                val peerNonce = strictBluetoothText(json.opt("nonce")).orEmpty()
+                val peerEcdhPub = strictBluetoothText(json.opt("ecdhPubKeyBase64")).orEmpty()
+                val peerSigningPub = strictBluetoothText(json.opt("signingPublicKeyBase64")).orEmpty()
+                val peerSigningFingerprint = strictBluetoothText(json.opt("signingPublicKeySha256")).orEmpty()
                 val localSigningKey = signingService?.inspectDeviceSigningKey()
                 if (localSigningKey == null || !localSigningKey.keyGenerated ||
                     !isValidSigningIdentity(peerSigningPub, peerSigningFingerprint) ||
@@ -1047,7 +1068,7 @@ class AndroidBluetoothTransportService(
                     peerInstallId.isBlank() ||
                     peerInstallId == localProfile.installationId ||
                     !peerNonce.matches(Regex("[0-9a-f]{32}")) ||
-                    peerEcdhPub.isBlank() ||
+                    !isValidBluetoothEcdhPublicKey(peerEcdhPub) ||
                     localPair == null
                 ) {
                     _connectionState.update {
@@ -1065,7 +1086,12 @@ class AndroidBluetoothTransportService(
                     rejectThirdPartySocket(activeSocket, "Installation ID mismatch for locked 1-to-1 session.")
                     return
                 }
-                val partnerClock = if (json.has("wallClockMillis")) json.getLong("wallClockMillis") else null
+                val partnerClock = if (json.has("wallClockMillis")) {
+                    strictBluetoothNonNegativeLong(json.opt("wallClockMillis")) ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else null
                 val localClockNow = System.currentTimeMillis()
                 val skewMillis = partnerClock?.let { it - localClockNow }
                 val summary = PartnerProfileSummary(
@@ -1324,7 +1350,7 @@ class AndroidBluetoothTransportService(
                 if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
                 val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
-                val canonicalDigest = json.opt("canonicalDigest", "")
+                val canonicalDigest = json.opt("canonicalDigest") as? String ?: return
                 if (!canonicalDigest.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
                 val signature = json.optString("signatureBase64", "").ifBlank { null }
                 val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
