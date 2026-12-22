@@ -103,7 +103,7 @@
     <string name="a11y_stmt_feedback_title">యాక్సెసిబిలిటీ అభిప్రాయం</string>
     <string name="a11y_stmt_feedback_body">TalkBack, స్విచ్ యాక్సెస్, మాగ్నిఫికేషన్ లేదా ప్రాంతీయ భాషలను ఉపయోగించడంలో మీకు ఏదైనా అడ్డంకి ఎదురైతే, దయచేసి దిగువ ఉన్న ఇమెయిల్ లింక్‌లను ఉపయోగించి ప్రచురణకర్తను నేరుగా సంప్రదించండి.</string>
 
-    <string name="privacy_policy_title">How ConsentMate stores, processes, and transmits your Data?</string>
+    <string name="privacy_policy_title">ConsentMate మీ డేటాను ఎలా నిల్వ చేస్తుంది, ప్రాసెస్ చేస్తుంది మరియు ప్రసారం చేస్తుంది?</string>
     <string name="privacy_policy_subtitle">ఆఫ్‌లైన్-ఫస్ట్ డేటా నిర్వహణ ప్రకటన</string>
     <string name="privacy_collected_title">1. మీరు నమోదు చేసే డేటా &amp; పరికర టెలిమెట్రీ</string>
     <string name="privacy_collected_body">ConsentMate కేవలం స్వయం-ప్రకటిత ప్రొఫైల్ వివరాలను (పేరు, ఐచ్ఛిక మారుపేరు, స్వయం-ప్రకటిత పుట్టిన తేదీ, లింగం), పరికర-ఆధారిత GPS కోఆర్డినేట్‌లను, CameraX ద్వారా తీసిన పరికర జాయింట్ సెల్ఫీని, పరస్పర సమ్మతి పారామితి ఎంపికలను మరియు పరిశీలనాత్మక గడియారం/స్థాన సమగ్రత టెలిమెట్రీని (UTC, మోనోటానిక్ అప్‌టైమ్, బూట్ కౌంట్, GNSS/నెట్‌వర్క్ ఫ్లాగ్‌లు) సేకరిస్తుంది.</string>
