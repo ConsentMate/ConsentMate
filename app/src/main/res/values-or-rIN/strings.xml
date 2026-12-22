@@ -103,7 +103,7 @@
     <string name="a11y_stmt_feedback_title">ସୁଗମ୍ୟତା ପ୍ରତିକ୍ରିୟା</string>
     <string name="a11y_stmt_feedback_body">ଯଦି ଆପଣ TalkBack, ସ୍ୱିଚ୍ ଆକ୍ସେସ୍, ମ୍ୟାଗ୍ନିଫିକେସନ୍ କିମ୍ବା ଆଞ୍ଚଳିକ ଭାଷା ବ୍ୟବହାର କରିବାରେ କୌଣସି ଅସୁବିଧା ଅନୁଭବ କରନ୍ତି, ଦୟାକରି ନିମ୍ନ ଇମେଲ୍ ଲିଙ୍କ୍ ବ୍ୟବହାର କରି ପ୍ରକାଶକଙ୍କ ସହ ସିଧାସଳଖ ଯୋଗାଯୋଗ କରନ୍ତୁ।</string>
 
-    <string name="privacy_policy_title">How ConsentMate stores, processes, and transmits your Data?</string>
+    <string name="privacy_policy_title">ConsentMate ଆପଣଙ୍କ ତଥ୍ୟ କିପରି ସଂରକ୍ଷଣ, ପ୍ରକ୍ରିୟାକରଣ ଓ ପ୍ରେରଣ କରେ?</string>
     <string name="privacy_policy_subtitle">ଅଫଲାଇନ୍-ପ୍ରଥମ ଡାଟା ପରିଚାଳନା ପ୍ରକାଶ</string>
     <string name="privacy_collected_title">1. ଆପଣ ପ୍ରବେଶ କରୁଥିବା ଡାଟା ଓ ଡିଭାଇସ୍ ଟେଲିମେଟ୍ରି</string>
     <string name="privacy_collected_body">ConsentMate କେବଳ ସ୍ୱ-ଘୋଷିତ ପ୍ରୋଫାଇଲ୍ ବିବରଣୀ (ନାମ, ବୈକଳ୍ପିକ ଉପନାମ, ସ୍ୱ-ଘୋଷିତ ଜନ୍ମ ତାରିଖ, ଲିଙ୍ଗ), ଡିଭାଇସ୍-ଆଧାରିତ GPS ସ୍ଥାନାଙ୍କ, CameraX ମାଧ୍ୟମରେ ଉଠାଯାଇଥିବା ଡିଭାଇସ୍ ଯୁଗ୍ମ ସେଲ୍ଫି, ପାରସ୍ପରିକ ସମ୍ମତି ମାନଦଣ୍ଡ ଚୟନ ଏବଂ ପର୍ଯ୍ୟବେକ୍ଷଣମୂଳକ ଘଣ୍ଟା/ସ୍ଥାନ ଅଖଣ୍ଡତା ଟେଲିମେଟ୍ରି (UTC, ମନୋଟୋନିକ୍ ଅପଟାଇମ୍, ବୁଟ୍ ଗଣନା, GNSS/ନେଟୱାର୍କ ଫ୍ଲାଗ୍) ସଂଗ୍ରହ କରେ।</string>
