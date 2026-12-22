@@ -340,9 +340,17 @@ class LocalSelfieConfirmationRepository(
     }
 
     override suspend fun loadDecryptedSelfieBitmap(): Bitmap? = withContext(Dispatchers.IO) {
-        val fileName = _selfieState.value.encryptedFilePath ?: return@withContext null
+        val current = _selfieState.value
+        if (current.sessionId.isBlank() ||
+            (activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId())
+        ) return@withContext null
+        val fileName = current.encryptedFilePath ?: return@withContext null
         val bytes = runCatching { encryptedStorage.readEncryptedBytes(fileName) }.getOrNull()
             ?: return@withContext null
+        // Re-check after disk I/O so a session switch cannot return an old session's image.
+        if (_selfieState.value.sessionId != current.sessionId ||
+            (activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId())
+        ) return@withContext null
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 
@@ -370,8 +378,9 @@ class LocalSelfieConfirmationRepository(
     override fun rejectLocalSelfie() {
         val current = _selfieState.value
         val sha = current.imageSha256
-        if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
-            current.phase != JointSelfiePhase.APPROVED_BY_BOTH
+        if ((activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId()) ||
+            (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
+                current.phase != JointSelfiePhase.APPROVED_BY_BOTH)
         ) return
         val rejectionSent = !sha.isNullOrBlank() && canSendToCurrentPartner() &&
             bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = false)
