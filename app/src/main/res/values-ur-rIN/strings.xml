@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ڈیوائس سے حاصل کردہ ٹائم اسٹیمپس، GNSS/نیٹ ورک اشارے اور GPS نقاط صرف مشاہداتی ٹیلی میٹری ہیں اور آزادانہ طور پر مصدقہ حقائق نہیں ہیں۔</string>
     <string name="timeline_versions_btn">چھیڑ چھاڑ کا پتا چلانے کے قابل ورژن ہسٹری دیکھیں</string>
 
-    <string name="versions_title">ناقابل تغیر ورژن ہسٹری</string>
+    <string name="versions_title">چھیڑ چھاڑ کا پتا چلانے کے قابل ورژن ہسٹری</string>
     <string name="versions_subtitle">ہیش چین والے سیشن اسنیپ شاٹس</string>
     <string name="versions_chain_intact">SHA-256 ورژن چین برقرار</string>
     <string name="versions_chain_broken">ہیش چین میں تضاد ملا</string>
-    <string name="versions_chain_desc">ہر اہم تبدیلی پچھلے ورژن کے SHA-256 ڈائجسٹ سے منسلک ایک نیا ناقابل تغیر ورژن بناتی ہے۔</string>
+    <string name="versions_chain_desc">ہر اہم تبدیلی پچھلے ورژن کے SHA-256 ڈائجسٹ کا حوالہ دینے والا نیا ورژن بناتی ہے، جس سے بعد کی تبدیلیوں کا پتا چلایا جا سکتا ہے۔ پچھلے ریکارڈ محفوظ رکھے جاتے ہیں۔</string>
     <string name="versions_compare_title">ورژنز کا موازنہ کریں</string>
     <string name="versions_empty_title">ابھی کوئی مصدقہ ورژن نہیں</string>
     <string name="versions_empty_desc">ورژن 1 بنانے اور SHA-256 ہیش چین شروع کرنے کے لیے پیرامیٹرز اپ ڈیٹ یا تصدیق کریں۔</string>
