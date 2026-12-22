@@ -9,7 +9,7 @@ class BluetoothTransportValidationTest {
 
     @Test
     fun `accepts selfie payload only when size face count and sha256 match`() {
-        val bytes = byteArrayOf(1, 2, 3, 4, 5)
+        val bytes = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x01, 0x02, 0xFF.toByte(), 0xD9.toByte())
         val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it) }
 
@@ -17,6 +17,13 @@ class BluetoothTransportValidationTest {
         assertEquals(false, isValidBluetoothSelfiePayload(bytes, digest.uppercase(), 1))
         assertEquals(false, isValidBluetoothSelfiePayload(bytes, "0".repeat(64), 2))
         assertEquals(false, isValidBluetoothSelfiePayload(byteArrayOf(), digest, 2))
+        assertEquals(false, isValidBluetoothSelfiePayload(byteArrayOf(1, 2, 3, 4, 5), digest, 2))
+        assertEquals(false, isValidBluetoothSelfiePayload(
+            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 1, 2), digest, 2
+        ))
+        val badDigest = java.security.MessageDigest.getInstance("SHA-256").digest(byteArrayOf(1,2,3,4,5))
+            .joinToString("") { "%02x".format(it) }
+        assertEquals(false, isValidBluetoothSelfiePayload(bytes, badDigest, 2))
         assertEquals(false, isValidBluetoothSelfiePayload(
             ByteArray(MAX_BLUETOOTH_SELFIE_IMAGE_BYTES + 1), digest, 2
         ))
