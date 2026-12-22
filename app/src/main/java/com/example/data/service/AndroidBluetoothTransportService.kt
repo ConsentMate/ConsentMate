@@ -1137,28 +1137,45 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_IMAGE" -> {
+                val sessionId = json.optString("sessionId", "")
+                val imageSha256 = json.optString("sha256", "")
+                val faceCount = json.opt("faceCount") as? Number ?: return
                 val encoded = json.optString("jpegBase64", "")
+                if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$")) ||
+                    faceCount.toInt() != 2 || faceCount.toDouble() != faceCount.toInt().toDouble() ||
+                    encoded.isBlank() || encoded.length > MAX_FRAME_CHARS
+                ) return
                 val bytes = runCatching { Base64.decode(encoded, Base64.NO_WRAP) }.getOrNull() ?: return
+                if (bytes.isEmpty() || bytes.size > MAX_FRAME_CHARS) return
+                val actualSha256 = MessageDigest.getInstance("SHA-256").digest(bytes)
+                    .joinToString("") { "%02x".format(it) }
+                if (!actualSha256.equals(imageSha256, ignoreCase = true)) return
                 _incomingSelfieFrame.value = IncomingSelfiePayload(
-                    sessionId = json.optString("sessionId", ""),
+                    sessionId = sessionId,
                     jpegBytes = bytes,
-                    sha256 = json.optString("sha256", ""),
-                    senderFaceCount = json.optInt("faceCount", 0),
+                    sha256 = imageSha256.lowercase(),
+                    senderFaceCount = faceCount.toInt(),
                     receivedAtMillis = System.currentTimeMillis()
                 )
             }
 
             "SELFIE_DECISION" -> {
+                val sessionId = json.optString("sessionId", "")
+                val imageSha256 = json.optString("imageSha256", "")
+                val approved = json.opt("approved") as? Boolean ?: return
+                if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
                 _incomingSelfieDecision.value = IncomingSelfieDecision(
-                    sessionId = json.optString("sessionId", ""),
-                    imageSha256 = json.optString("imageSha256", ""),
-                    approved = json.optBoolean("approved", false),
+                    sessionId = sessionId,
+                    imageSha256 = imageSha256.lowercase(),
+                    approved = approved,
                     decidedAtMillis = System.currentTimeMillis()
                 )
             }
 
             "SELFIE_RESET" -> {
-                _incomingSelfieReset.value = json.optString("sessionId", "")
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
+                _incomingSelfieReset.value = sessionId
             }
 
             "PARAM_VOTE" -> {
