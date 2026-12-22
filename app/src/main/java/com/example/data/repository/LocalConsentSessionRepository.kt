@@ -2185,7 +2185,13 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ): Boolean {
-        if (!connectionState.isAuthenticated) return false
+        // Treat an authenticated-phase socket with a missing partner summary as an
+        // identity failure, not as an unauthenticated idle connection. The derived
+        // isAuthenticated property intentionally becomes false when summary metadata
+        // is absent, so the phase + connected peer are the evidence for this rejection.
+        if (connectionState.phase != ConnectionPhase.AUTHENTICATED ||
+            connectionState.connectedPeer == null
+        ) return false
         val summary = connectionState.partnerSummary
         val incomingPartnerId = summary?.installationId.orEmpty()
         val incomingSigningKey = summary?.signingPublicKeyBase64.orEmpty()
