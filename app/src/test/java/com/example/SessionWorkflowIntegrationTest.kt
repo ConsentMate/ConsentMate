@@ -78,6 +78,29 @@ import java.util.Base64
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionWorkflowIntegrationTest {
 
+    // Repository workflow tests exercise persistence semantics, not Android Keystore
+    // or AtomicFile framework plumbing. Those storage primitives have dedicated
+    // Robolectric coverage in ExampleRobolectricTest.
+    private class FileBackedWorkspaceStorage(private val directory: File) :
+        LocalEncryptedStorageManager(directory) {
+        override fun writeEncryptedText(fileName: String, plainText: String): File {
+            val target = File(directory, fileName)
+            target.writeText(plainText, Charsets.UTF_8)
+            return target
+        }
+
+        override fun readEncryptedText(fileName: String): String? =
+            File(directory, fileName).takeIf { it.isFile }?.readText(Charsets.UTF_8)
+
+        override fun deleteFile(fileName: String) {
+            File(directory, fileName).delete()
+        }
+
+        override fun wipeAllEncryptedFiles() {
+            directory.listFiles()?.forEach { it.delete() }
+        }
+    }
+
     private class FakeBluetoothTransport : BluetoothTransportService {
         override val connectionState = MutableStateFlow(PartnerConnectionState())
         override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
@@ -314,7 +337,7 @@ class SessionWorkflowIntegrationTest {
         val repo = LocalConsentSessionRepository(
             timeAndIntegrityService = FakeTimeIntegrityService(),
             bluetoothTransport = transport,
-            encryptedStorage = LocalEncryptedStorageManager(Files.createTempDirectory("cm_secure").toFile()),
+            encryptedStorage = FileBackedWorkspaceStorage(Files.createTempDirectory("cm_secure").toFile()),
             signingService = localSigning,
             reportExporter = TempReportExporter(),
             scope = scope
