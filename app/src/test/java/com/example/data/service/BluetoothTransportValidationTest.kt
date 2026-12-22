@@ -32,8 +32,8 @@ class BluetoothTransportValidationTest {
     fun `session identifiers are bounded and reject control characters`() {
         assertEquals("session-1", strictBluetoothSessionId("session-1"))
         assertNull(strictBluetoothSessionId("x".repeat(129)))
-        assertNull(strictBluetoothSessionId("session\\nforged"))
-        assertNull(strictBluetoothSessionId("session\\u0000forged"))
+        assertNull(strictBluetoothSessionId("session\nforged"))
+        assertNull(strictBluetoothSessionId("session\u0000forged"))
     }
 
     @Test
@@ -67,11 +67,11 @@ class BluetoothTransportValidationTest {
     fun `bounded text rejects oversized and control character fields`() {
         assertEquals("short", strictBluetoothBoundedText("short", 10))
         assertEquals("", strictBluetoothBoundedText("", 10, allowEmpty = true))
-        assertEquals("line\\ncontinued", strictBluetoothBoundedText("line\\ncontinued", 30, allowLineBreaks = true))
+        assertEquals("line\ncontinued", strictBluetoothBoundedText("line\ncontinued", 30, allowLineBreaks = true))
         assertNull(strictBluetoothBoundedText(null, 10))
         assertNull(strictBluetoothBoundedText(42, 10))
         assertNull(strictBluetoothBoundedText("x".repeat(11), 10))
-        assertNull(strictBluetoothBoundedText("bad\\nvalue", 20))
+        assertNull(strictBluetoothBoundedText("bad\nvalue", 20))
     }
 
     @Test
