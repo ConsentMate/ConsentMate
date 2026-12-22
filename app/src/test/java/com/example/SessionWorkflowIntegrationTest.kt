@@ -382,7 +382,7 @@ class SessionWorkflowIntegrationTest {
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
             parameterId = parameter.id,
             partnerVote = if (originalVote == ParameterParticipantVote.AGREE) {
-                ParameterParticipantVote.DO_NOT_AGREE
+                ParameterParticipantVote.entries.first { it != ParameterParticipantVote.AGREE }
             } else {
                 ParameterParticipantVote.AGREE
             },
