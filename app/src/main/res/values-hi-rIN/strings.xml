@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">वापस लें</string>
     <string name="params_withdraw_offline_btn">ऑफ़लाइन वापस लें</string>
     <string name="params_withdraw_dialog_title">तुरंत सहमति वापस लें?</string>
-    <string name="params_withdraw_dialog_body">सहमति वापसी तुरंत प्रभावी होती है, Bluetooth से साथी के फ़ोन पर सिंक होती है, स्थायी वापसी संस्करण बनाती है और सभी पूर्व पुष्टियाँ निरस्त करती है।</string>
+    <string name="params_withdraw_dialog_body">सहमति वापस लेना तुरंत प्रभावी होता है, Bluetooth के माध्यम से आपके साथी के फ़ोन पर सिंक होता है, इवेंट चेन में वापसी का एक संस्करण दर्ज करता है और पैरामीटर से जुड़ी सभी पिछली पुष्टियों को अमान्य कर देता है।</string>
     <string name="params_withdraw_confirm_btn">वापसी की पुष्टि करें</string>
     <string name="params_add_cd">कस्टम सहमति मापदंड जोड़ें</string>
 
