@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ডিভাইস-ভিত্তিক টাইমস্ট্যাম্প, GNSS/নেটওয়ার্ক ফ্ল্যাগ এবং GPS স্থানাঙ্ক শুধুমাত্র পর্যবেক্ষণমূলক টেলিমেট্রি এবং স্বাধীনভাবে প্রমাণিত তথ্য নয়।</string>
     <string name="timeline_versions_btn">পরিবর্তন শনাক্ত করা যায় এমন সংস্করণ ইতিহাস পরীক্ষা করুন</string>
 
-    <string name="versions_title">অপরিবর্তনীয় সংস্করণ ইতিহাস</string>
+    <string name="versions_title">পরিবর্তন শনাক্তযোগ্য সংস্করণ ইতিহাস</string>
     <string name="versions_subtitle">হ্যাশ-চেইনড সেশন স্ন্যাপশট</string>
     <string name="versions_chain_intact">SHA-256 সংস্করণ শৃঙ্খল অক্ষুণ্ণ</string>
     <string name="versions_chain_broken">হ্যাশ শৃঙ্খলে অসঙ্গতি শনাক্ত হয়েছে</string>
-    <string name="versions_chain_desc">প্রতিটি গুরুত্বপূর্ণ পরিবর্তন পূর্ববর্তী সংস্করণের SHA-256 ডাইজেস্ট উল্লেখ করে একটি অপরিবর্তনীয় নতুন সংস্করণ তৈরি করে। পূর্ববর্তী নথিগুলি কখনোই পরিবর্তিত হয় না।</string>
+    <string name="versions_chain_desc">প্রতিটি গুরুত্বপূর্ণ পরিবর্তন পূর্ববর্তী সংস্করণের SHA-256 ডাইজেস্ট উল্লেখ করে একটি নতুন সংস্করণ তৈরি করে, যাতে পরবর্তী পরিবর্তন শনাক্ত করা যায়। পূর্ববর্তী রেকর্ডগুলি সংরক্ষিত থাকে।</string>
     <string name="versions_compare_title">সংস্করণ তুলনা করুন</string>
     <string name="versions_empty_title">এখনো কোনো কমিট করা সংস্করণ নেই</string>
     <string name="versions_empty_desc">সংস্করণ ১ তৈরি করতে এবং SHA-256 হ্যাশ শৃঙ্খল শুরু করতে সম্মতি প্যারামিটার আপডেট বা নিশ্চিত করুন।</string>
