@@ -304,17 +304,6 @@ fun WelcomeSplashScreen(
                         Text(stringResource(R.string.a11y_settings_title))
                     }
 
-                    OutlinedButton(
-                        onClick = onOpenThemeAndLanguage,
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 48.dp)
-                            .focusHighlight(RoundedCornerShape(14.dp))
-                            .testTag("welcome_theme_lang_button")
-                    ) {
-                        Icon(Icons.Rounded.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.size(6.dp))
-                        Text(stringResource(R.string.appearance_locale_title))
-                    }
                 }
 
                 ConsentMateSecondaryButton(
