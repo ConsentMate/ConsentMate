@@ -958,7 +958,7 @@ class SessionWorkflowIntegrationTest {
         assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
         transport.incomingSelfieReset.value = "SES-OTHER-SESSION"
         assertEquals("SES-SELFIE-1", selfieRepo.selfieState.value.sessionId)
-        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertTrue(File(tempDir, firstFileName).exists())
 
         // A local approval must not be recorded when delivery to the partner fails.
         transport.selfieDecisionSendSucceeds = false
