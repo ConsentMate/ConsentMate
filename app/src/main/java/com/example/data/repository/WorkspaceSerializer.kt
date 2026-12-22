@@ -165,6 +165,9 @@ internal object WorkspaceSerializer {
             fun optionalLong(index: Int) {
                 require(parts[index].isBlank() || parts[index].toLongOrNull() != null) { "Invalid optional number in $tag record." }
             }
+            fun optionalInt(index: Int) {
+                require(parts[index].isBlank() || parts[index].toIntOrNull() != null) { "Invalid optional integer in $tag record." }
+            }
             fun strictBoolean(index: Int) {
                 require(parts[index].toBooleanStrictOrNull() != null) { "Invalid boolean in $tag record." }
             }
@@ -194,7 +197,7 @@ internal object WorkspaceSerializer {
                 "EVENT" -> {
                     require(parts[1].isNotBlank())
                     requiredLong(2); requiredLong(5)
-                    optionalLong(6); optionalLong(10)
+                    optionalInt(6); optionalLong(10)
                     require(parts[7].isBlank() || parts[7].toDoubleOrNull()?.isFinite() == true)
                     require(parts[8].isBlank() || parts[8].toDoubleOrNull()?.isFinite() == true)
                     require(parts[9].isBlank() || parts[9].toFloatOrNull()?.isFinite() == true)
