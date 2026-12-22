@@ -78,11 +78,10 @@ class LocalSelfieConfirmationRepository(
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieFrameStream.collect { envelope ->
                 val payload = envelope.payload
-                if (!isTrustedEventIdentity(
-                    envelope.authenticatedPartnerInstallationId,
-                    envelope.authenticatedPartnerSigningPublicKeyBase64,
-                    envelope.authenticatedPartnerSigningKeyFingerprint
-                )) return@collect
+                val eventPartnerId = envelope.authenticatedPartnerInstallationId
+                val eventPartnerKey = envelope.authenticatedPartnerSigningPublicKeyBase64
+                val eventPartnerFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
+                if (!isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
                 val actualSha = sha256Hex(payload.jpegBytes)
@@ -127,7 +126,9 @@ class LocalSelfieConfirmationRepository(
                 }
                 val detection = detectionResult.getOrNull()
                 val faceCount = detection?.faceCount ?: 0
-                if (payload.sessionId != expectedActiveSessionId()) return@collect
+                if (payload.sessionId != expectedActiveSessionId() ||
+                    !isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)
+                ) return@collect
                 if (faceCount != 2) {
                     _selfieState.update {
                         it.copy(
@@ -142,7 +143,9 @@ class LocalSelfieConfirmationRepository(
 
                 val fileName = selfieFileName(payload.sessionId)
                 val encryptedFile = encryptedStorage.writeEncryptedBytes(fileName, payload.jpegBytes)
-                if (payload.sessionId != expectedActiveSessionId()) {
+                if (payload.sessionId != expectedActiveSessionId() ||
+                    !isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)
+                ) {
                     runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
                     return@collect
                 }
