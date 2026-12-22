@@ -97,6 +97,18 @@ import com.example.domain.model.ConsentFinalisationEvaluator
 @Config(sdk = [34])
 class SecurityTimelineAndAccessibilityQaTest {
 
+    private fun trustedPartnerSigningIdentity(): Pair<String, String> {
+        val keyPair = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp256r1"))
+        }.generateKeyPair()
+        val publicKey = Base64.getEncoder().encodeToString(keyPair.public.encoded)
+        val fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(keyPair.public.encoded)
+            .take(12)
+            .joinToString("") { "%02X".format(it) }
+        return publicKey to fingerprint
+    }
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -342,6 +354,7 @@ class SecurityTimelineAndAccessibilityQaTest {
             adultDeclarationConfirmed = true,
             installationId = "LOCAL-1"
         )
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val conn = PartnerConnectionState(
             phase = ConnectionPhase.AUTHENTICATED,
             connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "P", isBonded = true),
@@ -352,7 +365,9 @@ class SecurityTimelineAndAccessibilityQaTest {
                 genderLabel = "Female",
                 latitude = 12.9,
                 longitude = 77.5,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerPublicKey,
+                signingPublicKeySha256 = partnerFingerprint
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,
@@ -529,6 +544,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
     @Test
     fun consentIntegrity_recreationAndWithdrawalGuarantees() = runTest {
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val testConn = PartnerConnectionState(
             phase = ConnectionPhase.AUTHENTICATED,
             connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:01", "Partner Device", isBonded = true),
@@ -539,7 +555,9 @@ class SecurityTimelineAndAccessibilityQaTest {
                 genderLabel = "Non-binary",
                 latitude = 37.77,
                 longitude = -122.41,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerPublicKey,
+                signingPublicKeySha256 = partnerFingerprint
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,
@@ -750,6 +768,7 @@ class SecurityTimelineAndAccessibilityQaTest {
             },
             encryptedStorage = enc,
             bluetoothTransport = transport,
+            activeSessionIdProvider = { "SESSION-123" },
             scope = testScope
         )
 
