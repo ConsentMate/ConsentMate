@@ -26,6 +26,38 @@ import java.util.UUID
 internal object ConsentReportBuilder {
     const val SYNTHETIC_WATERMARK = "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
 
+    internal fun signatureArchitectureStatus(
+        version: SessionRecordVersion,
+        deviceKeyMetadata: DeviceKeyMetadata
+    ): SignatureArchitectureStatus {
+        val localMetadataPresent = !version.localSignatureBase64.isNullOrBlank() ||
+            !version.localSignerKeySha256.isNullOrBlank() || version.localConfirmTimestampMillis != null
+        val partnerMetadataPresent = !version.partnerSignatureBase64.isNullOrBlank() ||
+            !version.partnerSignerKeySha256.isNullOrBlank() || version.partnerConfirmTimestampMillis != null
+        val localComplete = version.confirmedByLocal &&
+            !version.localSignatureBase64.isNullOrBlank() &&
+            !version.localSignerKeySha256.isNullOrBlank() &&
+            version.localConfirmTimestampMillis != null
+        val partnerComplete = version.confirmedByPartner &&
+            !version.partnerSignatureBase64.isNullOrBlank() &&
+            !version.partnerSignerKeySha256.isNullOrBlank() &&
+            version.partnerConfirmTimestampMillis != null
+
+        if ((localMetadataPresent && !localComplete) ||
+            (partnerMetadataPresent && !partnerComplete) ||
+            (version.confirmedByLocal && !localComplete) ||
+            (version.confirmedByPartner && !partnerComplete)
+        ) return SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE
+
+        return when {
+            localComplete && partnerComplete -> SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES
+            partnerComplete -> SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED
+            localComplete -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
+            deviceKeyMetadata.keyGenerated -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
+            else -> SignatureArchitectureStatus.NOT_YET_SIGNED
+        }
+    }
+
     fun buildReport(
         format: ReportFormat,
         committedVersion: SessionRecordVersion,
@@ -74,13 +106,7 @@ internal object ConsentReportBuilder {
         val integrity = committedVersion.integritySnapshot
         val reportId = "RPT-V${committedVersion.versionNumber}-${UUID.randomUUID().toString().take(5).uppercase()}"
 
-        val reportSignatureStatus = when {
-            !committedVersion.localSignatureBase64.isNullOrBlank() &&
-                !committedVersion.partnerSignatureBase64.isNullOrBlank() -> SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES
-            !committedVersion.localSignatureBase64.isNullOrBlank() ||
-                deviceKeyMetadata.keyGenerated -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
-            else -> SignatureArchitectureStatus.NOT_YET_SIGNED
-        }
+        val reportSignatureStatus = signatureArchitectureStatus(committedVersion, deviceKeyMetadata)
 
         val mutuallyAgreedItems = currentParams.filter { it.status == AgreementStatus.AGREED }
         val mutuallyDeclinedItems = currentParams.filter { it.status == AgreementStatus.MUTUALLY_DECLINED }
