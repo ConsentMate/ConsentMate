@@ -45,6 +45,8 @@ import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -1062,6 +1064,90 @@ class SessionWorkflowIntegrationTest {
         ))
         collector.join()
         assertEquals(listOf(101L, 102L), received)
+    }
+
+    @Test
+    fun `a reset invalidates an in-flight selfie capture before it can persist`() = runTest {
+        val tempDir = Files.createTempDirectory("cm_selfie_race_test").toFile()
+        val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedBytes(fileName: String, plainBytes: ByteArray): File =
+                File(tempDir, fileName).apply { writeBytes(plainBytes) }
+            override fun deleteFile(fileName: String) {
+                File(tempDir, fileName).delete()
+            }
+        }
+        val detectorStarted = CompletableDeferred<Unit>()
+        val releaseDetection = CompletableDeferred<Result<FaceDetectionResult>>()
+        val detector = object : FaceDetectionService {
+            override suspend fun detectFaces(bitmap: Bitmap): Result<FaceDetectionResult> {
+                detectorStarted.complete(Unit)
+                return releaseDetection.await()
+            }
+        }
+        val transport = FakeBluetoothTransport()
+        val sessionId = "SES-RACE-1"
+        val repo = LocalSelfieConfirmationRepository(
+            faceDetectionService = detector,
+            encryptedStorage = fakeStorage,
+            bluetoothTransport = transport,
+            activeSessionIdProvider = { sessionId },
+            scope = TestScope(UnconfinedTestDispatcher(testScheduler))
+        )
+        val unsafeField = Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }
+        val dummyBitmap = (unsafeField.get(null) as Unsafe).allocateInstance(Bitmap::class.java) as Bitmap
+        val capture = async(UnconfinedTestDispatcher(testScheduler)) {
+            repo.processCapturedSelfie(
+                sessionId,
+                dummyBitmap,
+                byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x33, 0xFF.toByte(), 0xD9.toByte())
+            )
+        }
+        detectorStarted.await()
+        repo.resetForNewCapture(sessionId)
+        releaseDetection.complete(Result.success(FaceDetectionResult(faceCount = 2)))
+        capture.await()
+
+        assertEquals(JointSelfiePhase.CAMERA_READY, repo.selfieState.value.phase)
+        assertNull(repo.selfieState.value.encryptedFilePath)
+        assertTrue(tempDir.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `remote session identifiers are never used as selfie file path components`() = runTest {
+        val tempDir = Files.createTempDirectory("cm_selfie_path_test").toFile()
+        val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedBytes(fileName: String, plainBytes: ByteArray): File =
+                File(tempDir, fileName).apply { writeBytes(plainBytes) }
+            override fun deleteFile(fileName: String) {
+                File(tempDir, fileName).delete()
+            }
+        }
+        val detector = object : FaceDetectionService {
+            override suspend fun detectFaces(bitmap: Bitmap) =
+                Result.success(FaceDetectionResult(faceCount = 2))
+        }
+        val transport = FakeBluetoothTransport()
+        val hostileSessionId = "../../outside/consentmate"
+        val repo = LocalSelfieConfirmationRepository(
+            faceDetectionService = detector,
+            encryptedStorage = fakeStorage,
+            bluetoothTransport = transport,
+            activeSessionIdProvider = { hostileSessionId },
+            scope = TestScope(UnconfinedTestDispatcher(testScheduler))
+        )
+        val unsafeField = Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }
+        val dummyBitmap = (unsafeField.get(null) as Unsafe).allocateInstance(Bitmap::class.java) as Bitmap
+
+        repo.processCapturedSelfie(
+            hostileSessionId,
+            dummyBitmap,
+            byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x44, 0xFF.toByte(), 0xD9.toByte())
+        )
+        val storedName = repo.selfieState.value.encryptedFilePath!!
+        assertTrue(storedName.startsWith("selfie_"))
+        assertFalse(storedName.contains("/"))
+        assertTrue(File(tempDir, storedName).exists())
+        assertTrue(tempDir.listFiles().orEmpty().all { it.canonicalPath.startsWith(tempDir.canonicalPath + File.separator) })
     }
 
     @Test
