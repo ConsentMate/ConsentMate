@@ -192,7 +192,7 @@
     <string name="settings_reset_session_btn">सध्याचे सत्र, आवृत्त्या आणि निर्यात रीसेट करा</string>
     <string name="settings_wipe_all_btn">सर्व एन्क्रिप्टेड स्थानिक डेटा पुसा</string>
     <string name="settings_reset_dialog_title">सत्र आणि निर्यात रीसेट करायचे?</string>
-    <string name="settings_reset_dialog_body">यामुळे 1-ते-1 Bluetooth दुवा बंद होईल, सध्याची एन्क्रिप्टेड सेल्फी हटेल आणि सत्र कालक्रम/आवृत्त्या/निर्यात साफ होतील. तुमचे प्रोफाइल जतन राहील.</string>
+    <string name="settings_reset_dialog_body">यामुळे 1-टू-1 Bluetooth लिंक डिस्कनेक्ट होते, सध्याची एन्क्रिप्टेड संयुक्त सेल्फी हटते आणि सत्राची टाइमलाइन, आवृत्त्या व निर्यात साफ होतात. तुमची एन्क्रिप्टेड सहभागी प्रोफाइल जतन राहते.</string>
     <string name="settings_reset_dialog_confirm">सत्र रीसेट करा</string>
     <string name="settings_wipe_dialog_title">सर्व एन्क्रिप्टेड स्थानिक डेटा पुसायचा?</string>
     <string name="settings_wipe_dialog_body">संपूर्ण स्थानिक विलोपन: ConsentMate सर्व एन्क्रिप्टेड प्रोफाइल, संयुक्त सेल्फी, नोंदवलेल्या सत्राच्या आवृत्त्या आणि अ‍ॅप-खाजगी अहवाल हटवते. पूर्वी बाह्य अ‍ॅप्समध्ये शेअर केलेल्या प्रती आपोआप हटत नाहीत.</string>
