@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">ਵਾਪਸ ਲਓ</string>
     <string name="params_withdraw_offline_btn">ਔਫ਼ਲਾਈਨ ਵਾਪਸ ਲਓ</string>
     <string name="params_withdraw_dialog_title">ਤੁਰੰਤ ਸਹਿਮਤੀ ਵਾਪਸ ਲਈਏ?</string>
-    <string name="params_withdraw_dialog_body">ਸਹਿਮਤੀ ਵਾਪਸੀ ਤੁਰੰਤ ਲਾਗੂ ਹੁੰਦੀ ਹੈ, Bluetooth ਰਾਹੀਂ ਸਾਥੀ ਦੇ ਫ਼ੋਨ \'ਤੇ ਸਿੰਕ ਹੁੰਦੀ ਹੈ, ਪੱਕਾ ਵਾਪਸੀ ਸੰਸਕਰਣ ਬਣਾਉਂਦੀ ਹੈ ਅਤੇ ਪਿਛਲੀਆਂ ਪੁਸ਼ਟੀਆਂ ਰੱਦ ਕਰਦੀ ਹੈ।</string>
+    <string name="params_withdraw_dialog_body">ਸਹਿਮਤੀ ਵਾਪਸ ਲੈਣਾ ਤੁਰੰਤ ਲਾਗੂ ਹੁੰਦਾ ਹੈ, Bluetooth ਰਾਹੀਂ ਤੁਹਾਡੇ ਸਾਥੀ ਦੇ ਫ਼ੋਨ ਨਾਲ ਸਿੰਕ ਹੁੰਦਾ ਹੈ, ਇਵੈਂਟ ਚੇਨ ਵਿੱਚ ਵਾਪਸੀ ਦਾ ਇੱਕ ਸੰਸਕਰਣ ਦਰਜ ਕਰਦਾ ਹੈ ਅਤੇ ਪੈਰਾਮੀਟਰਾਂ ਨਾਲ ਸੰਬੰਧਿਤ ਪਿਛਲੀਆਂ ਸਾਰੀਆਂ ਪੁਸ਼ਟੀਆਂ ਨੂੰ ਅਵੈਧ ਕਰਦਾ ਹੈ।</string>
     <string name="params_withdraw_confirm_btn">ਵਾਪਸੀ ਪੱਕੀ ਕਰੋ</string>
     <string name="params_add_cd">ਕਸਟਮ ਸਹਿਮਤੀ ਮਾਪਦੰਡ ਜੋੜੋ</string>
 
