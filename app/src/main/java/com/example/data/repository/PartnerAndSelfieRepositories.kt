@@ -97,16 +97,11 @@ class LocalSelfieConfirmationRepository(
                 if (!isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
+                if (payload.jpegBytes.size < 5 || payload.jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
+                    !isValidBluetoothSelfiePayload(payload.jpegBytes, payload.sha256, payload.senderFaceCount)
+                ) return@collect
                 val actualSha = sha256Hex(payload.jpegBytes)
-                if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
-                    _selfieState.update {
-                        it.copy(
-                            phase = JointSelfiePhase.FACE_CHECK_FAILED,
-                            statusMessage = "Received image failed integrity check. Please capture a new joint selfie."
-                        )
-                    }
-                    return@collect
-                }
+                if (!actualSha.equals(payload.sha256, ignoreCase = true)) return@collect
 
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(payload.jpegBytes, 0, payload.jpegBytes.size, bounds)
@@ -130,10 +125,6 @@ class LocalSelfieConfirmationRepository(
                     return@collect
                 }
 
-                if (!isValidBluetoothSelfiePayload(payload.jpegBytes, payload.sha256, payload.senderFaceCount)) {
-                    bitmap.recycle()
-                    return@collect
-                }
                 val eventGeneration = captureGeneration.incrementAndGet()
                 deleteCurrentEncryptedSelfie()
                 _selfieState.value = JointSelfieState(
