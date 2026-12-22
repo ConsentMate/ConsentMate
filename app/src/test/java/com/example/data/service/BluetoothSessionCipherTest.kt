@@ -104,7 +104,7 @@ class BluetoothSessionCipherTest {
             JSONObject().put("type", "TEST"),
             key,
             1L,
-            "message-1"
+            "00000000-0000-4000-8000-000000000001"
         )
         val seen = mutableSetOf<String>()
 
@@ -140,7 +140,7 @@ class BluetoothSessionCipherTest {
 
     @Test
     fun encryptedFramesRejectMalformedSequenceAndMessageIdentifiers() {
-        val (key, valid) = createTestFrame("message-metadata")
+        val (key, valid) = createTestFrame("00000000-0000-4000-8000-000000000002")
         val stringSequence = JSONObject(valid.toString()).put("seq", "1")
         val fractionalSequence = JSONObject(valid.toString()).put("seq", 1.5)
         val malformedMessageId = JSONObject(valid.toString()).put("msgId", "not-a-uuid")
@@ -154,7 +154,7 @@ class BluetoothSessionCipherTest {
 
     @Test
     fun encryptedFramesRejectTamperedCiphertext() {
-        val (key, frame) = createTestFrame("message-tamper")
+        val (key, frame) = createTestFrame("00000000-0000-4000-8000-000000000003")
         val ciphertext = Base64.decode(frame.getString("ct"), Base64.NO_WRAP)
         ciphertext[0] = (ciphertext[0].toInt() xor 0x01).toByte()
         frame.put("ct", Base64.encodeToString(ciphertext, Base64.NO_WRAP))
@@ -163,7 +163,7 @@ class BluetoothSessionCipherTest {
 
     @Test
     fun encryptedFramesRejectInvalidIvLengthAndMissingAuthenticationTag() {
-        val (key, valid) = createTestFrame("message-shape")
+        val (key, valid) = createTestFrame("00000000-0000-4000-8000-000000000004")
         val invalidIv = JSONObject(valid.toString()).put(
             "iv", Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
         )
