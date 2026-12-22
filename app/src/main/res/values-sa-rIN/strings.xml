@@ -192,7 +192,7 @@
     <string name="settings_reset_session_btn">वर्तमानसत्रम् आवृत्तीः निर्यातांश्च पुनः स्थापयतु</string>
     <string name="settings_wipe_all_btn">सर्वं गूढस्थानीयदत्तांशं विलोपयतु</string>
     <string name="settings_reset_dialog_title">सत्रं निर्यातांश्च पुनः स्थापयतु?</string>
-    <string name="settings_reset_dialog_body">एतेन 1-प्रति-1 Bluetooth सम्बन्धः विच्छिद्यते, वर्तमान-आत्मचित्रं नश्यति, सत्रकालक्रम-आवृत्त्यादीनि शुध्यन्ति। रूपरेखा तु सुरक्षिता।</string>
+    <string name="settings_reset_dialog_body">एतेन 1-प्रति-1 Bluetooth सम्बन्धः विच्छिद्यते, वर्तमानं गूढलेखितं संयुक्तात्मचित्रं विलोप्यते, सत्रकालरेखा आवृत्तयः निर्याताश्च शुध्यन्ते। भवतः गूढलेखिता सहभागिरूपरेखा तु रक्षिता तिष्ठति।</string>
     <string name="settings_reset_dialog_confirm">सत्रं पुनः स्थापयतु</string>
     <string name="settings_wipe_dialog_title">सर्वं गूढस्थानीयदत्तांशं विलोपयतु?</string>
     <string name="settings_wipe_dialog_body">पूर्णं स्थानीयविलोपनम्: ConsentMate सर्वाः कूटलेखिताः रूपरेखाः, संयुक्तानि आत्मचित्राणि, अभिलिखितसत्रसंस्करणानि, अनुप्रयोगस्य निजप्रतिवेदनानि च अपसारयति। पूर्वं बाह्यअनुप्रयोगेषु विभक्ताः प्रतयः स्वतः न लुप्यन्ते।</string>
