@@ -228,6 +228,28 @@ class WorkspaceSerializerTest {
         assertEquals(partnerKeyFingerprint, restored.partnerSigningKeyFingerprint)
     }
 
+
+    @Test
+    fun `workspace text round trip preserves carriage returns pipes and backslashes`() {
+        val originalName = "Partner\\r|\\\\Name\\nSecond line"
+        val originalReason = "Line one\\rLine two |\\\\"
+        val session = ConsentSessionState(
+            sessionId = "session-escape-test",
+            partnerDisplayName = originalName,
+            withdrawalReason = originalReason
+        )
+        val encoded = WorkspaceSerializer.encode(
+            session = session,
+            parameters = emptyList(),
+            events = emptyList(),
+            versions = emptyList()
+        )
+
+        val restored = WorkspaceSerializer.decode(encoded).session
+        assertEquals(originalName, restored?.partnerDisplayName)
+        assertEquals(originalReason, restored?.withdrawalReason)
+    }
+
     @Test
     fun `negative session counters and out of range event coordinates are rejected`() {
         val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||-1|local|partner"
