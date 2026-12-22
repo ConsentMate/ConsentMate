@@ -332,6 +332,21 @@ class SessionWorkflowIntegrationTest {
         assertFalse(repo.sessionState.value.partnerParametersConfirmed)
         assertTrue(repo.timelineEvents.value.any { it.verificationTag == "SIG-VERIFY-MISSING" })
 
+        // A different key cannot substitute for the key established during pairing.
+        val impostorSigning = JvmEcdsaSigningService()
+        val impostorSig = impostorSigning.signConfirmationPayload("SES-LOCAL-101|$digestAtV1".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = versionBeforeChange,
+            canonicalDigest = digestAtV1,
+            signatureBase64 = impostorSig.signatureBase64,
+            signerPublicKeyBase64 = impostorSig.publicKeyBase64,
+            signerKeySha256 = impostorSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_001_750L
+        )
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "SIG-KEY-MISMATCH" })
+
         // Partner sends a valid digest signed by wrong payload -> ECDSA signature check blocks it
         val tamperedSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|WRONG".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
