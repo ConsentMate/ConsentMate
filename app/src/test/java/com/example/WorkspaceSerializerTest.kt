@@ -200,6 +200,12 @@ class WorkspaceSerializerTest {
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$session\nPARTNER_KEY|$keyBase64|$wrongFingerprint")
         }
+        val validFingerprint = MessageDigest.getInstance("SHA-256").digest(keyBytes)
+            .take(12).joinToString("") { "%02X".format(it) }
+        val sessionWithoutPartnerId = session.substringBeforeLast("|") + "|"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$sessionWithoutPartnerId\nPARTNER_KEY|$keyBase64|$validFingerprint")
+        }
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455")
         }
