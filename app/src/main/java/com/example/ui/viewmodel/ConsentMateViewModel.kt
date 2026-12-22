@@ -558,7 +558,7 @@ class ConsentMateViewModel(
         consentSessionRepository.recordTimelineEvent(
             type = TimelineEventType.CONFIRMATION,
             title = "Joint Selfie Approval Sent",
-            detail = "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted delivery to the partner phone.",
+            detail = "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed.",
             verificationTag = "SELFIE-OK",
             profile = uiState.value.profile,
             connectionState = uiState.value.connectionState
@@ -577,7 +577,7 @@ class ConsentMateViewModel(
             detail = if (result.transferStatusMessage.contains("could not be delivered", ignoreCase = true)) {
                 "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation."
             } else {
-                "This device rejected the joint selfie and invalidated local approvals; the partner was notified through the authenticated Bluetooth link."
+                "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed."
             },
             verificationTag = "SELFIE-REJECT",
             profile = uiState.value.profile,
