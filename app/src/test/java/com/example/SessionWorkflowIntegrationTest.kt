@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import com.example.data.local.LocalEncryptedStorageManager
 import com.example.data.repository.LocalConsentSessionRepository
 import com.example.data.repository.LocalSelfieConfirmationRepository
+import com.example.data.repository.isSafeSelfieImageDimensions
+import com.example.data.repository.MAX_SELFIE_DECODE_PIXELS
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ApprovalDecision
@@ -865,10 +867,12 @@ class SessionWorkflowIntegrationTest {
         }
         val transport = FakeBluetoothTransport()
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
+        var activeSessionId = "SES-SELFIE-1"
         val selfieRepo = LocalSelfieConfirmationRepository(
             faceDetectionService = fakeDetector,
             encryptedStorage = fakeStorage,
             bluetoothTransport = transport,
+            activeSessionIdProvider = { activeSessionId },
             scope = TestScope(dispatcher)
         )
 
@@ -880,6 +884,19 @@ class SessionWorkflowIntegrationTest {
         val firstSha = selfieRepo.selfieState.value.imageSha256!!
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
         assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+
+        // Even a matching image hash from a now-obsolete session must be ignored.
+        activeSessionId = "SES-OTHER-SESSION"
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-SELFIE-1",
+            imageSha256 = firstSha,
+            approved = true,
+            decidedAtMillis = 1_700_000_000_400L
+        )
+        assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
+        transport.incomingSelfieReset.value = "SES-SELFIE-1"
+        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        activeSessionId = "SES-SELFIE-1"
 
         // A different session cannot inject a valid-looking approval or clear this session's image.
         transport.incomingSelfieDecision.value = IncomingSelfieDecision(
@@ -949,6 +966,16 @@ class SessionWorkflowIntegrationTest {
         )
         assertEquals(JointSelfiePhase.APPROVED_BY_BOTH, selfieRepo.selfieState.value.phase)
         assertTrue(selfieRepo.selfieState.value.isAccessUnlocked)
+    }
+
+    @Test
+    fun `selfie image dimensions are bounded before bitmap allocation`() {
+        assertTrue(isSafeSelfieImageDimensions(4_000, 3_000))
+        assertTrue(isSafeSelfieImageDimensions(6_000, 4_000))
+        assertFalse(isSafeSelfieImageDimensions(0, 100))
+        assertFalse(isSafeSelfieImageDimensions(-1, 100))
+        assertFalse(isSafeSelfieImageDimensions(10_000, 10_000))
+        assertEquals(24_000_000L, MAX_SELFIE_DECODE_PIXELS)
     }
 
     @Test
