@@ -82,6 +82,13 @@ class SessionWorkflowIntegrationTest {
         var sentWithdrawals = 0
         var sentVersionSyncs = 0
         var lastSentDigest: String? = null
+        val sentSessionScopedMessageIds = mutableListOf<String>()
+
+        private fun recordSessionScopedSend(sessionId: String): Boolean {
+            if (!connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+            sentSessionScopedMessageIds += sessionId
+            return true
+        }
 
         override fun refreshAdapterAndBondedDevices() {}
         override fun startDiscovery() {}
@@ -95,6 +102,28 @@ class SessionWorkflowIntegrationTest {
         override fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String) =
             connectionState.value.isAuthenticated
         override fun sendCustomParameterAdded(parameter: ConsentParameter) = connectionState.value.isAuthenticated
+        override fun sendParameterVote(sessionId: String, parameterId: String, vote: ParameterParticipantVote, note: String) =
+            recordSessionScopedSend(sessionId)
+        override fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter) =
+            recordSessionScopedSend(sessionId)
+        override fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition) =
+            recordSessionScopedSend(sessionId)
+        override fun sendActivityConditionAck(sessionId: String, parameterId: String, conditionId: String, ack: ConditionAckStatus) =
+            recordSessionScopedSend(sessionId)
+        override fun sendParameterFinalConfirmation(
+            sessionId: String,
+            confirmed: Boolean,
+            versionNumber: Int,
+            canonicalDigest: String,
+            signatureBase64: String?,
+            signerPublicKeyBase64: String?,
+            signerKeySha256: String?
+        ): Boolean {
+            if (!recordSessionScopedSend(sessionId)) return false
+            sentConfirmations++
+            lastSentDigest = canonicalDigest
+            return true
+        }
         override fun sendParameterFinalConfirmation(
             confirmed: Boolean,
             versionNumber: Int,
@@ -110,6 +139,11 @@ class SessionWorkflowIntegrationTest {
         override fun sendConsentWithdrawal(reason: String): Boolean {
             sentWithdrawals++
             return connectionState.value.isAuthenticated
+        }
+        override fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean {
+            if (!recordSessionScopedSend(sessionId)) return false
+            sentWithdrawals++
+            return true
         }
         override fun sendVersionSyncSnapshot(
             sessionId: String,
