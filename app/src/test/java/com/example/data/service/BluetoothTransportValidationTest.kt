@@ -44,6 +44,18 @@ class BluetoothTransportValidationTest {
     }
 
     @Test
+    fun `accepts only finite coordinates inside geographic bounds`() {
+        assertEquals(19.076, strictBluetoothFiniteDouble(19.076, -90.0, 90.0)!!, 0.000001)
+        assertEquals(72.8777, strictBluetoothFiniteDouble(72.8777, -180.0, 180.0)!!, 0.000001)
+        assertNull(strictBluetoothFiniteDouble(null, -90.0, 90.0))
+        assertNull(strictBluetoothFiniteDouble("19.076", -90.0, 90.0))
+        assertNull(strictBluetoothFiniteDouble(Double.NaN, -90.0, 90.0))
+        assertNull(strictBluetoothFiniteDouble(Double.POSITIVE_INFINITY, -90.0, 90.0))
+        assertNull(strictBluetoothFiniteDouble(91.0, -90.0, 90.0))
+        assertNull(strictBluetoothFiniteDouble(-181.0, -180.0, 180.0))
+    }
+
+    @Test
     fun `accepts only positive integral version numbers within integer range`() {
         assertEquals(4, strictBluetoothPositiveInt(4))
         assertEquals(4, strictBluetoothPositiveInt(4L))
