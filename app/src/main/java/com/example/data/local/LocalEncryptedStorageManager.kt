@@ -22,7 +22,12 @@ open class LocalEncryptedStorageManager(baseDir: File) {
 
     constructor(context: Context) : this(File(context.filesDir, "secure"))
 
-    private val secureDir = baseDir.apply { mkdirs() }
+    private val secureDir = baseDir.apply {
+        if (!exists() && !mkdirs()) {
+            throw IllegalStateException("Unable to create app-private encrypted storage directory.")
+        }
+        require(isDirectory) { "Encrypted storage path is not a directory." }
+    }
     private val keyAlias = "consentmate_master_aes_v1"
 
     open fun isKeystoreReady(): Boolean = runCatching {
@@ -107,8 +112,27 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     }
 
     fun inspectEncryptedStorage(): Pair<Int, Long> {
-        val files = secureDir.listFiles()?.filter { it.isFile }.orEmpty()
-        return files.size to files.sumOf { it.length() }
+        // Count logical encrypted records, not AtomicFile's recovery artefacts.
+        // A .bak without its base file is still a recoverable record and is counted.
+        val logicalFiles = secureDir.listFiles()
+            ?.asSequence()
+            ?.filter { it.isFile && !it.name.endsWith(".bak") && !it.name.endsWith(".new") }
+            ?.map { base ->
+                val backup = File(base.path + ".bak")
+                if (base.exists()) base else backup
+            }
+            ?.filter { it.exists() && it.isFile }
+            ?.toList()
+            .orEmpty()
+        val orphanBackups = secureDir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".bak") }
+            ?.filter { backup ->
+                val base = File(backup.path.removeSuffix(".bak"))
+                !base.exists()
+            }
+            .orEmpty()
+        val counted = (logicalFiles + orphanBackups).distinctBy { it.canonicalPath }
+        return counted.size to counted.sumOf { it.length() }
     }
 
     private fun resolveConfinedFile(fileName: String): File {
