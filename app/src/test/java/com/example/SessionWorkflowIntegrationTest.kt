@@ -943,7 +943,7 @@ class SessionWorkflowIntegrationTest {
         )
         assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
         transport.incomingSelfieReset.value = "SES-SELFIE-1"
-        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+        assertTrue(File(tempDir, firstFileName).exists())
         activeSessionId = "SES-SELFIE-1"
 
         // A different session cannot inject a valid-looking approval or clear this session's image.
