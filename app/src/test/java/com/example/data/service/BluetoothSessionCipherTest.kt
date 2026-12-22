@@ -88,4 +88,44 @@ class BluetoothSessionCipherTest {
         assertNotNull(firstRead)
         assertNull(replay)
     }
+
+    @Test
+    fun encryptedFramesRejectTamperedCiphertext() {
+        val (key, frame) = createTestFrame("message-tamper")
+        val ciphertext = Base64.decode(frame.getString("ct"), Base64.NO_WRAP)
+        ciphertext[0] = (ciphertext[0].toInt() xor 0x01).toByte()
+        frame.put("ct", Base64.encodeToString(ciphertext, Base64.NO_WRAP))
+        assertNull(BluetoothSessionCipher.decryptFrame(frame, key, 0L, mutableSetOf()))
+    }
+
+    @Test
+    fun encryptedFramesRejectInvalidIvLengthAndMissingAuthenticationTag() {
+        val (key, valid) = createTestFrame("message-shape")
+        val invalidIv = JSONObject(valid.toString()).put(
+            "iv", Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+        )
+        val missingTag = JSONObject(valid.toString()).put(
+            "ct", Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+        )
+        assertNull(BluetoothSessionCipher.decryptFrame(invalidIv, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(missingTag, key, 0L, mutableSetOf()))
+    }
+
+    private fun createTestFrame(messageId: String): Pair<javax.crypto.SecretKey, JSONObject> {
+        val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val publicA = Base64.encodeToString(participantA.public.encoded, Base64.NO_WRAP)
+        val publicB = Base64.encodeToString(participantB.public.encoded, Base64.NO_WRAP)
+        val key = BluetoothSessionCipher.deriveSessionAesKey(
+            participantA.private, publicB, publicA,
+            "installation-a", "installation-b",
+            "0123456789abcdef0123456789abcdef",
+            "fedcba9876543210fedcba9876543210"
+        )!!
+        val frame = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"), key, 1L, messageId
+        )
+        return key to frame
+    }
+
 }
