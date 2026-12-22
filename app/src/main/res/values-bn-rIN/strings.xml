@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">সামঞ্জস্যপূর্ণ</string>
     <string name="timeline_discrepancy_pill">অসঙ্গতি</string>
     <string name="timeline_observational_note">ডিভাইস-ভিত্তিক টাইমস্ট্যাম্প, GNSS/নেটওয়ার্ক ফ্ল্যাগ এবং GPS স্থানাঙ্ক শুধুমাত্র পর্যবেক্ষণমূলক টেলিমেট্রি এবং স্বাধীনভাবে প্রমাণিত তথ্য নয়।</string>
-    <string name="timeline_versions_btn">অপরিবর্তনীয় সংস্করণ ইতিহাস পর্যালোচনা করুন</string>
+    <string name="timeline_versions_btn">পরিবর্তন শনাক্ত করা যায় এমন সংস্করণ ইতিহাস পরীক্ষা করুন</string>
 
     <string name="versions_title">অপরিবর্তনীয় সংস্করণ ইতিহাস</string>
     <string name="versions_subtitle">হ্যাশ-চেইনড সেশন স্ন্যাপশট</string>
