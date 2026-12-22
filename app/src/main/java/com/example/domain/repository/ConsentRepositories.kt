@@ -130,7 +130,7 @@ interface BluetoothTransportService {
     val incomingSelfieReset: StateFlow<String?>
     val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?>
     val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
-        get() = incomingParameterSyncEvents.filterNotNull().map { IncomingParameterSyncEnvelope(it) }
+        get() = incomingParameterSyncEvents.filterNotNull().map { IncomingParameterSyncEnvelope(it, it.sessionId) }
     val thirdPartyRejectionEvents: StateFlow<String?>
 
     fun refreshAdapterAndBondedDevices()
@@ -194,8 +194,9 @@ data class IncomingParameterSyncEnvelope(
 )
 
 sealed interface IncomingParameterSyncEvent {
+    val sessionId: String
     data class PartnerVoteUpdated(
-        val sessionId: String,
+        override val sessionId: String,
         val parameterId: String,
         val partnerVote: ParameterParticipantVote,
         val note: String,
@@ -203,20 +204,20 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class CustomParameterAdded(
-        val sessionId: String,
+        override val sessionId: String,
         val parameter: ConsentParameter,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
 
     data class PartnerConditionAdded(
-        val sessionId: String,
+        override val sessionId: String,
         val parameterId: String,
         val condition: ActivityCondition,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
 
     data class PartnerConditionAckUpdated(
-        val sessionId: String,
+        override val sessionId: String,
         val parameterId: String,
         val conditionId: String,
         val partnerAck: ConditionAckStatus,
@@ -224,7 +225,7 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class PartnerFinalConfirmationChanged(
-        val sessionId: String,
+        override val sessionId: String,
         val confirmed: Boolean,
         val versionNumber: Int,
         val canonicalDigest: String,
@@ -235,13 +236,13 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class PartnerWithdrewConsent(
-        val sessionId: String,
+        override val sessionId: String,
         val reason: String,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
 
     data class VersionReconciliationReceived(
-        val sessionId: String,
+        override val sessionId: String,
         val partnerVersionNumber: Int,
         val partnerStatus: SessionLifecycleStatus,
         val partnerWithdrawalReason: String?,
