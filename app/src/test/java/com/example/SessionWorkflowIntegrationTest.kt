@@ -331,6 +331,18 @@ class SessionWorkflowIntegrationTest {
         assertTrue(repo.timelineEvents.value.any {
             it.verificationTag == "QUEUED-EVENT-SESSION-MISMATCH"
         })
+
+        // Missing session identity is also rejected; it must never fall back to partner-only trust.
+        transport.incomingEnvelopeSessionId = ""
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+            parameterId = parameter.id,
+            partnerVote = originalVote,
+            note = "missing session identity must be rejected",
+            receivedAtMillis = 1_800_000_000_001L
+        )
+        assertTrue(repo.timelineEvents.value.count {
+            it.verificationTag == "QUEUED-EVENT-SESSION-MISMATCH"
+        } >= 2)
     }
 
     @Test
