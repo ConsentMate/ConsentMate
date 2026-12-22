@@ -147,15 +147,68 @@ internal object WorkspaceSerializer {
         }
         rows.forEach { parts ->
             val tag = parts.firstOrNull()
-            val minimumFields = when (tag) {
+            val expectedFields = when (tag) {
                 "SESSION" -> 19
-                "PARAM" -> 10
+                "PARAM" -> 14
                 "EVENT" -> 17
                 "VERSION" -> 22
-                "VPARAM" -> 11
+                "VPARAM" -> 15
                 else -> throw IllegalArgumentException("Unknown workspace record type.")
             }
-            require(parts.size >= minimumFields) { "Malformed $tag workspace record." }
+            require(parts.size == expectedFields) { "Malformed $tag workspace record field count." }
+            fun requiredInt(index: Int) {
+                require(parts[index].toIntOrNull() != null) { "Invalid integer in $tag record." }
+            }
+            fun requiredLong(index: Int) {
+                require(parts[index].toLongOrNull() != null) { "Invalid timestamp/number in $tag record." }
+            }
+            fun optionalLong(index: Int) {
+                require(parts[index].isBlank() || parts[index].toLongOrNull() != null) { "Invalid optional number in $tag record." }
+            }
+            fun strictBoolean(index: Int) {
+                require(parts[index].toBooleanStrictOrNull() != null) { "Invalid boolean in $tag record." }
+            }
+            when (tag) {
+                "SESSION" -> {
+                    require(parts[2] in SessionLifecycleStatus.entries.map { it.name })
+                    require(parts[12] in ReconciliationStatus.entries.map { it.name })
+                    requiredInt(4); strictBoolean(7); strictBoolean(8); strictBoolean(11)
+                    optionalLong(14); optionalLong(15); requiredInt(16)
+                    require(parts[1].isNotBlank())
+                }
+                "PARAM", "VPARAM" -> {
+                    val offset = if (tag == "PARAM") 0 else 1
+                    val idIndex = 1 + offset
+                    val categoryIndex = 2 + offset
+                    val localVoteIndex = 5 + offset
+                    val partnerVoteIndex = 6 + offset
+                    val updatedIndex = 8 + offset
+                    val introducedIndex = 9 + offset
+                    require(parts[idIndex].isNotBlank())
+                    require(ConsentParameterCategory.entries.any { it.name == parts[categoryIndex] })
+                    require(parts[localVoteIndex] in ParameterParticipantVote.entries.map { it.name })
+                    require(parts[partnerVoteIndex] in ParameterParticipantVote.entries.map { it.name })
+                    requiredLong(updatedIndex); requiredInt(introducedIndex)
+                    strictBoolean(10 + offset); strictBoolean(11 + offset); strictBoolean(12 + offset)
+                }
+                "EVENT" -> {
+                    require(parts[1].isNotBlank())
+                    requiredLong(2); requiredLong(5)
+                    optionalLong(6); optionalLong(10)
+                    require(parts[7].isBlank() || parts[7].toDoubleOrNull()?.isFinite() == true)
+                    require(parts[8].isBlank() || parts[8].toDoubleOrNull()?.isFinite() == true)
+                    require(parts[9].isBlank() || parts[9].toFloatOrNull()?.isFinite() == true)
+                    require(parts[11] in TimelineEventType.entries.map { it.name })
+                    strictBoolean(14); strictBoolean(15)
+                }
+                "VERSION" -> {
+                    requiredInt(1); requiredLong(2); strictBoolean(5)
+                    strictBoolean(9); strictBoolean(10)
+                    optionalLong(11); optionalLong(12)
+                    require(parts[1].toInt() > 0)
+                    require(parts[7].isNotBlank() && parts[8].isNotBlank())
+                }
+            }
         }
         require(rows.filter { it[0] == "EVENT" }.map { it[1] }.distinct().size ==
             rows.count { it[0] == "EVENT" }) { "Duplicate timeline event identifiers." }
@@ -180,27 +233,27 @@ internal object WorkspaceSerializer {
                     partnerId = unesc(parts[18])
                     loadedSession = ConsentSessionState(
                         sessionId = unesc(parts[1]),
-                        status = SessionLifecycleStatus.entries.firstOrNull { it.name == parts[2] } ?: SessionLifecycleStatus.READY,
+                        status = SessionLifecycleStatus.valueOf(parts[2]),
                         partnerDisplayName = unesc(parts[3]),
-                        currentVersionNumber = parts[4].toIntOrNull() ?: 0,
+                        currentVersionNumber = parts[4].toInt(),
                         latestRecordSha256 = unesc(parts[5]),
                         currentCanonicalParameterDigest = unesc(parts[6]),
-                        localParametersConfirmed = parts[7].toBooleanStrictOrNull() ?: false,
-                        partnerParametersConfirmed = parts[8].toBooleanStrictOrNull() ?: false,
+                        localParametersConfirmed = parts[7].toBooleanStrict(),
+                        partnerParametersConfirmed = parts[8].toBooleanStrict(),
                         localConfirmedDigest = unesc(parts[9]).ifBlank { null },
                         partnerConfirmedDigest = unesc(parts[10]).ifBlank { null },
-                        requiresReconciliation = parts[11].toBooleanStrictOrNull() ?: false,
-                        reconciliationStatus = ReconciliationStatus.entries.firstOrNull { it.name == parts[12] } ?: ReconciliationStatus.IDLE,
+                        requiresReconciliation = parts[11].toBooleanStrict(),
+                        reconciliationStatus = ReconciliationStatus.valueOf(parts[12]),
                         withdrawalReason = unesc(parts[13]).ifBlank { null },
                         startedAtMillis = parts[14].toLongOrNull(),
                         lastCheckInMillis = parts[15].toLongOrNull(),
-                        checkInCount = parts[16].toIntOrNull() ?: 0
+                        checkInCount = parts[16].toInt()
                     )
                 }
                 "PARAM" -> if (parts.size >= 10) {
                     val id = unesc(parts[1])
-                    val localVote = ParameterParticipantVote.entries.firstOrNull { it.name == parts[5] } ?: ParameterParticipantVote.NOT_DECIDED
-                    val partnerVote = ParameterParticipantVote.entries.firstOrNull { it.name == parts[6] } ?: ParameterParticipantVote.NOT_DECIDED
+                    val localVote = ParameterParticipantVote.valueOf(parts[5])
+                    val partnerVote = ParameterParticipantVote.valueOf(parts[6])
                     loadedParams += ConsentParameter(
                         id = id,
                         category = ConsentParameterCategory.fromSerializedName(parts[2]),
@@ -209,11 +262,11 @@ internal object WorkspaceSerializer {
                         localVote = localVote,
                         partnerVote = partnerVote,
                         note = unesc(parts[7]),
-                        updatedAtMillis = parts[8].toLongOrNull() ?: System.currentTimeMillis(),
-                        versionIntroduced = parts[9].toIntOrNull() ?: 1,
-                        hasLocalResponded = parts.getOrNull(10)?.toBooleanStrictOrNull() ?: (localVote != ParameterParticipantVote.NOT_DECIDED),
-                        hasPartnerResponded = parts.getOrNull(11)?.toBooleanStrictOrNull() ?: (partnerVote != ParameterParticipantVote.NOT_DECIDED),
-                        isStandardCatalogueItem = parts.getOrNull(12)?.toBooleanStrictOrNull() ?: (StandardIntimacyCatalogue.findById(id) != null),
+                        updatedAtMillis = parts[8].toLong(),
+                        versionIntroduced = parts[9].toInt(),
+                        hasLocalResponded = parts[10].toBooleanStrict(),
+                        hasPartnerResponded = parts[11].toBooleanStrict(),
+                        isStandardCatalogueItem = parts[12].toBooleanStrict(),
                         conditions = parts.getOrNull(13)?.let { decodeConditions(unesc(it)) }.orEmpty()
                     )
                 }
@@ -229,16 +282,16 @@ internal object WorkspaceSerializer {
                         longitude = parts[8].toDoubleOrNull(),
                         locationAccuracyMeters = parts[9].toFloatOrNull(),
                         clockSkewMillis = parts[10].toLongOrNull(),
-                        type = TimelineEventType.entries.firstOrNull { it.name == parts[11] } ?: TimelineEventType.SESSION,
+                        type = TimelineEventType.valueOf(parts[11]),
                         title = unesc(parts[12]),
                         detail = unesc(parts[13]),
-                        isSimulated = parts[14].toBooleanStrictOrNull() ?: false,
-                        hasDiscrepancy = parts[15].toBooleanStrictOrNull() ?: false,
+                        isSimulated = parts[14].toBooleanStrict(),
+                        hasDiscrepancy = parts[15].toBooleanStrict(),
                         verificationTag = unesc(parts[16])
                     )
                 }
                 "VERSION" -> if (parts.size >= 22) {
-                    val vNum = parts[1].toIntOrNull() ?: return@forEach
+                    val vNum = parts[1].toInt()
                     val snap = TimeIntegritySnapshot(
                         capturedAtWallClockMillis = parts[2].toLongOrNull() ?: 0L,
                         utcIsoTimestamp = unesc(parts[19]),
@@ -250,12 +303,12 @@ internal object WorkspaceSerializer {
                         createdAtMillis = parts[2].toLongOrNull() ?: 0L,
                         utcIsoTimestamp = unesc(parts[3]),
                         changeSummary = unesc(parts[4]),
-                        isWithdrawalVersion = parts[5].toBooleanStrictOrNull() ?: false,
+                        isWithdrawalVersion = parts[5].toBooleanStrict(),
                         previousVersionSha256 = unesc(parts[6]),
                         recordSha256 = unesc(parts[7]),
                         canonicalParameterDigest = unesc(parts[8]),
-                        confirmedByLocal = parts[9].toBooleanStrictOrNull() ?: false,
-                        confirmedByPartner = parts[10].toBooleanStrictOrNull() ?: false,
+                        confirmedByLocal = parts[9].toBooleanStrict(),
+                        confirmedByPartner = parts[10].toBooleanStrict(),
                         localConfirmTimestampMillis = parts[11].toLongOrNull(),
                         partnerConfirmTimestampMillis = parts[12].toLongOrNull(),
                         localSignatureBase64 = unesc(parts[13]).ifBlank { null },
@@ -285,8 +338,8 @@ internal object WorkspaceSerializer {
                         versionIntroduced = parts[10].toIntOrNull() ?: 1,
                         hasLocalResponded = parts.getOrNull(11)?.toBooleanStrictOrNull() ?: (localVote != ParameterParticipantVote.NOT_DECIDED),
                         hasPartnerResponded = parts.getOrNull(12)?.toBooleanStrictOrNull() ?: (partnerVote != ParameterParticipantVote.NOT_DECIDED),
-                        isStandardCatalogueItem = parts.getOrNull(13)?.toBooleanStrictOrNull() ?: (StandardIntimacyCatalogue.findById(id) != null),
-                        conditions = parts.getOrNull(14)?.let { decodeConditions(unesc(it)) }.orEmpty()
+                        isStandardCatalogueItem = parts[13].toBooleanStrict(),
+                        conditions = decodeConditions(unesc(parts[14]))
                     )
                 }
             }
