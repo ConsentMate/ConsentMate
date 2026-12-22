@@ -327,10 +327,14 @@ class LocalSelfieConfirmationRepository(
         if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
             current.phase != JointSelfiePhase.APPROVED_BY_BOTH
         ) return
-        if (!sha.isNullOrBlank()) {
+        val rejectionSent = !sha.isNullOrBlank() &&
             bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = false)
-        }
         applyDecisionUpdate(local = ApprovalDecision.REJECTED, partner = current.partnerDecision)
+        if (!rejectionSent) {
+            _selfieState.update {
+                it.copy(transferStatusMessage = "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state.")
+            }
+        }
     }
 
     override fun resetForNewCapture(sessionId: String) {
