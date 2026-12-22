@@ -1409,7 +1409,7 @@ class AndroidBluetoothTransportService(
                 )
                 _incomingSelfieFrame.value = payload
                 val identity = authenticatedSelfieIdentity()
-                if (!_incomingSelfieFrameStream.tryEmit(
+                if (_incomingSelfieFrameStream.subscriptionCount.value == 0 || !_incomingSelfieFrameStream.tryEmit(
                     IncomingSelfieFrameEnvelope(payload, identity.first, identity.second, identity.third)
                 )) {
                     failSelfieEventBackpressure(sourceSocket)
@@ -1429,7 +1429,7 @@ class AndroidBluetoothTransportService(
                 )
                 _incomingSelfieDecision.value = decision
                 val identity = authenticatedSelfieIdentity()
-                if (!_incomingSelfieDecisionStream.tryEmit(
+                if (_incomingSelfieDecisionStream.subscriptionCount.value == 0 || !_incomingSelfieDecisionStream.tryEmit(
                     IncomingSelfieDecisionEnvelope(decision, identity.first, identity.second, identity.third)
                 )) {
                     failSelfieEventBackpressure(sourceSocket)
@@ -1442,7 +1442,7 @@ class AndroidBluetoothTransportService(
                 if (sessionId.isBlank()) return
                 _incomingSelfieReset.value = sessionId
                 val identity = authenticatedSelfieIdentity()
-                if (!_incomingSelfieResetStream.tryEmit(
+                if (_incomingSelfieResetStream.subscriptionCount.value == 0 || !_incomingSelfieResetStream.tryEmit(
                     IncomingSelfieResetEnvelope(sessionId, identity.first, identity.second, identity.third)
                 )) {
                     failSelfieEventBackpressure(sourceSocket)
