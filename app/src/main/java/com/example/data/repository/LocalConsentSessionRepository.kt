@@ -1852,8 +1852,10 @@ class LocalConsentSessionRepository(
         val incomingSigningKey = summary.signingPublicKeyBase64.orEmpty()
         val incomingKeyFingerprint = summary.signingPublicKeySha256.orEmpty()
         val knownPartnerId = lastKnownPartnerInstallId
-        val identityMissing = incomingSigningKey.isBlank() ||
-            !incomingKeyFingerprint.matches(Regex("[A-Fa-f0-9]{24}"))
+        val identityMissing = !WorkspaceSerializer.isValidTrustedPartnerSigningKey(
+            incomingSigningKey,
+            incomingKeyFingerprint
+        )
         val installationMismatch = knownPartnerId.isNotBlank() && knownPartnerId != incomingPartnerId
         val signingKeyMismatch = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() &&
             (incomingSigningKey != lastKnownPartnerSigningPublicKeyBase64 ||
