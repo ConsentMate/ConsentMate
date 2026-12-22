@@ -116,6 +116,29 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun encryptedFramesRejectRepeatedMessageIdsAndSequenceRollback() {
+        val (key, firstFrame) = createTestFrame("reused-message-id")
+        val seen = mutableSetOf<String>()
+        assertNotNull(BluetoothSessionCipher.decryptFrame(firstFrame, key, 0L, seen))
+
+        val sameIdAtNewSequence = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"),
+            key,
+            2L,
+            "reused-message-id"
+        )
+        val lowerSequence = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"),
+            key,
+            1L,
+            "another-message-id"
+        )
+
+        assertNull(BluetoothSessionCipher.decryptFrame(sameIdAtNewSequence, key, 1L, seen))
+        assertNull(BluetoothSessionCipher.decryptFrame(lowerSequence, key, 1L, mutableSetOf()))
+    }
+
+    @Test
     fun encryptedFramesRejectMalformedSequenceAndMessageIdentifiers() {
         val (key, valid) = createTestFrame("message-metadata")
         val stringSequence = JSONObject(valid.toString()).put("seq", "1")
