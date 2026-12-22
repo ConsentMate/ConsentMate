@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">डिव्हाइस वेळ नोंदी, GNSS/नेटवर्क ध्वज आणि GPS निर्देशांक फक्त निरीक्षणात्मक माहिती आहेत आणि स्वतंत्रपणे प्रमाणित तथ्ये नाहीत.</string>
     <string name="timeline_versions_btn">छेडछाड झाल्यास ती ओळखता येणारा आवृत्ती इतिहास तपासा</string>
 
-    <string name="versions_title">अपरिवर्तनीय आवृत्ती इतिहास</string>
+    <string name="versions_title">छेडछाड ओळखता येणारा आवृत्ती इतिहास</string>
     <string name="versions_subtitle">हॅश-साखळीबद्ध सत्र नोंदी</string>
     <string name="versions_chain_intact">SHA-256 आवृत्ती साखळी अखंड</string>
     <string name="versions_chain_broken">हॅश साखळी तफावत आढळली</string>
-    <string name="versions_chain_desc">प्रत्येक महत्त्वाचा बदल मागील आवृत्तीच्या SHA-256 हॅशला जोडणारी नवीन अपरिवर्तनीय आवृत्ती तयार करतो.</string>
+    <string name="versions_chain_desc">प्रत्येक महत्त्वाचा बदल मागील आवृत्तीच्या SHA-256 डाइजेस्टचा संदर्भ देणारी नवीन आवृत्ती तयार करतो, ज्यामुळे नंतरचे बदल ओळखता येतात. मागील नोंदी जतन केल्या जातात.</string>
     <string name="versions_compare_title">आवृत्त्यांची तुलना करा</string>
     <string name="versions_empty_title">अद्याप कोणतीही पुष्ट आवृत्ती नाही</string>
     <string name="versions_empty_desc">आवृत्ती 1 तयार करण्यासाठी आणि SHA-256 साखळी सुरू करण्यासाठी घटक अद्ययावत किंवा निश्चित करा.</string>
