@@ -254,7 +254,11 @@ internal fun isValidBluetoothSelfiePayload(
     sha256: String,
     faceCount: Int
 ): Boolean = runCatching {
-    if (jpegBytes.isEmpty() || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
+    if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
+        jpegBytes[0] != 0xFF.toByte() || jpegBytes[1] != 0xD8.toByte() ||
+        jpegBytes[2] != 0xFF.toByte() ||
+        jpegBytes[jpegBytes.lastIndex - 1] != 0xFF.toByte() ||
+        jpegBytes[jpegBytes.lastIndex] != 0xD9.toByte() ||
         faceCount != 2 || !sha256.matches(Regex("(?i)^[a-f0-9]{64}$"))
     ) return false
     val actualSha256 = MessageDigest.getInstance("SHA-256").digest(jpegBytes)
