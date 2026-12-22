@@ -940,7 +940,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val peerInstallId = json.optString("installationId", "")
@@ -960,7 +960,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner signing identity is missing or invalid. Secure pairing was stopped."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val localPair = ephemeralKeyPair
@@ -978,7 +978,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner handshake is incomplete or invalid. Secure pairing was stopped."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val expectedLockedId = lockedPeerInstallationId
@@ -1021,7 +1021,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Secure Bluetooth key agreement failed. Pairing was stopped."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val sasCode = computeSasCode(
@@ -1046,7 +1046,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner does not satisfy the 18+ age and independent adult declaration requirement."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
 
@@ -1275,7 +1275,7 @@ class AndroidBluetoothTransportService(
                         errorMessage = "Partner's phone is already in a locked 1-to-1 session."
                     )
                 }
-                closeActiveSocketOnly()
+                closeActiveSocketOnly(sourceSocket)
             }
 
             "SESSION_CLOSED" -> {
