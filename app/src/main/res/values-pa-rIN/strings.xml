@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ਡਿਵਾਈਸ-ਅਧਾਰਿਤ ਟਾਈਮਸਟੈਂਪ, GNSS/ਨੈੱਟਵਰਕ ਫਲੈਗ ਅਤੇ GPS ਨਿਰਦੇਸ਼ਾਂਕ ਸਿਰਫ਼ ਨਿਰੀਖਣ ਟੈਲੀਮੈਟਰੀ ਹਨ ਅਤੇ ਸੁਤੰਤਰ ਤੌਰ \'ਤੇ ਪ੍ਰਮਾਣਿਤ ਤੱਥ ਨਹੀਂ ਹਨ।</string>
     <string name="timeline_versions_btn">ਛੇੜਛਾੜ ਦਾ ਪਤਾ ਲਗਾਉਣ ਯੋਗ ਸੰਸਕਰਣ ਇਤਿਹਾਸ ਵੇਖੋ</string>
 
-    <string name="versions_title">ਅਟੱਲ ਸੰਸਕਰਣ ਇਤਿਹਾਸ</string>
+    <string name="versions_title">ਛੇੜਛਾੜ ਪਤਾ ਲਗਾਉਣ ਯੋਗ ਸੰਸਕਰਣ ਇਤਿਹਾਸ</string>
     <string name="versions_subtitle">ਹੈਸ਼-ਚੇਨ ਵਾਲੇ ਸੈਸ਼ਨ ਸਨੈਪਸ਼ਾਟ</string>
     <string name="versions_chain_intact">SHA-256 ਸੰਸਕਰਣ ਲੜੀ ਸੁਰੱਖਿਅਤ</string>
     <string name="versions_chain_broken">ਹੈਸ਼ ਲੜੀ ਵਿੱਚ ਫ਼ਰਕ ਮਿਲਿਆ</string>
-    <string name="versions_chain_desc">ਹਰ ਅਹਿਮ ਤਬਦੀਲੀ ਪਿਛਲੇ ਸੰਸਕਰਣ ਦੇ SHA-256 ਡਾਇਜੈਸਟ ਨਾਲ ਜੁੜਿਆ ਨਵਾਂ ਅਟੱਲ ਸੰਸਕਰਣ ਬਣਾਉਂਦੀ ਹੈ।</string>
+    <string name="versions_chain_desc">ਹਰ ਅਹਿਮ ਤਬਦੀਲੀ ਪਿਛਲੇ ਸੰਸਕਰਣ ਦੇ SHA-256 ਡਾਇਜੈਸਟ ਦਾ ਹਵਾਲਾ ਦੇਣ ਵਾਲਾ ਨਵਾਂ ਸੰਸਕਰਣ ਬਣਾਉਂਦੀ ਹੈ, ਜਿਸ ਨਾਲ ਬਾਅਦ ਦੀਆਂ ਤਬਦੀਲੀਆਂ ਦਾ ਪਤਾ ਲੱਗ ਸਕਦਾ ਹੈ। ਪਿਛਲੇ ਰਿਕਾਰਡ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ।</string>
     <string name="versions_compare_title">ਸੰਸਕਰਣਾਂ ਦੀ ਤੁਲਨਾ ਕਰੋ</string>
     <string name="versions_empty_title">ਅਜੇ ਕੋਈ ਪੁਸ਼ਟ ਸੰਸਕਰਣ ਨਹੀਂ</string>
     <string name="versions_empty_desc">ਸੰਸਕਰਣ 1 ਬਣਾਉਣ ਅਤੇ SHA-256 ਹੈਸ਼ ਲੜੀ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਮਾਪਦੰਡ ਅੱਪਡੇਟ ਜਾਂ ਪੁਸ਼ਟ ਕਰੋ।</string>
