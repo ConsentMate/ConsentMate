@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">এটি ১-টু-১ Bluetooth লিঙ্ক বিচ্ছিন্ন করে, বর্তমান এনক্রিপ্টেড যৌথ সেলফি মুছে দেয় এবং সেশন টাইমলাইন/সংস্করণ/রপ্তানি সাফ করে। আপনার এনক্রিপ্টেড অংশগ্রহণকারীর প্রোফাইল সংরক্ষিত থাকে।</string>
     <string name="settings_reset_dialog_confirm">সেশন রিসেট করুন</string>
     <string name="settings_wipe_dialog_title">সমস্ত এনক্রিপ্টেড স্থানীয় ডেটা মুছে ফেলবেন?</string>
-    <string name="settings_wipe_dialog_body">স্থায়ী স্থানীয় মুছে ফেলা: ConsentMate সমস্ত এনক্রিপ্টেড প্রোফাইল, যৌথ সেলফি, অপরিবর্তনীয় সংস্করণ এবং অ্যাপ-প্রাইভেট রিপোর্ট সরিয়ে দেয়। পূর্বে বাহ্যিক অ্যাপে আপনার শেয়ার করা কপিগুলি স্বয়ংক্রিয়ভাবে মুছে যায় না।</string>
+    <string name="settings_wipe_dialog_body">সম্পূর্ণ স্থানীয় মুছে ফেলা: ConsentMate সমস্ত এনক্রিপ্ট করা প্রোফাইল, যৌথ সেলফি, রেকর্ড করা সেশন সংস্করণ এবং অ্যাপ-প্রাইভেট রিপোর্ট সরিয়ে দেয়। আগে বাহ্যিক অ্যাপে শেয়ার করা কপি স্বয়ংক্রিয়ভাবে মুছে যায় না।</string>
     <string name="settings_wipe_dialog_confirm">স্থায়ীভাবে মুছে ফেলুন</string>
     <string name="app_info_title">অ্যাপ্লিকেশন তথ্য</string>
     <string name="app_info_subtitle">সংস্করণ, প্রকাশক ও আর্কিটেকচার</string>
