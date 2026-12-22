@@ -1444,7 +1444,7 @@ class AndroidBluetoothTransportService(
                         }
                     }
                 }
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.VersionReconciliationReceived(
                         sessionId = sessionId,
                         partnerVersionNumber = versionNumber,
