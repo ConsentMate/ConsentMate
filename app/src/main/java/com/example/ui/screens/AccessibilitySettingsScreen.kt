@@ -364,6 +364,18 @@ fun AccessibilitySettingsScreen(
                 icon = Icons.Rounded.RestartAlt,
                 testTag = "a11y_reset_all_button"
             )
+            ConsentMateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeading(
+                        text = stringResource(R.string.accessibility_support_heading),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_website_value), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
         }
