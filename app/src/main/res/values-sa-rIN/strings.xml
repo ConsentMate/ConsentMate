@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">यन्त्रकालचिह्नानि GNSS/नेटवर्क-सङ्केताः GPS-निर्देशाङ्काश्च केवलं प्रेक्षणदत्तांशः, न स्वतन्त्रप्रमाणिततथ्यानि।</string>
     <string name="timeline_versions_btn">परिवर्तनं जातमिति ज्ञातुं शक्यस्य आवृत्तेः इतिहासं परीक्षताम्</string>
 
-    <string name="versions_title">अपरिवर्तनीय-आवृत्ति-इतिहासः</string>
+    <string name="versions_title">परिवर्तनपरिचययोग्यः आवृत्तेः इतिहासः</string>
     <string name="versions_subtitle">हॅश-शृङ्खलाबद्ध-सत्र-अभिलेखाः</string>
     <string name="versions_chain_intact">SHA-256 आवृत्तिशृङ्खला अक्षता</string>
     <string name="versions_chain_broken">हॅशशृङ्खलायां भेदः दृष्टः</string>
-    <string name="versions_chain_desc">प्रत्येकं प्रमुखं परिवर्तनं पूर्वेण SHA-256 मूलेन युक्तां नवीनाम् अपरिवर्तनीयाम् आवृत्तिं निर्माति।</string>
+    <string name="versions_chain_desc">प्रत्येकं प्रमुखं परिवर्तनं पूर्वस्य आवृत्तेः SHA-256 डाइजेस्ट् निर्दिशन्तीं नवीनाम् आवृत्तिं निर्माति, येन पश्चात् कृतानि परिवर्तनानि ज्ञातुं शक्यन्ते। पूर्ववृत्तान्ताः संरक्ष्यन्ते।</string>
     <string name="versions_compare_title">आवृत्तीः तोलयतु</string>
     <string name="versions_empty_title">अद्यापि पुष्टा आवृत्तिः नास्ति</string>
     <string name="versions_empty_desc">आवृत्ति 1 निर्मातुं SHA-256 शृङ्खलाम् आरब्धुं च मानदण्डान् अद्यतनीकरोतु वा पुष्टयतु।</string>
