@@ -330,6 +330,11 @@ interface ConsentSessionRepository {
 
     fun linkPartnerName(name: String)
     fun syncParticipantContext(profile: ParticipantProfile, connectionState: PartnerConnectionState)
+    fun isTrustedIncomingPartnerIdentity(
+        installationId: String?,
+        signingPublicKeyBase64: String?,
+        signingKeyFingerprint: String?
+    ): Boolean = false
     fun onConnectionLostDuringSession(profile: ParticipantProfile, connectionState: PartnerConnectionState)
     fun onConnectionReauthenticatedNeedReconcile(profile: ParticipantProfile, connectionState: PartnerConnectionState)
     fun requestManualVersionReconciliation(profile: ParticipantProfile, connectionState: PartnerConnectionState)
