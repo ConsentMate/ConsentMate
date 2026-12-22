@@ -881,6 +881,18 @@ class SessionWorkflowIntegrationTest {
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
         assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
 
+        // A different session cannot inject a valid-looking approval or clear this session's image.
+        transport.incomingSelfieDecision.value = IncomingSelfieDecision(
+            sessionId = "SES-OTHER-SESSION",
+            imageSha256 = firstSha,
+            approved = true,
+            decidedAtMillis = 1_700_000_000_500L
+        )
+        assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.partnerDecision)
+        transport.incomingSelfieReset.value = "SES-OTHER-SESSION"
+        assertEquals("SES-SELFIE-1", selfieRepo.selfieState.value.sessionId)
+        assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+
         // Local device approves selfie 1
         selfieRepo.approveLocalSelfie()
         assertEquals(ApprovalDecision.APPROVED, selfieRepo.selfieState.value.localDecision)
