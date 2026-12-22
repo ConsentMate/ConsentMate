@@ -106,7 +106,7 @@
     <string name="privacy_policy_title">ConsentMate آپ کا ڈیٹا کیسے محفوظ، پراسیس اور منتقل کرتا ہے؟</string>
     <string name="privacy_policy_subtitle">آف لائن اول ڈیٹا ہینڈلنگ کی وضاحت</string>
     <string name="privacy_collected_title">1. آپ کا درج کردہ ڈیٹا اور ڈیوائس ٹیلی میٹری</string>
-    <string name="privacy_collected_body">ConsentMate صرف خود اعلان کردہ پروفائل تفصیلات (نام، عرفیت، خود اعلان کردہ تاریخ پیدائش، جنس)، ڈیوائس GPS نقاط، CameraX مشترکہ سیلفی، باہمی رضامندی کے پیرامیٹرز اور وقت/مقام کی سالمیت کی معلومات (UTC، مونوتونک اپ ٹائم، بوٹ تعداد، GNSS/نیٹ ورک اشارے) جمع کرتا ہے۔</string>
+    <string name="privacy_collected_body">ConsentMate صرف خود اعلان کردہ پروفائل کی تفصیلات (نام، اختیاری عرفیت، خود اعلان کردہ تاریخِ پیدائش، جنس)، ڈیوائس سے حاصل کردہ GPS نقاط، CameraX کے ذریعے ڈیوائس پر لی گئی مشترکہ سیلفی، باہمی رضامندی کے پیرامیٹرز کے انتخاب، اور مشاہداتی گھڑی/مقام کی سالمیت سے متعلق ٹیلی میٹری (UTC، monotonic uptime، boot count، GNSS/نیٹ ورک flags) جمع کرتا ہے۔</string>
     <string name="privacy_on_device_title">2. خفیہ کردہ مقامی ذخیرہ اور صفر سرورز</string>
     <string name="privacy_on_device_body">تمام شرکاء کے پروفائلز، سیشن کی حالت، ورژنز اور مشترکہ سیلفیز صرف آپ کے ڈیوائس پر، Android Keystore کلیدوں سے محفوظ ایپ-نجی AES-256-GCM خفیہ اسٹوریج میں رکھی جاتی ہیں۔ ConsentMate کا کوئی بیک اینڈ سرور، کلاؤڈ اسٹوریج، اینالیٹکس SDK یا اشتہارات نہیں ہیں، اور INTERNET اجازت بھی نہیں ہے۔ ان فائلوں کے لیے Android کلاؤڈ بیک اپ غیر فعال ہے۔</string>
     <string name="privacy_bluetooth_title">3. براہ راست فون سے فون Bluetooth منتقلی</string>
