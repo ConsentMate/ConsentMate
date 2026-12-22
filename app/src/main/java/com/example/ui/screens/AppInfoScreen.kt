@@ -169,7 +169,8 @@ fun AppInfoScreen(
                         Text(
                             text = "APK SHA-256: ${publisherInfo.apkSigningCertSha256}\n\n${publisherInfo.attestationNote}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Justify
                         )
                     }
                 }
