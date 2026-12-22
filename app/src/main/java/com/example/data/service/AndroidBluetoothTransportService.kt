@@ -601,6 +601,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendParameterVote(
+        sessionId: String,
         parameterId: String,
         vote: ParameterParticipantVote,
         note: String
@@ -608,16 +609,18 @@ class AndroidBluetoothTransportService(
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_VOTE")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("vote", vote.name)
             put("note", note)
         })
     }
 
-    override fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean {
+    override fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean {
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_ADD")
+            put("sessionId", sessionId)
             put("id", parameter.id)
             put("category", parameter.category.name)
             put("title", parameter.title)
@@ -628,10 +631,11 @@ class AndroidBluetoothTransportService(
         })
     }
 
-    override fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean {
+    override fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean {
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ADD")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("conditionId", condition.id)
             put("conditionType", condition.type.name)
@@ -642,6 +646,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendActivityConditionAck(
+        sessionId: String,
         parameterId: String,
         conditionId: String,
         ack: ConditionAckStatus
@@ -649,6 +654,7 @@ class AndroidBluetoothTransportService(
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ACK")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("conditionId", conditionId)
             put("ack", ack.name)
@@ -656,6 +662,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendParameterFinalConfirmation(
+        sessionId: String,
         confirmed: Boolean,
         versionNumber: Int,
         canonicalDigest: String,
@@ -666,6 +673,7 @@ class AndroidBluetoothTransportService(
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_FINAL_CONFIRM")
+            put("sessionId", sessionId)
             put("confirmed", confirmed)
             put("versionNumber", versionNumber)
             put("canonicalDigest", canonicalDigest)
@@ -675,10 +683,11 @@ class AndroidBluetoothTransportService(
         })
     }
 
-    override fun sendConsentWithdrawal(reason: String): Boolean {
+    override fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean {
         if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "CONSENT_WITHDRAW")
+            put("sessionId", sessionId)
             put("reason", reason)
         })
     }
@@ -937,12 +946,13 @@ class AndroidBluetoothTransportService(
         }
     }
 
-    private fun emitSyncEvent(event: IncomingParameterSyncEvent) {
+    private fun emitSyncEvent(sessionId: String, event: IncomingParameterSyncEvent) {
         _incomingParameterSyncEvents.value = event
         val partner = _connectionState.value.partnerSummary
         _incomingParameterSyncStream.tryEmit(
             IncomingParameterSyncEnvelope(
                 event = event,
+                sessionId = sessionId,
                 authenticatedPartnerInstallationId = partner?.installationId,
                 authenticatedPartnerSigningPublicKeyBase64 = partner?.signingPublicKeyBase64,
                 authenticatedPartnerSigningKeyFingerprint = partner?.signingPublicKeySha256
