@@ -369,6 +369,25 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `authenticated partner metadata with a non EC key is rejected before trust`() {
+        val (repo, transport, _) = fixture()
+        val invalidIdentity = transport.connectionState.value.copy(
+            partnerSummary = transport.connectionState.value.partnerSummary!!.copy(
+                signingPublicKeyBase64 = Base64.getEncoder().encodeToString("not-an-ec-key".toByteArray()),
+                signingPublicKeySha256 = "AABBCCDDEEFF001122334455"
+            )
+        )
+
+        repo.syncParticipantContext(localProfile, invalidIdentity)
+
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+    }
+
+    @Test
     fun `trusted partner signing identity survives workspace restore and rejects same install key substitution`() {
         val tempDir = Files.createTempDirectory("cm_partner_key_restore").toFile()
         val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
