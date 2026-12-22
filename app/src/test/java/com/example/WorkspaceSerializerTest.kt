@@ -5,6 +5,7 @@ import com.example.domain.model.ConsentSessionState
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.model.SessionRecordVersion
 import com.example.domain.model.TimeIntegritySnapshot
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -146,14 +147,14 @@ class WorkspaceSerializerTest {
         val restored = WorkspaceSerializer.decode(encoded)
         val restoredVersion = restored.versions.single()
 
-        assert(restoredVersion.localSignatureBase64 == "local-signature")
-        assert(restoredVersion.localSignerKeySha256 == "LOCAL-KEY-FINGERPRINT")
-        assert(restoredVersion.partnerSignatureBase64 == "partner-signature")
-        assert(restoredVersion.partnerSignerKeySha256 == "PARTNER-KEY-FINGERPRINT")
-        assert(restoredVersion.localConfirmTimestampMillis == 101L)
-        assert(restoredVersion.partnerConfirmTimestampMillis == 102L)
-        assert(restored.session?.localConfirmedDigest == digest)
-        assert(restored.session?.partnerConfirmedDigest == digest)
+        assertEquals("local-signature", restoredVersion.localSignatureBase64)
+        assertEquals("LOCAL-KEY-FINGERPRINT", restoredVersion.localSignerKeySha256)
+        assertEquals("partner-signature", restoredVersion.partnerSignatureBase64)
+        assertEquals("PARTNER-KEY-FINGERPRINT", restoredVersion.partnerSignerKeySha256)
+        assertEquals(101L, restoredVersion.localConfirmTimestampMillis)
+        assertEquals(102L, restoredVersion.partnerConfirmTimestampMillis)
+        assertEquals(digest, restored.session?.localConfirmedDigest)
+        assertEquals(digest, restored.session?.partnerConfirmedDigest)
     }
 
     @Test
