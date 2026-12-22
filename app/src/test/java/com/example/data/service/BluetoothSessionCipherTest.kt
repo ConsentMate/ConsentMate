@@ -174,6 +174,36 @@ class BluetoothSessionCipherTest {
         assertNull(BluetoothSessionCipher.decryptFrame(missingTag, key, 0L, mutableSetOf()))
     }
 
+    @Test
+    fun replayIdentifierTrackingRemainsBoundedAndKeepsNewestIds() {
+        val seen = java.util.Collections.synchronizedSet(linkedSetOf<String>())
+        repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS + 1) { index ->
+            BluetoothSessionCipher.rememberAuthenticatedMessageId(
+                seen,
+                "00000000-0000-4000-8000-\${index.toString().padStart(12, '0')}"
+            )
+        }
+
+        assertEquals(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS, seen.size)
+        assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000000"))
+        assertEquals(true, seen.contains("00000000-0000-4000-8000-000000004096"))
+    }
+
+    @Test
+    fun sequenceMonotonicityRejectsReplayAfterMessageIdWindowEviction() {
+        val (key, originalFrame) = createTestFrame("00000000-0000-4000-8000-000000000007")
+        val seen = java.util.Collections.synchronizedSet(linkedSetOf<String>())
+        BluetoothSessionCipher.rememberAuthenticatedMessageId(seen, "00000000-0000-4000-8000-000000000007")
+        repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS) { index ->
+            BluetoothSessionCipher.rememberAuthenticatedMessageId(
+                seen,
+                "00000000-0000-4000-8000-\${(index + 100).toString().padStart(12, '0')}"
+            )
+        }
+        assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000007"))
+        assertNull(BluetoothSessionCipher.decryptFrame(originalFrame, key, 1L, seen))
+    }
+
     private fun createTestFrame(messageId: String): Pair<javax.crypto.SecretKey, JSONObject> {
         val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
         val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
