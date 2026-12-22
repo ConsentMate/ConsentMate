@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">ನೇರ ಪರಿಶೀಲನೆ ಮತ್ತು ಸಮಗ್ರತೆ ಸ್ಥಿತಿ</string>
     <string name="dash_modules_heading">ಕಾರ್ಯಕ್ಷೇತ್ರ ಮತ್ತು ಸಾಕ್ಷ್ಯ ಘಟಕಗಳು</string>
     <string name="dash_end_dialog_title">ಸೆಷನ್ ಮುಕ್ತಾಯಗೊಳಿಸಬೇಕೇ?</string>
-    <string name="dash_end_dialog_body">ಇದನ್ನು ಮುಕ್ತಾಯಗೊಳಿಸುವುದರಿಂದ 1-ರಿಂದ-1 Bluetooth ಲಿಂಕ್ ಮುಚ್ಚುತ್ತದೆ ಮತ್ತು ಸಕ್ರಿಯ ಸೆಲ್ಫಿ ಟೋಕನ್ ತೆರವುಗೊಳ್ಳುತ್ತದೆ. ಉಳಿಸಿದ ಆವೃತ್ತಿಗಳು ಮತ್ತು ರಫ್ತುಗಳು ಅಳಿಸುವವರೆಗೆ ಸ್ಥಳೀಯವಾಗಿರುತ್ತವೆ.</string>
+    <string name="dash_end_dialog_body">ಈ ಅಧಿವೇಶನವನ್ನು ಮುಕ್ತಾಯಗೊಳಿಸುವುದರಿಂದ 1-ರಿಂದ-1 Bluetooth ಲಿಂಕ್ ಮುಚ್ಚುತ್ತದೆ ಮತ್ತು ಸಕ್ರಿಯ ಸೆಲ್ಫಿ ಪ್ರವೇಶ ಟೋಕನ್ ತೆರವಾಗುತ್ತದೆ. ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿಗಳು ಮತ್ತು ರಫ್ತು ಮಾಡಿದ ಕರಡುಗಳು ಅಳಿಸುವವರೆಗೆ ಫೋನ್‌ನಲ್ಲಿ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಯುತ್ತವೆ.</string>
 
     <string name="params_title">ಒಪ್ಪಿಗೆ ಅಂಶಗಳು</string>
     <string name="params_subtitle">1-ರಿಂದ-1 ಸಿಂಕ್ · ಸ್ವತಂತ್ರ ದ್ವಿ ಆಯ್ಕೆ</string>
