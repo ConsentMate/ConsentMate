@@ -305,8 +305,19 @@ class LocalSelfieConfirmationRepository(
     override fun approveLocalSelfie() {
         val current = _selfieState.value
         val sha = current.imageSha256 ?: return
-        if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL) return
-        bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = true)
+        if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL ||
+            (activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId())
+        ) return
+        // Do not record a transmitted partner-facing approval unless the authenticated
+        // transport confirms that the exact image decision was actually sent.
+        if (!bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = true)) {
+            _selfieState.update {
+                if (it.sessionId == current.sessionId && it.imageSha256.equals(sha, ignoreCase = true)) {
+                    it.copy(transferStatusMessage = "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval.")
+                } else it
+            }
+            return
+        }
         applyDecisionUpdate(local = ApprovalDecision.APPROVED, partner = current.partnerDecision)
     }
 
@@ -325,11 +336,16 @@ class LocalSelfieConfirmationRepository(
     override fun resetForNewCapture(sessionId: String) {
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         deleteCurrentEncryptedSelfie()
-        bluetoothTransport.sendSelfieReset(sessionId)
+        val resetSent = bluetoothTransport.sendSelfieReset(sessionId)
         _selfieState.value = JointSelfieState(
             phase = JointSelfiePhase.CAMERA_READY,
             sessionId = sessionId,
-            statusMessage = "Position both participants clearly inside the live camera frame."
+            statusMessage = "Position both participants clearly inside the live camera frame.",
+            transferStatusMessage = if (resetSent) {
+                "Partner phone was notified that the previous selfie was cleared."
+            } else {
+                "Previous selfie cleared on this device. Partner notification was not delivered; reconnect before continuing."
+            }
         )
     }
 
