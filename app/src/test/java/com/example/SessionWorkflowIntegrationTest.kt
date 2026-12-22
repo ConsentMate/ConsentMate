@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import com.example.data.local.LocalEncryptedStorageManager
 import com.example.data.repository.LocalConsentSessionRepository
 import com.example.data.repository.LocalSelfieConfirmationRepository
+import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ApprovalDecision
+import com.example.domain.model.ConditionAckStatus
 import com.example.domain.model.BluetoothPeer
 import com.example.domain.model.ConnectionPhase
 import com.example.domain.model.ConsentFinalisationEvaluator
