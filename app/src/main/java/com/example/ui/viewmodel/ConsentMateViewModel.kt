@@ -254,6 +254,25 @@ class ConsentMateViewModel(
             }
         }
 
+        // A withdrawal can arrive from the partner or from reconnect reconciliation,
+        // without passing through this ViewModel's local withdraw action. Observe the
+        // authoritative session state so either path revokes cached selfie access.
+        viewModelScope.launch {
+            consentSessionRepository.sessionState.collect { session ->
+                if (session.status == SessionLifecycleStatus.WITHDRAWN ||
+                    session.status == SessionLifecycleStatus.ENDED
+                ) {
+                    val selfie = selfieConfirmationRepository.selfieState.value
+                    if (selfie.sessionId == session.sessionId &&
+                        selfie.phase != JointSelfiePhase.CAMERA_READY
+                    ) {
+                        selfieConfirmationRepository.clearSessionSelfie()
+                        storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
+                    }
+                }
+            }
+        }
+
         var wasAuthenticated = false
         viewModelScope.launch {
             combine(
