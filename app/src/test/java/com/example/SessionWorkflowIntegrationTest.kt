@@ -1452,9 +1452,13 @@ class SessionWorkflowIntegrationTest {
             receivedAtMillis = 1_700_000_005_000L
         )
         assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals("Partner chose to stop", repo.sessionState.value.withdrawalReason)
+        assertFalse(repo.sessionState.value.localParametersConfirmed)
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
         assertFalse(repo.sessionState.value.bothConfirmedFinalParameters)
         assertTrue(repo.parameters.value.none { it.status == AgreementStatus.AGREED })
         assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertTrue(repo.recordVersions.value.first().changeSummary.contains("Partner chose to stop"))
         assertTrue(repo.timelineEvents.value.any { it.verificationTag == "PARTNER-WITHDREW" })
     }
 }
