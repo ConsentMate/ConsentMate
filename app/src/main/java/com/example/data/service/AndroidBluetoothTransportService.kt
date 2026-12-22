@@ -232,8 +232,18 @@ internal fun strictBluetoothFiniteDouble(value: Any?, min: Double, max: Double):
 internal fun strictBluetoothText(value: Any?): String? =
     (value as? String)?.takeIf { it.isNotBlank() }
 
-internal fun strictBluetoothBoundedText(value: Any?, maxChars: Int): String? =
-    (value as? String)?.takeIf { it.isNotBlank() && it.length <= maxChars && it.none { ch -> ch.isISOControl() } }
+internal fun strictBluetoothBoundedText(
+    value: Any?,
+    maxChars: Int,
+    allowEmpty: Boolean = false,
+    allowLineBreaks: Boolean = false
+): String? = (value as? String)?.takeIf { candidate ->
+    (allowEmpty || candidate.isNotBlank()) &&
+        candidate.length <= maxChars &&
+        candidate.none { ch ->
+            ch.isISOControl() && !(allowLineBreaks && (ch == '\\n' || ch == '\\t'))
+        }
+}
 
 internal const val MAX_BLUETOOTH_SELFIE_IMAGE_BYTES = 8 * 1024 * 1024
 internal const val MAX_BLUETOOTH_SELFIE_BASE64_CHARS =
@@ -1374,7 +1384,7 @@ class AndroidBluetoothTransportService(
                 val partnerVote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
                     ?: return
                 val title = strictBluetoothBoundedText(json.opt("title"), 200) ?: return
-                val description = strictBluetoothBoundedText(json.opt("description"), 2_000) ?: return
+                val description = strictBluetoothBoundedText(json.opt("description"), 2_000, allowEmpty = true, allowLineBreaks = true) ?: return
                 val updatedAt = strictBluetoothNonNegativeLong(json.opt("updatedAtMillis")) ?: return
                 val introducedVersion = strictBluetoothPositiveInt(json.opt("versionIntroduced")) ?: return
                 val param = ConsentParameter(
@@ -1406,7 +1416,7 @@ class AndroidBluetoothTransportService(
                 val typeName = strictBluetoothBoundedText(json.opt("conditionType"), 64) ?: return
                 val conditionType = ConditionType.entries.firstOrNull { it.name == typeName }
                     ?: return
-                val description = strictBluetoothBoundedText(json.opt("description"), 1_000) ?: return
+                val description = strictBluetoothBoundedText(json.opt("description"), 1_000, allowEmpty = true, allowLineBreaks = true) ?: return
                 val ackName = strictBluetoothBoundedText(json.opt("senderAck"), 64) ?: return
                 val partnerAck = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
                     ?: return
@@ -1505,18 +1515,19 @@ class AndroidBluetoothTransportService(
                 for (i in 0 until paramsArray.length()) {
                     val obj = paramsArray.optJSONObject(i) ?: return
                     val parameterId = strictBluetoothText(obj.opt("id")) ?: return
-                    if (!parameterIds.add(parameterId) ||
-                        strictBluetoothText(obj.opt("category")) == null ||
+                    if (parameterId.length > 128 ||
+                        !parameterIds.add(parameterId) ||
+                        strictBluetoothBoundedText(obj.opt("category"), 64) == null ||
                         ConsentParameterCategory.entries.none { it.name == obj.optString("category") } ||
-                        strictBluetoothText(obj.opt("senderVote")) == null ||
+                        strictBluetoothBoundedText(obj.opt("senderVote"), 64) == null ||
                         ParameterParticipantVote.entries.none { it.name == obj.optString("senderVote") } ||
-                        strictBluetoothText(obj.opt("receiverVote")) == null ||
+                        strictBluetoothBoundedText(obj.opt("receiverVote"), 64) == null ||
                         ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
-                        strictBluetoothText(obj.opt("title")) == null ||
-                        obj.opt("description") !is String ||
+                        strictBluetoothBoundedText(obj.opt("title"), 200) == null ||
+                        strictBluetoothBoundedText(obj.opt("description"), 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
                         strictBluetoothNonNegativeLong(obj.opt("updatedAtMillis")) == null ||
                         strictBluetoothPositiveInt(obj.opt("versionIntroduced")) == null ||
-                        (obj.has("note") && obj.opt("note") !is String) ||
+                        (obj.has("note") && strictBluetoothBoundedText(obj.opt("note"), 500, allowEmpty = true, allowLineBreaks = true) == null) ||
                         obj.opt("senderResponded") !is Boolean ||
                         obj.opt("receiverResponded") !is Boolean ||
                         obj.opt("isStandard") !is Boolean
@@ -1526,14 +1537,15 @@ class AndroidBluetoothTransportService(
                     for (j in 0 until condArr.length()) {
                         val condition = condArr.optJSONObject(j) ?: return
                         val conditionId = strictBluetoothText(condition.opt("id")) ?: return
-                        if (!conditionIds.add(conditionId) ||
-                            strictBluetoothText(condition.opt("type")) == null ||
+                        if (conditionId.length > 128 ||
+                            !conditionIds.add(conditionId) ||
+                            strictBluetoothBoundedText(condition.opt("type"), 64) == null ||
                             ConditionType.entries.none { it.name == condition.optString("type") } ||
-                            strictBluetoothText(condition.opt("senderAck")) == null ||
+                            strictBluetoothBoundedText(condition.opt("senderAck"), 64) == null ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
-                            strictBluetoothText(condition.opt("receiverAck")) == null ||
+                            strictBluetoothBoundedText(condition.opt("receiverAck"), 64) == null ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
-                            condition.opt("description") !is String ||
+                            strictBluetoothBoundedText(condition.opt("description"), 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
                             condition.opt("proposedByLocal") !is Boolean ||
                             strictBluetoothNonNegativeLong(condition.opt("updatedAtMillis")) == null
                         ) return
