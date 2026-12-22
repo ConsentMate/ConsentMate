@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">লাইভ যাচাইকরণ ও অখণ্ডতা অবস্থা</string>
     <string name="dash_modules_heading">ওয়ার্কস্পেস ও প্রমাণ মডিউল</string>
     <string name="dash_end_dialog_title">সেশন সমাপ্ত করবেন?</string>
-    <string name="dash_end_dialog_body">এই সেশন সমাপ্ত করলে ১-টু-১ Bluetooth লিঙ্ক বন্ধ হয়ে যায় এবং সক্রিয় সেলফি অ্যাক্সেস টোকেন মুছে যায়। অপরিবর্তনীয় সংস্করণ এবং রপ্তানি করা খসড়াগুলি মুছে না ফেলা পর্যন্ত স্থানীয়ভাবে সংরক্ষিত থাকে।</string>
+    <string name="dash_end_dialog_body">এই সেশন শেষ করলে ১-টু-১ Bluetooth সংযোগ বন্ধ হয় এবং সক্রিয় সেলফি অ্যাক্সেস টোকেন মুছে যায়। অপরিবর্তনীয় সংস্করণ ও রপ্তানি করা খসড়াগুলি মুছে না ফেলা পর্যন্ত ফোনে স্থানীয়ভাবে সংরক্ষিত থাকে।</string>
 
     <string name="params_title">সম্মতি প্যারামিটার</string>
     <string name="params_subtitle">১-টু-১ সিঙ্ককৃত · স্বাধীন দ্বৈত নির্বাচন</string>
