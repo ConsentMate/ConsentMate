@@ -799,6 +799,8 @@ class AndroidBluetoothTransportService(
                 signerPublicKeyBase64.isNullOrBlank() || signerPublicKeyBase64.length > 4_096 ||
                 signerKeySha256.isNullOrBlank() || signerKeySha256.length > 64))
         ) return false
+        return sendJsonFrame(JSONObject().apply {
+            put("type", "PARAM_FINAL_CONFIRM")
             put("sessionId", sessionId)
             put("confirmed", confirmed)
             put("versionNumber", versionNumber)
