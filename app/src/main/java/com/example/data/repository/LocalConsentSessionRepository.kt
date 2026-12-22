@@ -1861,6 +1861,12 @@ class LocalConsentSessionRepository(
         val missingPreviouslyBoundKey = knownPartnerId.isNotBlank() &&
             (lastKnownPartnerSigningPublicKeyBase64.isBlank() || identityMissing)
         if (!identityMissing && !installationMismatch && !signingKeyMismatch && !missingPreviouslyBoundKey) return false
+        val rejectionReasons = buildList {
+            if (identityMissing) add("missing or malformed signing-key identity")
+            if (installationMismatch) add("installation ID changed")
+            if (signingKeyMismatch) add("signing key changed")
+            if (missingPreviouslyBoundKey) add("previously trusted signing-key binding is unavailable")
+        }.joinToString(", ")
 
         _sessionState.update {
             it.copy(
@@ -1876,7 +1882,7 @@ class LocalConsentSessionRepository(
             recordTimelineEvent(
                 type = TimelineEventType.INTEGRITY,
                 title = "Partner Identity Rejected",
-                detail = "A Bluetooth-authenticated device presented installation '$incomingPartnerId' instead of the partner installation already associated with this local workspace ('$knownPartnerId'). The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
+                detail = "A Bluetooth-authenticated device failed partner identity continuity checks: $rejectionReasons. Presented installation '$incomingPartnerId'; previously trusted installation '$knownPartnerId'. The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
                 hasDiscrepancy = true,
                 verificationTag = "PARTNER-IDENTITY-MISMATCH",
                 profile = profile,
