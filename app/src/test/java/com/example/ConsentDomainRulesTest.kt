@@ -400,7 +400,6 @@ class ConsentDomainRulesTest {
 
     @Test
     fun `record version hash chain verification detects broken previousVersionSha256 links`() {
-        val service = com.example.domain.model.ConsentValidationService
         val snap = com.example.domain.model.TimeIntegritySnapshot(
             capturedAtWallClockMillis = 1_700_000_000_000L,
             utcIsoTimestamp = "2023-11-14T22:13:20Z",
@@ -433,7 +432,7 @@ class ConsentDomainRulesTest {
             recordSha256 = "HASH_V2"
         )
 
-        assertTrue(service.verifyRecordChain(listOf(v1, v2)))
+        assertTrue(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1, v2)))
         assertFalse(service.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
         assertFalse(service.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
 
@@ -445,7 +444,7 @@ class ConsentDomainRulesTest {
             detail = "Test event",
             verificationTag = "TEST"
         )
-        assertTrue(service.verifyWorkspaceIntegrity(listOf(v1, v2), listOf(referencedEvent)))
+        assertTrue(com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(listOf(v1, v2), listOf(referencedEvent)))
         assertFalse(service.verifyWorkspaceIntegrity(listOf(v1, v2), emptyList()))
         assertFalse(
             service.verifyWorkspaceIntegrity(
