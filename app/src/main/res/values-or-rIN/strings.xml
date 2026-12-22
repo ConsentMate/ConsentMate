@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">ପ୍ରତ୍ୟାହାର କରନ୍ତୁ</string>
     <string name="params_withdraw_offline_btn">ଅଫଲାଇନରେ ପ୍ରତ୍ୟାହାର କରନ୍ତୁ</string>
     <string name="params_withdraw_dialog_title">ସମ୍ମତି ତୁରନ୍ତ ପ୍ରତ୍ୟାହାର କରିବେ?</string>
-    <string name="params_withdraw_dialog_body">ସମ୍ମତି ପ୍ରତ୍ୟାହାର ତୁରନ୍ତ ପ୍ରଭାବଶାଳୀ ହୁଏ, Bluetooth ମାଧ୍ୟମରେ ଆପଣଙ୍କ ସାଥୀଙ୍କ ଫୋନକୁ ସିଙ୍କ୍ ହୁଏ, ଏକ ସ୍ଥାୟୀ ପ୍ରତ୍ୟାହାର ସଂସ୍କରଣ ସୃଷ୍ଟି କରେ ଏବଂ ପୂର୍ବର ସମସ୍ତ ମାନଦଣ୍ଡ ନିଶ୍ଚିତକରଣକୁ ଅमान्य କରେ।</string>
+    <string name="params_withdraw_dialog_body">ସମ୍ମତି ପ୍ରତ୍ୟାହାର ତୁରନ୍ତ କାର୍ଯ୍ୟକାରୀ ହୁଏ, Bluetooth ମାଧ୍ୟମରେ ଆପଣଙ୍କ ସାଥୀଙ୍କ ଫୋନ୍‌କୁ ସିଙ୍କ୍ ହୁଏ, ଇଭେଣ୍ଟ ଚେନ୍‌ରେ ପ୍ରତ୍ୟାହାରର ଏକ ସଂସ୍କରଣ ରେକର୍ଡ କରେ ଏବଂ ପୂର୍ବର ସମସ୍ତ ପାରାମିଟର ନିଶ୍ଚିତକରଣକୁ ଅବୈଧ କରେ।</string>
     <string name="params_withdraw_confirm_btn">ପ୍ରତ୍ୟାହାର ନିଶ୍ଚିତ କରନ୍ତୁ</string>
     <string name="params_add_cd">କଷ୍ଟମ୍ ସମ୍ମତି ମାନଦଣ୍ଡ ଯୋଡ଼ନ୍ତୁ</string>
 
