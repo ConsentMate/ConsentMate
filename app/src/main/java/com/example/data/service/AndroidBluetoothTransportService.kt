@@ -922,7 +922,7 @@ class AndroidBluetoothTransportService(
         while (true) {
             val next = reader.read()
             if (next == -1) return if (line.isEmpty()) null else line.toString()
-            if (next == '\\n'.code) return line.toString().removeSuffix("\\r")
+            if (next == '\n'.code) return line.toString().removeSuffix("\r")
             if (line.length >= maxChars) {
                 throw IOException("Bluetooth frame exceeds the maximum permitted size.")
             }
