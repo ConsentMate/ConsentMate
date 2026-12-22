@@ -840,6 +840,12 @@ fun BrandedLaunchSplashOverlay(
                     )
                 }
             }
+            Image(
+                painter = painterResource(R.drawable.wcag_22_aa_blue),
+                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth(0.72f).height(72.dp)
+            )
         }
     }
 }
