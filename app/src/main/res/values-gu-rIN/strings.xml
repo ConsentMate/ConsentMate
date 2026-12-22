@@ -60,7 +60,7 @@
     <string name="legal_clause4_title">એન્ક્રિપ્ટેડ સ્થાનિક સંગ્રહ — કાનૂની સલાહ નથી</string>
     <string name="legal_clause4_body">ConsentMate કોઈ ક્લાઉડ અપલોડ વિના Android Keystore AES-256-GCM એન્ક્રિપ્ટેડ ઍપ-ખાનગી સંગ્રહમાં પ્રોફાઇલ અને સેલ્ફી સાચવે છે. તે કાનૂની સલાહ આપતું નથી કે અદાલતી સ્વીકાર્યતાની ખાતરી આપતું નથી.</string>
     <string name="legal_ack1_label">હું સમજું છું કે ConsentMate એક સ્થાનિક સંવાદ અને નોંધ સાધન છે, કાનૂની સલાહ નથી.</string>
-    <string name="legal_ack2_label">હું સમજું છું કે નામ, જન્મ તારીખ, લિંગ અને સ્થાન સ્વતંત્ર રીતે ચકાસાયેલા નથી, અને સેલ્ફી ઓળખ, ઉંમર કે સંમતિ સાબિત કરતી નથી.</string>
+    <string name="legal_ack2_label">હું સમજું છું કે નામ, જન્મ તારીખ (DOB), લિંગ અને સ્થાનની સ્વતંત્ર રીતે ચકાસણી થતી નથી, અને સેલ્ફી ઓળખ, ઉંમર કે જાતીય પ્રવૃત્તિ માટેની સંમતિ સાબિત કરતી નથી.</string>
     <string name="legal_ack3_label">હું સમજું છું કે પરસ્પર સંમતિ સતત હોય છે અને ગમે ત્યારે અટકાવી કે પાછી ખેંચી શકાય છે.</string>
     <string name="legal_validation_required">આગળ વધતાં પહેલાં કૃપા કરીને ઉપરનાં ત્રણેય સ્વીકૃતિ વિધાનો ચકાસો અને પસંદ કરો.</string>
     <string name="legal_continue_button">સ્વીકારો અને આગળ વધો</string>
@@ -278,7 +278,7 @@
     <string name="selfie_subtitle">દ્વિ-સહભાગી પ્રવેશ નિયંત્રણ</string>
     <string name="selfie_step_label">અનિવાર્ય પ્રવેશ દ્વાર</string>
     <string name="selfie_cd_flip">આગળનો કે પાછળનો કૅમેરા બદલો</string>
-    <string name="selfie_notice">બંને સહભાગીઓના ચહેરા ઉપકરણ પર ઓળખાવા જોઈએ, સાથીના ફોન પર મોકલાવા જોઈએ અને બંને ફોન પર સ્વતંત્ર રીતે મંજૂર થવા જોઈએ. ચહેરા ઓળખ ઉંમર, ઓળખ કે સંમતિ સાબિત કરતી નથી.</string>
+    <string name="selfie_notice">બંને સહભાગીઓના ચહેરા ઉપકરણ પર ઓળખાવા જોઈએ, સાથીના ફોન પર મોકલાવા જોઈએ અને બંને ફોન પર સ્વતંત્ર રીતે મંજૂર થવા જોઈએ. ઉપકરણ પર ચહેરા ઓળખ ઓળખ, ઉંમર કે જાતીય પ્રવૃત્તિ માટેની સંમતિ ચકાસતી નથી.</string>
     <string name="selfie_rejected_title">સંયુક્ત સેલ્ફી નકારાઈ</string>
     <string name="selfie_retake_btn">નવી સેલ્ફી લો</string>
     <string name="selfie_close_btn">સત્ર બંધ કરો</string>
