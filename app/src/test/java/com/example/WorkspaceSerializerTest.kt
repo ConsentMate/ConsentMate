@@ -1,6 +1,10 @@
 package com.example
 
 import com.example.data.repository.WorkspaceSerializer
+import com.example.domain.model.ConsentSessionState
+import com.example.domain.model.SessionLifecycleStatus
+import com.example.domain.model.SessionRecordVersion
+import com.example.domain.model.TimeIntegritySnapshot
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -88,6 +92,68 @@ class WorkspaceSerializerTest {
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(base.replace("Partner", "Trailing\\"))
         }
+    }
+
+    @Test
+    fun `signature metadata survives encrypted workspace serialization round trip`() {
+        val digest = "canonical-digest"
+        val session = ConsentSessionState(
+            sessionId = "session-1",
+            status = SessionLifecycleStatus.ACTIVE,
+            currentVersionNumber = 1,
+            latestRecordSha256 = "record-hash",
+            currentCanonicalParameterDigest = digest,
+            localParametersConfirmed = true,
+            partnerParametersConfirmed = true,
+            localConfirmedDigest = digest,
+            partnerConfirmedDigest = digest
+        )
+        val version = SessionRecordVersion(
+            versionNumber = 1,
+            createdAtMillis = 100L,
+            utcIsoTimestamp = "2026-12-23T00:00:00Z",
+            changeSummary = "Mutual confirmation",
+            previousVersionSha256 = "GENESIS",
+            recordSha256 = "record-hash",
+            canonicalParameterDigest = digest,
+            confirmedByLocal = true,
+            confirmedByPartner = true,
+            localConfirmTimestampMillis = 101L,
+            partnerConfirmTimestampMillis = 102L,
+            localSignatureBase64 = "local-signature",
+            localSignerKeySha256 = "LOCAL-KEY-FINGERPRINT",
+            partnerSignatureBase64 = "partner-signature",
+            partnerSignerKeySha256 = "PARTNER-KEY-FINGERPRINT",
+            selfieSha256 = null,
+            parameterSnapshot = emptyList(),
+            eventSequenceIds = emptyList(),
+            integritySnapshot = TimeIntegritySnapshot(
+                capturedAtWallClockMillis = 100L,
+                utcIsoTimestamp = "2026-12-23T00:00:00Z",
+                timezoneId = "Asia/Kolkata",
+                timezoneOffsetLabel = "+05:30"
+            )
+        )
+
+        val encoded = WorkspaceSerializer.encode(
+            session = session,
+            parameters = emptyList(),
+            events = emptyList(),
+            versions = listOf(version),
+            localInstallId = "local-install",
+            partnerInstallId = "partner-install"
+        )
+        val restored = WorkspaceSerializer.decode(encoded)
+        val restoredVersion = restored.versions.single()
+
+        assert(restoredVersion.localSignatureBase64 == "local-signature")
+        assert(restoredVersion.localSignerKeySha256 == "LOCAL-KEY-FINGERPRINT")
+        assert(restoredVersion.partnerSignatureBase64 == "partner-signature")
+        assert(restoredVersion.partnerSignerKeySha256 == "PARTNER-KEY-FINGERPRINT")
+        assert(restoredVersion.localConfirmTimestampMillis == 101L)
+        assert(restoredVersion.partnerConfirmTimestampMillis == 102L)
+        assert(restored.session?.localConfirmedDigest == digest)
+        assert(restored.session?.partnerConfirmedDigest == digest)
     }
 
     @Test
