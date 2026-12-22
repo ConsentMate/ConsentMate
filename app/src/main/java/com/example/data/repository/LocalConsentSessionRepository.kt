@@ -292,7 +292,7 @@ class LocalConsentSessionRepository(
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
             title = "Session Concluded",
-            detail = "Session closed. Immutable versions and exported drafts remain available locally.",
+            detail = "Session closed. Retained version history is tamper-evident, not immutable; exported drafts remain available locally.",
             verificationTag = "ENDED",
             profile = profile,
             connectionState = connectionState
@@ -667,8 +667,8 @@ class LocalConsentSessionRepository(
         val updatedVersion = targetVersion.copy(
             confirmedByLocal = true,
             localConfirmTimestampMillis = now,
-            localSignatureBase64 = localSig?.signatureBase64,
-            localSignerKeySha256 = localSig?.publicKeySha256
+            localSignatureBase64 = localSig.signatureBase64,
+            localSignerKeySha256 = localSig.publicKeySha256
         )
         _recordVersions.update { list ->
             list.map { if (it.versionNumber == updatedVersion.versionNumber) updatedVersion else it }
@@ -687,19 +687,15 @@ class LocalConsentSessionRepository(
             confirmed = true,
             versionNumber = updatedVersion.versionNumber,
             canonicalDigest = canonicalDigest,
-            signatureBase64 = localSig?.signatureBase64,
-            signerPublicKeyBase64 = localSig?.publicKeyBase64,
-            signerKeySha256 = localSig?.publicKeySha256
+            signatureBase64 = localSig.signatureBase64,
+            signerPublicKeyBase64 = localSig.publicKeyBase64,
+            signerKeySha256 = localSig.publicKeySha256
         )
 
         recordTimelineEvent(
             type = TimelineEventType.VERSION,
             title = "Local Participant Confirmed Parameter Version v${updatedVersion.versionNumber}",
-            detail = if (localSig != null) {
-                "Signed digest ${canonicalDigest.take(16)} with Android Keystore ECDSA (${localSig.publicKeySha256.take(16)})."
-            } else {
-                "Confirmed digest ${canonicalDigest.take(16)} (Keystore signature unavailable)."
-            },
+            detail = "Signed digest ${canonicalDigest.take(16)} with Android Keystore ECDSA (${localSig.publicKeySha256.take(16)}).",
             verificationTag = "CONFIRM-V${updatedVersion.versionNumber}",
             profile = profile,
             connectionState = connectionState
