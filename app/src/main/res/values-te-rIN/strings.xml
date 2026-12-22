@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">పరికర-ఆధారిత టైమ్‌స్టాంప్‌లు, GNSS/నెట్‌వర్క్ ఫ్లాగ్‌లు మరియు GPS కోఆర్డినేట్‌లు కేవలం పరిశీలనాత్మక టెలిమెట్రీ మాత్రమే మరియు స్వతంత్రంగా ధృవీకరించబడిన వాస్తవాలు కావు.</string>
     <string name="timeline_versions_btn">తారుమారు జరిగితే గుర్తించగల వెర్షన్ చరిత్రను పరిశీలించండి</string>
 
-    <string name="versions_title">మార్చలేని వెర్షన్ చరిత్ర</string>
+    <string name="versions_title">తారుమారును గుర్తించగల వెర్షన్ చరిత్ర</string>
     <string name="versions_subtitle">హ్యాష్-చైన్డ్ సెషన్ స్నాప్‌షాట్‌లు</string>
     <string name="versions_chain_intact">SHA-256 వెర్షన్ గొలుసు సురక్షితంగా ఉంది</string>
     <string name="versions_chain_broken">హ్యాష్ గొలుసు అసమతుల్యత గుర్తించబడింది</string>
-    <string name="versions_chain_desc">ప్రతి ముఖ్యమైన మార్పు మునుపటి వెర్షన్ SHA-256 డైజెస్ట్‌ను సూచించే మార్చలేని కొత్త వెర్షన్‌ను సృష్టిస్తుంది. మునుపటి రికార్డులు ఎప్పుడూ మార్చబడవు.</string>
+    <string name="versions_chain_desc">ప్రతి ముఖ్యమైన మార్పు మునుపటి వెర్షన్ SHA-256 డైజెస్ట్‌ను సూచించే కొత్త వెర్షన్‌ను సృష్టిస్తుంది; దీనివల్ల తరువాతి మార్పులను గుర్తించవచ్చు. మునుపటి రికార్డులు భద్రపరచబడతాయి.</string>
     <string name="versions_compare_title">వెర్షన్లను పోల్చండి</string>
     <string name="versions_empty_title">ఇంకా కమిట్ చేయబడిన వెర్షన్లు లేవు</string>
     <string name="versions_empty_desc">వెర్షన్ 1 ని సృష్టించడానికి మరియు SHA-256 హ్యాష్ గొలుసును ప్రారంభించడానికి సమ్మతి పారామితులను నవీకరించండి లేదా నిర్ధారించండి.</string>
