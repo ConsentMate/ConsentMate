@@ -74,6 +74,31 @@ import javax.crypto.spec.SecretKeySpec
 internal object BluetoothSessionCipher {
     const val ENVELOPE_FORMAT = "AES-GCM-V2"
 
+    fun handshakeSignaturePayload(
+        protocolVersion: Int,
+        installationId: String,
+        nonce: String,
+        ecdhPublicKeyBase64: String
+    ): ByteArray {
+        require(protocolVersion > 0)
+        require(installationId.isNotBlank())
+        require(nonce.matches(Regex("[0-9a-f]{32}")))
+        require(ecdhPublicKeyBase64.isNotBlank())
+        return listOf(
+            "ConsentMate-BT-HANDSHAKE-SIGNATURE-v1",
+            protocolVersion.toString(),
+            installationId,
+            nonce,
+            ecdhPublicKeyBase64
+        ).joinToString("\n").toByteArray(Charsets.UTF_8)
+    }
+
+    fun publicKeySha256(publicKeyBase64: String): String? = runCatching {
+        val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+        MessageDigest.getInstance("SHA-256").digest(encoded)
+            .joinToString("") { "%02X".format(it) }
+    }.getOrNull()
+
     fun generateEphemeralEcKeyPair(): KeyPair {
         val generator = KeyPairGenerator.getInstance("EC")
         generator.initialize(ECGenParameterSpec("secp256r1"))
@@ -169,7 +194,7 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
-        private const val HANDSHAKE_PROTOCOL_VERSION = 2
+        private const val HANDSHAKE_PROTOCOL_VERSION = 3
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -780,8 +805,35 @@ class AndroidBluetoothTransportService(
         }
 
         val keyMeta = signingService?.generateDeviceSigningKeyIfNeeded()
+        val localEcdhPublicKeyBase64 = Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP)
+        val handshakePayload = BluetoothSessionCipher.handshakeSignaturePayload(
+            HANDSHAKE_PROTOCOL_VERSION,
+            localProfile.installationId,
+            localNonce,
+            localEcdhPublicKeyBase64
+        )
+        val handshakeSignature = signingService?.signConfirmationPayload(handshakePayload)
+        if (
+            keyMeta == null ||
+            !keyMeta.keyGenerated ||
+            handshakeSignature == null ||
+            handshakeSignature.publicKeyBase64 != keyMeta.publicKeyBase64 ||
+            BluetoothSessionCipher.publicKeySha256(handshakeSignature.publicKeyBase64)
+                ?.equals(handshakeSignature.publicKeySha256, ignoreCase = true) != true
+        ) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "This device could not authenticate its Bluetooth handshake identity. Pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly()
+            return
+        }
 
-        // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
+        // HELLO is signed by the persistent Android Keystore identity and binds it to
+        // the ephemeral ECDH key, installation ID, nonce, and protocol version.
         val hello = JSONObject().apply {
             put("type", "HELLO")
             put("protocolVersion", HANDSHAKE_PROTOCOL_VERSION)
@@ -795,13 +847,10 @@ class AndroidBluetoothTransportService(
             put("wallClockMillis", System.currentTimeMillis())
             put("timezoneId", java.util.TimeZone.getDefault().id)
             put("elapsedRealtimeMillis", SystemClock.elapsedRealtime())
-            if (keyMeta != null && keyMeta.keyGenerated) {
-                put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
-                put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
-            }
-            if (ecdhPair != null) {
-                put("ecdhPubKeyBase64", Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP))
-            }
+            put("signingPublicKeyBase64", handshakeSignature.publicKeyBase64)
+            put("signingPublicKeySha256", handshakeSignature.publicKeySha256.uppercase())
+            put("handshakeSignatureBase64", handshakeSignature.signatureBase64)
+            put("ecdhPubKeyBase64", localEcdhPublicKeyBase64)
             put("nonce", localNonce)
         }
         sendJsonFrame(hello)
@@ -901,6 +950,41 @@ class AndroidBluetoothTransportService(
                     closeActiveSocketOnly()
                     return
                 }
+                val peerSigningPublicKey = json.optString("signingPublicKeyBase64", "")
+                val peerSigningKeySha256 = json.optString("signingPublicKeySha256", "")
+                val peerHandshakeSignature = json.optString("handshakeSignatureBase64", "")
+                val computedPeerKeySha256 = BluetoothSessionCipher.publicKeySha256(peerSigningPublicKey)
+                val handshakePayload = runCatching {
+                    BluetoothSessionCipher.handshakeSignaturePayload(
+                        HANDSHAKE_PROTOCOL_VERSION,
+                        peerInstallId,
+                        peerNonce,
+                        peerEcdhPub
+                    )
+                }.getOrNull()
+                val peerIdentityAuthenticated =
+                    !peerSigningPublicKey.isBlank() &&
+                    !peerHandshakeSignature.isBlank() &&
+                    computedPeerKeySha256 != null &&
+                    computedPeerKeySha256.equals(peerSigningKeySha256, ignoreCase = true) &&
+                    handshakePayload != null &&
+                    signingService?.verifyConfirmationSignature(
+                        handshakePayload,
+                        peerHandshakeSignature,
+                        peerSigningPublicKey
+                    ) == true
+                if (!peerIdentityAuthenticated) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner Bluetooth identity signature is missing or invalid. Secure pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
+                }
+
                 val expectedLockedId = lockedPeerInstallationId
                 if (expectedLockedId != null && expectedLockedId != peerInstallId) {
                     rejectThirdPartySocket(activeSocket, "Installation ID mismatch for locked 1-to-1 session.")
@@ -920,8 +1004,8 @@ class AndroidBluetoothTransportService(
                     partnerWallClockMillis = partnerClock,
                     partnerTimezoneId = json.optString("timezoneId", "").ifBlank { null },
                     partnerElapsedRealtimeMillis = if (json.has("elapsedRealtimeMillis")) json.getLong("elapsedRealtimeMillis") else null,
-                    signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
-                    signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
+                    signingPublicKeyBase64 = peerSigningPublicKey,
+                    signingPublicKeySha256 = computedPeerKeySha256
                 )
                 val localEcdhPub = Base64.encodeToString(localPair.public.encoded, Base64.NO_WRAP)
                 sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
