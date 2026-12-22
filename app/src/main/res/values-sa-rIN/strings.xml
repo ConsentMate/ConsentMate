@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">सुसङ्गतम्</string>
     <string name="timeline_discrepancy_pill">विरोधः</string>
     <string name="timeline_observational_note">यन्त्रकालचिह्नानि GNSS/नेटवर्क-सङ्केताः GPS-निर्देशाङ्काश्च केवलं प्रेक्षणदत्तांशः, न स्वतन्त्रप्रमाणिततथ्यानि।</string>
-    <string name="timeline_versions_btn">अपरिवर्तनीय-आवृत्ति-इतिहासं पश्यतु</string>
+    <string name="timeline_versions_btn">परिवर्तनं जातमिति ज्ञातुं शक्यस्य आवृत्तेः इतिहासं परीक्षताम्</string>
 
     <string name="versions_title">अपरिवर्तनीय-आवृत्ति-इतिहासः</string>
     <string name="versions_subtitle">हॅश-शृङ्खलाबद्ध-सत्र-अभिलेखाः</string>
