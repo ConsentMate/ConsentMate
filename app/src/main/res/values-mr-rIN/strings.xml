@@ -340,7 +340,7 @@
     <string name="reports_title">अहवाल केंद्र</string>
     <string name="reports_subtitle">PDF पुरावा आणि संपादनयोग्य निर्यात</string>
     <string name="reports_bsa_title">पुराव्याची व्याप्ती आणि BSA 2023 सूचना</string>
-    <string name="reports_bsa_body">PDF हे प्राथमिक पुरावा-अभिमुख स्वरूप आहे; DOCX आणि XLSX हे सोयीसाठी संपादनयोग्य स्वरूप आहेत. कोणताही अहवाल तयार केल्याने BSA 2023 कलम 57, 61 किंवा 63 अंतर्गत ग्राह्यतेचा दावा केला जात नाही.</string>
+    <string name="reports_bsa_body">PDF हे प्राथमिक पुरावा-केंद्रित स्वरूप आहे; DOCX आणि XLSX ही सोयीसाठी संपादनयोग्य स्वरूपे आहेत. कोणताही अहवाल तयार केल्याने भारतीय साक्ष्य अधिनियम (BSA), 2023 मधील कलम 57, 61 किंवा 63 अंतर्गत अनुपालन, न्यायालयातील ग्राह्यता किंवा स्वीकाराची हमी असल्याचा दावा होत नाही.</string>
     <string name="reports_generate_heading">सत्र अहवाल तयार करा</string>
     <string name="reports_gen_pdf">PDF अहवाल तयार करा</string>
     <string name="reports_gen_docx">DOCX अहवाल तयार करा</string>
