@@ -192,7 +192,7 @@
     <string name="settings_reset_session_btn">موجودہ سیشن، ورژنز اور برآمدات ری سیٹ کریں</string>
     <string name="settings_wipe_all_btn">تمام خفیہ مقامی ڈیٹا مٹائیں</string>
     <string name="settings_reset_dialog_title">سیشن اور برآمدات ری سیٹ کریں؟</string>
-    <string name="settings_reset_dialog_body">اس سے 1-بمقابلہ-1 Bluetooth لنک منقطع ہوتا ہے، موجودہ خفیہ سیلفی حذف ہوتی ہے اور سیشن ٹائم لائن/ورژنز/برآمدات صاف ہو جاتے ہیں۔ آپ کا پروفائل محفوظ رہتا ہے۔</string>
+    <string name="settings_reset_dialog_body">یہ 1-بمقابلہ-1 Bluetooth لنک منقطع کرتا ہے، موجودہ خفیہ کردہ مشترکہ سیلفی حذف کرتا ہے اور سیشن کی ٹائم لائن، ورژنز اور برآمدات صاف کرتا ہے۔ آپ کا خفیہ کردہ شریک پروفائل محفوظ رہتا ہے۔</string>
     <string name="settings_reset_dialog_confirm">سیشن ری سیٹ کریں</string>
     <string name="settings_wipe_dialog_title">تمام خفیہ مقامی ڈیٹا مٹائیں؟</string>
     <string name="settings_wipe_dialog_body">مکمل مقامی حذف: ConsentMate تمام خفیہ کردہ پروفائلز، مشترکہ سیلفیز، ریکارڈ شدہ سیشن ورژنز اور ایپ کی نجی رپورٹس ہٹاتا ہے۔ پہلے بیرونی ایپس میں شیئر کی گئی نقول خود بخود حذف نہیں ہوتیں۔</string>
