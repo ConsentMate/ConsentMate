@@ -197,7 +197,14 @@ internal object BluetoothSessionCipher {
  * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
  */
 internal fun strictBluetoothSessionId(value: Any?): String? =
-    (value as? String)?.takeIf { it.isNotBlank() }
+    (value as? String)?.takeIf { candidate ->
+        candidate.isNotBlank() &&
+            candidate.length <= 128 &&
+            candidate.none { it.isISOControl() }
+    }
+
+internal fun isValidBluetoothSha256(value: Any?): String? =
+    (value as? String)?.takeIf { it.matches(Regex("(?i)^[a-f0-9]{64}$")) }
 
 internal fun strictBluetoothPositiveInt(value: Any?): Int? {
     val number = value as? Number ?: return null
@@ -669,11 +676,12 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        val digest = isValidBluetoothSha256(imageSha256) ?: return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_DECISION")
             put("sessionId", sessionId)
-            put("imageSha256", imageSha256)
+            put("imageSha256", digest.lowercase())
             put("approved", approved)
         })
     }
@@ -1317,9 +1325,8 @@ class AndroidBluetoothTransportService(
 
             "SELFIE_DECISION" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
-                val imageSha256 = json.optString("imageSha256", "")
+                val imageSha256 = isValidBluetoothSha256(json.opt("imageSha256")) ?: return
                 val approved = json.opt("approved") as? Boolean ?: return
-                if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
                 _incomingSelfieDecision.value = IncomingSelfieDecision(
                     sessionId = sessionId,
                     imageSha256 = imageSha256.lowercase(),
