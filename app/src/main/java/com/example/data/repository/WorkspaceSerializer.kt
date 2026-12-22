@@ -140,6 +140,30 @@ internal object WorkspaceSerializer {
     }
 
     fun decode(raw: String): DecodedWorkspace {
+        val rows = raw.lineSequence().filter { it.isNotBlank() }.map { it.split('|') }.toList()
+        require(rows.isNotEmpty()) { "Workspace payload is empty." }
+        require(rows.count { it.firstOrNull() == "SESSION" } == 1) {
+            "Workspace must contain exactly one session header."
+        }
+        rows.forEach { parts ->
+            val tag = parts.firstOrNull()
+            val minimumFields = when (tag) {
+                "SESSION" -> 19
+                "PARAM" -> 10
+                "EVENT" -> 17
+                "VERSION" -> 22
+                "VPARAM" -> 11
+                else -> throw IllegalArgumentException("Unknown workspace record type.")
+            }
+            require(parts.size >= minimumFields) { "Malformed $tag workspace record." }
+        }
+        require(rows.filter { it[0] == "EVENT" }.map { it[1] }.distinct().size ==
+            rows.count { it[0] == "EVENT" }) { "Duplicate timeline event identifiers." }
+        require(rows.filter { it[0] == "PARAM" }.map { it[1] }.distinct().size ==
+            rows.count { it[0] == "PARAM" }) { "Duplicate current parameter identifiers." }
+        require(rows.filter { it[0] == "VERSION" }.map { it[1] }.distinct().size ==
+            rows.count { it[0] == "VERSION" }) { "Duplicate version numbers." }
+
         var loadedSession: ConsentSessionState? = null
         val loadedParams = mutableListOf<ConsentParameter>()
         val loadedEvents = mutableListOf<TimelineEvent>()
@@ -268,6 +292,15 @@ internal object WorkspaceSerializer {
             }
         }
 
+        val versionNumbers = loadedVersions.map { it.versionNumber }.toSet()
+        require(versionParams.keys.all { it in versionNumbers }) {
+            "Version parameter snapshot references an unknown version."
+        }
+        versionParams.values.forEach { snapshot ->
+            require(snapshot.map { it.id }.distinct().size == snapshot.size) {
+                "Duplicate parameter identifiers in a version snapshot."
+            }
+        }
         val hydratedVersions = loadedVersions.map { v ->
             v.copy(parameterSnapshot = versionParams[v.versionNumber].orEmpty())
         }
