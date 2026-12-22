@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">প্রত্যাহার করুন</string>
     <string name="params_withdraw_offline_btn">অফলাইনে প্রত্যাহার করুন</string>
     <string name="params_withdraw_dialog_title">অবিলম্বে সম্মতি প্রত্যাহার করবেন?</string>
-    <string name="params_withdraw_dialog_body">সম্মতি প্রত্যাহার অবিলম্বে কার্যকর হয়, Bluetooth-এর মাধ্যমে আপনার সঙ্গীর ফোনে সিঙ্ক হয়, একটি স্থায়ী প্রত্যাহার সংস্করণ তৈরি করে এবং পূর্ববর্তী সমস্ত প্যারামিটার নিশ্চিতকরণ বাতিল করে।</string>
+    <string name="params_withdraw_dialog_body">সম্মতি প্রত্যাহার সঙ্গে সঙ্গে কার্যকর হয়, Bluetooth-এর মাধ্যমে আপনার সঙ্গীর ফোনে সিঙ্ক হয়, ইভেন্ট চেইনে প্রত্যাহারের একটি সংস্করণ নথিভুক্ত করে এবং আগের সব প্যারামিটার-সংক্রান্ত নিশ্চিতকরণকে অকার্যকর করে।</string>
     <string name="params_withdraw_confirm_btn">প্রত্যাহার নিশ্চিত করুন</string>
     <string name="params_add_cd">কাস্টম সম্মতি প্যারামিটার যোগ করুন</string>
 
