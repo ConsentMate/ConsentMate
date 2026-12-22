@@ -1257,10 +1257,16 @@ class AndroidBluetoothTransportService(
             }
 
             "VERSION_SYNC" -> {
-                val statusName = json.optString("status", SessionLifecycleStatus.ACTIVE.name)
+                // Reconciliation snapshots are security-sensitive state transitions.
+                // Reject incomplete headers instead of silently coercing malformed values
+                // into an ACTIVE session or an empty parameter set.
+                val sessionId = json.optString("sessionId", "")
+                val versionNumber = json.optInt("versionNumber", 0)
+                val statusName = json.optString("status", "")
                 val status = SessionLifecycleStatus.entries.firstOrNull { it.name == statusName }
-                    ?: SessionLifecycleStatus.ACTIVE
-                val paramsArray = json.optJSONArray("parameters")
+                    ?: return
+                val paramsArray = json.optJSONArray("parameters") ?: return
+                if (sessionId.isBlank() || versionNumber <= 0 || paramsArray.length() == 0) return
                 val parsedParams = buildList {
                     if (paramsArray != null) {
                         for (i in 0 until paramsArray.length()) {
@@ -1313,8 +1319,8 @@ class AndroidBluetoothTransportService(
                 }
                 emitSyncEvent(
                     IncomingParameterSyncEvent.VersionReconciliationReceived(
-                        sessionId = json.optString("sessionId", ""),
-                        partnerVersionNumber = json.optInt("versionNumber", 0),
+                        sessionId = sessionId,
+                        partnerVersionNumber = versionNumber,
                         partnerStatus = status,
                         partnerWithdrawalReason = json.optString("withdrawalReason", "").ifBlank { null },
                         partnerCanonicalDigest = json.optString("canonicalDigest", ""),
