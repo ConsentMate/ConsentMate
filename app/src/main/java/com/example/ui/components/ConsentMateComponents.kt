@@ -426,7 +426,8 @@ fun StatusPill(
     containerColor: Color,
     contentColor: Color,
     icon: ImageVector? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    centered: Boolean = false
 ) {
     val reducedMotion = LocalReducedMotion.current
     val highContrast = LocalHighContrast.current
@@ -440,8 +441,10 @@ fun StatusPill(
         border = BorderStroke(if (highContrast) 1.5.dp else 1.dp, animatedFg.copy(alpha = if (highContrast) 0.9f else 0.35f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier
+                .then(if (centered) Modifier.fillMaxWidth() else Modifier)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = if (centered) Arrangement.Center else Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
