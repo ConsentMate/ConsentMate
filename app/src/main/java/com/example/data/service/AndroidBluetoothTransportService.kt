@@ -31,7 +31,7 @@ import com.example.domain.model.PartnerProfileSummary
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.CryptographicSigningService
-import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEvent\nimport com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.ui.developer.DeveloperModeConfig
@@ -200,8 +200,8 @@ class AndroidBluetoothTransportService(
     private val _incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
     override val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?> = _incomingParameterSyncEvents.asStateFlow()
 
-    private val _incomingParameterSyncStream = MutableSharedFlow<IncomingParameterSyncEvent>(extraBufferCapacity = 256)
-    override val incomingParameterSyncStream: Flow<IncomingParameterSyncEvent> = _incomingParameterSyncStream.asSharedFlow()
+    private val _incomingParameterSyncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
+    override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope> = _incomingParameterSyncStream.asSharedFlow()
 
     private val _thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
     override val thirdPartyRejectionEvents: StateFlow<String?> = _thirdPartyRejectionEvents.asStateFlow()
@@ -938,7 +938,15 @@ class AndroidBluetoothTransportService(
 
     private fun emitSyncEvent(event: IncomingParameterSyncEvent) {
         _incomingParameterSyncEvents.value = event
-        _incomingParameterSyncStream.tryEmit(event)
+        val partner = _connectionState.value.partnerSummary
+        _incomingParameterSyncStream.tryEmit(
+            IncomingParameterSyncEnvelope(
+                event = event,
+                authenticatedPartnerInstallationId = partner?.installationId,
+                authenticatedPartnerSigningPublicKeyBase64 = partner?.signingPublicKeyBase64,
+                authenticatedPartnerSigningKeyFingerprint = partner?.signingPublicKeySha256
+            )
+        )
     }
 
     @Synchronized
