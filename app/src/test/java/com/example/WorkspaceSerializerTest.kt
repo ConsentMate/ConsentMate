@@ -67,6 +67,54 @@ class WorkspaceSerializerTest {
     }
 
     @Test
+    fun `withdrawn workspace requires reason and withdrawal version without confirmations`() {
+        val session = "SESSION|one|WITHDRAWN|Partner|1|record-hash|digest|false|false|||false|RECONCILED|Stopped||||0|local|partner"
+        val version = listOf(
+            "VERSION", "1", "100", "utc", "Withdrawal", "true", "GENESIS",
+            "record-hash", "digest", "false", "false", "", "", "", "",
+            "", "", "", "utc", "timezone", "+05:30"
+        ).joinToString("|")
+        assertDoesNotThrow {
+            WorkspaceSerializer.decode("$session\n$version")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(session.replace("|Stopped|", "||") + "\n" + version)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                session.replace("|false|false|||", "|true|false|digest||") + "\n" + version
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                "$session\n" + version.replace("|Withdrawal|true|", "|Withdrawal|false|")
+            )
+        }
+    }
+
+    @Test
+    fun `ended workspace cannot restore final confirmations or pending reconciliation`() {
+        val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED||||
+0|local|partner".replace("\n", "")
+        val version = listOf(
+            "VERSION", "1", "100", "utc", "Session ended", "false", "GENESIS",
+            "record-hash", "digest", "false", "false", "", "", "", "",
+            "", "", "", "utc", "timezone", "+05:30"
+        ).joinToString("|")
+        assertDoesNotThrow { WorkspaceSerializer.decode("$session\n$version") }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                session.replace("|false|false|||", "|true|false|digest||") + "\n" + version
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                session.replace("|false|RECONCILED|", "|true|AWAITING_PARTNER_SYNC|") + "\n" + version
+            )
+        }
+    }
+
+    @Test
     fun `confirmed version without complete signature metadata is rejected`() {
         val session = "SESSION|one|READY|Partner|1|record-hash|digest|true|false|digest||false|IDLE||||0|local|partner"
         val version = listOf(
