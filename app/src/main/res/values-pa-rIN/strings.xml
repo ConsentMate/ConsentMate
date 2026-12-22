@@ -340,7 +340,7 @@
     <string name="reports_title">ਰਿਪੋਰਟ ਕੇਂਦਰ</string>
     <string name="reports_subtitle">PDF ਸਬੂਤ ਅਤੇ ਸੋਧਣਯੋਗ ਨਿਰਯਾਤ</string>
     <string name="reports_bsa_title">ਸਬੂਤ ਘੇਰਾ ਅਤੇ BSA 2023 ਸੂਚਨਾ</string>
-    <string name="reports_bsa_body">PDF ਮੁੱਖ ਸਬੂਤ-ਮੁਖੀ ਫਾਰਮੈਟ ਹੈ; DOCX ਅਤੇ XLSX ਸਹੂਲਤ ਲਈ ਸੋਧਣਯੋਗ ਫਾਰਮੈਟ ਹਨ। ਕੋਈ ਵੀ ਰਿਪੋਰਟ ਬਣਾਉਣਾ BSA 2023 ਧਾਰਾ 57, 61 ਜਾਂ 63 ਅਧੀਨ ਸਵੀਕਾਰਤਾ ਦਾ ਦਾਅਵਾ ਨਹੀਂ ਕਰਦਾ।</string>
+    <string name="reports_bsa_body">PDF ਮੁੱਖ ਸਬੂਤ-ਕੇਂਦਰਿਤ ਫਾਰਮੈਟ ਹੈ; DOCX ਅਤੇ XLSX ਸਹੂਲਤ ਲਈ ਸੋਧਣਯੋਗ ਫਾਰਮੈਟ ਹਨ। ਕੋਈ ਵੀ ਰਿਪੋਰਟ ਬਣਾਉਣਾ ਭਾਰਤੀ ਸਾਕਸ਼ਯ ਅਧਿਨਿਯਮ (BSA), 2023 ਦੀਆਂ ਧਾਰਾਵਾਂ 57, 61 ਜਾਂ 63 ਅਧੀਨ ਪਾਲਣਾ, ਅਦਾਲਤ ਵਿੱਚ ਸਵੀਕਾਰਤਾ ਜਾਂ ਸਵੀਕਾਰ ਕੀਤੇ ਜਾਣ ਦੀ ਗਾਰੰਟੀ ਦਾ ਦਾਅਵਾ ਨਹੀਂ ਕਰਦਾ।</string>
     <string name="reports_generate_heading">ਸੈਸ਼ਨ ਰਿਪੋਰਟ ਬਣਾਓ</string>
     <string name="reports_gen_pdf">PDF ਰਿਪੋਰਟ ਬਣਾਓ</string>
     <string name="reports_gen_docx">DOCX ਰਿਪੋਰਟ ਬਣਾਓ</string>
