@@ -25,6 +25,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
+internal const val MAX_SELFIE_DECODE_PIXELS = 24_000_000L
+
+internal fun isSafeSelfieImageDimensions(width: Int, height: Int): Boolean =
+    width > 0 && height > 0 && width.toLong() * height.toLong() <= MAX_SELFIE_DECODE_PIXELS
+
 class AndroidBluetoothPartnerRepository(
     private val transportService: BluetoothTransportService
 ) : PartnerConnectionRepository {
@@ -79,6 +84,17 @@ class LocalSelfieConfirmationRepository(
                     return@collect
                 }
 
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(payload.jpegBytes, 0, payload.jpegBytes.size, bounds)
+                if (!isSafeSelfieImageDimensions(bounds.outWidth, bounds.outHeight)) {
+                    _selfieState.update {
+                        it.copy(
+                            phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                            statusMessage = "Received selfie dimensions are invalid or exceed the safe on-device processing limit."
+                        )
+                    }
+                    return@collect
+                }
                 val bitmap = BitmapFactory.decodeByteArray(payload.jpegBytes, 0, payload.jpegBytes.size)
                 if (bitmap == null) {
                     _selfieState.update {
@@ -92,7 +108,8 @@ class LocalSelfieConfirmationRepository(
 
                 val detection = faceDetectionService.detectFaces(bitmap).getOrNull()
                 val faceCount = detection?.faceCount ?: 0
-                if (faceCount < 2) {
+                if (payload.sessionId != expectedActiveSessionId()) return@collect
+                if (faceCount != 2) {
                     _selfieState.update {
                         it.copy(
                             phase = JointSelfiePhase.FACE_CHECK_FAILED,
@@ -196,7 +213,7 @@ class LocalSelfieConfirmationRepository(
         val faces = detectionResult.getOrThrow()
         // Face detection suspends; do not let a capture from an old session overwrite the current one.
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
-        if (faces.faceCount < 2) {
+        if (faces.faceCount != 2) {
             _selfieState.update {
                 it.copy(
                     phase = JointSelfiePhase.FACE_CHECK_FAILED,
