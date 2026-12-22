@@ -151,15 +151,17 @@ internal object BluetoothSessionCipher {
         seenMsgIds: MutableSet<String>
     ): Pair<Long, JSONObject>? = runCatching {
         if (envelope.optString("enc") != ENVELOPE_FORMAT) return null
-        val seq = envelope.optLong("seq", -1L)
-        val msgId = envelope.optString("msgId", "")
-        if (seq <= lastAcceptedSeq || msgId.isBlank() || msgId.length > 64 ||
+        val seqValue = envelope.opt("seq") as? Number ?: return null
+        val seq = seqValue.toLong()
+        if (seq <= 0L || seqValue.toDouble() != seq.toDouble() || seq <= lastAcceptedSeq) return null
+        val msgId = envelope.opt("msgId") as? String ?: return null
+        if (!msgId.matches(Regex("^[0-9a-fA-F-]{36}$")) ||
             seenMsgIds.contains(msgId)
-        ) {
-            return null
-        }
-        val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
-        val ct = Base64.decode(envelope.getString("ct"), Base64.NO_WRAP)
+        ) return null
+        val ivEncoded = envelope.opt("iv") as? String ?: return null
+        val ctEncoded = envelope.opt("ct") as? String ?: return null
+        val iv = Base64.decode(ivEncoded, Base64.NO_WRAP)
+        val ct = Base64.decode(ctEncoded, Base64.NO_WRAP)
         require(iv.size == 12) { "AES-GCM frame IV must be 96 bits." }
         require(ct.size >= 16) { "AES-GCM frame is missing its authentication tag." }
         val aad = "ConsentMate-BT-AEAD-v1|seq=$seq|msgId=$msgId".toByteArray(Charsets.UTF_8)
@@ -196,6 +198,13 @@ internal fun strictBluetoothNonNegativeLong(value: Any?): Long? {
     val longValue = number.toLong()
     if (longValue < 0L || number.toDouble() != longValue.toDouble()) return null
     return longValue
+}
+
+internal fun strictBluetoothFiniteDouble(value: Any?, min: Double, max: Double): Double? {
+    val number = value as? Number ?: return null
+    val result = number.toDouble()
+    if (!result.isFinite() || result < min || result > max) return null
+    return result
 }
 
 internal fun strictBluetoothText(value: Any?): String? =
@@ -1119,17 +1128,49 @@ class AndroidBluetoothTransportService(
                     closeActiveSocketOnly(sourceSocket)
                     return
                 }
+                val latitude = strictBluetoothFiniteDouble(json.opt("lat"), -90.0, 90.0) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val longitude = strictBluetoothFiniteDouble(json.opt("lng"), -180.0, 180.0) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val elapsedRealtime = if (json.has("elapsedRealtimeMillis")) {
+                    strictBluetoothNonNegativeLong(json.opt("elapsedRealtimeMillis")) ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else null
+                val displayName = if (json.has("displayName")) {
+                    json.opt("displayName") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else peer.deviceName
+                val genderLabel = if (json.has("gender")) {
+                    json.opt("gender") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else ""
+                val timezoneId = if (json.has("timezoneId")) {
+                    json.opt("timezoneId") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else ""
                 val summary = PartnerProfileSummary(
                     installationId = peerInstallId,
-                    displayName = json.optString("displayName", peer.deviceName),
+                    displayName = displayName,
                     calculatedAge = ageValue,
-                    genderLabel = json.optString("gender", ""),
-                    latitude = json.optDouble("lat", 0.0),
-                    longitude = json.optDouble("lng", 0.0),
+                    genderLabel = genderLabel,
+                    latitude = latitude,
+                    longitude = longitude,
                     adultDeclared = adultDeclared,
                     partnerWallClockMillis = partnerClock,
-                    partnerTimezoneId = json.optString("timezoneId", "").ifBlank { null },
-                    partnerElapsedRealtimeMillis = if (json.has("elapsedRealtimeMillis")) json.getLong("elapsedRealtimeMillis") else null,
+                    partnerTimezoneId = timezoneId.ifBlank { null },
+                    partnerElapsedRealtimeMillis = elapsedRealtime,
                     signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
                     signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
                 )
