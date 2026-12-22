@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">പിൻവലിക്കുക</string>
     <string name="params_withdraw_offline_btn">ഓഫ്‌ലൈൻ പിൻവലിക്കൽ</string>
     <string name="params_withdraw_dialog_title">ഉടൻ സമ്മതം പിൻവലിക്കണോ?</string>
-    <string name="params_withdraw_dialog_body">സമ്മതം പിൻവലിക്കൽ ഉടനടി പ്രാബല്യത്തിൽ വരുന്നു, Bluetooth വഴി പങ്കാളിയുടെ ഫോണിലേക്ക് സമന്വയിപ്പിക്കുന്നു, സ്ഥിരമായ പിൻവലിക്കൽ പതിപ്പ് സൃഷ്ടിച്ച് മുൻ സ്ഥിരീകരണങ്ങൾ റദ്ദാക്കുന്നു.</string>
+    <string name="params_withdraw_dialog_body">സമ്മതം പിൻവലിക്കുന്നത് ഉടൻ പ്രാബല്യത്തിൽ വരുന്നു, Bluetooth വഴി നിങ്ങളുടെ പങ്കാളിയുടെ ഫോണിലേക്ക് സമന്വയിപ്പിക്കുന്നു, ഇവന്റ് ചെയിനിൽ പിൻവലിക്കലിന്റെ ഒരു പതിപ്പ് രേഖപ്പെടുത്തുന്നു, കൂടാതെ മുമ്പുള്ള എല്ലാ പാരാമീറ്റർ സ്ഥിരീകരണങ്ങളും അസാധുവാക്കുന്നു.</string>
     <string name="params_withdraw_confirm_btn">പിൻവലിക്കൽ സ്ഥിരീകരിക്കുക</string>
     <string name="params_add_cd">ഇഷ്ടാനുസൃത സമ്മത ഘടകം ചേർക്കുക</string>
 
