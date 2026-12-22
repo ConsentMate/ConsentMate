@@ -1212,6 +1212,18 @@ class LocalConsentSessionRepository(
         connectionState: PartnerConnectionState
     ) {
         val localState = _sessionState.value
+        if (event.sessionId.isBlank() || event.sessionId != localState.sessionId) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Reconciliation for Different Session",
+                detail = "Ignored partner version snapshot because its session identifier did not match this local session.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SESSION-MISMATCH",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
         val localDigest = refreshCanonicalDigest()
 
         // 1. Offline withdrawal always wins over any active/confirmed state
