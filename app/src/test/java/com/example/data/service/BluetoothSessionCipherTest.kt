@@ -117,7 +117,7 @@ class BluetoothSessionCipherTest {
 
     @Test
     fun encryptedFramesRejectRepeatedMessageIdsAndSequenceRollback() {
-        val (key, firstFrame) = createTestFrame("reused-message-id")
+        val (key, firstFrame) = createTestFrame("00000000-0000-4000-8000-000000000005")
         val seen = mutableSetOf<String>()
         assertNotNull(BluetoothSessionCipher.decryptFrame(firstFrame, key, 0L, seen))
 
@@ -131,7 +131,7 @@ class BluetoothSessionCipherTest {
             JSONObject().put("type", "TEST"),
             key,
             1L,
-            "another-message-id"
+            "00000000-0000-4000-8000-000000000006"
         )
 
         assertNull(BluetoothSessionCipher.decryptFrame(sameIdAtNewSequence, key, 1L, seen))
