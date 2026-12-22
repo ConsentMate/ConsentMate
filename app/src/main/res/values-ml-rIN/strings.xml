@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. നേരിട്ടുള്ള ഫോൺ-ടു-ഫോൺ Bluetooth കൈമാറ്റം</string>
     <string name="privacy_bluetooth_body">6-അക്ക SAS കോഡ് സ്ഥിരീകരിച്ച ശേഷം സെഷൻ ഡാറ്റ Bluetooth RFCOMM വഴി ജോടിയാക്കിയ രണ്ട് ConsentMate ഫോണുകൾക്കിടയിൽ നേരിട്ട് കൈമാറുന്നു. പ്രവേശനക്ഷമത, തീം, ഭാഷാ മുൻഗണനകൾ നിങ്ങളുടെ ഫോണിൽ മാത്രം നിലനിൽക്കും.</string>
     <string name="privacy_exports_title">4. ക്രിപ്റ്റോഗ്രാഫിക് ഒപ്പും റിപ്പോർട്ട് കയറ്റുമതിയും</string>
-    <string name="privacy_exports_body">ഓരോ ഫോണും പ്രാദേശിക സ്ഥിരീകരണങ്ങളിൽ ഒപ്പിടാൻ സ്വന്തം Android Keystore EC P-256 കീ സൃഷ്ടിക്കുകയും SHA-256 ഹാഷ്-ചെയിൻ സ്നാപ്പ്ഷോട്ടുകൾ തയ്യാറാക്കുകയും ചെയ്യുന്നു. PDF, DOCX, XLSX ഫയലുകൾ നിങ്ങൾ പങ്കിടുമ്പോൾ മാത്രമേ പുറത്തേക്ക് പോകൂ.</string>
+    <string name="privacy_exports_body">ഓരോ ഫോണും സ്വന്തം Android Keystore EC P-256 ഒപ്പിടൽ കീ സൃഷ്ടിച്ച് പാരാമീറ്റർ സ്ഥിരീകരണങ്ങളിൽ ഉപകരണത്തിൽവെച്ച് ഒപ്പിടുന്നു; കൂടാതെ SHA-256 ഹാഷ്-ചെയിൻ ചെയ്ത സ്നാപ്ഷോട്ടുകളും സൃഷ്ടിക്കുന്നു. PDF, DOCX, XLSX എക്സ്പോർട്ടുകൾ ആപ്പിന്റെ സ്വകാര്യ കാഷെയിൽ സൂക്ഷിക്കുന്നു; Android ഷെയർ ഷീറ്റ് വഴി നിങ്ങൾ വ്യക്തമായി പങ്കിടുമ്പോൾ മാത്രമേ അവ ഉപകരണം വിട്ടുപോകൂ.</string>
     <string name="privacy_retention_title">5. സംഭരണ കാലാവധി, മായ്ക്കൽ, അൺഇൻസ്റ്റാൾ പരിമിതികൾ</string>
     <string name="privacy_retention_body">സ്വകാര്യതയും ക്രമീകരണങ്ങളും വഴി നിങ്ങൾക്ക് എപ്പോൾ വേണമെങ്കിലും കയറ്റുമതികൾ മായ്ക്കാം, സെഷൻ പുനഃസജ്ജമാക്കാം അല്ലെങ്കിൽ എല്ലാ ലോക്കൽ ഡാറ്റയും നീക്കം ചെയ്യാം. അൺഇൻസ്റ്റാൾ ചെയ്യുന്നത് ആപ്പ്-സ്വകാര്യ ഫയലുകൾ നീക്കും; എന്നാൽ മറ്റ് ആപ്പുകളിലേക്ക് മുമ്പ് പങ്കിട്ട പകർപ്പുകൾ ConsentMate-ന് നീക്കം ചെയ്യാനാവില്ല.</string>
     <string name="privacy_limits_title">6. സ്ഥിരീകരണവും നിയമ പരിമിതികളും</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX റിപ്പോർട്ട് നിർമ്മിക്കുക</string>
     <string name="reports_versions_btn">മാറ്റാനാകാത്ത പതിപ്പ് ചരിത്രം കാണുക (%1$s)</string>
     <string name="reports_sig_heading">ഡിജിറ്റൽ ഒപ്പ് ഘടന</string>
-    <string name="reports_sig_body">ഓരോ ഉപകരണവും പ്രാദേശിക സ്ഥിരീകരണങ്ങളിൽ ഒപ്പിടാൻ സ്വന്തം Android Keystore EC P-256 കീ ഉപയോഗിക്കുന്നു. റിപ്പോർട്ടുകൾ തിരിച്ചറിയലോ പ്രായമോ മാനസിക ശേഷിയോ യഥാർത്ഥ സമ്മതമോ തെളിയിക്കുന്നില്ല.</string>
+    <string name="reports_sig_body">ഓരോ ഉപകരണവും സ്വന്തം Android Keystore EC P-256 കീ ഉപയോഗിച്ച് സ്ഥിരീകരണങ്ങളിൽ ഒപ്പിടുന്നു. ഡെവലപ്പറുടെ സ്വകാര്യ കീ ആപ്പിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല. റിപ്പോർട്ടുകൾ വ്യക്തിത്വം, പ്രായം, മാനസിക ശേഷി, യഥാർത്ഥ സമ്മതം എന്നിവ തെളിയിക്കുന്നില്ല; കോടതിയിലെ സ്വീകാര്യതയും ഉറപ്പുനൽകുന്നില്ല.</string>
     <string name="reports_gen_key_btn">Keystore-ൽ ഉപകരണ EC P-256 കീ രജിസ്റ്റർ ചെയ്യുക</string>
     <string name="reports_empty_title">ഇതുവരെ റിപ്പോർട്ടുകളൊന്നും നിർമ്മിച്ചിട്ടില്ല</string>
     <string name="reports_empty_desc">നിങ്ങളുടെ പങ്കാളിയുമായി അന്തിമ ഘടക സെറ്റ് സ്ഥിരീകരിച്ച ശേഷം മുകളിൽ PDF, DOCX അല്ലെങ്കിൽ XLSX റിപ്പോർട്ട് നിർമ്മിക്കുക.</string>
     <string name="reports_preview_btn">പ്രിവ്യൂ</string>
     <string name="reports_share_btn">%1$s പങ്കിടുക</string>
     <string name="reports_delete_dialog_title">കയറ്റുമതി ചെയ്ത റിപ്പോർട്ട് നീക്കണോ?</string>
-    <string name="reports_delete_dialog_body">ലോക്കൽ റിപ്പോർട്ട് രേഖയും ആപ്പ്-സ്വകാര്യ PDF/DOCX/XLSX ഫയലും നീക്കം ചെയ്യുന്നു. മറ്റ് ആപ്പുകളിലേക്ക് മുമ്പ് പങ്കിട്ട പകർപ്പുകളെ ബാധിക്കില്ല.</string>
+    <string name="reports_delete_dialog_body">ഇത് പ്രാദേശിക റിപ്പോർട്ട് രേഖയും ആപ്പിന്റെ സ്വകാര്യ PDF/DOCX/XLSX ഫയലും ഇല്ലാതാക്കുന്നു. മറ്റ് ആപ്പുകളിലേക്ക് മുമ്പ് പങ്കിട്ട പകർപ്പുകളെ ഇത് ബാധിക്കില്ല.</string>
     <string name="reports_delete_confirm_btn">നീക്കുക</string>
     <string name="profile_location_accuracy_note">*ഉപകരണം റിപ്പോർട്ട് ചെയ്യുന്ന സ്ഥാന കൃത്യത മാറാം; കണക്കാക്കിയ പരമാവധി ആരം 20 മീറ്റർ വരെ ആയിരിക്കാം.*</string>
     <string name="accessibility_local_only_notice">ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങൾ:
