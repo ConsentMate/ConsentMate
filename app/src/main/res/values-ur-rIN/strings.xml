@@ -340,7 +340,7 @@
     <string name="reports_title">رپورٹ سینٹر</string>
     <string name="reports_subtitle">PDF شواہد اور قابل تدوین برآمدات</string>
     <string name="reports_bsa_title">شواہد کا دائرہ اور BSA 2023 اطلاع</string>
-    <string name="reports_bsa_body">PDF بنیادی شواہد پر مبنی فارمیٹ ہے؛ DOCX اور XLSX سہولت کے لیے قابل تدوین فارمیٹس ہیں۔ کوئی بھی رپورٹ بنانا BSA 2023 دفعات 57، 61 یا 63 کے تحت قبولیت کا دعویٰ نہیں کرتا۔</string>
+    <string name="reports_bsa_body">PDF بنیادی شواہد پر مبنی فارمیٹ ہے؛ DOCX اور XLSX سہولت کے لیے قابلِ تدوین فارمیٹس ہیں۔ کوئی بھی رپورٹ تیار کرنا بھارتیہ ساکشیہ ادھینیم (BSA)، 2023 کی دفعات 57، 61 یا 63 کے تحت تعمیل، عدالت میں قابلِ قبول ہونے یا قبولیت کی ضمانت کا دعویٰ نہیں کرتا۔</string>
     <string name="reports_generate_heading">سیشن رپورٹ بنائیں</string>
     <string name="reports_gen_pdf">PDF رپورٹ بنائیں</string>
     <string name="reports_gen_docx">DOCX رپورٹ بنائیں</string>
