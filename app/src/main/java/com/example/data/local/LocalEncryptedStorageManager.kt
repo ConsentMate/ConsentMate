@@ -119,12 +119,20 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     }
 
     private fun resolveConfinedFile(fileName: String): File {
-        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val candidate = File(secureDir, safeName)
-        val baseCanonical = secureDir.canonicalPath
-        val targetCanonical = candidate.canonicalPath
-        require(targetCanonical.startsWith(baseCanonical + File.separator)) {
-            "Invalid encrypted storage path"
+        // Reject unsafe names instead of normalising them: normalisation can make two
+        // distinct caller inputs resolve to the same encrypted file.
+        require(fileName.length in 1..128) { "Invalid encrypted storage file name length." }
+        require(fileName.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}"))) {
+            "Encrypted storage file name contains unsupported characters."
+        }
+        require(fileName != "." && fileName != ".." && !fileName.endsWith(".")) {
+            "Encrypted storage file name is not a valid file component."
+        }
+        val candidate = File(secureDir, fileName)
+        val baseCanonical = secureDir.canonicalFile
+        val targetCanonical = candidate.canonicalFile
+        require(targetCanonical.parentFile == baseCanonical) {
+            "Invalid encrypted storage path."
         }
         return candidate
     }
