@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ಸಾಧನ-ಆಧಾರಿತ ಸಮಯ ಮುದ್ರೆಗಳು, GNSS/ನೆಟ್‌ವರ್ಕ್ ಸೂಚಕಗಳು ಮತ್ತು GPS ನಿರ್ದೇಶಾಂಕಗಳು ವೀಕ್ಷಣಾ ಮಾಹಿತಿ ಮಾತ್ರ, ಸ್ವತಂತ್ರವಾಗಿ ದೃಢೀಕೃತ ಸತ್ಯಗಳಲ್ಲ.</string>
     <string name="timeline_versions_btn">ತಿದ್ದುಪಡಿ ನಡೆದಿರುವುದನ್ನು ಪತ್ತೆಹಚ್ಚಬಹುದಾದ ಆವೃತ್ತಿ ಇತಿಹಾಸ ಪರಿಶೀಲಿಸಿ</string>
 
-    <string name="versions_title">ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿ ಇತಿಹಾಸ</string>
+    <string name="versions_title">ತಿದ್ದುಪಡಿ ಪತ್ತೆಹಚ್ಚಬಹುದಾದ ಆವೃತ್ತಿ ಇತಿಹಾಸ</string>
     <string name="versions_subtitle">ಹ್ಯಾಶ್-ಸರಣಿ ಸೆಷನ್ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳು</string>
     <string name="versions_chain_intact">SHA-256 ಆವೃತ್ತಿ ಸರಪಳಿ ಸುರಕ್ಷಿತ</string>
     <string name="versions_chain_broken">ಹ್ಯಾಶ್ ಸರಪಳಿಯಲ್ಲಿ ವ್ಯತ್ಯಾಸ ಕಂಡುಬಂದಿದೆ</string>
-    <string name="versions_chain_desc">ಪ್ರತಿ ಪ್ರಮುಖ ಬದಲಾವಣೆಯು ಹಿಂದಿನ ಆವೃತ್ತಿಯ SHA-256 ಡೈಜೆಸ್ಟ್‌ಗೆ ಸಂಪರ್ಕಗೊಂಡ ಹೊಸ ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿಯನ್ನು ರಚಿಸುತ್ತದೆ.</string>
+    <string name="versions_chain_desc">ಪ್ರತಿ ಪ್ರಮುಖ ಬದಲಾವಣೆಯು ಹಿಂದಿನ ಆವೃತ್ತಿಯ SHA-256 ಡೈಜೆಸ್ಟ್ ಅನ್ನು ಉಲ್ಲೇಖಿಸುವ ಹೊಸ ಆವೃತ್ತಿಯನ್ನು ರಚಿಸುತ್ತದೆ; ಇದರಿಂದ ನಂತರದ ಬದಲಾವಣೆಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಬಹುದು. ಹಿಂದಿನ ದಾಖಲೆಗಳನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="versions_compare_title">ಆವೃತ್ತಿಗಳನ್ನು ಹೋಲಿಕೆ ಮಾಡಿ</string>
     <string name="versions_empty_title">ಇನ್ನೂ ಯಾವುದೇ ದೃಢೀಕೃತ ಆವೃತ್ತಿಗಳಿಲ್ಲ</string>
     <string name="versions_empty_desc">ಆವೃತ್ತಿ 1 ರಚಿಸಲು ಮತ್ತು SHA-256 ಹ್ಯಾಶ್ ಸರಪಳಿ ಪ್ರಾರಂಭಿಸಲು ಅಂಶಗಳನ್ನು ನವೀಕರಿಸಿ ಅಥವಾ ದೃಢೀಕರಿಸಿ.</string>
