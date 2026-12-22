@@ -1281,10 +1281,11 @@ class AndroidBluetoothTransportService(
                         ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
                         obj.optString("title", "").isBlank() ||
                         !obj.has("description") ||
-                        !obj.has("updatedAtMillis") || obj.optLong("updatedAtMillis", -1L) < 0L ||
-                        !obj.has("versionIntroduced") || obj.optInt("versionIntroduced", 0) <= 0 ||
-                        !obj.has("senderResponded") || !obj.has("receiverResponded") ||
-                        !obj.has("isStandard")
+                        obj.opt("updatedAtMillis") !is Number || obj.optLong("updatedAtMillis", -1L) < 0L ||
+                        obj.opt("versionIntroduced") !is Number || obj.optInt("versionIntroduced", 0) <= 0 ||
+                        obj.opt("senderResponded") !is Boolean ||
+                        obj.opt("receiverResponded") !is Boolean ||
+                        obj.opt("isStandard") !is Boolean
                     ) return
                     val condArr = obj.optJSONArray("conditions") ?: return
                     val conditionIds = mutableSetOf<String>()
@@ -1296,8 +1297,8 @@ class AndroidBluetoothTransportService(
                             ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
                             !condition.has("description") ||
-                            !condition.has("proposedByLocal") ||
-                            !condition.has("updatedAtMillis") ||
+                            condition.opt("proposedByLocal") !is Boolean ||
+                            condition.opt("updatedAtMillis") !is Number ||
                             condition.optLong("updatedAtMillis", -1L) < 0L
                         ) return
                     }
