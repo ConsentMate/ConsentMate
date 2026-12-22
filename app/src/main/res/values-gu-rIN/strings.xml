@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ઉપકરણ-આધારિત ટાઇમસ્ટેમ્પ, GNSS/નેટવર્ક ફ્લેગ્સ અને GPS નિર્દેશાંકો માત્ર અવલોકનાત્મક માહિતી છે અને સ્વતંત્ર રીતે પ્રમાણિત હકીકતો નથી.</string>
     <string name="timeline_versions_btn">ચેડાં થયાં હોય તો ઓળખી શકાય એવો સંસ્કરણ ઇતિહાસ તપાસો</string>
 
-    <string name="versions_title">અપરિવર્તનીય સંસ્કરણ ઇતિહાસ</string>
+    <string name="versions_title">છેડછાડ શોધી શકાય એવો સંસ્કરણ ઇતિહાસ</string>
     <string name="versions_subtitle">હૅશ-શ્રેણીબદ્ધ સત્ર સ્નેપશોટ્સ</string>
     <string name="versions_chain_intact">SHA-256 સંસ્કરણ શ્રેણી સુરક્ષિત</string>
     <string name="versions_chain_broken">હૅશ શ્રેણીમાં તફાવત મળ્યો</string>
-    <string name="versions_chain_desc">દરેક મહત્વપૂર્ણ ફેરફાર અગાઉના સંસ્કરણના SHA-256 ડાયજેસ્ટ સાથે જોડાયેલ નવું અપરિવર્તનીય સંસ્કરણ બનાવે છે.</string>
+    <string name="versions_chain_desc">દરેક મહત્વપૂર્ણ ફેરફાર અગાઉના સંસ્કરણના SHA-256 ડાયજેસ્ટનો સંદર્ભ આપતું નવું સંસ્કરણ બનાવે છે, જેથી પછીના ફેરફારો શોધી શકાય. અગાઉના રેકોર્ડ્સ જાળવવામાં આવે છે.</string>
     <string name="versions_compare_title">સંસ્કરણોની સરખામણી કરો</string>
     <string name="versions_empty_title">હજી કોઈ પુષ્ટ સંસ્કરણ નથી</string>
     <string name="versions_empty_desc">સંસ્કરણ 1 બનાવવા અને SHA-256 હૅશ શ્રેણી શરૂ કરવા માપદંડ અપડેટ અથવા પુષ્ટ કરો.</string>
