@@ -214,7 +214,22 @@ class LocalConsentSessionRepository(
     ) {
         if (_sessionState.value.requiresReconciliation &&
             _sessionState.value.reconciliationStatus == ReconciliationStatus.AWAITING_PARTNER_SYNC
-        ) return
+        ) {
+            // A prior save may have failed. Repeated disconnect notifications are a
+            // safe opportunity to retry the durable lock rather than returning silently.
+            if (!persistWorkspaceState()) {
+                recordTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Reconciliation Lock Persistence Still Failing",
+                    detail = "The workspace remains locked in memory, but encrypted storage has not confirmed a durable reconciliation lock. Avoid force-closing the app until storage recovery succeeds.",
+                    hasDiscrepancy = true,
+                    verificationTag = "BT-DROP-PERSISTENCE-FAILED",
+                    profile = profile,
+                    connectionState = connectionState
+                )
+            }
+            return
+        }
         _sessionState.update {
             it.copy(
                 requiresReconciliation = true,
@@ -231,7 +246,17 @@ class LocalConsentSessionRepository(
             connectionState = connectionState
         )
         // Persist the lock before any process death can erase the reconciliation requirement.
-        persistWorkspaceState()
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation Lock Persistence Failed",
+                detail = "The session is paused in memory, but encrypted storage did not confirm a durable reconciliation lock. Avoid force-closing the app until storage recovery succeeds.",
+                hasDiscrepancy = true,
+                verificationTag = "BT-DROP-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
     }
 
     override fun onConnectionReauthenticatedNeedReconcile(
