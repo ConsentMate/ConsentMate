@@ -340,7 +340,7 @@
     <string name="reports_title">রিপোর্ট কেন্দ্র</string>
     <string name="reports_subtitle">PDF প্রমাণ ও সম্পাদনাযোগ্য রপ্তানি</string>
     <string name="reports_bsa_title">প্রমাণিক পরিধি ও BSA 2023 বিজ্ঞপ্তি</string>
-    <string name="reports_bsa_body">PDF হলো প্রাথমিক প্রমাণ-ভিত্তিক ফর্ম্যাট; DOCX এবং XLSX সম্পাদনাযোগ্য সুবিধাজনক ফর্ম্যাট। কোনো রিপোর্ট তৈরি করা ভারতীয় সাক্ষ্য অধিনিয়ম (BSA) 2023 ধারা 57, 61, বা 63-এর অধীনে সম্মতি, গ্রহণযোগ্যতা বা নিশ্চিত স্বীকৃতি দাবি করে না।</string>
+    <string name="reports_bsa_body">PDF হলো প্রাথমিক প্রমাণ-উদ্দেশ্যপূর্ণ ফর্ম্যাট; DOCX এবং XLSX সম্পাদনাযোগ্য সুবিধাজনক ফর্ম্যাট। কোনো রিপোর্ট তৈরি করা ভারতীয় সাক্ষ্য অধিনিয়ম (BSA), 2023-এর ধারা 57, 61 বা 63 অনুযায়ী সম্মতি, গ্রহণযোগ্যতা বা নিশ্চিত স্বীকৃতির দাবি করে না।</string>
     <string name="reports_generate_heading">সেশন রিপোর্ট তৈরি করুন</string>
     <string name="reports_gen_pdf">PDF রিপোর্ট তৈরি করুন</string>
     <string name="reports_gen_docx">DOCX রিপোর্ট তৈরি করুন</string>
