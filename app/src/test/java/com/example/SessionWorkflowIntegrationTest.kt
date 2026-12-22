@@ -413,6 +413,22 @@ class SessionWorkflowIntegrationTest {
         firstRepository.syncParticipantContext(localProfile, originalConnection)
         firstRepository.startOrResumeSession(localProfile, originalConnection)
 
+        val matchingTransport = FakeBluetoothTransport()
+        matchingTransport.connectionState.value = originalConnection
+        val matchingRepository = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = matchingTransport,
+            encryptedStorage = fakeStorage,
+            signingService = localSigning,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        matchingRepository.syncParticipantContext(localProfile, originalConnection)
+        assertFalse(matchingRepository.sessionState.value.requiresReconciliation)
+        assertFalse(matchingRepository.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+
         val restoredTransport = FakeBluetoothTransport()
         val replacementKey = replacementPartnerSigning.inspectDeviceSigningKey()
         val replacementConnection = originalConnection.copy(
