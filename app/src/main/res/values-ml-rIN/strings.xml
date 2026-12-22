@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">ഇത് 1-ന്-1 Bluetooth ലിങ്ക് വിച്ഛേദിക്കുകയും നിലവിലെ സെൽഫി നീക്കുകയും സെഷൻ ടൈംലൈൻ/പതിപ്പുകൾ മായ്ക്കുകയും ചെയ്യും. നിങ്ങളുടെ പ്രൊഫൈൽ സംരക്ഷിച്ചിരിക്കും.</string>
     <string name="settings_reset_dialog_confirm">സെഷൻ പുനഃസജ്ജമാക്കുക</string>
     <string name="settings_wipe_dialog_title">എല്ലാ എൻക്രിപ്റ്റ് ചെയ്ത ലോക്കൽ ഡാറ്റയും മായ്ക്കണോ?</string>
-    <string name="settings_wipe_dialog_body">സ്ഥിരമായ ലോക്കൽ മായ്ക്കൽ: എല്ലാ പ്രൊഫൈലുകൾ, സെൽഫികൾ, പതിപ്പുകൾ, ആപ്പ്-സ്വകാര്യ റിപ്പോർട്ടുകൾ എന്നിവ നീക്കം ചെയ്യപ്പെടും. ബാഹ്യ ആപ്പുകളിലേക്ക് പങ്കിട്ട പകർപ്പുകൾ സ്വയം നീങ്ങില്ല.</string>
+    <string name="settings_wipe_dialog_body">പൂർണ്ണമായ ലോക്കൽ നീക്കം: ConsentMate എല്ലാ എൻക്രിപ്റ്റ് ചെയ്ത പ്രൊഫൈലുകളും സംയുക്ത സെൽഫികളും രേഖപ്പെടുത്തിയ സെഷൻ പതിപ്പുകളും ആപ്പ്-സ്വകാര്യ റിപ്പോർട്ടുകളും നീക്കം ചെയ്യുന്നു. മുമ്പ് ബാഹ്യ ആപ്പുകളിലേക്ക് പങ്കിട്ട പകർപ്പുകൾ സ്വയമേവ നീക്കം ചെയ്യപ്പെടില്ല.</string>
     <string name="settings_wipe_dialog_confirm">സ്ഥിരമായി മായ്ക്കുക</string>
     <string name="app_info_title">ആപ്ലിക്കേഷൻ വിവരം</string>
     <string name="app_info_subtitle">പതിപ്പ്, പ്രസാധകൻ, ഘടന</string>
