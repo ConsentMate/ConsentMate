@@ -333,6 +333,20 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        val status = _sessionState.value.status
+        if (status == SessionLifecycleStatus.WITHDRAWN || status == SessionLifecycleStatus.ENDED) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session Pause Ignored",
+                detail = "A withdrawn or ended session cannot transition back to a paused state.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-TRANSITION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         _sessionState.update { it.copy(status = SessionLifecycleStatus.PAUSED) }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
@@ -349,6 +363,24 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        val status = _sessionState.value.status
+        if (status == SessionLifecycleStatus.WITHDRAWN || status == SessionLifecycleStatus.ENDED) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session End Transition Ignored",
+                detail = if (status == SessionLifecycleStatus.WITHDRAWN) {
+                    "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record."
+                } else {
+                    "The session is already ended. Repeated end actions do not create another lifecycle transition."
+                },
+                hasDiscrepancy = false,
+                verificationTag = "TERMINAL-SESSION-TRANSITION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         _sessionState.update { it.copy(status = SessionLifecycleStatus.ENDED) }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
