@@ -437,5 +437,22 @@ class ConsentDomainRulesTest {
         assertTrue(service.verifyRecordChain(listOf(v1, v2)))
         assertFalse(service.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
         assertFalse(service.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
+
+        val referencedEvent = com.example.domain.model.TimelineEvent(
+            id = "evt1",
+            timestampMillis = 1_700_000_000_000L,
+            type = com.example.domain.model.TimelineEventType.VERSION,
+            title = "Version created",
+            detail = "Test event",
+            verificationTag = "TEST"
+        )
+        assertTrue(service.verifyWorkspaceIntegrity(listOf(v1, v2), listOf(referencedEvent)))
+        assertFalse(service.verifyWorkspaceIntegrity(listOf(v1, v2), emptyList()))
+        assertFalse(
+            service.verifyWorkspaceIntegrity(
+                listOf(v1, v2),
+                listOf(referencedEvent, referencedEvent.copy(title = "Duplicate ID"))
+            )
+        )
     }
 }
