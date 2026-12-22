@@ -311,6 +311,17 @@ class SessionWorkflowIntegrationTest {
             it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
         })
         assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+        val untouchedVote = repo.parameters.value.first { it.id == "aff-french-kissing" }.partnerVote
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+            parameterId = "aff-french-kissing",
+            partnerVote = ParameterParticipantVote.AGREE,
+            note = "must not be accepted from a changed installation",
+            receivedAtMillis = 1_800_000_000_000L
+        )
+        assertEquals(
+            untouchedVote,
+            repo.parameters.value.first { it.id == "aff-french-kissing" }.partnerVote
+        )
 
         val eventsBeforeReconnect = repo.timelineEvents.value.size
         repo.onConnectionReauthenticatedNeedReconcile(localProfile, replacement)
