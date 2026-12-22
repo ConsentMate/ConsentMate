@@ -180,7 +180,7 @@ class BluetoothSessionCipherTest {
         repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS + 1) { index ->
             BluetoothSessionCipher.rememberAuthenticatedMessageId(
                 seen,
-                "00000000-0000-4000-8000-\${index.toString().padStart(12, '0')}"
+                "00000000-0000-4000-8000-${index.toString().padStart(12, '0')}"
             )
         }
 
@@ -197,7 +197,7 @@ class BluetoothSessionCipherTest {
         repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS) { index ->
             BluetoothSessionCipher.rememberAuthenticatedMessageId(
                 seen,
-                "00000000-0000-4000-8000-\${(index + 100).toString().padStart(12, '0')}"
+                "00000000-0000-4000-8000-${(index + 100).toString().padStart(12, '0')}"
             )
         }
         assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000007"))
