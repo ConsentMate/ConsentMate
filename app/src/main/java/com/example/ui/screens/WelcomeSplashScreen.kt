@@ -146,7 +146,8 @@ fun WelcomeSplashScreen(
                 containerColor = Color.White.copy(alpha = 0.14f),
                 contentColor = Color.White,
                 icon = Icons.Rounded.Lock,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                centered = true
             )
 
             AnimatedVisibility(
