@@ -70,6 +70,17 @@ class LocalSelfieConfirmationRepository(
     private fun isTrustedEventIdentity(id: String?, key: String?, fingerprint: String?): Boolean =
         partnerIdentityValidator?.invoke(id, key, fingerprint) ?: true
 
+    private fun canSendToCurrentPartner(): Boolean {
+        val connection = bluetoothTransport.connectionState.value
+        if (!connection.isAuthenticated) return false
+        val summary = connection.partnerSummary ?: return false
+        return isTrustedEventIdentity(
+            summary.installationId,
+            summary.signingPublicKeyBase64,
+            summary.signingPublicKeySha256
+        )
+    }
+
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
 
@@ -295,7 +306,7 @@ class LocalSelfieConfirmationRepository(
             return
         }
 
-        val transferred = bluetoothTransport.sendSelfieImage(
+        val transferred = canSendToCurrentPartner() && bluetoothTransport.sendSelfieImage(
             sessionId = sessionId,
             jpegBytes = jpegBytes,
             sha256 = sha256,
@@ -341,7 +352,9 @@ class LocalSelfieConfirmationRepository(
         ) return
         // Do not record a transmitted partner-facing approval unless the authenticated
         // transport confirms that the exact image decision was actually sent.
-        if (!bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = true)) {
+        if (!canSendToCurrentPartner() ||
+            !bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = true)
+        ) {
             _selfieState.update {
                 if (it.sessionId == current.sessionId && it.imageSha256.equals(sha, ignoreCase = true)) {
                     it.copy(transferStatusMessage = "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval.")
@@ -358,7 +371,7 @@ class LocalSelfieConfirmationRepository(
         if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
             current.phase != JointSelfiePhase.APPROVED_BY_BOTH
         ) return
-        val rejectionSent = !sha.isNullOrBlank() &&
+        val rejectionSent = !sha.isNullOrBlank() && canSendToCurrentPartner() &&
             bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = false)
         applyDecisionUpdate(local = ApprovalDecision.REJECTED, partner = current.partnerDecision)
         if (!rejectionSent) {
@@ -371,7 +384,7 @@ class LocalSelfieConfirmationRepository(
     override fun resetForNewCapture(sessionId: String) {
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         deleteCurrentEncryptedSelfie()
-        val resetSent = bluetoothTransport.sendSelfieReset(sessionId)
+        val resetSent = canSendToCurrentPartner() && bluetoothTransport.sendSelfieReset(sessionId)
         _selfieState.value = JointSelfieState(
             phase = JointSelfiePhase.CAMERA_READY,
             sessionId = sessionId,
