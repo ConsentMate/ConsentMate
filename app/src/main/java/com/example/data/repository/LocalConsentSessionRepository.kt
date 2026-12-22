@@ -371,7 +371,7 @@ class LocalConsentSessionRepository(
         targetParam?.let { changed ->
             invalidateFinalConfirmations()
             refreshCanonicalDigest()
-            bluetoothTransport.sendParameterVote(changed.id, vote, changed.note)
+            bluetoothTransport.sendParameterVote(_sessionState.value.sessionId, changed.id, vote, changed.note)
             recordTimelineEvent(
                 type = TimelineEventType.PARAMETER,
                 title = "Local Response: ${changed.title}",
@@ -418,7 +418,7 @@ class LocalConsentSessionRepository(
         changedParam?.let { changed ->
             invalidateFinalConfirmations()
             refreshCanonicalDigest()
-            bluetoothTransport.sendParameterVote(changed.id, changed.localVote, changed.note)
+            bluetoothTransport.sendParameterVote(_sessionState.value.sessionId, changed.id, changed.localVote, changed.note)
             appendImmutableVersion(
                 changeSummary = "Updated clarifying note on '${changed.title}'",
                 isWithdrawal = false,
@@ -489,7 +489,7 @@ class LocalConsentSessionRepository(
         _parameters.update { it + newParam }
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendCustomParameterAdded(newParam)
+        bluetoothTransport.sendCustomParameterAdded(_sessionState.value.sessionId, newParam)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -554,7 +554,7 @@ class LocalConsentSessionRepository(
 
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendActivityConditionAdded(parameterId, cond)
+        bluetoothTransport.sendActivityConditionAdded(_sessionState.value.sessionId, parameterId, cond)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -610,7 +610,7 @@ class LocalConsentSessionRepository(
 
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendActivityConditionAck(parameterId, conditionId, ack)
+        bluetoothTransport.sendActivityConditionAck(_sessionState.value.sessionId, parameterId, conditionId, ack)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -703,6 +703,7 @@ class LocalConsentSessionRepository(
         }
 
         bluetoothTransport.sendParameterFinalConfirmation(
+            sessionId = sessionId,
             confirmed = true,
             versionNumber = updatedVersion.versionNumber,
             canonicalDigest = canonicalDigest,
@@ -760,7 +761,7 @@ class LocalConsentSessionRepository(
 
         // Best-effort Bluetooth delivery if connected; if offline, withdrawal persists locally
         // and propagates unconditionally on reconnect via VERSION_SYNC.
-        bluetoothTransport.sendConsentWithdrawal(cleanReason)
+        bluetoothTransport.sendConsentWithdrawal(_sessionState.value.sessionId, cleanReason)
 
         recordTimelineEvent(
             type = TimelineEventType.WITHDRAWAL,
@@ -786,6 +787,24 @@ class LocalConsentSessionRepository(
 
     private fun handleIncomingPartnerSync(envelope: IncomingParameterSyncEnvelope) {
         val event = envelope.event
+        val activeSessionId = _sessionState.value.sessionId
+        if (envelope.sessionId.isBlank() || envelope.sessionId != activeSessionId ||
+            event.sessionId != activeSessionId
+        ) {
+            val rejectedProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
+            val rejectedConnection = bluetoothTransport.connectionState.value
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Stale Bluetooth Session Update",
+                detail = "Discarded a queued partner update because its authenticated consent-session ID did not match the active local session.",
+                hasDiscrepancy = true,
+                verificationTag = "QUEUED-EVENT-SESSION-MISMATCH",
+                profile = rejectedProfile,
+                connectionState = rejectedConnection
+            )
+            persistWorkspaceState()
+            return
+        }
         val emptyProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
         val conn = bluetoothTransport.connectionState.value
         val receiptPartnerId = envelope.authenticatedPartnerInstallationId
