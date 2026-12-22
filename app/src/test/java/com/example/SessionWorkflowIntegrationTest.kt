@@ -1433,6 +1433,34 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `pause and end actions cannot overwrite terminal lifecycle states`() {
+        val (withdrawnRepo, withdrawnTransport, _) = fixture()
+        val withdrawnConn = withdrawnTransport.connectionState.value
+        withdrawnRepo.withdrawConsentLocally("Withdrawal wins", localProfile, withdrawnConn, approvedSelfie)
+        val withdrawalVersion = withdrawnRepo.sessionState.value.currentVersionNumber
+        withdrawnRepo.pauseSession("late UI callback", localProfile, withdrawnConn)
+        withdrawnRepo.endSession(localProfile, withdrawnConn)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, withdrawnRepo.sessionState.value.status)
+        assertEquals("Withdrawal wins", withdrawnRepo.sessionState.value.withdrawalReason)
+        assertEquals(withdrawalVersion, withdrawnRepo.sessionState.value.currentVersionNumber)
+        assertTrue(withdrawnRepo.timelineEvents.value.any {
+            it.verificationTag == "TERMINAL-SESSION-TRANSITION-BLOCKED"
+        })
+
+        val (endedRepo, endedTransport, _) = fixture()
+        val endedConn = endedTransport.connectionState.value
+        endedRepo.endSession(localProfile, endedConn)
+        endedRepo.pauseSession("late pause callback", localProfile, endedConn)
+        val endedVersion = endedRepo.sessionState.value.currentVersionNumber
+        endedRepo.endSession(localProfile, endedConn)
+        assertEquals(SessionLifecycleStatus.ENDED, endedRepo.sessionState.value.status)
+        assertEquals(endedVersion, endedRepo.sessionState.value.currentVersionNumber)
+        assertTrue(endedRepo.timelineEvents.value.any {
+            it.verificationTag == "TERMINAL-SESSION-TRANSITION-BLOCKED"
+        })
+    }
+
+    @Test
     fun `ended session state dominates stale active reconciliation snapshots`() {
         val (locallyEndedRepo, localTransport, _) = fixture()
         val localConn = localTransport.connectionState.value
