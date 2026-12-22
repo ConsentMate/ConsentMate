@@ -1449,7 +1449,15 @@ class SessionWorkflowIntegrationTest {
 
         val (endedRepo, endedTransport, _) = fixture()
         val endedConn = endedTransport.connectionState.value
+        val beforeEndVersion = endedRepo.sessionState.value.currentVersionNumber
         endedRepo.endSession(localProfile, endedConn)
+        assertTrue(endedRepo.sessionState.value.currentVersionNumber > beforeEndVersion)
+        assertFalse(endedRepo.sessionState.value.localParametersConfirmed)
+        assertFalse(endedRepo.sessionState.value.partnerParametersConfirmed)
+        assertFalse(endedRepo.recordVersions.value.first().isWithdrawalVersion)
+        assertFalse(endedRepo.recordVersions.value.first().confirmedByLocal)
+        assertFalse(endedRepo.recordVersions.value.first().confirmedByPartner)
+        assertTrue(endedRepo.recordVersions.value.first().changeSummary.contains("Session ended locally"))
         endedRepo.pauseSession("late pause callback", localProfile, endedConn)
         val endedVersion = endedRepo.sessionState.value.currentVersionNumber
         endedRepo.endSession(localProfile, endedConn)
