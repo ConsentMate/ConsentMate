@@ -90,6 +90,20 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun encryptedFramesRejectMalformedSequenceAndMessageIdentifiers() {
+        val (key, valid) = createTestFrame("message-metadata")
+        val stringSequence = JSONObject(valid.toString()).put("seq", "1")
+        val fractionalSequence = JSONObject(valid.toString()).put("seq", 1.5)
+        val malformedMessageId = JSONObject(valid.toString()).put("msgId", "not-a-uuid")
+        val numericFormat = JSONObject(valid.toString()).put("enc", 123)
+
+        assertNull(BluetoothSessionCipher.decryptFrame(stringSequence, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(fractionalSequence, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(malformedMessageId, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(numericFormat, key, 0L, mutableSetOf()))
+    }
+
+    @Test
     fun encryptedFramesRejectTamperedCiphertext() {
         val (key, frame) = createTestFrame("message-tamper")
         val ciphertext = Base64.decode(frame.getString("ct"), Base64.NO_WRAP)
