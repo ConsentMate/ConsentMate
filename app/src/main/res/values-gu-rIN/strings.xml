@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. સીધું ફોન-થી-ફોન Bluetooth ટ્રાન્સફર</string>
     <string name="privacy_bluetooth_body">6-અંકના SAS કોડની ખાતરી પછી સત્ર ડેટા Bluetooth RFCOMM દ્વારા ફક્ત બે જોડાયેલા ConsentMate ફોન વચ્ચે સીધો મોકલાય છે. સુલભતા, થીમ અને ભાષા સેટિંગ્સ ફક્ત તમારા ફોનમાં જ રહે છે.</string>
     <string name="privacy_exports_title">4. ક્રિપ્ટોગ્રાફિક સહી અને અહેવાલ નિકાસ</string>
-    <string name="privacy_exports_body">દરેક ફોન સ્થાનિક પુષ્ટિ પર સહી કરવા પોતાની Android Keystore EC P-256 કી બનાવે છે અને SHA-256 હૅશ-શ્રેણી સ્નેપશોટ નોંધે છે. PDF, DOCX અને XLSX ફાઇલો તમે શેર કરો ત્યારે જ ઉપકરણની બહાર જાય છે.</string>
+    <string name="privacy_exports_body">દરેક ફોન પોતાની Android Keystore EC P-256 સહી કરવાની કી બનાવે છે, જે પરિમાણોની પુષ્ટિઓ પર સ્થાનિક રીતે સહી કરે છે; તે SHA-256 હૅશ-ચેઇનવાળા સ્નૅપશૉટ્સ પણ બનાવે છે. PDF, DOCX અને XLSX નિકાસ એપના ખાનગી કૅશમાં લખાય છે અને તમે Androidની શેર શીટ દ્વારા સ્પષ્ટ રીતે શેર કરો ત્યારે જ તમારા ઉપકરણની બહાર જાય છે.</string>
     <string name="privacy_retention_title">5. જાળવણી, કાઢી નાખવું અને અનઇન્સ્ટોલ મર્યાદાઓ</string>
     <string name="privacy_retention_body">તમે ગોપનીયતા અને સેટિંગ્સમાંથી કૅશ નિકાસ સાફ કરી શકો છો, સત્ર રીસેટ કરી શકો છો અથવા તમામ સ્થાનિક એન્ક્રિપ્ટેડ ડેટા ભૂંસી શકો છો. અનઇન્સ્ટોલ કરવાથી ઍપ-ખાનગી ફાઇલો દૂર થાય છે; પરંતુ અન્ય ઍપ્સમાં અગાઉ શેર કરેલી નકલો ConsentMate કાઢી શકતું નથી.</string>
     <string name="privacy_limits_title">6. ચકાસણી અને કાનૂની વ્યાપ મર્યાદાઓ</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX અહેવાલ બનાવો</string>
     <string name="reports_versions_btn">અપરિવર્તનીય સંસ્કરણ ઇતિહાસ જુઓ (%1$s)</string>
     <string name="reports_sig_heading">ડિજિટલ સહી રચના</string>
-    <string name="reports_sig_body">દરેક ઉપકરણ પોતાની Android Keystore EC P-256 કી વડે સ્થાનિક પુષ્ટિ પર સહી કરે છે. અહેવાલો ઓળખ, ઉંમર, માનસિક ક્ષમતા કે સાચી સંમતિ સાબિત કરતા નથી.</string>
+    <string name="reports_sig_body">દરેક ઉપકરણ પોતાની Android Keystore EC P-256 કીથી પુષ્ટિઓ પર સહી કરે છે. ડેવલપરની કોઈ ખાનગી કી એપમાં સમાવેલી નથી. અહેવાલો ઓળખ, ઉંમર, માનસિક ક્ષમતા અથવા વાસ્તવિક સંમતિ સાબિત કરતા નથી અને કોર્ટમાં સ્વીકાર્યતાની ખાતરી આપતા નથી.</string>
     <string name="reports_gen_key_btn">Keystore માં ઉપકરણ EC P-256 કી નોંધો</string>
     <string name="reports_empty_title">હજી કોઈ અહેવાલ બન્યો નથી</string>
     <string name="reports_empty_desc">તમારા સાથી સાથે અંતિમ માપદંડ સેટ પુષ્ટ કરો, પછી ઉપરથી PDF, DOCX કે XLSX અહેવાલ બનાવો.</string>
     <string name="reports_preview_btn">પૂર્વાવલોકન</string>
     <string name="reports_share_btn">%1$s શેર કરો</string>
     <string name="reports_delete_dialog_title">નિકાસ કરેલ અહેવાલ કાઢવો છે?</string>
-    <string name="reports_delete_dialog_body">સ્થાનિક અહેવાલ નોંધ અને તેની ઍપ-ખાનગી PDF/DOCX/XLSX ફાઇલ કાઢે છે. અન્ય ઍપ્સમાં શેર કરેલ બાહ્ય નકલો યથાવત રહે છે.</string>
+    <string name="reports_delete_dialog_body">આ સ્થાનિક રિપોર્ટનો રેકોર્ડ અને એપની ખાનગી PDF/DOCX/XLSX ફાઇલ કાઢી નાખે છે. અન્ય એપ્સ સાથે અગાઉ શેર કરેલી નકલો પર તેની અસર થતી નથી.</string>
     <string name="reports_delete_confirm_btn">કાઢો</string>
     <string name="profile_location_accuracy_note">*ઉપકરણ દ્વારા દર્શાવેલી સ્થાનની ચોકસાઈ બદલાઈ શકે છે; અંદાજિત મહત્તમ ત્રિજ્યા 20 મીટર સુધી હોઈ શકે છે.*</string>
     <string name="accessibility_local_only_notice">ઍક્સેસિબિલિટી સેટિંગ્સ:
