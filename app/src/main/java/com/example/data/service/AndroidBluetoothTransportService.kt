@@ -1446,7 +1446,6 @@ class AndroidBluetoothTransportService(
                 }
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.VersionReconciliationReceived(
-                        sessionId = sessionId,
                         partnerVersionNumber = versionNumber,
                         partnerStatus = status,
                         partnerWithdrawalReason = json.optString("withdrawalReason", "").ifBlank { null },
