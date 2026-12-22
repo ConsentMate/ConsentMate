@@ -29,6 +29,25 @@ class BluetoothTransportValidationTest {
     }
 
     @Test
+    fun `session identifiers are bounded and reject control characters`() {
+        assertEquals("session-1", strictBluetoothSessionId("session-1"))
+        assertNull(strictBluetoothSessionId("x".repeat(129)))
+        assertNull(strictBluetoothSessionId("session\\nforged"))
+        assertNull(strictBluetoothSessionId("session\\u0000forged"))
+    }
+
+    @Test
+    fun `sha256 parser accepts only exact typed hexadecimal digests`() {
+        val digest = "a".repeat(64)
+        assertEquals(digest, isValidBluetoothSha256(digest))
+        assertEquals(digest.uppercase(), isValidBluetoothSha256(digest.uppercase()))
+        assertNull(isValidBluetoothSha256(null))
+        assertNull(isValidBluetoothSha256(123))
+        assertNull(isValidBluetoothSha256("a".repeat(63)))
+        assertNull(isValidBluetoothSha256("g".repeat(64)))
+    }
+
+    @Test
     fun `accepts only nonblank string session identifiers`() {
         assertEquals("SES-VALID-001", strictBluetoothSessionId("SES-VALID-001"))
         assertNull(strictBluetoothSessionId(null))
