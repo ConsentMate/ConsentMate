@@ -50,12 +50,6 @@ class AppContainer(context: Context) {
         AndroidDeviceReadinessRepository(appContext, encryptedStorageManager)
     val partnerConnectionRepository: PartnerConnectionRepository =
         AndroidBluetoothPartnerRepository(bluetoothTransportService)
-    val selfieConfirmationRepository: SelfieConfirmationRepository =
-        LocalSelfieConfirmationRepository(
-            faceDetectionService = faceDetectionService,
-            encryptedStorage = encryptedStorageManager,
-            bluetoothTransport = bluetoothTransportService
-        )
     val consentSessionRepository: ConsentSessionRepository =
         LocalConsentSessionRepository(
             timeAndIntegrityService = timeAndIntegrityService,
@@ -63,5 +57,12 @@ class AppContainer(context: Context) {
             encryptedStorage = encryptedStorageManager,
             signingService = cryptographicSigningService,
             reportExporter = reportDocumentExporter
+        )
+    val selfieConfirmationRepository: SelfieConfirmationRepository =
+        LocalSelfieConfirmationRepository(
+            faceDetectionService = faceDetectionService,
+            encryptedStorage = encryptedStorageManager,
+            bluetoothTransport = bluetoothTransportService,
+            activeSessionIdProvider = { consentSessionRepository.sessionState.value.sessionId }
         )
 }
