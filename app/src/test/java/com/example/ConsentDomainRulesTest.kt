@@ -433,8 +433,8 @@ class ConsentDomainRulesTest {
         )
 
         assertTrue(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1, v2)))
-        assertFalse(service.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
-        assertFalse(service.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
 
         val referencedEvent = com.example.domain.model.TimelineEvent(
             id = "evt1",
@@ -445,9 +445,9 @@ class ConsentDomainRulesTest {
             verificationTag = "TEST"
         )
         assertTrue(com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(listOf(v1, v2), listOf(referencedEvent)))
-        assertFalse(service.verifyWorkspaceIntegrity(listOf(v1, v2), emptyList()))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(listOf(v1, v2), emptyList()))
         assertFalse(
-            service.verifyWorkspaceIntegrity(
+            com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(
                 listOf(v1, v2),
                 listOf(referencedEvent, referencedEvent.copy(title = "Duplicate ID"))
             )
