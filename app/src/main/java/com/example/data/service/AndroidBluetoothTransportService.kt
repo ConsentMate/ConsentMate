@@ -225,6 +225,23 @@ internal fun strictBluetoothFiniteDouble(value: Any?, min: Double, max: Double):
 internal fun strictBluetoothText(value: Any?): String? =
     (value as? String)?.takeIf { it.isNotBlank() }
 
+internal const val MAX_BLUETOOTH_SELFIE_IMAGE_BYTES = 8 * 1024 * 1024
+internal const val MAX_BLUETOOTH_SELFIE_BASE64_CHARS =
+    ((MAX_BLUETOOTH_SELFIE_IMAGE_BYTES + 2) / 3) * 4
+
+internal fun isValidBluetoothSelfiePayload(
+    jpegBytes: ByteArray,
+    sha256: String,
+    faceCount: Int
+): Boolean = runCatching {
+    if (jpegBytes.isEmpty() || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
+        faceCount != 2 || !sha256.matches(Regex("(?i)^[a-f0-9]{64}$"))
+    ) return false
+    val actualSha256 = MessageDigest.getInstance("SHA-256").digest(jpegBytes)
+        .joinToString("") { "%02x".format(it) }
+    actualSha256.equals(sha256, ignoreCase = true)
+}.getOrDefault(false)
+
 internal fun isValidBluetoothEcdhPublicKey(publicKeyBase64: String): Boolean =
     runCatching {
         require(publicKeyBase64.isNotBlank())
@@ -637,12 +654,15 @@ class AndroidBluetoothTransportService(
         sha256: String,
         faceCount: Int
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank() ||
+            !isValidBluetoothSelfiePayload(jpegBytes, sha256, faceCount)
+        ) return false
         val encoded = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        if (encoded.length > MAX_BLUETOOTH_SELFIE_BASE64_CHARS) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_IMAGE")
             put("sessionId", sessionId)
-            put("sha256", sha256)
+            put("sha256", sha256.lowercase())
             put("faceCount", faceCount)
             put("jpegBase64", encoded)
         })
@@ -1280,18 +1300,12 @@ class AndroidBluetoothTransportService(
 
             "SELFIE_IMAGE" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
-                val imageSha256 = json.optString("sha256", "")
-                val faceCount = json.opt("faceCount") as? Number ?: return
-                val encoded = json.optString("jpegBase64", "")
-                if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$")) ||
-                    faceCount.toInt() != 2 || faceCount.toDouble() != faceCount.toInt().toDouble() ||
-                    encoded.isBlank() || encoded.length > MAX_FRAME_CHARS
-                ) return
+                val imageSha256 = strictBluetoothText(json.opt("sha256")) ?: return
+                val faceCount = strictBluetoothPositiveInt(json.opt("faceCount")) ?: return
+                val encoded = strictBluetoothText(json.opt("jpegBase64")) ?: return
+                if (faceCount != 2 || encoded.length > MAX_BLUETOOTH_SELFIE_BASE64_CHARS) return
                 val bytes = runCatching { Base64.decode(encoded, Base64.NO_WRAP) }.getOrNull() ?: return
-                if (bytes.isEmpty() || bytes.size > MAX_FRAME_CHARS) return
-                val actualSha256 = MessageDigest.getInstance("SHA-256").digest(bytes)
-                    .joinToString("") { "%02x".format(it) }
-                if (!actualSha256.equals(imageSha256, ignoreCase = true)) return
+                if (!isValidBluetoothSelfiePayload(bytes, imageSha256, faceCount)) return
                 _incomingSelfieFrame.value = IncomingSelfiePayload(
                     sessionId = sessionId,
                     jpegBytes = bytes,
