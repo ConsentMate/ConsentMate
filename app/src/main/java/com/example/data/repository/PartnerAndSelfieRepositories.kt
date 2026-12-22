@@ -91,13 +91,13 @@ class LocalSelfieConfirmationRepository(
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieFrameStream.collect { envelope ->
                 val payload = envelope.payload
-                val eventGeneration = captureGeneration.incrementAndGet()
                 val eventPartnerId = envelope.authenticatedPartnerInstallationId
                 val eventPartnerKey = envelope.authenticatedPartnerSigningPublicKeyBase64
                 val eventPartnerFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
                 if (!isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
+                val eventGeneration = captureGeneration.incrementAndGet()
                 val actualSha = sha256Hex(payload.jpegBytes)
                 if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
                     _selfieState.update {
@@ -238,8 +238,9 @@ class LocalSelfieConfirmationRepository(
         bitmap: Bitmap,
         jpegBytes: ByteArray
     ) {
-        val eventGeneration = captureGeneration.incrementAndGet()
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+        val eventGeneration = captureGeneration.incrementAndGet()
+        deleteCurrentEncryptedSelfie()
         if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
             _selfieState.update {
                 it.copy(
