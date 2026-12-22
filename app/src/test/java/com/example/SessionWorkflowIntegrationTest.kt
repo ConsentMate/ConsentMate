@@ -1432,6 +1432,40 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `withdrawn and ended sessions cannot be reactivated in place`() {
+        val (withdrawnRepo, withdrawnTransport, _) = fixture()
+        val conn = withdrawnTransport.connectionState.value
+        withdrawnRepo.withdrawConsentLocally("Participant withdrew", localProfile, conn, approvedSelfie)
+        val withdrawnSessionId = withdrawnRepo.sessionState.value.sessionId
+        val withdrawnVersion = withdrawnRepo.sessionState.value.currentVersionNumber
+
+        withdrawnRepo.startOrResumeSession(localProfile, conn)
+
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, withdrawnRepo.sessionState.value.status)
+        assertEquals("Participant withdrew", withdrawnRepo.sessionState.value.withdrawalReason)
+        assertEquals(withdrawnSessionId, withdrawnRepo.sessionState.value.sessionId)
+        assertEquals(withdrawnVersion, withdrawnRepo.sessionState.value.currentVersionNumber)
+        assertTrue(withdrawnRepo.timelineEvents.value.any {
+            it.verificationTag == "TERMINAL-SESSION-REACTIVATION-BLOCKED"
+        })
+
+        val (endedRepo, endedTransport, _) = fixture()
+        val endedConn = endedTransport.connectionState.value
+        endedRepo.endSession(localProfile, endedConn)
+        val endedSessionId = endedRepo.sessionState.value.sessionId
+        val endedVersion = endedRepo.sessionState.value.currentVersionNumber
+
+        endedRepo.startOrResumeSession(localProfile, endedConn)
+
+        assertEquals(SessionLifecycleStatus.ENDED, endedRepo.sessionState.value.status)
+        assertEquals(endedSessionId, endedRepo.sessionState.value.sessionId)
+        assertEquals(endedVersion, endedRepo.sessionState.value.currentVersionNumber)
+        assertTrue(endedRepo.timelineEvents.value.any {
+            it.verificationTag == "TERMINAL-SESSION-REACTIVATION-BLOCKED"
+        })
+    }
+
+    @Test
     fun `partner withdrawal immediately revokes active consent without requiring local approval`() {
         val (repo, transport, _) = fixture()
         val conn = transport.connectionState.value
