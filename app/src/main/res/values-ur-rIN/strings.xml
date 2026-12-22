@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. براہ راست فون سے فون Bluetooth منتقلی</string>
     <string name="privacy_bluetooth_body">6 ہندسوں کے SAS کوڈ کی تصدیق کے بعد سیشن ڈیٹا Bluetooth RFCOMM کے ذریعے صرف دو جڑے ہوئے ConsentMate فونز کے درمیان منتقل ہوتا ہے۔ رسائی، تھیم اور زبان کی ترجیحات صرف آپ کے فون پر رہتی ہیں۔</string>
     <string name="privacy_exports_title">4. کرپٹوگرافک دستخط اور رپورٹ برآمد</string>
-    <string name="privacy_exports_body">ہر فون مقامی تصدیق پر دستخط کرنے کے لیے اپنی Android Keystore EC P-256 کلید بناتا ہے اور SHA-256 ہیش چین اسنیپ شاٹس تیار کرتا ہے۔ PDF، DOCX اور XLSX فائلیں آپ کے شیئر کرنے پر ہی باہر جاتی ہیں۔</string>
+    <string name="privacy_exports_body">ہر فون اپنی Android Keystore EC P-256 دستخطی کلید بناتا ہے اور پیرامیٹر کی تصدیقات پر مقامی طور پر دستخط کرتا ہے؛ اس کے ساتھ SHA-256 ہیش چین والے اسنیپ شاٹس بھی بناتا ہے۔ PDF، DOCX اور XLSX ایکسپورٹس ایپ کے نجی کیش میں محفوظ ہوتی ہیں اور صرف اسی وقت ڈیوائس سے باہر جاتی ہیں جب آپ انہیں Android کی شیئر شیٹ کے ذریعے واضح طور پر شیئر کرتے ہیں۔</string>
     <string name="privacy_retention_title">5. تحفظ کی مدت، حذف کرنا اور اَن انسٹال حدود</string>
     <string name="privacy_retention_body">آپ رازداری اور ترتیبات سے کیش برآمدات صاف کر سکتے ہیں، سیشن ری سیٹ کر سکتے ہیں یا تمام مقامی خفیہ ڈیٹا مٹا سکتے ہیں۔ اَن انسٹال کرنے سے ایپ-نجی فائلیں ختم ہو جاتی ہیں؛ تاہم دیگر ایپس میں پہلے سے شیئر کردہ نقول ConsentMate نہیں مٹا سکتا۔</string>
     <string name="privacy_limits_title">6. تصدیق اور قانونی دائرہ کار کی حدود</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX رپورٹ بنائیں</string>
     <string name="reports_versions_btn">ناقابل تغیر ورژن ہسٹری دیکھیں (%1$s)</string>
     <string name="reports_sig_heading">ڈیجیٹل دستخط کا ڈھانچہ</string>
-    <string name="reports_sig_body">ہر ڈیوائس مقامی تصدیق پر دستخط کے لیے اپنی Android Keystore EC P-256 کلید استعمال کرتا ہے۔ رپورٹس شناخت، عمر، ذہنی اہلیت یا حقیقی رضامندی ثابت نہیں کرتیں۔</string>
+    <string name="reports_sig_body">ہر ڈیوائس اپنی Android Keystore EC P-256 کلید سے تصدیقات پر دستخط کرتی ہے۔ ڈویلپر کی کوئی نجی کلید ایپ میں شامل نہیں ہے۔ رپورٹس شناخت، عمر، ذہنی صلاحیت یا حقیقی رضامندی ثابت نہیں کرتیں اور عدالت میں قابلِ قبول ہونے کی ضمانت نہیں دیتیں۔</string>
     <string name="reports_gen_key_btn">Keystore میں ڈیوائس EC P-256 کلید رجسٹر کریں</string>
     <string name="reports_empty_title">ابھی کوئی رپورٹ نہیں بنی</string>
     <string name="reports_empty_desc">اپنے ساتھی کے ساتھ حتمی پیرامیٹر سیٹ کی تصدیق کریں، پھر اوپر سے PDF، DOCX یا XLSX رپورٹ بنائیں۔</string>
     <string name="reports_preview_btn">پیش نظارہ</string>
     <string name="reports_share_btn">%1$s شیئر کریں</string>
     <string name="reports_delete_dialog_title">برآمد شدہ رپورٹ حذف کریں؟</string>
-    <string name="reports_delete_dialog_body">مقامی رپورٹ ریکارڈ اور اس کی ایپ-نجی PDF/DOCX/XLSX فائل حذف کرتا ہے۔ دوسری ایپس میں شیئر کی گئی بیرونی نقول متاثر نہیں ہوتیں۔</string>
+    <string name="reports_delete_dialog_body">یہ مقامی رپورٹ کا ریکارڈ اور ایپ کی نجی PDF/DOCX/XLSX فائل حذف کرتا ہے۔ دوسری ایپس کے ساتھ پہلے شیئر کی گئی نقول اس سے متاثر نہیں ہوتیں۔</string>
     <string name="reports_delete_confirm_btn">حذف کریں</string>
     <string name="profile_location_accuracy_note">*ڈیوائس کی بتائی گئی مقام کی درستگی مختلف ہو سکتی ہے؛ اندازاً زیادہ سے زیادہ رداس 20 میٹر تک ہو سکتا ہے۔*</string>
     <string name="accessibility_local_only_notice">رسائی کی ترتیبات:
