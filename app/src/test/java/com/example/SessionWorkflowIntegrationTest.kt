@@ -944,6 +944,10 @@ class SessionWorkflowIntegrationTest {
         selfieRepo.rejectLocalSelfie()
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
         assertTrue(File(tempDir, firstFileName).exists())
+        activeSessionId = ""
+        selfieRepo.rejectLocalSelfie()
+        assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
+        assertTrue(File(tempDir, firstFileName).exists())
 
         // Even a matching image hash from a now-obsolete session must be ignored.
         transport.incomingSelfieDecision.value = IncomingSelfieDecision(
