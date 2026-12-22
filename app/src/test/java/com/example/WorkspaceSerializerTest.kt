@@ -1,6 +1,10 @@
 package com.example
 
 import com.example.data.repository.WorkspaceSerializer
+import com.example.domain.model.ActivityCondition
+import com.example.domain.model.ConditionType
+import com.example.domain.model.ConsentParameter
+import com.example.domain.model.ConsentParameterCategory
 import com.example.domain.model.ConsentSessionState
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.model.SessionRecordVersion
@@ -250,6 +254,57 @@ class WorkspaceSerializerTest {
         val restored = WorkspaceSerializer.decode(encoded).session
         assertEquals(originalName, restored?.partnerDisplayName)
         assertEquals(originalReason, restored?.withdrawalReason)
+    }
+
+    @Test
+    fun `workspace condition records require unique ids descriptions and nonnegative timestamps`() {
+        val session = ConsentSessionState(sessionId = "condition-session")
+        val parameter = ConsentParameter(
+            id = "condition-param",
+            category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
+            title = "Custom agreement",
+            description = "Specific agreement",
+            updatedAtMillis = 100L,
+            conditions = listOf(
+                ActivityCondition(
+                    id = "condition-1",
+                    type = ConditionType.CONDOM_REQUIRED,
+                    description = "Barrier protection required",
+                    proposedByLocal = true,
+                    updatedAtMillis = 200L
+                )
+            )
+        )
+        fun encode(conditions: List<ActivityCondition>): String =
+            WorkspaceSerializer.encode(
+                session = session,
+                parameters = listOf(parameter.copy(conditions = conditions)),
+                events = emptyList(),
+                versions = emptyList(),
+                localInstallId = "local",
+                partnerInstallId = "partner"
+            )
+
+        val valid = encode(parameter.conditions)
+        assertEquals(
+            "Barrier protection required",
+            WorkspaceSerializer.decode(valid).parameters.single().conditions.single().description
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                encode(listOf(parameter.conditions.single().copy(description = "   ")))
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                encode(listOf(parameter.conditions.single().copy(updatedAtMillis = -1L)))
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(
+                encode(listOf(parameter.conditions.single(), parameter.conditions.single()))
+            )
+        }
     }
 
     @Test
