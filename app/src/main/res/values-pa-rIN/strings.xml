@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">ਲਾਈਵ ਤਸਦੀਕ ਅਤੇ ਅਖੰਡਤਾ ਸਥਿਤੀ</string>
     <string name="dash_modules_heading">ਵਰਕਸਪੇਸ ਅਤੇ ਸਬੂਤ ਮਾਡਿਊਲ</string>
     <string name="dash_end_dialog_title">ਸੈਸ਼ਨ ਸਮਾਪਤ ਕਰੀਏ?</string>
-    <string name="dash_end_dialog_body">ਇਹ ਸੈਸ਼ਨ ਸਮਾਪਤ ਕਰਨ ਨਾਲ 1-ਨਾਲ-1 Bluetooth ਲਿੰਕ ਬੰਦ ਹੁੰਦਾ ਹੈ ਅਤੇ ਸਰਗਰਮ ਸੈਲਫ਼ੀ ਟੋਕਨ ਹਟ ਜਾਂਦਾ ਹੈ। ਸੰਭਾਲੇ ਸੰਸਕਰਣ ਅਤੇ ਨਿਰਯਾਤ ਮਿਟਾਉਣ ਤੱਕ ਸਥਾਨਕ ਰਹਿੰਦੇ ਹਨ।</string>
+    <string name="dash_end_dialog_body">ਇਹ ਸੈਸ਼ਨ ਖਤਮ ਕਰਨ ਨਾਲ 1-ਨਾਲ-1 Bluetooth ਲਿੰਕ ਬੰਦ ਹੋ ਜਾਂਦਾ ਹੈ ਅਤੇ ਸਰਗਰਮ ਸੈਲਫ਼ੀ ਪਹੁੰਚ ਟੋਕਨ ਹਟ ਜਾਂਦਾ ਹੈ। ਅਟੱਲ ਸੰਸਕਰਣ ਅਤੇ ਨਿਰਯਾਤ ਕੀਤੇ ਡਰਾਫ਼ਟ ਮਿਟਾਏ ਜਾਣ ਤੱਕ ਫ਼ੋਨ ਵਿੱਚ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਸੰਭਾਲੇ ਰਹਿੰਦੇ ਹਨ।</string>
 
     <string name="params_title">ਸਹਿਮਤੀ ਮਾਪਦੰਡ</string>
     <string name="params_subtitle">1-ਨਾਲ-1 ਸਿੰਕ · ਸੁਤੰਤਰ ਦੋਹਰੀ ਚੋਣ</string>
