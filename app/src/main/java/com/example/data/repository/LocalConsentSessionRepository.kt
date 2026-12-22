@@ -1854,7 +1854,8 @@ class LocalConsentSessionRepository(
         val signingKeyMismatch = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() &&
             (incomingSigningKey != lastKnownPartnerSigningPublicKeyBase64 ||
                 !incomingKeyFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true))
-        val missingPreviouslyBoundKey = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() && identityMissing
+        val missingPreviouslyBoundKey = knownPartnerId.isNotBlank() &&
+            (lastKnownPartnerSigningPublicKeyBase64.isBlank() || identityMissing)
         if (!identityMissing && !installationMismatch && !signingKeyMismatch && !missingPreviouslyBoundKey) return false
 
         _sessionState.update {
