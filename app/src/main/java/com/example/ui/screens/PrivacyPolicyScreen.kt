@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,6 +46,7 @@ import com.example.ui.components.ConsentMateTopBar
 import com.example.ui.components.HumanLegalReviewBanner
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.focusHighlight
+import com.example.ui.util.PublisherContacts
 
 @Composable
 fun PrivacyPolicyScreen(
