@@ -31,7 +31,8 @@ import com.example.domain.model.TimelineEventType
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.ConsentSessionRepository
 import com.example.domain.repository.CryptographicSigningService
-import com.example.domain.repository.IncomingParameterSyncEvent\nimport com.example.domain.repository.IncomingParameterSyncEnvelope
+import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import com.example.ui.developer.DeveloperModeConfig
