@@ -340,7 +340,7 @@
     <string name="reports_title">रिपोर्ट केंद्र</string>
     <string name="reports_subtitle">PDF साक्ष्य और संपादन योग्य निर्यात</string>
     <string name="reports_bsa_title">साक्ष्य कार्यक्षेत्र एवं BSA 2023 सूचना</string>
-    <string name="reports_bsa_body">PDF प्राथमिक साक्ष्य-उन्मुख प्रारूप है; DOCX और XLSX सुविधा हेतु संपादन योग्य प्रारूप हैं। कोई भी रिपोर्ट बनाना भारतीय साक्ष्य अधिनियम (BSA) 2023 की धारा 57, 61 या 63 के अंतर्गत अनुपालन या स्वीकार्यता का दावा नहीं करता।</string>
+    <string name="reports_bsa_body">PDF प्राथमिक साक्ष्य-उन्मुख प्रारूप है; DOCX और XLSX सुविधा के लिए संपादन योग्य प्रारूप हैं। कोई भी रिपोर्ट बनाना भारतीय साक्ष्य अधिनियम (BSA), 2023 की धारा 57, 61 या 63 के अंतर्गत अनुपालन, न्यायालय में स्वीकार्यता या स्वीकृति की गारंटी का दावा नहीं करता।</string>
     <string name="reports_generate_heading">सत्र रिपोर्ट बनाएँ</string>
     <string name="reports_gen_pdf">PDF रिपोर्ट बनाएँ</string>
     <string name="reports_gen_docx">DOCX रिपोर्ट बनाएँ</string>
