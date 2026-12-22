@@ -35,7 +35,8 @@ import com.example.domain.model.TimelineEvent
 import com.example.domain.model.TimelineEventType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull\nimport kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import java.io.File
 
 interface ProfileRepository {
