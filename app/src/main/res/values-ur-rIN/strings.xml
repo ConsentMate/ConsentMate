@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">واپس لیں</string>
     <string name="params_withdraw_offline_btn">آف لائن واپس لیں</string>
     <string name="params_withdraw_dialog_title">فوراً رضامندی واپس لیں؟</string>
-    <string name="params_withdraw_dialog_body">رضامندی کی واپسی فوراً نافذ ہوتی ہے، Bluetooth کے ذریعے ساتھی کے فون پر سنک ہوتی ہے، مستقل واپسی ورژن بناتی ہے اور تمام پچھلی تصدیقیں منسوخ کرتی ہے۔</string>
+    <string name="params_withdraw_dialog_body">رضامندی واپس لینا فوراً مؤثر ہوتا ہے، Bluetooth کے ذریعے آپ کے ساتھی کے فون سے ہم آہنگ ہوتا ہے، ایونٹ چین میں واپسی کا ایک ورژن درج کرتا ہے اور پیرامیٹرز سے متعلق تمام سابقہ تصدیقات کو غیر مؤثر کر دیتا ہے۔</string>
     <string name="params_withdraw_confirm_btn">واپسی کی تصدیق کریں</string>
     <string name="params_add_cd">مخصوص رضامندی پیرامیٹر شامل کریں</string>
 
