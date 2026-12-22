@@ -1433,6 +1433,37 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `delayed partner parameter updates cannot mutate a withdrawn session`() {
+        val (repo, transport, _) = fixture()
+        val conn = transport.connectionState.value
+        repo.withdrawConsentLocally("Local withdrawal is final", localProfile, conn, approvedSelfie)
+        val parameter = repo.parameters.value.first()
+        val voteAfterWithdrawal = parameter.partnerVote
+        val versionCountAfterWithdrawal = repo.recordVersions.value.size
+        val digestAfterWithdrawal = repo.sessionState.value.currentCanonicalParameterDigest
+
+        transport.incomingEnvelopeSessionId = repo.sessionState.value.sessionId
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+            parameterId = parameter.id,
+            partnerVote = if (voteAfterWithdrawal == ParameterParticipantVote.AGREE) {
+                ParameterParticipantVote.DO_NOT_AGREE
+            } else {
+                ParameterParticipantVote.AGREE
+            },
+            note = "delayed update after withdrawal",
+            receivedAtMillis = System.currentTimeMillis() + 10_000
+        )
+
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals(voteAfterWithdrawal, repo.parameters.value.first { it.id == parameter.id }.partnerVote)
+        assertEquals(versionCountAfterWithdrawal, repo.recordVersions.value.size)
+        assertEquals(digestAfterWithdrawal, repo.sessionState.value.currentCanonicalParameterDigest)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "TERMINAL-SESSION-UPDATE-BLOCKED"
+        })
+    }
+
+    @Test
     fun `failed reconnect snapshot delivery remains visibly pending and locked`() {
         val (repo, transport, _) = fixture()
         val conn = transport.connectionState.value
