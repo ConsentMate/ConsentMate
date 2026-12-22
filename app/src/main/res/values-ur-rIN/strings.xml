@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">ہم آہنگ</string>
     <string name="timeline_discrepancy_pill">تضاد</string>
     <string name="timeline_observational_note">ڈیوائس سے حاصل کردہ ٹائم اسٹیمپس، GNSS/نیٹ ورک اشارے اور GPS نقاط صرف مشاہداتی ٹیلی میٹری ہیں اور آزادانہ طور پر مصدقہ حقائق نہیں ہیں۔</string>
-    <string name="timeline_versions_btn">ناقابل تغیر ورژن ہسٹری دیکھیں</string>
+    <string name="timeline_versions_btn">چھیڑ چھاڑ کا پتا چلانے کے قابل ورژن ہسٹری دیکھیں</string>
 
     <string name="versions_title">ناقابل تغیر ورژن ہسٹری</string>
     <string name="versions_subtitle">ہیش چین والے سیشن اسنیپ شاٹس</string>
