@@ -463,6 +463,19 @@ class SessionWorkflowIntegrationTest {
         assertTrue(repo.sessionState.value.requiresReconciliation)
         assertEquals(ReconciliationStatus.AWAITING_PARTNER_SYNC, repo.sessionState.value.reconciliationStatus)
 
+        // A snapshot from a different session must not reconcile or unlock this workspace.
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.VersionReconciliationReceived(
+            sessionId = "SES-UNRELATED",
+            partnerVersionNumber = 1,
+            partnerStatus = SessionLifecycleStatus.ACTIVE,
+            partnerWithdrawalReason = null,
+            partnerCanonicalDigest = digestBeforeDrop,
+            partnerParameters = repo.parameters.value,
+            receivedAtMillis = 1_700_000_004_900L
+        )
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "RECONCILE-SESSION-MISMATCH" })
+
         // Partner replies with matching digest -> unlocks cleanly
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.VersionReconciliationReceived(
             sessionId = "SES-LOCAL-101",
