@@ -47,6 +47,7 @@ import com.example.domain.repository.DeviceLocationService
 import com.example.domain.repository.DeviceReadinessRepository
 import com.example.domain.repository.FaceDetectionService
 import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.PartnerConnectionRepository
@@ -203,13 +204,13 @@ class EndToEndIntegrationQaTest {
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
-        private val _syncStream = MutableSharedFlow<IncomingParameterSyncEvent>(extraBufferCapacity = 256)
-        override val incomingParameterSyncStream: SharedFlow<IncomingParameterSyncEvent> = _syncStream.asSharedFlow()
+        private val _syncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
+        override val incomingParameterSyncStream: SharedFlow<IncomingParameterSyncEnvelope> = _syncStream.asSharedFlow()
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         fun emitSync(event: IncomingParameterSyncEvent) {
             incomingParameterSyncEvents.value = event
-            _syncStream.tryEmit(event)
+            _syncStream.tryEmit(IncomingParameterSyncEnvelope(event = event))
         }
 
         override fun refreshAdapterAndBondedDevices() {}
