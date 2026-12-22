@@ -1156,7 +1156,7 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_IMAGE" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 val imageSha256 = json.optString("sha256", "")
                 val faceCount = json.opt("faceCount") as? Number ?: return
                 val encoded = json.optString("jpegBase64", "")
@@ -1179,7 +1179,7 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_DECISION" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 val imageSha256 = json.optString("imageSha256", "")
                 val approved = json.opt("approved") as? Boolean ?: return
                 if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
@@ -1192,13 +1192,13 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_RESET" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 _incomingSelfieReset.value = sessionId
             }
 
             "PARAM_VOTE" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val voteName = json.optString("vote", "")
@@ -1216,7 +1216,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_ADD" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("id", "")
                 val categoryName = json.optString("category", "")
@@ -1255,7 +1255,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ADD" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
@@ -1289,7 +1289,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ACK" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
@@ -1308,7 +1308,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_FINAL_CONFIRM" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
                 val versionNumber = json.opt("versionNumber") as? Number ?: return
@@ -1334,7 +1334,7 @@ class AndroidBluetoothTransportService(
             }
 
             "CONSENT_WITHDRAW" -> {
-                val sessionId = json.optString("sessionId", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
                 if (sessionId.isBlank()) return
                 if (!json.has("reason") || json.opt("reason") !is String) return
                 val reason = json.optString("reason").trim().take(500)
@@ -1350,13 +1350,18 @@ class AndroidBluetoothTransportService(
                 // Reconciliation snapshots are security-sensitive state transitions.
                 // Reject incomplete headers instead of silently coercing malformed values
                 // into an ACTIVE session or an empty parameter set.
-                val sessionId = json.optString("sessionId", "")
-                val versionNumber = json.optInt("versionNumber", 0)
-                val statusName = json.optString("status", "")
+                val sessionId = json.opt("sessionId") as? String ?: return
+                val versionValue = json.opt("versionNumber") as? Number ?: return
+                if (versionValue.toDouble() != versionValue.toInt().toDouble()) return
+                val versionNumber = versionValue.toInt()
+                val statusName = json.opt("status") as? String ?: return
                 val status = SessionLifecycleStatus.entries.firstOrNull { it.name == statusName }
                     ?: return
                 val paramsArray = json.optJSONArray("parameters") ?: return
-                if (sessionId.isBlank() || versionNumber <= 0 || paramsArray.length() == 0) return
+                val canonicalDigest = json.opt("canonicalDigest") as? String ?: return
+                if (sessionId.isBlank() || versionNumber <= 0 || paramsArray.length() == 0 ||
+                    !canonicalDigest.matches(Regex("(?i)^[a-f0-9]{64}$"))
+                ) return
 
                 // Validate the complete snapshot before constructing any domain objects.
                 // A malformed child must reject the entire snapshot, not silently disappear
@@ -1449,7 +1454,7 @@ class AndroidBluetoothTransportService(
                         partnerVersionNumber = versionNumber,
                         partnerStatus = status,
                         partnerWithdrawalReason = json.optString("withdrawalReason", "").ifBlank { null },
-                        partnerCanonicalDigest = json.optString("canonicalDigest", ""),
+                        partnerCanonicalDigest = canonicalDigest,
                         partnerParameters = parsedParams,
                         receivedAtMillis = System.currentTimeMillis()
                     )
