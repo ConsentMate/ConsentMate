@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">સુસંગત</string>
     <string name="timeline_discrepancy_pill">વિસંગતતા</string>
     <string name="timeline_observational_note">ઉપકરણ-આધારિત ટાઇમસ્ટેમ્પ, GNSS/નેટવર્ક ફ્લેગ્સ અને GPS નિર્દેશાંકો માત્ર અવલોકનાત્મક માહિતી છે અને સ્વતંત્ર રીતે પ્રમાણિત હકીકતો નથી.</string>
-    <string name="timeline_versions_btn">અપરિવર્તનીય સંસ્કરણ ઇતિહાસ જુઓ</string>
+    <string name="timeline_versions_btn">ચેડાં થયાં હોય તો ઓળખી શકાય એવો સંસ્કરણ ઇતિહાસ તપાસો</string>
 
     <string name="versions_title">અપરિવર્તનીય સંસ્કરણ ઇતિહાસ</string>
     <string name="versions_subtitle">હૅશ-શ્રેણીબદ્ધ સત્ર સ્નેપશોટ્સ</string>
