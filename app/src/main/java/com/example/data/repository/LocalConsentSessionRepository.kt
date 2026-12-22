@@ -792,26 +792,41 @@ class LocalConsentSessionRepository(
         val receiptFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
         // Receipt identity is captured at authenticated socket dispatch, not read later
         // from mutable connection state after a disconnect/reconnect.
-        if (
-            receiptPartnerId != null &&
-            (receiptPartnerId.isBlank() ||
+        if (receiptPartnerId != null) {
+            val receiptIdentityValid = receiptPartnerId.isNotBlank() &&
+                !receiptPartnerKey.isNullOrBlank() &&
+                !receiptFingerprint.isNullOrBlank() &&
+                WorkspaceSerializer.isValidTrustedPartnerSigningKey(receiptPartnerKey, receiptFingerprint)
+            val noPartnerBoundYet = lastKnownPartnerInstallId.isBlank() &&
+                lastKnownPartnerSigningPublicKeyBase64.isBlank() &&
+                lastKnownPartnerSigningKeyFingerprint.isBlank()
+            if (noPartnerBoundYet && receiptIdentityValid && conn.isAuthenticated &&
+                conn.partnerSummary?.installationId == receiptPartnerId &&
+                conn.partnerSummary?.signingPublicKeyBase64 == receiptPartnerKey &&
+                conn.partnerSummary?.signingPublicKeySha256.equals(receiptFingerprint, ignoreCase = true)
+            ) {
+                // First authenticated receipt may establish the initial trusted binding,
+                // but only while the same authenticated peer is still the active connection.
+                updateKnownIds(emptyProfile, conn)
+                persistWorkspaceState()
+            }
+            val receiptBindingMismatch = !receiptIdentityValid ||
                 receiptPartnerId != lastKnownPartnerInstallId ||
-                receiptPartnerKey.isNullOrBlank() ||
                 receiptPartnerKey != lastKnownPartnerSigningPublicKeyBase64 ||
-                receiptFingerprint.isNullOrBlank() ||
-                !receiptFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true))
-        ) {
-            recordTimelineEvent(
-                type = TimelineEventType.INTEGRITY,
-                title = "Rejected Queued Bluetooth Event Identity",
-                detail = "Discarded a queued partner event because its authenticated receipt identity did not match the persisted trusted partner binding.",
-                hasDiscrepancy = true,
-                verificationTag = "QUEUED-EVENT-IDENTITY-MISMATCH",
-                profile = emptyProfile,
-                connectionState = conn
-            )
-            persistWorkspaceState()
-            return
+                !receiptFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true)
+            if (receiptBindingMismatch) {
+                recordTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Rejected Queued Bluetooth Event Identity",
+                    detail = "Discarded a queued partner event because its authenticated receipt identity did not match the persisted trusted partner binding.",
+                    hasDiscrepancy = true,
+                    verificationTag = "QUEUED-EVENT-IDENTITY-MISMATCH",
+                    profile = emptyProfile,
+                    connectionState = conn
+                )
+                persistWorkspaceState()
+                return
+            }
         }
         if (rejectUnexpectedPartnerInstallation(emptyProfile, conn)) return
         when (event) {
