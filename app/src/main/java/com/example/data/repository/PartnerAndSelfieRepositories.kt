@@ -50,8 +50,13 @@ class LocalSelfieConfirmationRepository(
     private val faceDetectionService: FaceDetectionService,
     private val encryptedStorage: LocalEncryptedStorageManager,
     private val bluetoothTransport: BluetoothTransportService,
+    private val activeSessionIdProvider: (() -> String)? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : SelfieConfirmationRepository {
+
+    private fun expectedActiveSessionId(): String =
+        activeSessionIdProvider?.invoke()?.takeIf { it.isNotBlank() }
+            ?: _selfieState.value.sessionId
 
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
@@ -61,6 +66,10 @@ class LocalSelfieConfirmationRepository(
         scope.launch {
             bluetoothTransport.incomingSelfieFrame.collect { payload ->
                 if (payload == null) return@collect
+                val expectedSessionId = expectedActiveSessionId()
+                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
+                    expectedSessionId.isBlank() || payload.sessionId != expectedSessionId
+                ) return@collect
                 val actualSha = sha256Hex(payload.jpegBytes)
                 if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
                     _selfieState.update {
@@ -120,6 +129,10 @@ class LocalSelfieConfirmationRepository(
         scope.launch {
             bluetoothTransport.incomingSelfieDecision.collect { decision ->
                 if (decision == null) return@collect
+                val expectedSessionId = expectedActiveSessionId()
+                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
+                    expectedSessionId.isBlank() || decision.sessionId != expectedSessionId
+                ) return@collect
                 val current = _selfieState.value
                 val sameSession = current.sessionId == decision.sessionId
                 val sameExactImage = !current.imageSha256.isNullOrBlank() &&
@@ -141,8 +154,12 @@ class LocalSelfieConfirmationRepository(
         scope.launch {
             bluetoothTransport.incomingSelfieReset.collect { resetSessionId ->
                 if (resetSessionId.isNullOrBlank()) return@collect
+                val expectedSessionId = expectedActiveSessionId()
+                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
+                    expectedSessionId.isBlank() || resetSessionId != expectedSessionId
+                ) return@collect
                 val current = _selfieState.value
-                if (current.sessionId == resetSessionId || current.sessionId.isBlank()) {
+                if (current.sessionId == resetSessionId) {
                     deleteCurrentEncryptedSelfie()
                     _selfieState.value = JointSelfieState(
                         phase = JointSelfiePhase.CAMERA_READY,
