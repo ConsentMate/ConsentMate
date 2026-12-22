@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">प्रत्याहरतु</string>
     <string name="params_withdraw_offline_btn">ऑफ़लाइन प्रत्याहरतु</string>
     <string name="params_withdraw_dialog_title">सद्यः सहमतिं प्रत्याहरतु?</string>
-    <string name="params_withdraw_dialog_body">सहमतिप्रत्याहरणं तक्षणं प्रवर्तते, Bluetooth द्वारा सहभागियन्त्रे समन्वयते, स्थायिप्रत्याहरणावृत्तिं निर्माति पूर्वपुष्टीश्च निरस्यति।</string>
+    <string name="params_withdraw_dialog_body">सहमतिप्रत्याहरणं तत्क्षणं प्रवर्तते, Bluetooth द्वारा भवतः सहभागिनः दूरभाषे समन्वयते, घटना-शृङ्खलायां प्रत्याहरणस्य एकाम् आवृत्तिं अभिलिखति, पूर्वाणि सर्वाणि प्राचल-सम्बद्धानि पुष्टीकरणानि च अमान्यानि करोति।</string>
     <string name="params_withdraw_confirm_btn">प्रत्याहरणं पुष्टयतु</string>
     <string name="params_add_cd">नूतनं सहमतिमानदण्डं योजयतु</string>
 
