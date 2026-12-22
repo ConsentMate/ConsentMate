@@ -119,37 +119,35 @@ fun WelcomeSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            FlowRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusPill(
-                    label = stringResource(R.string.welcome_badge_local_first),
-                    containerColor = Color.White.copy(alpha = 0.14f),
-                    contentColor = Color.White,
-                    icon = Icons.Rounded.Lock
-                )
                 TextButton(
                     onClick = onOpenAppInfo,
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .focusHighlight(CircleShape)
-                        .testTag("welcome_app_info_button")
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).focusHighlight(CircleShape).testTag("welcome_app_info_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Info,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.size(6.dp))
-                    Text(
-                        text = stringResource(R.string.welcome_about),
-                        color = Color.White
-                    )
+                    Text(stringResource(R.string.welcome_about), color = Color.White)
+                }
+                TextButton(
+                    onClick = onOpenThemeAndLanguage,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp).focusHighlight(CircleShape).testTag("welcome_theme_lang_button")
+                ) {
+                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text(stringResource(R.string.appearance_locale_title), color = Color.White)
                 }
             }
+            StatusPill(
+                label = stringResource(R.string.welcome_badge_local_first),
+                containerColor = Color.White.copy(alpha = 0.14f),
+                contentColor = Color.White,
+                icon = Icons.Rounded.Lock,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             AnimatedVisibility(
                 visible = visible,
@@ -295,6 +293,7 @@ fun WelcomeSplashScreen(
                     OutlinedButton(
                         onClick = onOpenAccessibilitySettings,
                         modifier = Modifier
+                            .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(14.dp))
                             .testTag("welcome_a11y_settings_button")
