@@ -178,6 +178,12 @@ class SessionWorkflowIntegrationTest {
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02X".format(it) }
     }
 
+    private class FailingLocalSigningService(
+        private val delegate: CryptographicSigningService
+    ) : CryptographicSigningService by delegate {
+        override fun signConfirmationPayload(payload: ByteArray): DeviceSignatureResult? = null
+    }
+
     private class FakeTimeIntegrityService : TimeAndIntegrityService {
         override fun captureSnapshot(
             profile: ParticipantProfile,
@@ -782,6 +788,44 @@ class SessionWorkflowIntegrationTest {
             ParameterParticipantVote.NOT_DECIDED,
             repo2.parameters.value.first { it.id == "aft-hygiene" }.localVote
         )
+    }
+
+    @Test
+    fun `local confirmation fails closed when Android Keystore signing is unavailable`() {
+        val (sourceRepo, transport, _) = fixture()
+        val conn = transport.connectionState.value
+        val signingFailureRepo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport,
+            encryptedStorage = LocalEncryptedStorageManager(Files.createTempDirectory("cm_signing_failure").toFile()),
+            signingService = FailingLocalSigningService(JvmEcdsaSigningService()),
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        signingFailureRepo.syncParticipantContext(localProfile, conn)
+
+        sourceRepo.parameters.value.forEachIndexed { index, parameter ->
+            signingFailureRepo.setLocalParameterVote(
+                parameter.id,
+                ParameterParticipantVote.AGREE,
+                localProfile,
+                conn,
+                approvedSelfie
+            )
+            transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+                parameterId = parameter.id,
+                partnerVote = ParameterParticipantVote.AGREE,
+                note = "",
+                receivedAtMillis = 1_700_000_001_000L + index
+            )
+        }
+
+        val result = signingFailureRepo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("Keystore signing is unavailable"))
+        assertFalse(signingFailureRepo.sessionState.value.localParametersConfirmed)
+        assertEquals(0, transport.sentConfirmations)
+        assertTrue(signingFailureRepo.recordVersions.value.none { it.confirmedByLocal })
     }
 
     @Test
