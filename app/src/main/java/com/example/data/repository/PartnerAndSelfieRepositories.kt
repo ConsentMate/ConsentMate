@@ -17,6 +17,7 @@ import com.example.domain.repository.PartnerConnectionRepository
 import com.example.domain.repository.SelfieConfirmationRepository
 import com.example.ui.developer.DeveloperModeConfig
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,7 +75,7 @@ class LocalSelfieConfirmationRepository(
 
     init {
         // Handle incoming original selfie transferred from the connected partner phone
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieFrameStream.collect { envelope ->
                 val payload = envelope.payload
                 if (!isTrustedEventIdentity(
@@ -163,7 +164,7 @@ class LocalSelfieConfirmationRepository(
         }
 
         // Handle independent approval or rejection from the partner's phone, strictly bound to exact imageSha256
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieDecisionStream.collect { envelope ->
                 val decision = envelope.decision
                 if (!isTrustedEventIdentity(
@@ -191,7 +192,7 @@ class LocalSelfieConfirmationRepository(
         }
 
         // Clear any stale approvals if partner initiates a retake
-        scope.launch {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieResetStream.collect { envelope ->
                 val resetSessionId = envelope.sessionId
                 if (!isTrustedEventIdentity(
