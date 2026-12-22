@@ -29,11 +29,14 @@ class ExampleRobolectricTest {
 
     val interrupted = atomic.startWrite()
     interrupted.write("partial-new-state".toByteArray(Charsets.UTF_8))
-    atomic.failWrite(interrupted)
+    interrupted.flush()
+    interrupted.close()
 
+    // A fresh AtomicFile instance models recovery after process death: the .bak
+    // copy must win over an incomplete .new file.
     assertEquals(
       "previous-complete-state",
-      atomic.openRead().use { it.readBytes().toString(Charsets.UTF_8) }
+      AtomicFile(target).openRead().use { it.readBytes().toString(Charsets.UTF_8) }
     )
     atomic.delete()
   }
