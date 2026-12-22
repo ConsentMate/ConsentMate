@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">തത്സമയ പരിശോധനയും സമഗ്രതാ നിലയും</string>
     <string name="dash_modules_heading">വർക്ക്‌സ്‌പേസും തെളിവ് ഘടകങ്ങളും</string>
     <string name="dash_end_dialog_title">സെഷൻ അവസാനിപ്പിക്കണോ?</string>
-    <string name="dash_end_dialog_body">ഇത് അവസാനിപ്പിക്കുന്നത് 1-ന്-1 Bluetooth ലിങ്ക് അടയ്ക്കുകയും സജീവ സെൽഫി ടോക്കൺ മായ്ക്കുകയും ചെയ്യും. സംരക്ഷിച്ച പതിപ്പുകളും കയറ്റുമതികളും നീക്കം ചെയ്യുന്നത് വരെ ലോക്കലായി തുടരും.</string>
+    <string name="dash_end_dialog_body">ഈ സെഷൻ അവസാനിപ്പിക്കുന്നത് 1-ന്-1 Bluetooth ലിങ്ക് അടയ്ക്കുകയും സജീവ സെൽഫി ആക്‌സസ് ടോക്കൺ നീക്കുകയും ചെയ്യും. മാറ്റാനാകാത്ത പതിപ്പുകളും കയറ്റുമതി ചെയ്ത ഡ്രാഫ്റ്റുകളും ഇല്ലാതാക്കുന്നതുവരെ ഫോണിൽ പ്രാദേശികമായി സൂക്ഷിക്കപ്പെടും.</string>
 
     <string name="params_title">സമ്മത ഘടകങ്ങൾ</string>
     <string name="params_subtitle">1-ന്-1 സമന്വയം · സ്വതന്ത്ര ഇരട്ട തിരഞ്ഞെടുപ്പ്</string>
