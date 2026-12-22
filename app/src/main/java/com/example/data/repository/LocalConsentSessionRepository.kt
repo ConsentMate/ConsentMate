@@ -1754,6 +1754,8 @@ class LocalConsentSessionRepository(
         reportExporter.wipeAllExportedFiles()
         runCatching { encryptedStorage.deleteFile(activeStorageFile()) }
         lastPartnerVoteTimestampMs.clear()
+        // A deliberate full local wipe also clears the previously paired partner identity.
+        lastKnownPartnerInstallId = ""
         resetInMemoryWorkspaceState(
             title = "Local Session Reset",
             detail = "Previous session history, version records, and exported drafts cleared on device.",
