@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -170,6 +171,7 @@ class AndroidBluetoothTransportService(
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
         private const val HANDSHAKE_PROTOCOL_VERSION = 3
+        private const val HANDSHAKE_TIMEOUT_MILLIS = 25_000L
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -747,6 +749,9 @@ class AndroidBluetoothTransportService(
         peer: BluetoothPeer,
         localProfile: ParticipantProfile
     ) {
+        // A new socket always starts a fresh, unauthenticated transport generation.
+        // Never carry SAS acknowledgements, partner metadata, or ephemeral keys across sockets.
+        closeActiveSocketOnly()
         activeSocket = socket
         socketWriter = BufferedWriter(OutputStreamWriter(socket.outputStream, Charsets.UTF_8))
         localNonce = generateNonceHex()
@@ -772,6 +777,8 @@ class AndroidBluetoothTransportService(
             it.copy(
                 phase = ConnectionPhase.HANDSHAKING,
                 connectedPeer = peer,
+                partnerSummary = null,
+                sasVerificationCode = null,
                 localSasConfirmed = false,
                 remoteSasConfirmed = false,
                 statusMessage = "Exchanging participant handshake with ${peer.deviceName}...",
@@ -816,24 +823,62 @@ class AndroidBluetoothTransportService(
             }
             put("nonce", localNonce)
         }
-        sendJsonFrame(hello)
+        if (!sendJsonFrame(hello)) {
+            closeActiveSocketOnly(socket)
+            _connectionState.update {
+                it.copy(
+                    phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                    localSasConfirmed = false,
+                    remoteSasConfirmed = false,
+                    sasVerificationCode = null,
+                    errorMessage = "The secure Bluetooth handshake could not be sent."
+                )
+            }
+            return
+        }
 
-        // Read loop on dedicated thread/coroutine
+        // Bound the unauthenticated handshake lifetime.
+        scope.launch {
+            delay(HANDSHAKE_TIMEOUT_MILLIS)
+            val state = _connectionState.value
+            if (activeSocket === socket &&
+                (state.phase == ConnectionPhase.HANDSHAKING ||
+                    state.phase == ConnectionPhase.AWAITING_SAS_CONFIRMATION)
+            ) {
+                closeActiveSocketOnly(socket)
+                _connectionState.update {
+                    it.copy(
+                        phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                        partnerSummary = null,
+                        sasVerificationCode = null,
+                        localSasConfirmed = false,
+                        remoteSasConfirmed = false,
+                        statusMessage = "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
+                        errorMessage = "Secure pairing did not complete within the allowed time."
+                    )
+                }
+            }
+        }
+
+        // A late EOF from an old socket must never close or downgrade a newer reconnect.
         scope.launch {
             runCatching {
                 val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
-                while (!isClosingIntentionally) {
+                while (!isClosingIntentionally && activeSocket === socket) {
                     val line = reader.readLine() ?: break
-                    handleIncomingJsonLine(line, peer, localProfile)
+                    if (activeSocket !== socket) break
+                    handleIncomingJsonLine(line, peer, localProfile, socket)
                 }
             }
-            // Socket ended
-            if (!isClosingIntentionally) {
-                closeActiveSocketOnly()
+            if (!isClosingIntentionally && activeSocket === socket) {
+                closeActiveSocketOnly(socket)
                 _connectionState.update { state ->
-                    if (state.sessionLockedToTwoParticipants) {
+                    if (state.sessionLockedToTwoParticipants || lockedPeerInstallationId != null) {
                         state.copy(
                             phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
+                            sasVerificationCode = null,
                             bluetoothInterruptionCount = state.bluetoothInterruptionCount + 1,
                             statusMessage = "Connection to ${peer.deviceName} dropped. Reconnect to the same partner or close session."
                         )
@@ -841,6 +886,10 @@ class AndroidBluetoothTransportService(
                         state.copy(
                             phase = ConnectionPhase.IDLE,
                             connectedPeer = null,
+                            partnerSummary = null,
+                            sasVerificationCode = null,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
                             statusMessage = "Bluetooth connection closed before authentication."
                         )
                     }
@@ -857,8 +906,10 @@ class AndroidBluetoothTransportService(
     private fun handleIncomingJsonLine(
         line: String,
         peer: BluetoothPeer,
-        localProfile: ParticipantProfile
+        localProfile: ParticipantProfile,
+        sourceSocket: BluetoothSocket
     ) {
+        if (activeSocket !== sourceSocket) return
         val rawJson = runCatching { JSONObject(line) }.getOrNull() ?: return
         val activeKey = sessionCipherKey
         val json: JSONObject = if (rawJson.optString("enc") == BluetoothSessionCipher.ENVELOPE_FORMAT) {
@@ -1272,11 +1323,22 @@ class AndroidBluetoothTransportService(
         }.getOrDefault(false)
     }
 
-    private fun closeActiveSocketOnly() {
-        runCatching { socketWriter?.close() }
-        runCatching { activeSocket?.close() }
+    @Synchronized
+    private fun closeActiveSocketOnly(expectedSocket: BluetoothSocket? = null) {
+        val currentSocket = activeSocket ?: return
+        if (expectedSocket != null && currentSocket !== expectedSocket) return
+        val currentWriter = socketWriter
+        runCatching { currentWriter?.close() }
+        runCatching { currentSocket.close() }
         socketWriter = null
         activeSocket = null
+        // Ephemeral transport secrets and replay state are scoped to one RFCOMM socket.
+        localNonce = ""
+        ephemeralKeyPair = null
+        sessionCipherKey = null
+        outboundSeq.set(0L)
+        lastInboundSeq = 0L
+        seenInboundMsgIds.clear()
     }
 
     private fun stopServerSocketOnly() {
