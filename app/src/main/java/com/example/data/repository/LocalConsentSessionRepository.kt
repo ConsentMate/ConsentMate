@@ -115,6 +115,12 @@ class LocalConsentSessionRepository(
     private var lastKnownPartnerInstallId: String = ""
 
     @Volatile
+    private var lastKnownPartnerSigningPublicKeyBase64: String = ""
+
+    @Volatile
+    private var lastKnownPartnerSigningKeyFingerprint: String = ""
+
+    @Volatile
     private var sandboxActive: Boolean = false
 
     private val lastPartnerVoteTimestampMs = mutableMapOf<String, Long>()
@@ -141,6 +147,8 @@ class LocalConsentSessionRepository(
             // Sandbox has its own workspace identity and must not inherit production pairing.
             lastKnownLocalInstallId = ""
             lastKnownPartnerInstallId = ""
+            lastKnownPartnerSigningPublicKeyBase64 = ""
+            lastKnownPartnerSigningKeyFingerprint = ""
             resetInMemoryWorkspaceState(title = "Developer Sandbox Workspace", detail = "Isolated sandbox workspace active; production data preserved separately.")
         } else {
             reportExporter.setSandboxMode(false)
@@ -1834,10 +1842,20 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ): Boolean {
-        val incomingPartnerId = connectionState.partnerSummary?.installationId
-            ?.takeIf { it.isNotBlank() } ?: return false
+        val summary = connectionState.partnerSummary ?: return false
+        if (!connectionState.isAuthenticated) return false
+        val incomingPartnerId = summary.installationId.takeIf { it.isNotBlank() } ?: return false
+        val incomingSigningKey = summary.signingPublicKeyBase64.orEmpty()
+        val incomingKeyFingerprint = summary.signingPublicKeySha256.orEmpty()
         val knownPartnerId = lastKnownPartnerInstallId
-        if (knownPartnerId.isBlank() || knownPartnerId == incomingPartnerId) return false
+        val identityMissing = incomingSigningKey.isBlank() ||
+            !incomingKeyFingerprint.matches(Regex("[A-Fa-f0-9]{24}"))
+        val installationMismatch = knownPartnerId.isNotBlank() && knownPartnerId != incomingPartnerId
+        val signingKeyMismatch = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() &&
+            (incomingSigningKey != lastKnownPartnerSigningPublicKeyBase64 ||
+                !incomingKeyFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true))
+        val missingPreviouslyBoundKey = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() && identityMissing
+        if (!identityMissing && !installationMismatch && !signingKeyMismatch && !missingPreviouslyBoundKey) return false
 
         _sessionState.update {
             it.copy(
@@ -1846,16 +1864,16 @@ class LocalConsentSessionRepository(
             )
         }
         if (_timelineEvents.value.none {
-                it.verificationTag == "PARTNER-INSTALLATION-MISMATCH" &&
+                it.verificationTag == "PARTNER-IDENTITY-MISMATCH" &&
                     it.detail.contains(incomingPartnerId)
             }
         ) {
             recordTimelineEvent(
                 type = TimelineEventType.INTEGRITY,
-                title = "Different Partner Installation Rejected",
+                title = "Partner Identity Rejected",
                 detail = "A Bluetooth-authenticated device presented installation '$incomingPartnerId' instead of the partner installation already associated with this local workspace ('$knownPartnerId'). The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
                 hasDiscrepancy = true,
-                verificationTag = "PARTNER-INSTALLATION-MISMATCH",
+                verificationTag = "PARTNER-IDENTITY-MISMATCH",
                 profile = profile,
                 connectionState = connectionState
             )
@@ -1868,9 +1886,16 @@ class LocalConsentSessionRepository(
         if (profile.installationId.isNotBlank()) {
             lastKnownLocalInstallId = profile.installationId
         }
-        val partnerId = connectionState.partnerSummary?.installationId
-        if (!partnerId.isNullOrBlank()) {
+        val summary = connectionState.partnerSummary
+        val partnerId = summary?.installationId
+        val publicKey = summary?.signingPublicKeyBase64.orEmpty()
+        val fingerprint = summary?.signingPublicKeySha256.orEmpty()
+        if (connectionState.isAuthenticated && !partnerId.isNullOrBlank() &&
+            publicKey.isNotBlank() && fingerprint.matches(Regex("[A-Fa-f0-9]{24}"))
+        ) {
             lastKnownPartnerInstallId = partnerId
+            lastKnownPartnerSigningPublicKeyBase64 = publicKey
+            lastKnownPartnerSigningKeyFingerprint = fingerprint
         }
     }
 
@@ -2022,7 +2047,9 @@ class LocalConsentSessionRepository(
                 events = _timelineEvents.value,
                 versions = _recordVersions.value,
                 localInstallId = lastKnownLocalInstallId,
-                partnerInstallId = lastKnownPartnerInstallId
+                partnerInstallId = lastKnownPartnerInstallId,
+                partnerSigningPublicKeyBase64 = lastKnownPartnerSigningPublicKeyBase64,
+                partnerSigningKeyFingerprint = lastKnownPartnerSigningKeyFingerprint
             )
             encryptedStorage.writeEncryptedText(activeStorageFile(), payload)
         }
@@ -2061,6 +2088,8 @@ class LocalConsentSessionRepository(
             }
             if (decoded.localInstallId.isNotBlank()) lastKnownLocalInstallId = decoded.localInstallId
             if (decoded.partnerInstallId.isNotBlank()) lastKnownPartnerInstallId = decoded.partnerInstallId
+            lastKnownPartnerSigningPublicKeyBase64 = decoded.partnerSigningPublicKeyBase64
+            lastKnownPartnerSigningKeyFingerprint = decoded.partnerSigningKeyFingerprint
             restoredSession?.let { _sessionState.value = it }
             if (decoded.parameters.isNotEmpty()) _parameters.value = decoded.parameters
             if (decoded.events.isNotEmpty()) _timelineEvents.value = decoded.events
