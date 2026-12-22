@@ -772,6 +772,19 @@ class LocalConsentSessionRepository(
         connectionState: PartnerConnectionState,
         selfieState: JointSelfieState
     ) {
+        if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Duplicate Local Withdrawal Ignored",
+                detail = "This session is already withdrawn. The existing withdrawal record was preserved without creating a duplicate version.",
+                hasDiscrepancy = false,
+                verificationTag = "DUPLICATE-WITHDRAWAL-IGNORED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         updateKnownIds(profile, connectionState)
         val cleanReason = reason.trim().ifBlank { "Participant exercised right to withdraw consent." }
         val now = System.currentTimeMillis()
@@ -1314,6 +1327,21 @@ class LocalConsentSessionRepository(
             }
 
             is IncomingParameterSyncEvent.PartnerWithdrewConsent -> {
+                if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN &&
+                    _sessionState.value.withdrawalReason == event.reason
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Duplicate Partner Withdrawal Ignored",
+                        detail = "The same partner withdrawal was already recorded for this session. No duplicate version was created.",
+                        hasDiscrepancy = false,
+                        verificationTag = "DUPLICATE-WITHDRAWAL-IGNORED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
                 val now = event.receivedAtMillis
                 _parameters.update { list ->
                     list.map { item ->
