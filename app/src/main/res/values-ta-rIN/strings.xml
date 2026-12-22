@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">திரும்பப் பெறு</string>
     <string name="params_withdraw_offline_btn">இணையமற்ற விலகல்</string>
     <string name="params_withdraw_dialog_title">உடனடியாகச் சம்மதத்தைத் திரும்பப் பெறவா?</string>
-    <string name="params_withdraw_dialog_body">சம்மத விலகல் உடனடியாகச் செயல்படும், Bluetooth வழியாகக் கூட்டாளர் தொலைபேசிக்குச் செல்லும், நிரந்தர விலகல் பதிப்பை உருவாக்கி முந்தைய ஒப்புதல்களை ரத்து செய்யும்.</string>
+    <string name="params_withdraw_dialog_body">சம்மதத்தைத் திரும்பப் பெறுவது உடனடியாகச் செயல்படும், Bluetooth வழியாக உங்கள் கூட்டாளியின் தொலைபேசியுடன் ஒத்திசைக்கப்படும், நிகழ்வுச் சங்கிலியில் விலகல் பதிப்பைப் பதிவு செய்யும், மேலும் முந்தைய அனைத்து அளவுரு உறுதிப்படுத்தல்களையும் செல்லாததாக்கும்.</string>
     <string name="params_withdraw_confirm_btn">விலகலை உறுதி செய்</string>
     <string name="params_add_cd">தனிப்பயன் சம்மத விருப்பத்தைச் சேர்</string>
 
