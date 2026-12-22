@@ -241,7 +241,7 @@ internal fun strictBluetoothBoundedText(
     (allowEmpty || candidate.isNotBlank()) &&
         candidate.length <= maxChars &&
         candidate.none { ch ->
-            ch.isISOControl() && !(allowLineBreaks && (ch == '\\n' || ch == '\\t'))
+            ch.isISOControl() && !(allowLineBreaks && (ch == '\n' || ch == '\\t'))
         }
 }
 
