@@ -338,6 +338,36 @@ class SessionWorkflowIntegrationTest {
         assertEquals("Replacement Partner", repo.sessionState.value.partnerDisplayName)
     }
 
+
+    @Test
+    fun `same partner installation cannot silently replace its trusted signing key`() {
+        val (repo, transport, _) = fixture()
+        val replacementSigning = JvmEcdsaSigningService()
+        val replacementKey = replacementSigning.inspectDeviceSigningKey()
+        val original = transport.connectionState.value
+        val substituted = original.copy(
+            partnerSummary = original.partnerSummary!!.copy(
+                signingPublicKeyBase64 = replacementKey.publicKeyBase64,
+                signingPublicKeySha256 = replacementKey.publicKeySha256Preview
+            )
+        )
+
+        repo.syncParticipantContext(localProfile, substituted)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+        assertEquals(0, transport.sentVersionSyncs)
+
+        repo.resetSessionData()
+        repo.syncParticipantContext(localProfile, substituted)
+        assertFalse(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+    }
+
     @Test
     fun `rejects stale partner confirmation and tampered signature before gating report export`() {
         val (repo, transport, partnerSigning) = fixture()
