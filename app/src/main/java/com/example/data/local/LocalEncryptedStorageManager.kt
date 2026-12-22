@@ -3,6 +3,7 @@ package com.example.data.local
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.util.AtomicFile
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -41,14 +42,26 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         output[0] = iv.size.toByte()
         System.arraycopy(iv, 0, output, 1, iv.size)
         System.arraycopy(cipherBytes, 0, output, 1 + iv.size, cipherBytes.size)
-        target.writeBytes(output)
+        val atomicFile = AtomicFile(target)
+        var outputStream: java.io.FileOutputStream? = null
+        try {
+            outputStream = atomicFile.startWrite()
+            outputStream.write(output)
+            outputStream.flush()
+            outputStream.fd.sync()
+            atomicFile.finishWrite(outputStream)
+            outputStream = null
+        } catch (failure: Throwable) {
+            outputStream?.let { atomicFile.failWrite(it) }
+            throw failure
+        }
         return target
     }
 
     open fun readEncryptedBytes(fileName: String): ByteArray? = runCatching {
         val target = resolveConfinedFile(fileName)
         if (!target.exists()) return null
-        val payload = target.readBytes()
+        val payload = AtomicFile(target).openRead().use { it.readBytes() }
         if (payload.size < 14) return null
         val ivLength = payload[0].toInt() and 0xFF
         if (payload.size <= 1 + ivLength) return null
@@ -69,15 +82,19 @@ open class LocalEncryptedStorageManager(baseDir: File) {
 
     open fun deleteFile(fileName: String) {
         val target = resolveConfinedFile(fileName)
-        if (target.exists()) {
-            target.delete()
-        }
+        AtomicFile(target).delete()
     }
 
     fun wipeAllEncryptedFiles() {
         secureDir.listFiles()?.forEach { file ->
-            file.delete()
+            if (!file.name.endsWith(".bak") && !file.name.endsWith(".new")) {
+                AtomicFile(file).delete()
+            }
         }
+        // Remove orphaned AtomicFile recovery artefacts only as part of an explicit full wipe.
+        secureDir.listFiles()?.filter {
+            it.name.endsWith(".bak") || it.name.endsWith(".new")
+        }?.forEach { it.delete() }
     }
 
     fun inspectEncryptedStorage(): Pair<Int, Long> {
