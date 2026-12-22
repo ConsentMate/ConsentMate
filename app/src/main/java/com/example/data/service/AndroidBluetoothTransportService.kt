@@ -176,7 +176,7 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
-        private const val HANDSHAKE_PROTOCOL_VERSION = 3
+        private const val HANDSHAKE_PROTOCOL_VERSION = 4
         private const val HANDSHAKE_TIMEOUT_MILLIS = 120_000L
         private const val MAX_FRAME_CHARS = 12 * 1024 * 1024
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
@@ -1558,7 +1558,7 @@ class AndroidBluetoothTransportService(
             fields.joinToString(":")
         }
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("ConsentMate-BT-SAS-v3|$canonicalTranscript".toByteArray(Charsets.UTF_8))
+            .digest("ConsentMate-BT-SAS-v4|$canonicalTranscript".toByteArray(Charsets.UTF_8))
         val value = ((digest[0].toInt() and 0x7F) shl 24) or
             ((digest[1].toInt() and 0xFF) shl 16) or
             ((digest[2].toInt() and 0xFF) shl 8) or
