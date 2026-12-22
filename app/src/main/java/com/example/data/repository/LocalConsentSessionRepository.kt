@@ -1243,6 +1243,23 @@ class LocalConsentSessionRepository(
             )
             return
         }
+        if (event.partnerVersionNumber <= 0 ||
+            event.partnerCanonicalDigest.isBlank() ||
+            event.partnerParameters.isEmpty() ||
+            event.partnerParameters.any { it.id.isBlank() } ||
+            event.partnerParameters.map { it.id }.distinct().size != event.partnerParameters.size
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Incomplete Partner Snapshot",
+                detail = "Ignored reconciliation because the partner snapshot lacked a valid version, digest, or complete unique parameter set.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SNAPSHOT-INVALID",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
         val localDigest = refreshCanonicalDigest()
 
         // 1. Offline withdrawal always wins over any active/confirmed state
