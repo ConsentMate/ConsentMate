@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">ରପ୍ତାନି ରିପୋର୍ଟ ବିଲୋପ କରିବେ?</string>
     <string name="reports_delete_dialog_body">ସ୍ଥାନୀୟ ରିପୋର୍ଟ ଅଭିଲେଖ ଏବଂ ଏହାର ଆପ୍-ବ୍ୟକ୍ତିଗତ PDF/DOCX/XLSX ଫାଇଲ୍ ବିଲୋପ କରେ। ପୂର୍ବରୁ ଅନ୍ୟ ଆପ୍‌କୁ ସେୟାର ହୋଇଥିବା ବାହ୍ୟ କପି ପ୍ରଭାବିତ ହୁଏ ନାହିଁ।</string>
     <string name="reports_delete_confirm_btn">ବିଲୋପ କରନ୍ତୁ</string>
+    <string name="profile_location_accuracy_note">*ଉପକରଣ ଦ୍ୱାରା ଦର୍ଶାଯାଇଥିବା ଅବସ୍ଥାନ ସଠିକତା ବଦଳିପାରେ; ଆନୁମାନିକ ସର୍ବାଧିକ ବ୍ୟାସାର୍ଦ୍ଧ 20 ମିଟର ପର୍ଯ୍ୟନ୍ତ ହୋଇପାରେ।*</string>
+    <string name="accessibility_local_only_notice">ଅଭିଗମ୍ୟତା ସେଟିଂସ୍:
+1. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।
+2. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।
+3. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
+    <string name="themes_local_only_notice">ଥିମ୍ ଏବଂ ଭାଷା ସେଟିଂସ୍:
+1. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।
+2. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।
+3. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
+    <string name="accessibility_support_heading">ଅଭିଗମ୍ୟତା ପ୍ରଶ୍ନ ଏବଂ ସହାୟତା</string>
+    <string name="contact_name_value">ନାମ: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ଇମେଲ୍ ଠିକଣା: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">ଫୋନ୍: +91 9664332984</string>
+    <string name="contact_website_value">ୱେବସାଇଟ୍: https://linktr.ee/ertapanjatakia</string>
 </resources>
