@@ -340,7 +340,7 @@
     <string name="reports_title">प्रतिवेदनकेन्द्रम्</string>
     <string name="reports_subtitle">PDF साक्ष्यं सम्पादनीयनिर्याताश्च</string>
     <string name="reports_bsa_title">साक्ष्यपरिधिः BSA 2023 सूचना च</string>
-    <string name="reports_bsa_body">PDF मुख्यं साक्ष्योन्मुखरूपम्; DOCX तथा XLSX सौकर्याय सम्पादनीयरूपे। प्रतिवेदननिर्माणं BSA 2023 धारा 57, 61, 63 अन्तर्गतं ग्राह्यतां न प्रतिजानाति।</string>
+    <string name="reports_bsa_body">PDF प्राथमिकं साक्ष्य-केन्द्रितं प्रारूपम् अस्ति; DOCX तथा XLSX सौकर्यार्थं सम्पादनीयानि प्रारूपाणि सन्ति। कस्यापि प्रतिवेदनस्य निर्माणं भारतीय-साक्ष्य-अधिनियमस्य (BSA) 2023-वर्षस्य 57, 61 अथवा 63-धाराणाम् अधीनं अनुपालनं, न्यायालये ग्राह्यतां वा स्वीकृतेः प्रत्याभूतिं न प्रतिजानाति।</string>
     <string name="reports_generate_heading">सत्रप्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_gen_pdf">PDF प्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_gen_docx">DOCX प्रतिवेदनं निर्मिमीताम्</string>
