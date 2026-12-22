@@ -1,17 +1,5 @@
 package com.example.data.service
 
-internal fun strictBluetoothSessionId(value: Any?): String? =
-    (value as? String)?.takeIf { it.isNotBlank() }
-
-internal fun strictBluetoothPositiveInt(value: Any?): Int? {
-    val number = value as? Number ?: return null
-    val longValue = number.toLong()
-    if (longValue <= 0L || longValue > Int.MAX_VALUE ||
-        number.toDouble() != longValue.toDouble()
-    ) return null
-    return longValue.toInt()
-}
-
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -181,6 +169,18 @@ internal object BluetoothSessionCipher {
  * - Performs mutual HELLO profile, ephemeral ECDH + ECDSA public-key exchange + 6-digit SAS verification.
  * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
  */
+internal fun strictBluetoothSessionId(value: Any?): String? =
+    (value as? String)?.takeIf { it.isNotBlank() }
+
+internal fun strictBluetoothPositiveInt(value: Any?): Int? {
+    val number = value as? Number ?: return null
+    val longValue = number.toLong()
+    if (longValue <= 0L || longValue > Int.MAX_VALUE ||
+        number.toDouble() != longValue.toDouble()
+    ) return null
+    return longValue.toInt()
+}
+
 class AndroidBluetoothTransportService(
     private val context: Context,
     private val signingService: CryptographicSigningService? = null
