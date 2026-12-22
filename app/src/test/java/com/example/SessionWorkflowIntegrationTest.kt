@@ -37,6 +37,9 @@ import com.example.domain.repository.CryptographicSigningService
 import com.example.domain.repository.FaceDetectionService
 import com.example.domain.repository.IncomingParameterSyncEvent
 import com.example.domain.repository.IncomingParameterSyncEnvelope
+import com.example.domain.repository.IncomingSelfieFrameEnvelope
+import com.example.domain.repository.IncomingSelfieDecisionEnvelope
+import com.example.domain.repository.IncomingSelfieResetEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.ReportDocumentExporter
@@ -44,6 +47,11 @@ import com.example.domain.repository.TimeAndIntegrityService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
@@ -74,6 +82,23 @@ class SessionWorkflowIntegrationTest {
         override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
+        private val queuedSelfieFrames = MutableSharedFlow<IncomingSelfieFrameEnvelope>(extraBufferCapacity = 16)
+        private val queuedSelfieDecisions = MutableSharedFlow<IncomingSelfieDecisionEnvelope>(extraBufferCapacity = 16)
+        private val queuedSelfieResets = MutableSharedFlow<IncomingSelfieResetEnvelope>(extraBufferCapacity = 16)
+        override val incomingSelfieFrameStream: Flow<IncomingSelfieFrameEnvelope> = merge(
+            incomingSelfieFrame.filterNotNull().map { IncomingSelfieFrameEnvelope(it, null, null, null) },
+            queuedSelfieFrames
+        )
+        override val incomingSelfieDecisionStream: Flow<IncomingSelfieDecisionEnvelope> = merge(
+            incomingSelfieDecision.filterNotNull().map { IncomingSelfieDecisionEnvelope(it, null, null, null) },
+            queuedSelfieDecisions
+        )
+        override val incomingSelfieResetStream: Flow<IncomingSelfieResetEnvelope> = merge(
+            incomingSelfieReset.filterNotNull().map { IncomingSelfieResetEnvelope(it, null, null, null) },
+            queuedSelfieResets
+        )
+        fun emitQueuedSelfieDecision(decision: IncomingSelfieDecision): Boolean =
+            queuedSelfieDecisions.tryEmit(IncomingSelfieDecisionEnvelope(decision, null, null, null))
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
         var incomingEnvelopeSessionId: String = ""
         override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
@@ -986,6 +1011,23 @@ class SessionWorkflowIntegrationTest {
         assertEquals(JointSelfiePhase.REJECTED, selfieRepo.selfieState.value.phase)
         assertTrue(selfieRepo.selfieState.value.transferStatusMessage.contains("could not be delivered"))
         assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+    }
+
+    @Test
+    fun `selfie event stream preserves multiple decisions in arrival order`() = runTest {
+        val transport = FakeBluetoothTransport()
+        val received = mutableListOf<Long>()
+        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
+            transport.incomingSelfieDecisionStream.take(2).toList { received.add(it.decision.decidedAtMillis) }
+        }
+        assertTrue(transport.emitQueuedSelfieDecision(
+            IncomingSelfieDecision("SES-STREAM", "a".repeat(64), true, 101L)
+        ))
+        assertTrue(transport.emitQueuedSelfieDecision(
+            IncomingSelfieDecision("SES-STREAM", "a".repeat(64), false, 102L)
+        ))
+        collector.join()
+        assertEquals(listOf(101L, 102L), received)
     }
 
     @Test
