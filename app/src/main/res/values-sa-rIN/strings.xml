@@ -106,7 +106,7 @@
     <string name="privacy_policy_title">ConsentMate भवतः दत्तांशं कथं रक्षति, संसाधयति, प्रेषयति च?</string>
     <string name="privacy_policy_subtitle">ऑफ़लाइन-प्रथम-दत्तांशप्रकटीकरणम्</string>
     <string name="privacy_collected_title">1. भवता प्रदत्तदत्तांशः यन्त्रमापनं च</string>
-    <string name="privacy_collected_body">ConsentMate केवलं स्वघोषित-रूपरेखाविवरणानि (नाम, उपनाम, स्वघोषितजन्मतिथिः, लिङ्गम्), यन्त्र-GPS-निर्देशाङ्कान्, CameraX युगलात्मचित्रं, परस्परसहमतिमानदण्डान्, काल-स्थान-अखण्डता-मापनं च सङ्गृह्णाति।</string>
+    <string name="privacy_collected_body">ConsentMate केवलं स्वघोषित-प्रोफाइल-विवरणानि (नाम, ऐच्छिकं उपनाम, स्वघोषिता जन्मतिथिः, लिङ्गम्), यन्त्रात् प्राप्तान् GPS निर्देशाङ्कान्, CameraX द्वारा यन्त्रे गृहीतं संयुक्तम् आत्मचित्रम्, परस्पर-सम्मति-परिमाण-चयनानि, तथा अवलोकनात्मकं काल-स्थान-अखण्डता-टेलीमेट्री (UTC, monotonic uptime, boot count, GNSS/जालचिह्नानि) सङ्गृह्णाति।</string>
     <string name="privacy_on_device_title">2. गूढस्थानीयसङ्ग्रहः सर्वराभावश्च</string>
     <string name="privacy_on_device_body">सर्वे सहभागिनां परिचयविवरणानि, सत्रस्थितिः, संस्करणानि, संयुक्तानि आत्मचित्राणि च केवलं भवतः यन्त्रे एव Android Keystore गूढकुञ्चिकाभिः संरक्षिते निजीय-अनुप्रयोग-सञ्चये AES-256-GCM विधिना गूढीकृत्य स्थाप्यन्ते। ConsentMate इत्यस्य पृष्ठभाग-सर्वराः, मेघ-सञ्चयः, विश्लेषण-SDK, विज्ञापनानि वा न सन्ति; INTERNET अनुमतिरपि नास्ति। एतेषां सञ्चिकानां कृते Android मेघ-प्रतिसञ्चयः निष्क्रियः अस्ति।</string>
     <string name="privacy_bluetooth_title">3. साक्षात् दूरभाष-दूरभाष Bluetooth प्रेषणम्</string>
