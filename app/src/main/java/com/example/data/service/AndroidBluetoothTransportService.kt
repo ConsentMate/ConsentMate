@@ -94,7 +94,17 @@ internal object BluetoothSessionCipher {
     ): SecretKey? = runCatching {
         val peerPubBytes = Base64.decode(peerPublicKeyBase64, Base64.NO_WRAP)
         val peerPubKey = KeyFactory.getInstance("EC")
-            .generatePublic(X509EncodedKeySpec(peerPubBytes))
+            .generatePublic(X509EncodedKeySpec(peerPubBytes)) as? java.security.interfaces.ECPublicKey
+            ?: error("Peer ECDH key is not an EC public key.")
+        val localEcPrivateKey = localPrivateKey as? java.security.interfaces.ECPrivateKey
+            ?: error("Local ECDH key is not an EC private key.")
+        val localParams = localEcPrivateKey.params
+        val peerParams = peerPubKey.params
+        require(peerParams.curve == localParams.curve &&
+            peerParams.generator == localParams.generator &&
+            peerParams.order == localParams.order &&
+            peerParams.cofactor == localParams.cofactor
+        ) { "Peer ECDH key must use the negotiated P-256 curve." }
         val ka = KeyAgreement.getInstance("ECDH")
         ka.init(localPrivateKey)
         ka.doPhase(peerPubKey, true)
