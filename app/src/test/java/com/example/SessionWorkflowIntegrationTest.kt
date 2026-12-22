@@ -881,7 +881,7 @@ class SessionWorkflowIntegrationTest {
         val dummyBitmap = (unsafeField.get(null) as Unsafe).allocateInstance(Bitmap::class.java) as Bitmap
 
         // Capture selfie 1
-        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "frame-1-bytes".toByteArray())
+        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x11, 0xFF.toByte(), 0xD9.toByte()))
         val firstSha = selfieRepo.selfieState.value.imageSha256!!
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
         assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
@@ -951,11 +951,11 @@ class SessionWorkflowIntegrationTest {
         // Retake requires fresh capture before stale approval can apply, then fresh dual approval unlocks
         selfieRepo.resetForNewCapture("SES-SELFIE-1")
         assertEquals(JointSelfiePhase.CAMERA_READY, selfieRepo.selfieState.value.phase)
-        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "frame-2-bytes".toByteArray())
+        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x22, 0xFF.toByte(), 0xD9.toByte()))
         val secondSha = selfieRepo.selfieState.value.imageSha256!!
         assertNotEquals(firstSha, secondSha)
 
-        // Stale approval for frame-1-bytes must be ignored on frame-2-bytes
+        // Stale approval for the first image hash must be ignored after a new capture
         transport.incomingSelfieDecision.value = IncomingSelfieDecision(
             sessionId = "SES-SELFIE-1",
             imageSha256 = firstSha,
