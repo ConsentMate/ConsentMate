@@ -142,11 +142,15 @@ internal object BluetoothSessionCipher {
         if (envelope.optString("enc") != ENVELOPE_FORMAT) return null
         val seq = envelope.optLong("seq", -1L)
         val msgId = envelope.optString("msgId", "")
-        if (seq <= lastAcceptedSeq || msgId.isBlank() || seenMsgIds.contains(msgId)) {
+        if (seq <= lastAcceptedSeq || msgId.isBlank() || msgId.length > 64 ||
+            seenMsgIds.contains(msgId)
+        ) {
             return null
         }
         val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
         val ct = Base64.decode(envelope.getString("ct"), Base64.NO_WRAP)
+        require(iv.size == 12) { "AES-GCM frame IV must be 96 bits." }
+        require(ct.size >= 16) { "AES-GCM frame is missing its authentication tag." }
         val aad = "ConsentMate-BT-AEAD-v1|seq=$seq|msgId=$msgId".toByteArray(Charsets.UTF_8)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, sessionKey, GCMParameterSpec(128, iv))
