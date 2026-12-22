@@ -10,6 +10,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.security.KeyPairGenerator
+import java.security.spec.ECGenParameterSpec
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -36,6 +38,30 @@ class BluetoothSessionCipherTest {
         assertNotNull(keyA)
         assertNotNull(keyB)
         assertArrayEquals(keyA!!.encoded, keyB!!.encoded)
+    }
+
+    @Test
+    fun ecdhRejectsPeerKeysOnAnotherCurve() {
+        val local = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val otherCurveGenerator = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp384r1"))
+        }
+        val peer = otherCurveGenerator.generateKeyPair()
+        val localPublic = Base64.encodeToString(local.public.encoded, Base64.NO_WRAP)
+        val peerPublic = Base64.encodeToString(peer.public.encoded, Base64.NO_WRAP)
+
+        val derived = BluetoothSessionCipher.deriveSessionAesKey(
+            local.private,
+            peerPublic,
+            localPublic,
+            "installation-a",
+            "installation-b",
+            "0123456789abcdef0123456789abcdef",
+            "fedcba9876543210fedcba9876543210"
+        )
+
+        assertNull(derived)
+        assertEquals(false, isValidBluetoothEcdhPublicKey(peerPublic))
     }
 
     @Test
