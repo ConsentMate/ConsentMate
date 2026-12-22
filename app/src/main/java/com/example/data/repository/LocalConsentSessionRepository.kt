@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import com.example.data.local.LocalEncryptedStorageManager
+import com.example.data.service.BluetoothSessionCipher
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ConditionAckStatus
@@ -660,6 +661,9 @@ class LocalConsentSessionRepository(
         val sessionId = _sessionState.value.sessionId
         val signingPayload = "$sessionId|$canonicalDigest".toByteArray(Charsets.UTF_8)
         val localSig = signingService.signConfirmationPayload(signingPayload)
+            ?: return Result.failure(
+                IllegalStateException("Android Keystore could not sign this confirmation. No unsigned confirmation was recorded.")
+            )
 
         val updatedVersion = targetVersion.copy(
             confirmedByLocal = true,
@@ -1035,28 +1039,41 @@ class LocalConsentSessionRepository(
                     return
                 }
 
-                // Verify partner's ECDSA signature if cryptographic payload/public key are present
-                val partnerPub = event.signerPublicKeyBase64 ?: conn.partnerSummary?.signingPublicKeyBase64
-                if (!event.signatureBase64.isNullOrBlank() && !partnerPub.isNullOrBlank()) {
-                    val payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
-                    val sigValid = signingService.verifyConfirmationSignature(
-                        payload = payload,
-                        signatureBase64 = event.signatureBase64,
-                        publicKeyBase64 = partnerPub
+                // Require a detached ECDSA signature from the exact long-term identity
+                // authenticated in HELLO. A peer-supplied replacement key is never trusted.
+                val expectedPartnerPub = conn.partnerSummary?.signingPublicKeyBase64
+                val expectedPartnerHash = conn.partnerSummary?.signingPublicKeySha256
+                val partnerPub = event.signerPublicKeyBase64
+                val partnerSignature = event.signatureBase64
+                val partnerKeyHash = event.signerKeySha256
+                val partnerKeyMatchesHandshake =
+                    !expectedPartnerPub.isNullOrBlank() &&
+                    !expectedPartnerHash.isNullOrBlank() &&
+                    !partnerPub.isNullOrBlank() &&
+                    partnerPub == expectedPartnerPub &&
+                    !partnerKeyHash.isNullOrBlank() &&
+                    partnerKeyHash.equals(expectedPartnerHash, ignoreCase = true) &&
+                    BluetoothSessionCipher.publicKeySha256(partnerPub)
+                        ?.equals(expectedPartnerHash, ignoreCase = true) == true
+                val signatureValid = partnerKeyMatchesHandshake &&
+                    !partnerSignature.isNullOrBlank() &&
+                    signingService.verifyConfirmationSignature(
+                        payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8),
+                        signatureBase64 = partnerSignature!!,
+                        publicKeyBase64 = partnerPub!!
                     )
-                    if (!sigValid) {
-                        recordTimelineEvent(
-                            type = TimelineEventType.INTEGRITY,
-                            title = "Partner ECDSA Signature Verification Failed",
-                            detail = "Rejected partner confirmation because detached ECDSA signature failed verification.",
-                            hasDiscrepancy = true,
-                            verificationTag = "SIG-VERIFY-FAILED",
-                            profile = emptyProfile,
-                            connectionState = conn
-                        )
-                        persistWorkspaceState()
-                        return
-                    }
+                if (!signatureValid) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner ECDSA Signature Verification Failed",
+                        detail = "Rejected partner confirmation because its signature was missing, invalid, or not bound to the authenticated Bluetooth identity.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-VERIFY-FAILED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
                 }
 
                 val latest = _recordVersions.value.firstOrNull()
