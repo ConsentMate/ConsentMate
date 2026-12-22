@@ -761,7 +761,11 @@ class ConsentMateViewModel(
             connectionState = current.connectionState,
             selfieState = current.selfieState
         )
-        feedbackFlow.value = "Consent withdrawn immediately. Previous confirmations are no longer valid."
+        // Withdrawal is effective locally immediately: remove the cached joint image and
+        // its approval state so a previously unlocked selfie cannot remain viewable.
+        selfieConfirmationRepository.clearSessionSelfie()
+        storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
+        feedbackFlow.value = "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared."
     }
 
     fun generateDeviceSigningKey() {
