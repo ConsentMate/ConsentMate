@@ -157,6 +157,8 @@ class LocalConsentSessionRepository(
             lastPartnerVoteTimestampMs.clear()
             lastKnownLocalInstallId = ""
             lastKnownPartnerInstallId = ""
+            lastKnownPartnerSigningPublicKeyBase64 = ""
+            lastKnownPartnerSigningKeyFingerprint = ""
             resetInMemoryWorkspaceState(title = "Local Workspace Initialized", detail = "Prepared offline session workspace with monotonic and UTC time tracking.")
             restoreWorkspaceState()
         }
@@ -1768,6 +1770,8 @@ class LocalConsentSessionRepository(
         lastPartnerVoteTimestampMs.clear()
         // A deliberate full local wipe also clears the previously paired partner identity.
         lastKnownPartnerInstallId = ""
+        lastKnownPartnerSigningPublicKeyBase64 = ""
+        lastKnownPartnerSigningKeyFingerprint = ""
         resetInMemoryWorkspaceState(
             title = "Local Session Reset",
             detail = "Previous session history, version records, and exported drafts cleared on device.",
