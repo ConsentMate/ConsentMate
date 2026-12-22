@@ -347,7 +347,7 @@
     <string name="reports_gen_xlsx">XLSX अहवाल तयार करा</string>
     <string name="reports_versions_btn">अपरिवर्तनीय आवृत्ती इतिहास पहा (%1$s)</string>
     <string name="reports_sig_heading">डिजिटल स्वाक्षरी रचना</string>
-    <string name="reports_sig_body">प्रत्येक डिव्हाइस स्वतःच्या Android Keystore EC P-256 किल्लीने पुष्टीकरणांवर स्वाक्षरी करते. डेव्हलपरची कोणतीही खाजगी किल्ली अॅपमध्ये समाविष्ट केलेली नाही. अहवाल ओळख, वय, मानसिक क्षमता किंवा वास्तविक संमती सिद्ध करत नाहीत आणि न्यायालयीन ग्राह्यतेची हमी देत नाहीत。</string>
+    <string name="reports_sig_body">प्रत्येक डिव्हाइस स्वतःच्या Android Keystore EC P-256 किल्लीने पुष्टीकरणांवर स्वाक्षरी करते. डेव्हलपरची कोणतीही खाजगी किल्ली अॅपमध्ये समाविष्ट केलेली नाही. अहवाल ओळख, वय, मानसिक क्षमता किंवा वास्तविक संमती सिद्ध करत नाहीत आणि न्यायालयीन ग्राह्यतेची हमी देत नाहीत.</string>
     <string name="reports_gen_key_btn">Keystore मध्ये डिव्हाइस EC P-256 की नोंदवा</string>
     <string name="reports_empty_title">अद्याप कोणताही अहवाल तयार नाही</string>
     <string name="reports_empty_desc">जोडीदारासोबत अंतिम घटक संच निश्चित करा, नंतर वरून PDF, DOCX किंवा XLSX अहवाल तयार करा.</string>
