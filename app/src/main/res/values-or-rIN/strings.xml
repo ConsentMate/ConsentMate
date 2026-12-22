@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. ସିଧାସଳଖ ଫୋନ୍-ରୁ-ଫୋନ୍ Bluetooth ସ୍ଥାନାନ୍ତର</string>
     <string name="privacy_bluetooth_body">ପାରସ୍ପରିକ 6-ଅଙ୍କ ବିଶିଷ୍ଟ SAS କୋଡ୍ ନିଶ୍ଚିତକରଣ ପରେ ଯୋଡ଼ାଯାଇଥିବା ଦୁଇଟି ConsentMate ଫୋନ୍ ମଧ୍ୟରେ Bluetooth RFCOMM ମାଧ୍ୟମରେ ଅଧିବେଶନ ଡାଟା କଠୋର ଭାବରେ ପିଅର୍-ଟୁ-ପିଅର୍ ସ୍ଥାନାନ୍ତରିତ ହୁଏ। ସୁଗମ୍ୟତା, ଥିମ୍ ଏବଂ ଭାଷା ପସନ୍ଦଗୁଡ଼ିକ ଆପଣଙ୍କ ଫୋନରେ ସ୍ଥାନୀୟ ରହେ ଏବଂ କେବେ ସାଥୀ ଡିଭାଇସକୁ ପଠାଯାଏ ନାହିଁ।</string>
     <string name="privacy_exports_title">4. କ୍ରିପ୍ଟୋଗ୍ରାଫିକ୍ ସ୍ୱାକ୍ଷର ଓ ରିପୋର୍ଟ ରପ୍ତାନି</string>
-    <string name="privacy_exports_body">ପ୍ରତ୍ୟେକ ଫୋନ୍ ସ୍ଥାନୀୟ ଭାବରେ ମାନଦଣ୍ଡ ନିଶ୍ଚିତକରଣରେ ସ୍ୱାକ୍ଷର କରିବାକୁ ନିଜର Android Keystore EC P-256 ସ୍ୱାକ୍ଷର କୀ ସୃଷ୍ଟି କରେ ଏବଂ SHA-256 ହ୍ୟାସ୍-ଚେନ୍ଡ୍ ସ୍ନାପସଟ୍ ସୃଷ୍ଟି କରେ। PDF, DOCX ଏବଂ XLSX ରପ୍ତାନି ଆପ୍-ବ୍ୟକ୍ତିଗତ କ୍ୟାସରେ ଲେଖାଯାଏ ଏବଂ ଆପଣ Android ସେୟାର ସିଟ୍ ମାଧ୍ୟମରେ ସ୍ପଷ୍ଟ ଭାବରେ ସେୟାର କଲେ ହିଁ ଆପଣଙ୍କ ଡିଭାଇସ୍ ଛାଡ଼େ।</string>
+    <string name="privacy_exports_body">ପ୍ରତ୍ୟେକ ଫୋନ୍ ନିଜସ୍ୱ Android Keystore EC P-256 ସାଇନିଂ କୀ ତିଆରି କରେ ଏବଂ ପାରାମିଟର୍ ନିଶ୍ଚିତକରଣକୁ ସ୍ଥାନୀୟ ଭାବେ ସାଇନ୍ କରେ; ଏହା ସହ SHA-256 ହ୍ୟାଶ୍-ଚେନ୍ ସ୍ନାପ୍‌ଶଟ୍ ମଧ୍ୟ ତିଆରି କରେ। PDF, DOCX ଏବଂ XLSX ଏକ୍ସପୋର୍ଟ ଆପ୍‌ର ବ୍ୟକ୍ତିଗତ କ୍ୟାଶ୍‌ରେ ରହେ ଏବଂ Android ଶେୟାର୍ ଶିଟ୍‌ ମାଧ୍ୟମରେ ଆପଣ ସ୍ପଷ୍ଟ ଭାବେ ସେୟାର୍ କଲେ ମାତ୍ର ଡିଭାଇସ୍‌ରୁ ବାହାରକୁ ଯାଏ।</string>
     <string name="privacy_retention_title">5. ଧାରଣ, ବିଲୋପ ଓ ଅନଇନଷ୍ଟଲେସନ୍ ସୀମା</string>
     <string name="privacy_retention_body">ଆପଣ ଗୋପନୀୟତା ଓ ସେଟିଂଗୁଡ଼ିକରୁ ଯେକୌଣସି ସମୟରେ କ୍ୟାସ୍ ହୋଇଥିବା ରପ୍ତାନି ସଫା କରିପାରିବେ, ବର୍ତ୍ତମାନର ଅଧିବେଶନ ରିସେଟ୍ କରିପାରିବେ କିମ୍ବା ସମସ୍ତ ସ୍ଥାନୀୟ ଏନକ୍ରିପ୍ଟେଡ୍ ଡାଟା ପୋଛି ପାରିବେ। ConsentMate ଅନଇନଷ୍ଟଲ୍ କଲେ ଆପ୍-ବ୍ୟକ୍ତିଗତ ଏନକ୍ରିପ୍ଟେଡ୍ ଫାଇଲଗୁଡ଼ିକ ବିଲୋପ ହୁଏ; ତଥାପି, ଆପଣ ପୂର୍ବରୁ ମେସେଜିଂ ଆପ୍, ଇମେଲ୍ କିମ୍ବା ବାହ୍ୟ ସଞ୍ଚୟରେ ସେୟାର କରିଥିବା କପି ConsentMate ଦ୍ୱାରା ବିଲୋପ ହୋଇପାରିବ ନାହିଁ।</string>
     <string name="privacy_limits_title">6. ଯାଞ୍ଚ ଓ ଆଇନଗତ ପରିସର ସୀମା</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ</string>
     <string name="reports_versions_btn">ଅପରିବର୍ତ୍ତନୀୟ ସଂସ୍କରଣ ଇତିହାସ ଦେଖନ୍ତୁ (%1$s)</string>
     <string name="reports_sig_heading">ଡିଜିଟାଲ୍ ସ୍ୱାକ୍ଷର ସ୍ଥାପତ୍ୟ</string>
-    <string name="reports_sig_body">ପ୍ରତ୍ୟେକ ଡିଭାଇସ୍ ନିଜର Android Keystore EC P-256 କୀ ସହିତ ନିଶ୍ଚିତକରଣରେ ସ୍ୱାକ୍ଷର କରେ। କୌଣସି ଡେଭଲପର୍ ବ୍ୟକ୍ତିଗତ କୀ ସନ୍ନିବେଶିତ ନୁହେଁ। ରିପୋର୍ଟଗୁଡ଼ିକ ପରିଚୟ, ବୟସ, ମାନସିକ କ୍ଷମତା କିମ୍ବା ପ୍ରକୃତ ସମ୍ମତି ପ୍ରମାଣ କରେ ନାହିଁ ଏବଂ କୋର୍ଟ ଗ୍ରହଣୀୟତାର ଗ୍ୟାରେଣ୍ଟି ଦିଏ ନାହିଁ।</string>
+    <string name="reports_sig_body">ପ୍ରତ୍ୟେକ ଡିଭାଇସ୍ ନିଜସ୍ୱ Android Keystore EC P-256 କୀ ଦ୍ୱାରା ନିଶ୍ଚିତକରଣରେ ସାଇନ୍ କରେ। ଡେଭେଲପର୍‌ଙ୍କ କୌଣସି ବ୍ୟକ୍ତିଗତ କୀ ଆପ୍‌ରେ ରଖାଯାଇନାହିଁ। ରିପୋର୍ଟଗୁଡ଼ିକ ପରିଚୟ, ବୟସ, ମାନସିକ କ୍ଷମତା କିମ୍ବା ପ୍ରକୃତ ସମ୍ମତି ପ୍ରମାଣ କରେ ନାହିଁ ଏବଂ ଅଦାଲତରେ ଗ୍ରହଣଯୋଗ୍ୟତାର ନିଶ୍ଚିତତା ଦିଏ ନାହିଁ।</string>
     <string name="reports_gen_key_btn">Keystore ରେ ଡିଭାଇସ୍ EC P-256 କୀ ପଞ୍ଜୀକରଣ କରନ୍ତୁ</string>
     <string name="reports_empty_title">ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ରିପୋର୍ଟ ସୃଷ୍ଟି ହୋଇନାହିଁ</string>
     <string name="reports_empty_desc">ଆପଣଙ୍କ ସାଥୀଙ୍କ ସହିତ ଅନ୍ତିମ ମାନଦଣ୍ଡ ସେଟ୍ ନିଶ୍ଚିତ କରନ୍ତୁ, ତା\'ପରେ ଉପରେ PDF (ପ୍ରାଥମିକ), DOCX କିମ୍ବା XLSX ଅଭିଲେଖ ସୃଷ୍ଟି କରନ୍ତୁ।</string>
     <string name="reports_preview_btn">ପୂର୍ବାବଲୋକନ</string>
     <string name="reports_share_btn">%1$s ସେୟାର କରନ୍ତୁ</string>
     <string name="reports_delete_dialog_title">ରପ୍ତାନି ରିପୋର୍ଟ ବିଲୋପ କରିବେ?</string>
-    <string name="reports_delete_dialog_body">ସ୍ଥାନୀୟ ରିପୋର୍ଟ ଅଭିଲେଖ ଏବଂ ଏହାର ଆପ୍-ବ୍ୟକ୍ତିଗତ PDF/DOCX/XLSX ଫାଇଲ୍ ବିଲୋପ କରେ। ପୂର୍ବରୁ ଅନ୍ୟ ଆପ୍‌କୁ ସେୟାର ହୋଇଥିବା ବାହ୍ୟ କପି ପ୍ରଭାବିତ ହୁଏ ନାହିଁ।</string>
+    <string name="reports_delete_dialog_body">ଏହା ସ୍ଥାନୀୟ ରିପୋର୍ଟ ରେକର୍ଡ ଏବଂ ଆପ୍‌ର ବ୍ୟକ୍ତିଗତ PDF/DOCX/XLSX ଫାଇଲ୍‌କୁ ହଟାଇଦିଏ। ଅନ୍ୟ ଆପ୍‌ଗୁଡ଼ିକୁ ପୂର୍ବରୁ ସେୟାର୍ କରାଯାଇଥିବା କପିଗୁଡ଼ିକ ଏଥିରେ ପ୍ରଭାବିତ ହୁଏ ନାହିଁ।</string>
     <string name="reports_delete_confirm_btn">ବିଲୋପ କରନ୍ତୁ</string>
     <string name="profile_location_accuracy_note">*ଉପକରଣ ଦ୍ୱାରା ଦର୍ଶାଯାଇଥିବା ଅବସ୍ଥାନ ସଠିକତା ବଦଳିପାରେ; ଆନୁମାନିକ ସର୍ବାଧିକ ବ୍ୟାସାର୍ଦ୍ଧ 20 ମିଟର ପର୍ଯ୍ୟନ୍ତ ହୋଇପାରେ।*</string>
     <string name="accessibility_local_only_notice">ଅଭିଗମ୍ୟତା ସେଟିଂସ୍:
