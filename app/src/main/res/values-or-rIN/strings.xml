@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">ସୁସଙ୍ଗତ</string>
     <string name="timeline_discrepancy_pill">ପାର୍ଥକ୍ୟ</string>
     <string name="timeline_observational_note">ଡିଭାଇସ୍-ଆଧାରିତ ଟାଇମଷ୍ଟାମ୍ପ, GNSS/ନେଟୱାର୍କ ଫ୍ଲାଗ୍ ଏବଂ GPS ସ୍ଥାନାଙ୍କ କେବଳ ପର୍ଯ୍ୟବେକ୍ଷଣମୂଳକ ଟେଲିମେଟ୍ରି ଅଟେ ଏବଂ ସ୍ୱାଧୀନ ଭାବରେ ପ୍ରମାଣିତ ତଥ୍ୟ ନୁହେଁ।</string>
-    <string name="timeline_versions_btn">ଅପରିବର୍ତ୍ତନୀୟ ସଂସ୍କରଣ ଇତିହାସ ଯାଞ୍ଚ କରନ୍ତୁ</string>
+    <string name="timeline_versions_btn">ହସ୍ତକ୍ଷେପ ହୋଇଥିଲେ ଚିହ୍ନଟ କରିହେବା ଭଳି ସଂସ୍କରଣ ଇତିହାସ ଯାଞ୍ଚ କରନ୍ତୁ</string>
 
     <string name="versions_title">ଅପରିବର୍ତ୍ତନୀୟ ସଂସ୍କରଣ ଇତିହାସ</string>
     <string name="versions_subtitle">ହ୍ୟାସ୍-ଚେନ୍ଡ୍ ଅଧିବେଶନ ସ୍ନାପସଟ୍</string>
