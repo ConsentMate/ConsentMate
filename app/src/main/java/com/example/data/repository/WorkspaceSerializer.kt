@@ -241,8 +241,8 @@ internal object WorkspaceSerializer {
                     strictBoolean(14); strictBoolean(15)
                 }
                 "PARTNER_KEY" -> {
-                    require(parts[1].isNotBlank() && parts[2].matches(Regex("[A-Fa-f0-9]{24}"))) {
-                        "Incomplete or malformed trusted partner signing-key binding."
+                    require(isValidTrustedPartnerSigningKey(parts[1], parts[2])) {
+                        "Invalid trusted partner signing-key material or fingerprint."
                     }
                 }
                 "VERSION" -> {
@@ -533,6 +533,55 @@ internal object WorkspaceSerializer {
             "Duplicate activity condition identifiers."
         }
         return conditions
+    }
+
+    private fun isValidTrustedPartnerSigningKey(publicKeyBase64: String, fingerprintPreview: String): Boolean =
+        runCatching {
+            require(publicKeyBase64.isNotBlank())
+            require(fingerprintPreview.matches(Regex("[A-Fa-f0-9]{24}")))
+            val encoded = decodeBase64Strict(publicKeyBase64)
+            val publicKey = java.security.KeyFactory.getInstance("EC")
+                .generatePublic(java.security.spec.X509EncodedKeySpec(encoded))
+            require(publicKey.algorithm.equals("EC", ignoreCase = true))
+            val expectedPreview = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(encoded)
+                .take(12)
+                .joinToString("") { "%02X".format(it) }
+            expectedPreview.equals(fingerprintPreview, ignoreCase = true)
+        }.getOrDefault(false)
+
+    // Strict RFC 4648 decoding avoids Android API-level dependencies in persistence validation.
+    private fun decodeBase64Strict(value: String): ByteArray {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        require(value.isNotEmpty() && value.none { it.isWhitespace() })
+        val firstPadding = value.indexOf('=')
+        val data = if (firstPadding >= 0) {
+            require(value.substring(firstPadding).all { it == '=' })
+            require(value.length - firstPadding <= 2)
+            value.substring(0, firstPadding)
+        } else value
+        require(data.length % 4 != 1)
+        if (firstPadding >= 0) {
+            require(value.length % 4 == 0)
+            require((value.length - firstPadding == 1 && data.length % 4 == 3) ||
+                (value.length - firstPadding == 2 && data.length % 4 == 2))
+        }
+        val output = ByteArray(data.length * 3 / 4 + 2)
+        var accumulator = 0
+        var bits = 0
+        var outputSize = 0
+        data.forEach { char ->
+            val digit = alphabet.indexOf(char)
+            require(digit >= 0)
+            accumulator = (accumulator shl 6) or digit
+            bits += 6
+            if (bits >= 8) {
+                bits -= 8
+                output[outputSize++] = ((accumulator shr bits) and 0xff).toByte()
+            }
+        }
+        if (bits > 0) require((accumulator and ((1 shl bits) - 1)) == 0)
+        return output.copyOf(outputSize)
     }
 
     private fun esc(input: String): String =
