@@ -164,7 +164,8 @@ internal fun PolicyClauseCard(
                 )
             }
         }
-    }}
+    }
+}
 
 @Composable
 internal fun PublisherContactCard(
