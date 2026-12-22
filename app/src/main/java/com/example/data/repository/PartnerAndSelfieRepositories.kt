@@ -65,7 +65,7 @@ class LocalSelfieConfirmationRepository(
 ) : SelfieConfirmationRepository {
 
     private fun expectedActiveSessionId(): String =
-        activeSessionIdProvider?.invoke()?.takeIf { it.isNotBlank() }
+        activeSessionIdProvider?.invoke()?.orEmpty()
             ?: _selfieState.value.sessionId
 
     private fun isTrustedEventIdentity(id: String?, key: String?, fingerprint: String?): Boolean =
