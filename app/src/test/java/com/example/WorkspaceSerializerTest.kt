@@ -74,9 +74,7 @@ class WorkspaceSerializerTest {
             "record-hash", "digest", "false", "false", "", "", "", "",
             "", "", "", "utc", "timezone", "+05:30"
         ).joinToString("|")
-        assertDoesNotThrow {
-            WorkspaceSerializer.decode("$session\n$version")
-        }
+        WorkspaceSerializer.decode("$session\n$version")
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(session.replace("|Stopped|", "||") + "\n" + version)
         }
@@ -94,14 +92,13 @@ class WorkspaceSerializerTest {
 
     @Test
     fun `ended workspace cannot restore final confirmations or pending reconciliation`() {
-        val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED||||
-0|local|partner".replace("\n", "")
+        val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED|||0|local|partner"
         val version = listOf(
             "VERSION", "1", "100", "utc", "Session ended", "false", "GENESIS",
             "record-hash", "digest", "false", "false", "", "", "", "",
             "", "", "", "utc", "timezone", "+05:30"
         ).joinToString("|")
-        assertDoesNotThrow { WorkspaceSerializer.decode("$session\n$version") }
+        WorkspaceSerializer.decode("$session\n$version")
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(
                 session.replace("|false|false|||", "|true|false|digest||") + "\n" + version
