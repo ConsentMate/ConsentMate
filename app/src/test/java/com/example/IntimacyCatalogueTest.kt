@@ -129,7 +129,7 @@ class IntimacyCatalogueTest {
         override fun inspectDeviceSigningKey() = DeviceKeyMetadata(
             keyGenerated = true,
             publicKeyBase64 = pubB64,
-            publicKeySha256Preview = pubSha.take(16)
+            publicKeySha256Preview = pubSha.take(24)
         )
         override fun generateDeviceSigningKeyIfNeeded() = inspectDeviceSigningKey()
         override fun signConfirmationPayload(payload: ByteArray): DeviceSignatureResult {
