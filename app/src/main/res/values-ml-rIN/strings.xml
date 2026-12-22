@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ഉപകരണത്തിൽ നിന്ന് ലഭിക്കുന്ന സമയമുദ്രകൾ, GNSS/നെറ്റ്‌വർക്ക് ഫ്ലാഗുകൾ, GPS നിർദ്ദേശാങ്കങ്ങൾ എന്നിവ നിരീക്ഷണ ടെലിമെട്രി മാത്രമാണ്; സ്വതന്ത്രമായി സാക്ഷ്യപ്പെടുത്തിയ വസ്തുതകളല്ല.</string>
     <string name="timeline_versions_btn">കൃത്രിമം നടന്നാൽ കണ്ടെത്താനാകുന്ന പതിപ്പ് ചരിത്രം പരിശോധിക്കുക</string>
 
-    <string name="versions_title">മാറ്റാനാകാത്ത പതിപ്പ് ചരിത്രം</string>
+    <string name="versions_title">കൃത്രിമം കണ്ടെത്താനാകുന്ന പതിപ്പ് ചരിത്രം</string>
     <string name="versions_subtitle">ഹാഷ്-ചെയിൻ സെഷൻ സ്നാപ്പ്ഷോട്ടുകൾ</string>
     <string name="versions_chain_intact">SHA-256 പതിപ്പ് ശൃംഖല സുരക്ഷിതം</string>
     <string name="versions_chain_broken">ഹാഷ് ശൃംഖലയിൽ വ്യത്യാസം</string>
-    <string name="versions_chain_desc">ഓരോ പ്രധാന മാറ്റവും മുൻ പതിപ്പിന്റെ SHA-256 ഡൈജസ്റ്റുമായി ബന്ധിപ്പിച്ച പുതിയ മാറ്റാനാകാത്ത പതിപ്പ് സൃഷ്ടിക്കുന്നു.</string>
+    <string name="versions_chain_desc">ഓരോ പ്രധാന മാറ്റവും മുൻ പതിപ്പിന്റെ SHA-256 ഡൈജസ്റ്റിനെ പരാമർശിക്കുന്ന പുതിയ പതിപ്പ് സൃഷ്ടിക്കുന്നു; ഇതിലൂടെ പിന്നീടുള്ള മാറ്റങ്ങൾ കണ്ടെത്താനാകും. മുൻ രേഖകൾ നിലനിർത്തുന്നു.</string>
     <string name="versions_compare_title">പതിപ്പുകൾ താരതമ്യം ചെയ്യുക</string>
     <string name="versions_empty_title">സ്ഥിരീകരിച്ച പതിപ്പുകൾ ഇതുവരെയില്ല</string>
     <string name="versions_empty_desc">പതിപ്പ് 1 സൃഷ്ടിക്കാനും SHA-256 ഹാഷ് ശൃംഖല ആരംഭിക്കാനും ഘടകങ്ങൾ പുതുക്കുകയോ സ്ഥിരീകരിക്കുകയോ ചെയ്യുക.</string>
