@@ -674,7 +674,7 @@ class AndroidBluetoothTransportService(
         sha256: String,
         faceCount: Int
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank() ||
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
             !isValidBluetoothSelfiePayload(jpegBytes, sha256, faceCount)
         ) return false
         val encoded = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
@@ -700,7 +700,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendSelfieReset(sessionId: String): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_RESET")
             put("sessionId", sessionId)
