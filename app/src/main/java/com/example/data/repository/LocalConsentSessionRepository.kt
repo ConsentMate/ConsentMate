@@ -660,6 +660,9 @@ class LocalConsentSessionRepository(
         val sessionId = _sessionState.value.sessionId
         val signingPayload = "$sessionId|$canonicalDigest".toByteArray(Charsets.UTF_8)
         val localSig = signingService.signConfirmationPayload(signingPayload)
+            ?: return Result.failure(
+                IllegalStateException("Android Keystore signing is unavailable. The confirmation was not recorded.")
+            )
 
         val updatedVersion = targetVersion.copy(
             confirmedByLocal = true,
@@ -1035,28 +1038,66 @@ class LocalConsentSessionRepository(
                     return
                 }
 
-                // Verify partner's ECDSA signature if cryptographic payload/public key are present
-                val partnerPub = event.signerPublicKeyBase64 ?: conn.partnerSummary?.signingPublicKeyBase64
-                if (!event.signatureBase64.isNullOrBlank() && !partnerPub.isNullOrBlank()) {
-                    val payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
-                    val sigValid = signingService.verifyConfirmationSignature(
-                        payload = payload,
-                        signatureBase64 = event.signatureBase64,
-                        publicKeyBase64 = partnerPub
+                // A partner confirmation is valid only when signed by the key established
+                // during authenticated pairing. Never accept an unsigned or unbound key.
+                val trustedPartnerKey = conn.partnerSummary?.signingPublicKeyBase64
+                val trustedPartnerFingerprint = conn.partnerSummary?.signingPublicKeySha256
+                val suppliedPartnerKey = event.signerPublicKeyBase64
+                val suppliedFingerprint = event.signerKeySha256
+                if (
+                    event.signatureBase64.isNullOrBlank() ||
+                    trustedPartnerKey.isNullOrBlank() ||
+                    trustedPartnerFingerprint.isNullOrBlank() ||
+                    suppliedPartnerKey.isNullOrBlank() ||
+                    suppliedFingerprint.isNullOrBlank()
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner Signature Missing or Untrusted",
+                        detail = "Rejected partner confirmation because its signature or authenticated signing-key metadata was missing.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-VERIFY-MISSING",
+                        profile = emptyProfile,
+                        connectionState = conn
                     )
-                    if (!sigValid) {
-                        recordTimelineEvent(
-                            type = TimelineEventType.INTEGRITY,
-                            title = "Partner ECDSA Signature Verification Failed",
-                            detail = "Rejected partner confirmation because detached ECDSA signature failed verification.",
-                            hasDiscrepancy = true,
-                            verificationTag = "SIG-VERIFY-FAILED",
-                            profile = emptyProfile,
-                            connectionState = conn
-                        )
-                        persistWorkspaceState()
-                        return
-                    }
+                    persistWorkspaceState()
+                    return
+                }
+                if (
+                    suppliedPartnerKey != trustedPartnerKey ||
+                    !suppliedFingerprint.startsWith(trustedPartnerFingerprint, ignoreCase = true)
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner Signing Key Mismatch",
+                        detail = "Rejected partner confirmation because the supplied signing key does not match the key established during authenticated pairing.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-KEY-MISMATCH",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
+
+                val payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
+                val sigValid = signingService.verifyConfirmationSignature(
+                    payload = payload,
+                    signatureBase64 = event.signatureBase64,
+                    publicKeyBase64 = trustedPartnerKey
+                )
+                if (!sigValid) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner ECDSA Signature Verification Failed",
+                        detail = "Rejected partner confirmation because detached ECDSA signature failed verification.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-VERIFY-FAILED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
                 }
 
                 val latest = _recordVersions.value.firstOrNull()
