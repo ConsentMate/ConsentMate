@@ -159,6 +159,8 @@ internal object ConsentReportBuilder {
             appendLine("Canonical Parameter Digest: ${committedVersion.canonicalParameterDigest}")
             appendLine("Local Keystore ECDSA Signature: ${committedVersion.localSignatureBase64?.take(24) ?: "Unavailable"} (Key: ${committedVersion.localSignerKeySha256?.take(16) ?: deviceKeyMetadata.publicKeySha256Preview})")
             appendLine("Partner ECDSA Signature: ${committedVersion.partnerSignatureBase64?.take(24) ?: "Pending/None"} (Key: ${committedVersion.partnerSignerKeySha256?.take(16) ?: "N/A"})")
+            appendLine("Signature Scope: Device signatures apply to the version-bound participant confirmation payloads only; they are NOT digital signatures of this exported PDF/DOCX/XLSX file.")
+            appendLine("Verification Scope: Partner signatures are checked when received; this export records the stored signature state and does not independently re-verify either signature.")
             append("Software Publisher APK Cert SHA-256: ${publisherInfo.apkSigningCertSha256} (${publisherInfo.attestationNote})")
         }
         sections["10. Legal Scope, Medical & Non-Irrevocability Notice"] = buildString {
