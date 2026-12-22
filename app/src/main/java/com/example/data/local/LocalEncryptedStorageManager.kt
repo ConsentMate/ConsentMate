@@ -112,27 +112,10 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     }
 
     fun inspectEncryptedStorage(): Pair<Int, Long> {
-        // Count logical encrypted records, not AtomicFile's recovery artefacts.
-        // A .bak without its base file is still a recoverable record and is counted.
-        val logicalFiles = secureDir.listFiles()
-            ?.asSequence()
-            ?.filter { it.isFile && !it.name.endsWith(".bak") && !it.name.endsWith(".new") }
-            ?.map { base ->
-                val backup = File(base.path + ".bak")
-                if (base.exists()) base else backup
-            }
-            ?.filter { it.exists() && it.isFile }
-            ?.toList()
-            .orEmpty()
-        val orphanBackups = secureDir.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".bak") }
-            ?.filter { backup ->
-                val base = File(backup.path.removeSuffix(".bak"))
-                !base.exists()
-            }
-            .orEmpty()
-        val counted = (logicalFiles + orphanBackups).distinctBy { it.canonicalPath }
-        return counted.size to counted.sumOf { it.length() }
+        // Report the physical encrypted-storage footprint, including AtomicFile
+        // recovery backups and interrupted-write temporary files.
+        val files = secureDir.listFiles()?.filter { it.isFile }.orEmpty()
+        return files.size to files.sumOf { it.length() }
     }
 
     private fun resolveConfinedFile(fileName: String): File {
