@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">சீரானது</string>
     <string name="timeline_discrepancy_pill">வேறுபாடு</string>
     <string name="timeline_observational_note">சாதன நேர முத்திரைகள், GNSS/நெட்வொர்க் குறிகள் மற்றும் GPS ஆயத்தொலைவுகள் கண்காணிப்புத் தகவல்கள் மட்டுமே; சுயாதீனமாக நிரூபிக்கப்பட்ட உண்மைகள் அல்ல.</string>
-    <string name="timeline_versions_btn">மாற்ற முடியாத பதிப்பு வரலாற்றைப் பார்</string>
+    <string name="timeline_versions_btn">மாற்றம் செய்யப்பட்டதைக் கண்டறியக்கூடிய பதிப்பு வரலாற்றைப் பார்க்கவும்</string>
 
     <string name="versions_title">மாற்ற முடியாத பதிப்பு வரலாறு</string>
     <string name="versions_subtitle">ஹாஷ்-சங்கிலி அமர்வுப் பதிவுகள்</string>
