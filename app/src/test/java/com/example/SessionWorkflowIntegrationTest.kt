@@ -340,7 +340,7 @@ class SessionWorkflowIntegrationTest {
 
         // A different key cannot substitute for the key established during pairing.
         val impostorSigning = JvmEcdsaSigningService()
-        val impostorSig = impostorSigning.signConfirmationPayload("SES-LOCAL-101|$digestAtV1".toByteArray())
+        val impostorSig = impostorSigning.signConfirmationPayload("SES-LOCAL-101|$versionBeforeChange|$digestAtV1".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
             versionNumber = versionBeforeChange,
@@ -353,11 +353,28 @@ class SessionWorkflowIntegrationTest {
         assertFalse(repo.sessionState.value.partnerParametersConfirmed)
         assertTrue(repo.timelineEvents.value.any { it.verificationTag == "SIG-KEY-MISMATCH" })
 
-        // Partner sends a valid digest signed by wrong payload -> ECDSA signature check blocks it
-        val tamperedSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|WRONG".toByteArray())
+        // A valid signature for an older version cannot be replayed against the current digest.
+        val staleVersion = versionBeforeChange - 1
+        val staleVersionSig = partnerSigning.signConfirmationPayload(
+            "SES-LOCAL-101|$staleVersion|$digestAtV1".toByteArray()
+        )
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
-            versionNumber = 1,
+            versionNumber = staleVersion,
+            canonicalDigest = digestAtV1,
+            signatureBase64 = staleVersionSig.signatureBase64,
+            signerPublicKeyBase64 = staleVersionSig.publicKeyBase64,
+            signerKeySha256 = staleVersionSig.publicKeySha256,
+            receivedAtMillis = 1_700_000_001_875L
+        )
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "STALE-VERSION-CONFIRM-BLOCKED" })
+
+        // Partner sends a valid digest signed by wrong payload -> ECDSA signature check blocks it
+        val tamperedSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$versionBeforeChange|WRONG".toByteArray())
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+            confirmed = true,
+            versionNumber = versionBeforeChange,
             canonicalDigest = digestAtV1,
             signatureBase64 = tamperedSig.signatureBase64,
             signerPublicKeyBase64 = tamperedSig.publicKeyBase64,
@@ -368,10 +385,10 @@ class SessionWorkflowIntegrationTest {
         assertTrue(repo.timelineEvents.value.any { it.verificationTag == "SIG-VERIFY-FAILED" })
 
         // Matching canonical digest with valid ECDSA signature + local confirm unlocks export
-        val validPartnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digestAtV1".toByteArray())
+        val validPartnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$versionBeforeChange|$digestAtV1".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
-            versionNumber = 1,
+            versionNumber = versionBeforeChange,
             canonicalDigest = digestAtV1,
             signatureBase64 = validPartnerSig.signatureBase64,
             signerPublicKeyBase64 = validPartnerSig.publicKeyBase64,
@@ -609,7 +626,7 @@ class SessionWorkflowIntegrationTest {
 
         // Incoming partner confirmation attempt while unresolved -> blocked & logged
         val digestNow = repo.sessionState.value.currentCanonicalParameterDigest
-        val sig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digestNow".toByteArray())
+        val sig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|${repo.sessionState.value.currentVersionNumber}|$digestNow".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
             versionNumber = repo.sessionState.value.currentVersionNumber,
@@ -684,7 +701,7 @@ class SessionWorkflowIntegrationTest {
 
         assertTrue(repo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie).isSuccess)
         val digest = repo.sessionState.value.currentCanonicalParameterDigest
-        val partnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digest".toByteArray())
+        val partnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|${repo.sessionState.value.currentVersionNumber}|$digest".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
             versionNumber = repo.sessionState.value.currentVersionNumber,
