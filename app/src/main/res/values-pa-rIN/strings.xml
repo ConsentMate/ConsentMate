@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. ਸਿੱਧਾ ਫ਼ੋਨ-ਤੋਂ-ਫ਼ੋਨ Bluetooth ਟ੍ਰਾਂਸਫਰ</string>
     <string name="privacy_bluetooth_body">6-ਅੰਕੀ SAS ਕੋਡ ਦੀ ਪੁਸ਼ਟੀ ਤੋਂ ਬਾਅਦ ਸੈਸ਼ਨ ਡੇਟਾ Bluetooth RFCOMM ਰਾਹੀਂ ਸਿਰਫ਼ ਦੋ ਜੁੜੇ ConsentMate ਫ਼ੋਨਾਂ ਵਿਚਕਾਰ ਸਿੱਧਾ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ। ਪਹੁੰਚਯੋਗਤਾ, ਥੀਮ ਅਤੇ ਭਾਸ਼ਾ ਸੈਟਿੰਗਾਂ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਫ਼ੋਨ \'ਤੇ ਰਹਿੰਦੀਆਂ ਹਨ।</string>
     <string name="privacy_exports_title">4. ਕ੍ਰਿਪਟੋਗ੍ਰਾਫਿਕ ਦਸਤਖ਼ਤ ਅਤੇ ਰਿਪੋਰਟ ਨਿਰਯਾਤ</string>
-    <string name="privacy_exports_body">ਹਰ ਫ਼ੋਨ ਸਥਾਨਕ ਪੁਸ਼ਟੀ \'ਤੇ ਦਸਤਖ਼ਤ ਕਰਨ ਲਈ ਆਪਣੀ Android Keystore EC P-256 ਕੁੰਜੀ ਬਣਾਉਂਦਾ ਹੈ ਅਤੇ SHA-256 ਹੈਸ਼-ਚੇਨ ਸਨੈਪਸ਼ਾਟ ਤਿਆਰ ਕਰਦਾ ਹੈ। PDF, DOCX ਅਤੇ XLSX ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਸਾਂਝਾ ਕਰਨ \'ਤੇ ਹੀ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਜਾਂਦੀਆਂ ਹਨ।</string>
+    <string name="privacy_exports_body">ਹਰ ਫ਼ੋਨ ਆਪਣੀ Android Keystore EC P-256 ਦਸਤਖ਼ਤ ਕੁੰਜੀ ਬਣਾਉਂਦਾ ਹੈ ਅਤੇ ਪੈਰਾਮੀਟਰ ਪੁਸ਼ਟੀਆਂ ਉੱਤੇ ਸਥਾਨਕ ਤੌਰ ’ਤੇ ਦਸਤਖ਼ਤ ਕਰਦਾ ਹੈ; ਇਸ ਦੇ ਨਾਲ SHA-256 ਹੈਸ਼-ਚੇਨ ਵਾਲੇ ਸਨੈਪਸ਼ਾਟ ਵੀ ਬਣਾਉਂਦਾ ਹੈ। PDF, DOCX ਅਤੇ XLSX ਨਿਰਯਾਤ ਐਪ ਦੇ ਨਿੱਜੀ ਕੈਸ਼ ਵਿੱਚ ਲਿਖੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਸਿਰਫ਼ ਉਦੋਂ ਹੀ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਜਾਂਦੇ ਹਨ ਜਦੋਂ ਤੁਸੀਂ Android ਦੀ ਸ਼ੇਅਰ ਸ਼ੀਟ ਰਾਹੀਂ ਸਪਸ਼ਟ ਤੌਰ ’ਤੇ ਸਾਂਝੇ ਕਰਦੇ ਹੋ।</string>
     <string name="privacy_retention_title">5. ਸਾਂਭ-ਸੰਭਾਲ, ਮਿਟਾਉਣਾ ਅਤੇ ਅਣ-ਇੰਸਟਾਲ ਸੀਮਾਵਾਂ</string>
     <string name="privacy_retention_body">ਤੁਸੀਂ ਗੋਪਨੀਯਤਾ ਅਤੇ ਸੈਟਿੰਗਾਂ ਤੋਂ ਕੈਸ਼ ਨਿਰਯਾਤ ਸਾਫ਼ ਕਰ ਸਕਦੇ ਹੋ, ਸੈਸ਼ਨ ਰੀਸੈਟ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ ਸਾਰਾ ਸਥਾਨਕ ਇਨਕ੍ਰਿਪਟਡ ਡੇਟਾ ਮਿਟਾ ਸਕਦੇ ਹੋ। ਅਣ-ਇੰਸਟਾਲ ਕਰਨ ਨਾਲ ਐਪ-ਨਿੱਜੀ ਫਾਈਲਾਂ ਹਟ ਜਾਂਦੀਆਂ ਹਨ; ਪਰ ਪਹਿਲਾਂ ਹੋਰ ਐਪਾਂ ਨੂੰ ਸਾਂਝੀਆਂ ਕੀਤੀਆਂ ਕਾਪੀਆਂ ConsentMate ਨਹੀਂ ਮਿਟਾ ਸਕਦਾ।</string>
     <string name="privacy_limits_title">6. ਤਸਦੀਕ ਅਤੇ ਕਾਨੂੰਨੀ ਘੇਰੇ ਦੀਆਂ ਸੀਮਾਵਾਂ</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX ਰਿਪੋਰਟ ਬਣਾਓ</string>
     <string name="reports_versions_btn">ਅਟੱਲ ਸੰਸਕਰਣ ਇਤਿਹਾਸ ਵੇਖੋ (%1$s)</string>
     <string name="reports_sig_heading">ਡਿਜੀਟਲ ਦਸਤਖ਼ਤ ਢਾਂਚਾ</string>
-    <string name="reports_sig_body">ਹਰ ਡਿਵਾਈਸ ਸਥਾਨਕ ਪੁਸ਼ਟੀ \'ਤੇ ਦਸਤਖ਼ਤ ਕਰਨ ਲਈ ਆਪਣੀ Android Keystore EC P-256 ਕੁੰਜੀ ਵਰਤਦਾ ਹੈ। ਰਿਪੋਰਟਾਂ ਪਛਾਣ, ਉਮਰ, ਮਾਨਸਿਕ ਸਮਰੱਥਾ ਜਾਂ ਅਸਲੀ ਸਹਿਮਤੀ ਸਾਬਤ ਨਹੀਂ ਕਰਦੀਆਂ।</string>
+    <string name="reports_sig_body">ਹਰ ਡਿਵਾਈਸ ਆਪਣੀ Android Keystore EC P-256 ਕੁੰਜੀ ਨਾਲ ਪੁਸ਼ਟੀਆਂ ਉੱਤੇ ਦਸਤਖ਼ਤ ਕਰਦਾ ਹੈ। ਡਿਵੈਲਪਰ ਦੀ ਕੋਈ ਨਿੱਜੀ ਕੁੰਜੀ ਐਪ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ। ਰਿਪੋਰਟਾਂ ਪਛਾਣ, ਉਮਰ, ਮਾਨਸਿਕ ਸਮਰੱਥਾ ਜਾਂ ਅਸਲ ਸਹਿਮਤੀ ਸਾਬਤ ਨਹੀਂ ਕਰਦੀਆਂ ਅਤੇ ਅਦਾਲਤ ਵਿੱਚ ਕਬੂਲ ਹੋਣ ਦੀ ਗਾਰੰਟੀ ਨਹੀਂ ਦਿੰਦੀਆਂ।</string>
     <string name="reports_gen_key_btn">Keystore ਵਿੱਚ ਡਿਵਾਈਸ EC P-256 ਕੁੰਜੀ ਦਰਜ ਕਰੋ</string>
     <string name="reports_empty_title">ਅਜੇ ਕੋਈ ਰਿਪੋਰਟ ਨਹੀਂ ਬਣੀ</string>
     <string name="reports_empty_desc">ਆਪਣੇ ਸਾਥੀ ਨਾਲ ਅੰਤਿਮ ਮਾਪਦੰਡ ਸੈੱਟ ਪੱਕਾ ਕਰੋ, ਫਿਰ ਉੱਪਰੋਂ PDF, DOCX ਜਾਂ XLSX ਰਿਪੋਰਟ ਬਣਾਓ।</string>
     <string name="reports_preview_btn">ਝਲਕ</string>
     <string name="reports_share_btn">%1$s ਸਾਂਝਾ ਕਰੋ</string>
     <string name="reports_delete_dialog_title">ਨਿਰਯਾਤ ਰਿਪੋਰਟ ਮਿਟਾਈਏ?</string>
-    <string name="reports_delete_dialog_body">ਸਥਾਨਕ ਰਿਪੋਰਟ ਰਿਕਾਰਡ ਅਤੇ ਇਸਦੀ ਐਪ-ਨਿੱਜੀ PDF/DOCX/XLSX ਫਾਈਲ ਮਿਟਾਉਂਦਾ ਹੈ। ਹੋਰ ਐਪਾਂ ਨੂੰ ਸਾਂਝੀਆਂ ਬਾਹਰੀ ਕਾਪੀਆਂ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੁੰਦੀਆਂ।</string>
+    <string name="reports_delete_dialog_body">ਇਹ ਸਥਾਨਕ ਰਿਪੋਰਟ ਰਿਕਾਰਡ ਅਤੇ ਐਪ ਦੀ ਨਿੱਜੀ PDF/DOCX/XLSX ਫਾਈਲ ਮਿਟਾਉਂਦਾ ਹੈ। ਹੋਰ ਐਪਾਂ ਨਾਲ ਪਹਿਲਾਂ ਸਾਂਝੀਆਂ ਕੀਤੀਆਂ ਕਾਪੀਆਂ ਉੱਤੇ ਇਸ ਦਾ ਕੋਈ ਅਸਰ ਨਹੀਂ ਪੈਂਦਾ।</string>
     <string name="reports_delete_confirm_btn">ਮਿਟਾਓ</string>
     <string name="profile_location_accuracy_note">*ਡਿਵਾਈਸ ਵੱਲੋਂ ਦੱਸੀ ਗਈ ਟਿਕਾਣੇ ਦੀ ਸਹੀਤਾ ਬਦਲ ਸਕਦੀ ਹੈ; ਅੰਦਾਜ਼ਿਤ ਵੱਧ ਤੋਂ ਵੱਧ ਘੇਰਾ 20 ਮੀਟਰ ਤੱਕ ਹੋ ਸਕਦਾ ਹੈ।*</string>
     <string name="accessibility_local_only_notice">ਪਹੁੰਚਯੋਗਤਾ ਸੈਟਿੰਗਾਂ:
