@@ -770,6 +770,7 @@ class LocalConsentSessionRepository(
     private fun handleIncomingPartnerSync(event: IncomingParameterSyncEvent) {
         val emptyProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
         val conn = bluetoothTransport.connectionState.value
+        if (rejectUnexpectedPartnerInstallation(emptyProfile, conn)) return
         when (event) {
             is IncomingParameterSyncEvent.PartnerVoteUpdated -> {
                 if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN) return
@@ -1841,15 +1842,21 @@ class LocalConsentSessionRepository(
                 reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
             )
         }
-        recordTimelineEvent(
-            type = TimelineEventType.INTEGRITY,
-            title = "Different Partner Installation Rejected",
-            detail = "A Bluetooth-authenticated device presented a different installation identifier from the partner already associated with this local workspace. The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
-            hasDiscrepancy = true,
-            verificationTag = "PARTNER-INSTALLATION-MISMATCH",
-            profile = profile,
-            connectionState = connectionState
-        )
+        if (_timelineEvents.value.none {
+                it.verificationTag == "PARTNER-INSTALLATION-MISMATCH" &&
+                    it.detail.contains(incomingPartnerId)
+            }
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Different Partner Installation Rejected",
+                detail = "A Bluetooth-authenticated device presented installation '$incomingPartnerId' instead of the partner installation already associated with this local workspace ('$knownPartnerId'). The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
+                hasDiscrepancy = true,
+                verificationTag = "PARTNER-INSTALLATION-MISMATCH",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
         persistWorkspaceState()
         return true
     }
