@@ -31,7 +31,7 @@ import com.example.domain.model.TimelineEventType
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.ConsentSessionRepository
 import com.example.domain.repository.CryptographicSigningService
-import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEvent\nimport com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import com.example.ui.developer.DeveloperModeConfig
@@ -131,8 +131,8 @@ class LocalConsentSessionRepository(
     init {
         restoreWorkspaceState()
         scope.launch {
-            bluetoothTransport.incomingParameterSyncStream.collect { event ->
-                handleIncomingPartnerSync(event)
+            bluetoothTransport.incomingParameterSyncStream.collect { envelope ->
+                handleIncomingPartnerSync(envelope)
             }
         }
     }
@@ -783,9 +783,36 @@ class LocalConsentSessionRepository(
         persistWorkspaceState()
     }
 
-    private fun handleIncomingPartnerSync(event: IncomingParameterSyncEvent) {
+    private fun handleIncomingPartnerSync(envelope: IncomingParameterSyncEnvelope) {
+        val event = envelope.event
         val emptyProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
         val conn = bluetoothTransport.connectionState.value
+        val receiptPartnerId = envelope.authenticatedPartnerInstallationId
+        val receiptPartnerKey = envelope.authenticatedPartnerSigningPublicKeyBase64
+        val receiptFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
+        // Receipt identity is captured at authenticated socket dispatch, not read later
+        // from mutable connection state after a disconnect/reconnect.
+        if (
+            receiptPartnerId != null &&
+            (receiptPartnerId.isBlank() ||
+                receiptPartnerId != lastKnownPartnerInstallId ||
+                receiptPartnerKey.isNullOrBlank() ||
+                receiptPartnerKey != lastKnownPartnerSigningPublicKeyBase64 ||
+                receiptFingerprint.isNullOrBlank() ||
+                !receiptFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true))
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Queued Bluetooth Event Identity",
+                detail = "Discarded a queued partner event because its authenticated receipt identity did not match the persisted trusted partner binding.",
+                hasDiscrepancy = true,
+                verificationTag = "QUEUED-EVENT-IDENTITY-MISMATCH",
+                profile = emptyProfile,
+                connectionState = conn
+            )
+            persistWorkspaceState()
+            return
+        }
         if (rejectUnexpectedPartnerInstallation(emptyProfile, conn)) return
         when (event) {
             is IncomingParameterSyncEvent.PartnerVoteUpdated -> {
