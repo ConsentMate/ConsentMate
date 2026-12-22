@@ -956,8 +956,19 @@ class AndroidBluetoothTransportService(
             if (activeKey != null || rawJson.optString("type") != "HELLO") return
             rawJson
         }
-        when (json.optString("type")) {
+        val incomingType = json.optString("type")
+        val phaseAtReceipt = _connectionState.value.phase
+        if (activeKey != null &&
+            phaseAtReceipt != ConnectionPhase.AUTHENTICATED &&
+            incomingType != "SAS_ACK"
+        ) {
+            // ECDH possession alone is not user authentication. No session data or
+            // lifecycle commands are accepted until both users confirm the SAS.
+            return
+        }
+        when (incomingType) {
             "HELLO" -> {
+                if (activeKey != null || phaseAtReceipt != ConnectionPhase.HANDSHAKING) return
                 if (json.optInt("protocolVersion", 0) != HANDSHAKE_PROTOCOL_VERSION) {
                     _connectionState.update {
                         it.copy(
