@@ -241,7 +241,7 @@ internal fun strictBluetoothBoundedText(
     (allowEmpty || candidate.isNotBlank()) &&
         candidate.length <= maxChars &&
         candidate.none { ch ->
-            ch.isISOControl() && !(allowLineBreaks && (ch == '\n' || ch == '\\t'))
+            ch.isISOControl() && !(allowLineBreaks && (ch == '\n' || ch == '\t'))
         }
 }
 
@@ -1514,7 +1514,7 @@ class AndroidBluetoothTransportService(
                 val parameterIds = mutableSetOf<String>()
                 for (i in 0 until paramsArray.length()) {
                     val obj = paramsArray.optJSONObject(i) ?: return
-                    val parameterId = strictBluetoothText(obj.opt("id")) ?: return
+                    val parameterId = strictBluetoothBoundedText(obj.opt("id"), 128) ?: return
                     if (parameterId.length > 128 ||
                         !parameterIds.add(parameterId) ||
                         strictBluetoothBoundedText(obj.opt("category"), 64) == null ||
