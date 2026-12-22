@@ -203,7 +203,7 @@
     <string name="app_info_offline_body">ConsentMate सर्वर्, क्लाउड, बाह्य-API, शुल्कम् INTERNET अनुमतिं वा विना प्रचलति। दत्तांशः AES-256-GCM निजीकोशे तिष्ठति।</string>
     <string name="app_info_build_id_title">प्रकाशक-निर्माण-परिचयः (केवलं तन्त्रांशः)</string>
     <string name="app_info_capabilities_title">यन्त्रस्थ-क्षमताः</string>
-    <string name="app_info_capabilities_body">• गूढ 18+ रूपरेखाः Android GPS स्थानग्रहणं च\n• षडङ्क-SAS प्रमाणितः 1-प्रति-1 Bluetooth RFCOMM बन्धः\n• CameraX + ML Kit द्विमुखपरीक्षणं तथा द्वि-स्वीकृतिद्वारम्\n• परस्परमानदण्डचयनम्, आवृत्तिबद्धपुष्टिः सद्यः ऑफ़लाइन-प्रत्याहरणम्\n• UTC/मोनोटोनिक/GNSS/नेटवर्क/बूट/GPS अखण्डता-कालक्रमः\n• Android Keystore EC P-256 हस्ताक्षराणि, SHA-256 शृङ्खला स्थानीय-PDF/DOCX/XLSX निर्याताः\n• WCAG 2.2 AA लक्ष्यनियन्त्रणानि, 10 विन्यासाः 13 भारतीयभाषाश्च</string>
+    <string name="app_info_capabilities_body">• कूटबद्ध 18+ रूपरेखाः Android GPS स्थानग्रहणं च\n• षडङ्क-SAS प्रमाणितः 1-प्रति-1 Bluetooth RFCOMM बन्धः\n• CameraX + ML Kit द्विमुखपरीक्षणं तथा द्वि-स्वीकृतिद्वारम्\n• परस्परमानदण्डचयनम्, आवृत्तिबद्धपुष्टिः सद्यः ऑफ़लाइन-प्रत्याहरणम्\n• UTC/मोनोटोनिक/GNSS/नेटवर्क/बूट/GPS अखण्डता-कालक्रमः\n• Android Keystore EC P-256 हस्ताक्षराणि, SHA-256 शृङ्खला स्थानीय-PDF/DOCX/XLSX निर्याताः\n• WCAG 2.2 AA लक्ष्यनियन्त्रणानि, 10 विन्यासाः 13 भारतीयभाषाश्च</string>
     <string name="app_info_copyright">© 2026 ConsentMate. सर्वाधिकारः सुरक्षितः।</string>
 
     <string name="perm_title">अनुमतयः सज्जता च</string>
