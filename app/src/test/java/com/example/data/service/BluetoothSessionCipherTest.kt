@@ -125,7 +125,7 @@ class BluetoothSessionCipherTest {
             JSONObject().put("type", "TEST"),
             key,
             2L,
-            "reused-message-id"
+            "00000000-0000-4000-8000-000000000005"
         )
         val lowerSequence = BluetoothSessionCipher.encryptFrame(
             JSONObject().put("type", "TEST"),
