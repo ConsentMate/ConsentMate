@@ -95,7 +95,11 @@ class ExampleRobolectricTest {
       "",
       ".",
       "..",
-      "workspace.enc."
+      "workspace.enc.",
+      "workspace.enc.bak",
+      "workspace.enc.new",
+      "backup.BAK",
+      "partial.NEW"
     ).forEach { unsafeName ->
       assertTrue(
         "Expected unsafe filename to be rejected: '$unsafeName'",
