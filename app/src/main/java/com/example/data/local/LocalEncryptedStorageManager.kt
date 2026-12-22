@@ -58,21 +58,30 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         return target
     }
 
-    open fun readEncryptedBytes(fileName: String): ByteArray? = runCatching {
+    open fun readEncryptedBytes(fileName: String): ByteArray? {
         val target = resolveConfinedFile(fileName)
-        if (!target.exists()) return null
+        val backup = File(target.path + ".bak")
+        if (!target.exists() && !backup.exists()) return null
+
+        // AtomicFile restores a previous complete file when a process died mid-write.
+        // Authentication/format failures deliberately propagate to the repository so
+        // corruption is recorded as a restore failure, not mistaken for an empty workspace.
         val payload = AtomicFile(target).openRead().use { it.readBytes() }
-        if (payload.size < 14) return null
+        require(payload.size >= 1 + 12 + 16) {
+            "Encrypted storage payload is truncated."
+        }
         val ivLength = payload[0].toInt() and 0xFF
-        if (payload.size <= 1 + ivLength) return null
+        require(ivLength == 12) { "Encrypted storage IV length is invalid." }
+        require(payload.size >= 1 + ivLength + 16) {
+            "Encrypted storage authentication tag is missing."
+        }
 
         val iv = payload.copyOfRange(1, 1 + ivLength)
         val cipherBytes = payload.copyOfRange(1 + ivLength, payload.size)
-
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(128, iv))
-        cipher.doFinal(cipherBytes)
-    }.getOrNull()
+        return cipher.doFinal(cipherBytes)
+    }
 
     open fun writeEncryptedText(fileName: String, plainText: String): File =
         writeEncryptedBytes(fileName, plainText.toByteArray(Charsets.UTF_8))
