@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">लाइव सत्यापन और अखंडता स्थिति</string>
     <string name="dash_modules_heading">कार्यक्षेत्र और साक्ष्य मॉड्यूल</string>
     <string name="dash_end_dialog_title">सत्र समाप्त करें?</string>
-    <string name="dash_end_dialog_body">यह सत्र समाप्त करने से 1-से-1 Bluetooth लिंक बंद होता है और सक्रिय सेल्फ़ी एक्सेस टोकन हटता है। सहेजे गए संस्करण और निर्यात हटाए जाने तक स्थानीय रूप से सुरक्षित रहते हैं।</string>
+    <string name="dash_end_dialog_body">इस सत्र को समाप्त करने से 1-से-1 Bluetooth लिंक बंद हो जाता है और सक्रिय सेल्फ़ी एक्सेस टोकन हट जाता है। अपरिवर्तनीय संस्करण और निर्यात किए गए ड्राफ़्ट हटाए जाने तक फ़ोन पर स्थानीय रूप से सहेजे रहते हैं।</string>
 
     <string name="params_title">सहमति मापदंड</string>
     <string name="params_subtitle">1-से-1 सिंक · स्वतंत्र दोहरा चयन</string>
