@@ -109,6 +109,7 @@ class SessionWorkflowIntegrationTest {
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         var selfieDecisionSendSucceeds = true
+        var versionSyncSendSucceeds = true
         var sentConfirmations = 0
         var sentWithdrawals = 0
         var sentVersionSyncs = 0
@@ -185,7 +186,7 @@ class SessionWorkflowIntegrationTest {
             parameters: List<ConsentParameter>
         ): Boolean {
             sentVersionSyncs++
-            return connectionState.value.isAuthenticated
+            return connectionState.value.isAuthenticated && versionSyncSendSucceeds
         }
         override fun reconnectLockedPartner(localProfile: ParticipantProfile) {}
         override fun closePartnerSession() {}
@@ -1429,6 +1430,22 @@ class SessionWorkflowIntegrationTest {
         assertFalse(signingFailureRepo.sessionState.value.localParametersConfirmed)
         assertEquals(0, transport.sentConfirmations)
         assertTrue(signingFailureRepo.recordVersions.value.none { it.confirmedByLocal })
+    }
+
+    @Test
+    fun `failed reconnect snapshot delivery remains visibly pending and locked`() {
+        val (repo, transport, _) = fixture()
+        val conn = transport.connectionState.value
+        transport.versionSyncSendSucceeds = false
+
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, conn)
+
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertEquals(ReconciliationStatus.AWAITING_PARTNER_SYNC, repo.sessionState.value.reconciliationStatus)
+        assertEquals(1, transport.sentVersionSyncs)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "RECONCILE-SNAPSHOT-DELIVERY-PENDING"
+        })
     }
 
     @Test
