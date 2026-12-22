@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">ଏହା 1-ଟୁ-1 Bluetooth ଲିଙ୍କ୍ ବିଚ୍ଛିନ୍ନ କରେ, ବର୍ତ୍ତମାନର ଏନକ୍ରିପ୍ଟେଡ୍ ଯୁଗ୍ମ ସେଲ୍ଫି ବିଲୋପ କରେ ଏବଂ ଅଧିବେଶନ ସମୟରେଖା/ସଂସ୍କରଣ/ରପ୍ତାନି ସଫା କରେ। ଆପଣଙ୍କ ଏନକ୍ରିପ୍ଟେଡ୍ ଅଂଶଗ୍ରହଣକାରୀ ପ୍ରୋଫାଇଲ୍ ସଞ୍ଚିତ ରହେ।</string>
     <string name="settings_reset_dialog_confirm">ଅଧିବେଶନ ରିସେଟ୍ କରନ୍ତୁ</string>
     <string name="settings_wipe_dialog_title">ସମସ୍ତ ଏନକ୍ରିପ୍ଟେଡ୍ ସ୍ଥାନୀୟ ଡାଟା ପୋଛିବେ?</string>
-    <string name="settings_wipe_dialog_body">ସ୍ଥାୟୀ ସ୍ଥାନୀୟ ବିଲୋପ: ConsentMate ସମସ୍ତ ଏନକ୍ରିପ୍ଟେଡ୍ ପ୍ରୋଫାଇଲ୍, ଯୁଗ୍ମ ସେଲ୍ଫି, ଅପରିବର୍ତ୍ତନୀୟ ସଂସ୍କରଣ ଏବଂ ଆପ୍-ବ୍ୟକ୍ତିଗତ ରିପୋର୍ଟ ଅପସାରଣ କରେ। ଆପଣ ପୂର୍ବରୁ ବାହ୍ୟ ଆପ୍‌କୁ ସେୟାର କରିଥିବା କପି ସ୍ୱୟଂଚାଳିତ ଭାବରେ ବିଲୋପ ହୁଏ ନାହିଁ।</string>
+    <string name="settings_wipe_dialog_body">ସମ୍ପୂର୍ଣ୍ଣ ସ୍ଥାନୀୟ ବିଲୋପ: ConsentMate ସମସ୍ତ ଏନକ୍ରିପ୍ଟେଡ୍ ପ୍ରୋଫାଇଲ୍, ଯୁଗ୍ମ ସେଲ୍ଫି, ରେକର୍ଡ ହୋଇଥିବା ଅଧିବେଶନ ସଂସ୍କରଣ ଏବଂ ଆପ୍-ବ୍ୟକ୍ତିଗତ ରିପୋର୍ଟ ଅପସାରଣ କରେ। ପୂର୍ବରୁ ବାହ୍ୟ ଆପ୍‌କୁ ସେୟାର କରିଥିବା କପି ସ୍ୱୟଂଚାଳିତ ଭାବେ ବିଲୋପ ହୁଏ ନାହିଁ।</string>
     <string name="settings_wipe_dialog_confirm">ସ୍ଥାୟୀ ଭାବରେ ପୋଛନ୍ତୁ</string>
     <string name="app_info_title">ଆପ୍ଲିକେସନ୍ ସୂଚନା</string>
     <string name="app_info_subtitle">ସଂସ୍କରଣ, ପ୍ରକାଶକ ଓ ସ୍ଥାପତ୍ୟ</string>
