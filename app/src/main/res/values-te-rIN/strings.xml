@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">స్థిరమైనది</string>
     <string name="timeline_discrepancy_pill">వ్యత్యాసం</string>
     <string name="timeline_observational_note">పరికర-ఆధారిత టైమ్‌స్టాంప్‌లు, GNSS/నెట్‌వర్క్ ఫ్లాగ్‌లు మరియు GPS కోఆర్డినేట్‌లు కేవలం పరిశీలనాత్మక టెలిమెట్రీ మాత్రమే మరియు స్వతంత్రంగా ధృవీకరించబడిన వాస్తవాలు కావు.</string>
-    <string name="timeline_versions_btn">మార్చలేని వెర్షన్ చరిత్రను పరిశీలించండి</string>
+    <string name="timeline_versions_btn">తారుమారు జరిగితే గుర్తించగల వెర్షన్ చరిత్రను పరిశీలించండి</string>
 
     <string name="versions_title">మార్చలేని వెర్షన్ చరిత్ర</string>
     <string name="versions_subtitle">హ్యాష్-చైన్డ్ సెషన్ స్నాప్‌షాట్‌లు</string>
