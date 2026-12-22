@@ -90,4 +90,21 @@ class WorkspaceSerializerTest {
         }
     }
 
+    @Test
+    fun `negative session counters and out of range event coordinates are rejected`() {
+        val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||-1|local|partner"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(session)
+        }
+
+        val validSession = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
+        val invalidEvent = listOf(
+            "EVENT", "evt-1", "100", "utc", "timezone", "10", "", "91.0", "20.0",
+            "3.0", "", "SESSION", "title", "detail", "false", "false", "tag"
+        ).joinToString("|")
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$validSession\n$invalidEvent")
+        }
+    }
+
 }
