@@ -103,7 +103,7 @@
     <string name="a11y_stmt_feedback_title">অ্যাক্সেসিবিলিটি মতামত</string>
     <string name="a11y_stmt_feedback_body">TalkBack, সুইচ অ্যাক্সেস, ম্যাগনিফিকেশন বা আঞ্চলিক ভাষা ব্যবহারে কোনো বাধার সম্মুখীন হলে অনুগ্রহ করে নিচের ইমেল লিঙ্কগুলির মাধ্যমে প্রকাশকের সাথে সরাসরি যোগাযোগ করুন।</string>
 
-    <string name="privacy_policy_title">How ConsentMate stores, processes, and transmits your Data?</string>
+    <string name="privacy_policy_title">ConsentMate কীভাবে আপনার তথ্য সংরক্ষণ, প্রক্রিয়াকরণ ও প্রেরণ করে?</string>
     <string name="privacy_policy_subtitle">অফলাইন-ফার্স্ট ডেটা পরিচালনা প্রকাশ</string>
     <string name="privacy_collected_title">১. আপনার প্রদত্ত ডেটা ও ডিভাইস টেলিমেট্রি</string>
     <string name="privacy_collected_body">ConsentMate শুধুমাত্র স্ব-ঘোষিত প্রোফাইল বিবরণ (নাম, ঐচ্ছিক ছদ্মনাম, স্ব-ঘোষিত জন্ম তারিখ, লিঙ্গ), ডিভাইস-ভিত্তিক GPS স্থানাঙ্ক, CameraX-এর মাধ্যমে তোলা ডিভাইসে যৌথ সেলফি, পারস্পরিক সম্মতি প্যারামিটার নির্বাচন এবং পর্যবেক্ষণমূলক ঘড়ি/অবস্থান অখণ্ডতা টেলিমেট্রি (UTC, মনোটোনিক আপটাইম, বুট গণনা, GNSS/নেটওয়ার্ক ফ্ল্যাগ) সংগ্রহ করে।</string>
