@@ -340,7 +340,7 @@
     <string name="reports_title">અહેવાલ કેન્દ્ર</string>
     <string name="reports_subtitle">PDF પુરાવો અને સંપાદનયોગ્ય નિકાસ</string>
     <string name="reports_bsa_title">પુરાવા વ્યાપ અને BSA 2023 સૂચના</string>
-    <string name="reports_bsa_body">PDF પ્રાથમિક પુરાવા-લક્ષી ફોર્મેટ છે; DOCX અને XLSX સુવિધાજનક સંપાદનયોગ્ય ફોર્મેટ છે. કોઈ પણ અહેવાલ બનાવવો BSA 2023 કલમ 57, 61 કે 63 હેઠળ સ્વીકાર્યતાનો દાવો કરતું નથી.</string>
+    <string name="reports_bsa_body">PDF એ પ્રાથમિક પુરાવા-કેન્દ્રિત ફોર્મેટ છે; DOCX અને XLSX સંપાદન કરી શકાય તેવા સુવિધાજનક ફોર્મેટ છે. કોઈપણ અહેવાલ બનાવવાથી ભારતીય સાક્ષ્ય અધિનિયમ (BSA), 2023ની કલમ 57, 61 અથવા 63 હેઠળ અનુપાલન, કોર્ટમાં સ્વીકાર્યતા કે સ્વીકારની ખાતરીનો દાવો થતો નથી.</string>
     <string name="reports_generate_heading">સત્ર અહેવાલ બનાવો</string>
     <string name="reports_gen_pdf">PDF અહેવાલ બનાવો</string>
     <string name="reports_gen_docx">DOCX અહેવાલ બનાવો</string>
