@@ -190,7 +190,7 @@ internal fun PublisherContactCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = PublisherContacts.ROLE,
+                text = PublisherContacts.ROLE.replace(" | ", "\n"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
