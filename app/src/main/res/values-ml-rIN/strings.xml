@@ -325,7 +325,7 @@
     <string name="timeline_integrity_heading">സമയവും സ്ഥലവും സമഗ്രത</string>
     <string name="timeline_consistent_pill">പൊരുത്തപ്പെടുന്നു</string>
     <string name="timeline_discrepancy_pill">വ്യത്യാസം</string>
-    <string name="timeline_observational_note">ഉപകരണ സമയരേഖകൾ, GNSS/നെറ്റ്‌വർക്ക് ഫ്ലാഗുകൾ, GPS നിർദ്ദേശാങ്കങ്ങൾ എന്നിവ നിരീക്ഷണ വിവരങ്ങൾ മാത്രമാണ്; സ്വതന്ത്രമായി സാക്ഷ്യപ്പെടുത്തിയ വസ്തുതകളല്ല.</string>
+    <string name="timeline_observational_note">ഉപകരണത്തിൽ നിന്ന് ലഭിക്കുന്ന സമയമുദ്രകൾ, GNSS/നെറ്റ്‌വർക്ക് ഫ്ലാഗുകൾ, GPS നിർദ്ദേശാങ്കങ്ങൾ എന്നിവ നിരീക്ഷണ ടെലിമെട്രി മാത്രമാണ്; സ്വതന്ത്രമായി സാക്ഷ്യപ്പെടുത്തിയ വസ്തുതകളല്ല.</string>
     <string name="timeline_versions_btn">കൃത്രിമം നടന്നാൽ കണ്ടെത്താനാകുന്ന പതിപ്പ് ചരിത്രം പരിശോധിക്കുക</string>
 
     <string name="versions_title">മാറ്റാനാകാത്ത പതിപ്പ് ചരിത്രം</string>
