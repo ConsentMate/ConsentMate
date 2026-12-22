@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicLong
 
 internal const val MAX_SELFIE_DECODE_PIXELS = 24_000_000L
 
@@ -81,6 +82,7 @@ class LocalSelfieConfirmationRepository(
         )
     }
 
+    private val captureGeneration = AtomicLong(0L)
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
 
@@ -89,6 +91,7 @@ class LocalSelfieConfirmationRepository(
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             bluetoothTransport.incomingSelfieFrameStream.collect { envelope ->
                 val payload = envelope.payload
+                val eventGeneration = captureGeneration.incrementAndGet()
                 val eventPartnerId = envelope.authenticatedPartnerInstallationId
                 val eventPartnerKey = envelope.authenticatedPartnerSigningPublicKeyBase64
                 val eventPartnerFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
@@ -137,7 +140,7 @@ class LocalSelfieConfirmationRepository(
                 }
                 val detection = detectionResult.getOrNull()
                 val faceCount = detection?.faceCount ?: 0
-                if (payload.sessionId != expectedActiveSessionId() ||
+                if (!isCurrentCapture(eventGeneration, payload.sessionId) ||
                     !isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)
                 ) return@collect
                 if (faceCount != 2) {
@@ -152,9 +155,9 @@ class LocalSelfieConfirmationRepository(
                     return@collect
                 }
 
-                val fileName = selfieFileName(payload.sessionId)
+                val fileName = selfieFileName(payload.sessionId, eventGeneration)
                 val encryptedFile = encryptedStorage.writeEncryptedBytes(fileName, payload.jpegBytes)
-                if (payload.sessionId != expectedActiveSessionId() ||
+                if (!isCurrentCapture(eventGeneration, payload.sessionId) ||
                     !isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)
                 ) {
                     runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
@@ -218,6 +221,7 @@ class LocalSelfieConfirmationRepository(
                 if (expectedSessionId.isBlank() || resetSessionId != expectedSessionId) return@collect
                 val current = _selfieState.value
                 if (current.sessionId == resetSessionId) {
+                    captureGeneration.incrementAndGet()
                     deleteCurrentEncryptedSelfie()
                     _selfieState.value = JointSelfieState(
                         phase = JointSelfiePhase.CAMERA_READY,
@@ -234,6 +238,7 @@ class LocalSelfieConfirmationRepository(
         bitmap: Bitmap,
         jpegBytes: ByteArray
     ) {
+        val eventGeneration = captureGeneration.incrementAndGet()
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
             _selfieState.update {
@@ -261,7 +266,7 @@ class LocalSelfieConfirmationRepository(
         } catch (error: Exception) {
             Result.failure(error)
         }
-        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+        if (!isCurrentCapture(eventGeneration, sessionId)) return
         if (detectionResult.isFailure) {
             _selfieState.update {
                 it.copy(
@@ -274,7 +279,7 @@ class LocalSelfieConfirmationRepository(
 
         val faces = detectionResult.getOrThrow()
         // Face detection suspends; do not let a capture from an old session overwrite the current one.
-        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+        if (!isCurrentCapture(eventGeneration, sessionId)) return
         if (faces.faceCount != 2) {
             _selfieState.update {
                 it.copy(
@@ -297,11 +302,11 @@ class LocalSelfieConfirmationRepository(
             }
             return
         }
-        val fileName = selfieFileName(sessionId)
+        val fileName = selfieFileName(sessionId, eventGeneration)
         val encryptedFile = withContext(Dispatchers.IO) {
             encryptedStorage.writeEncryptedBytes(fileName, jpegBytes)
         }
-        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) {
+        if (!isCurrentCapture(eventGeneration, sessionId)) {
             runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
             return
         }
@@ -312,7 +317,7 @@ class LocalSelfieConfirmationRepository(
             sha256 = sha256,
             faceCount = faces.faceCount
         )
-        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) {
+        if (!isCurrentCapture(eventGeneration, sessionId)) {
             runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
             return
         }
@@ -382,6 +387,7 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun resetForNewCapture(sessionId: String) {
+        captureGeneration.incrementAndGet()
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         deleteCurrentEncryptedSelfie()
         val resetSent = canSendToCurrentPartner() && bluetoothTransport.sendSelfieReset(sessionId)
@@ -398,6 +404,7 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun clearSessionSelfie() {
+        captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
         _selfieState.value = JointSelfieState()
     }
@@ -430,6 +437,7 @@ class LocalSelfieConfirmationRepository(
     private fun applyDecisionUpdate(local: ApprovalDecision, partner: ApprovalDecision) {
         when {
             local == ApprovalDecision.REJECTED || partner == ApprovalDecision.REJECTED -> {
+                captureGeneration.incrementAndGet()
                 deleteCurrentEncryptedSelfie()
                 _selfieState.update {
                     it.copy(
@@ -479,8 +487,16 @@ class LocalSelfieConfirmationRepository(
         }
     }
 
-    private fun selfieFileName(sessionId: String): String =
-        "selfie_${sessionId.ifBlank { "current" }}.enc"
+    private fun isCurrentCapture(generation: Long, sessionId: String): Boolean =
+        captureGeneration.get() == generation &&
+            (activeSessionIdProvider == null || sessionId == expectedActiveSessionId())
+
+    // Never interpolate an untrusted peer-supplied session ID into a filesystem path.
+    // A per-capture generation also prevents concurrent retakes from overwriting each other.
+    private fun selfieFileName(sessionId: String, generation: Long): String {
+        val sessionToken = sha256Hex(sessionId.toByteArray(Charsets.UTF_8)).take(24)
+        return "selfie_${sessionToken}_$generation.enc"
+    }
 
     private fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256")
