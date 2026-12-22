@@ -108,6 +108,7 @@ class ConsentDomainRulesTest {
         assertFalse(approved.copy(partnerDecision = ApprovalDecision.PENDING).isAccessUnlocked)
         assertFalse(approved.copy(partnerDecision = ApprovalDecision.REJECTED, phase = JointSelfiePhase.REJECTED).isAccessUnlocked)
         assertFalse(approved.copy(detectedFaceCount = 1).isAccessUnlocked)
+        assertFalse(approved.copy(detectedFaceCount = 3).isAccessUnlocked)
         assertFalse(approved.copy(encryptedFilePath = null).isAccessUnlocked)
         assertFalse(approved.copy(imageSha256 = null).isAccessUnlocked)
         assertFalse(approved.copy(imageSha256 = "").isAccessUnlocked)
