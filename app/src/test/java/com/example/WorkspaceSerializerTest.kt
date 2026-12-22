@@ -8,6 +8,9 @@ import com.example.domain.model.TimeIntegritySnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.security.KeyPairGenerator
+import java.security.MessageDigest
+import java.util.Base64
 
 class WorkspaceSerializerTest {
 
@@ -136,6 +139,10 @@ class WorkspaceSerializerTest {
             )
         )
 
+        val partnerKey = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair().public.encoded
+        val partnerKeyBase64 = Base64.getEncoder().encodeToString(partnerKey)
+        val partnerKeyFingerprint = MessageDigest.getInstance("SHA-256").digest(partnerKey)
+            .take(12).joinToString("") { "%02X".format(it) }
         val encoded = WorkspaceSerializer.encode(
             session = session,
             parameters = emptyList(),
@@ -143,8 +150,8 @@ class WorkspaceSerializerTest {
             versions = listOf(version),
             localInstallId = "local-install",
             partnerInstallId = "partner-install",
-            partnerSigningPublicKeyBase64 = "cGFydG5lci1wdWJsaWMta2V5",
-            partnerSigningKeyFingerprint = "AABBCCDDEEFF001122334455"
+            partnerSigningPublicKeyBase64 = partnerKeyBase64,
+            partnerSigningKeyFingerprint = partnerKeyFingerprint
         )
         val restored = WorkspaceSerializer.decode(encoded)
         val restoredVersion = restored.versions.single()
@@ -157,8 +164,8 @@ class WorkspaceSerializerTest {
         assertEquals(102L, restoredVersion.partnerConfirmTimestampMillis)
         assertEquals(digest, restored.session?.localConfirmedDigest)
         assertEquals(digest, restored.session?.partnerConfirmedDigest)
-        assertEquals("cGFydG5lci1wdWJsaWMta2V5", restored.partnerSigningPublicKeyBase64)
-        assertEquals("AABBCCDDEEFF001122334455", restored.partnerSigningKeyFingerprint)
+        assertEquals(partnerKeyBase64, restored.partnerSigningPublicKeyBase64)
+        assertEquals(partnerKeyFingerprint, restored.partnerSigningKeyFingerprint)
     }
 
     @Test
@@ -185,7 +192,13 @@ class WorkspaceSerializerTest {
             WorkspaceSerializer.decode("$session\nPARTNER_KEY||AABBCCDDEEFF001122334455")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|not-a-fingerprint")
+            WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455")
+        }
+        val keyBytes = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair().public.encoded
+        val keyBase64 = Base64.getEncoder().encodeToString(keyBytes)
+        val wrongFingerprint = "000000000000000000000000"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$session\nPARTNER_KEY|$keyBase64|$wrongFingerprint")
         }
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455")
