@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.example.data.local.LocalEncryptedStorageManager
 import com.example.data.service.MAX_BLUETOOTH_SELFIE_IMAGE_BYTES
+import com.example.data.service.isValidBluetoothSelfiePayload
 import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.BluetoothPeer
 import com.example.domain.model.JointSelfiePhase
@@ -200,9 +201,7 @@ class LocalSelfieConfirmationRepository(
         jpegBytes: ByteArray
     ) {
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
-        if (!isSafeSelfieImageDimensions(bitmap.width, bitmap.height) ||
-            jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES
-        ) {
+        if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
             _selfieState.update {
                 it.copy(
                     phase = JointSelfiePhase.FACE_CHECK_FAILED,
@@ -255,6 +254,15 @@ class LocalSelfieConfirmationRepository(
         }
 
         val sha256 = sha256Hex(jpegBytes)
+        if (!isValidBluetoothSelfiePayload(jpegBytes, sha256, faces.faceCount)) {
+            _selfieState.update {
+                it.copy(
+                    phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                    statusMessage = "Captured image is not a valid, integrity-checked JPEG. Please retake the selfie."
+                )
+            }
+            return
+        }
         val fileName = selfieFileName(sessionId)
         val encryptedFile = withContext(Dispatchers.IO) {
             encryptedStorage.writeEncryptedBytes(fileName, jpegBytes)
