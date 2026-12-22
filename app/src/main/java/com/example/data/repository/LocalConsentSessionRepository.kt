@@ -1846,16 +1846,18 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ): Boolean {
-        val summary = connectionState.partnerSummary ?: return false
         if (!connectionState.isAuthenticated) return false
-        val incomingPartnerId = summary.installationId.takeIf { it.isNotBlank() } ?: return false
-        val incomingSigningKey = summary.signingPublicKeyBase64.orEmpty()
-        val incomingKeyFingerprint = summary.signingPublicKeySha256.orEmpty()
+        val summary = connectionState.partnerSummary
+        val incomingPartnerId = summary?.installationId.orEmpty()
+        val incomingSigningKey = summary?.signingPublicKeyBase64.orEmpty()
+        val incomingKeyFingerprint = summary?.signingPublicKeySha256.orEmpty()
         val knownPartnerId = lastKnownPartnerInstallId
-        val identityMissing = !WorkspaceSerializer.isValidTrustedPartnerSigningKey(
-            incomingSigningKey,
-            incomingKeyFingerprint
-        )
+        val installationIdMissing = incomingPartnerId.isBlank()
+        val identityMissing = summary == null || installationIdMissing ||
+            !WorkspaceSerializer.isValidTrustedPartnerSigningKey(
+                incomingSigningKey,
+                incomingKeyFingerprint
+            )
         val installationMismatch = knownPartnerId.isNotBlank() && knownPartnerId != incomingPartnerId
         val signingKeyMismatch = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() &&
             (incomingSigningKey != lastKnownPartnerSigningPublicKeyBase64 ||
@@ -1864,6 +1866,7 @@ class LocalConsentSessionRepository(
             (lastKnownPartnerSigningPublicKeyBase64.isBlank() || identityMissing)
         if (!identityMissing && !installationMismatch && !signingKeyMismatch && !missingPreviouslyBoundKey) return false
         val rejectionReasons = buildList {
+            if (installationIdMissing) add("installation ID missing")
             if (identityMissing) add("missing or malformed signing-key identity")
             if (installationMismatch) add("installation ID changed")
             if (signingKeyMismatch) add("signing key changed")
@@ -1878,7 +1881,7 @@ class LocalConsentSessionRepository(
         }
         if (_timelineEvents.value.none {
                 it.verificationTag == "PARTNER-IDENTITY-MISMATCH" &&
-                    it.detail.contains(incomingPartnerId)
+                    it.detail.contains("Presented installation '$incomingPartnerId'")
             }
         ) {
             recordTimelineEvent(
@@ -1904,7 +1907,7 @@ class LocalConsentSessionRepository(
         val publicKey = summary?.signingPublicKeyBase64.orEmpty()
         val fingerprint = summary?.signingPublicKeySha256.orEmpty()
         if (connectionState.isAuthenticated && !partnerId.isNullOrBlank() &&
-            publicKey.isNotBlank() && fingerprint.matches(Regex("[A-Fa-f0-9]{24}"))
+            WorkspaceSerializer.isValidTrustedPartnerSigningKey(publicKey, fingerprint)
         ) {
             lastKnownPartnerInstallId = partnerId
             lastKnownPartnerSigningPublicKeyBase64 = publicKey
