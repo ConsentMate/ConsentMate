@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">లైవ్ ధృవీకరణ &amp; సమగ్రత స్థితి</string>
     <string name="dash_modules_heading">వర్క్‌స్పేస్ &amp; ఆధారాల మాడ్యూల్స్</string>
     <string name="dash_end_dialog_title">సెషన్ ముగించాలా?</string>
-    <string name="dash_end_dialog_body">ఈ సెషన్‌ను ముగించడం వలన 1-టు-1 Bluetooth లింక్ మూసివేయబడుతుంది మరియు క్రియాశీల సెల్ఫీ యాక్సెస్ టోకెన్ క్లియర్ అవుతుంది. మార్చలేని వెర్షన్లు మరియు ఎగుమతి చేసిన డ్రాఫ్ట్‌లు తొలగించే వరకు స్థానికంగా సేవ్ చేయబడతాయి.</string>
+    <string name="dash_end_dialog_body">ఈ సెషన్‌ను ముగించడం వల్ల 1-టు-1 Bluetooth లింక్ మూసివేయబడుతుంది మరియు క్రియాశీల సెల్ఫీ యాక్సెస్ టోకెన్ తొలగించబడుతుంది. మార్చలేని సంస్కరణలు మరియు ఎగుమతి చేసిన డ్రాఫ్ట్‌లు తొలగించే వరకు ఫోన్‌లో స్థానికంగా భద్రపరచబడతాయి.</string>
 
     <string name="params_title">సమ్మతి పారామితులు</string>
     <string name="params_subtitle">1-టు-1 సింక్ చేయబడింది · స్వతంత్ర ద్వంద్వ ఎంపిక</string>
