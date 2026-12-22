@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. నేరుగా ఫోన్-టు-ఫోన్ Bluetooth బదిలీ</string>
     <string name="privacy_bluetooth_body">పరస్పర 6-అంకెల SAS కోడ్ నిర్ధారణ తర్వాత జతచేసిన రెండు ConsentMate ఫోన్‌ల మధ్య Bluetooth RFCOMM ద్వారా సెషన్ డేటా ఖచ్చితంగా పీర్-టు-పీర్ బదిలీ చేయబడుతుంది. యాక్సెసిబిలిటీ, థీమ్ మరియు భాషా ప్రాధాన్యతలు మీ ఫోన్‌లోనే ఉంటాయి మరియు భాగస్వామి పరికరానికి ఎప్పుడూ పంపబడవు.</string>
     <string name="privacy_exports_title">4. క్రిప్టోగ్రాఫిక్ సంతకం &amp; నివేదిక ఎగుమతులు</string>
-    <string name="privacy_exports_body">పారామితి నిర్ధారణలపై స్థానికంగా సంతకం చేయడానికి ప్రతి ఫోన్ దాని స్వంత Android Keystore EC P-256 సంతకం కీని రూపొందిస్తుంది మరియు SHA-256 హ్యాష్-చైన్డ్ స్నాప్‌షాట్‌లను సృష్టిస్తుంది. PDF, DOCX మరియు XLSX ఎగుమతులు యాప్-ప్రైవేట్ కాష్‌లో వ్రాయబడతాయి మరియు మీరు Android షేర్ షీట్ ద్వారా స్పష్టంగా షేర్ చేసినప్పుడు మాత్రమే మీ పరికరం నుండి బయటకు వెళ్తాయి.</string>
+    <string name="privacy_exports_body">ప్రతి ఫోన్ తన స్వంత Android Keystore EC P-256 సంతకం కీని రూపొందించి, పరామితి నిర్ధారణలపై స్థానికంగానే సంతకం చేస్తుంది; అలాగే SHA-256 హ్యాష్-చెయిన్ స్నాప్‌షాట్‌లను సృష్టిస్తుంది. PDF, DOCX మరియు XLSX ఎగుమతులు యాప్ ప్రైవేట్ క్యాష్‌లో నిల్వ అవుతాయి; Android షేర్ షీట్ ద్వారా మీరు స్పష్టంగా పంచుకున్నప్పుడే అవి పరికరం వెలుపలికి వెళ్తాయి.</string>
     <string name="privacy_retention_title">5. నిల్వ, తొలగింపు &amp; అన్‌ఇన్‌స్టాలేషన్ పరిమితులు</string>
     <string name="privacy_retention_body">మీరు గోప్యత &amp; సెట్టింగ్‌ల నుండి ఎప్పుడైనా కాష్ చేసిన ఎగుమతులను క్లియర్ చేయవచ్చు, ప్రస్తుత సెషన్‌ను రీసెట్ చేయవచ్చు లేదా అన్ని స్థానిక ఎన్‌క్రిప్టెడ్ డేటాను తుడిచివేయవచ్చు. ConsentMate ను అన్‌ఇన్‌స్టాల్ చేయడం వలన యాప్-ప్రైవేట్ ఎన్‌క్రిప్టెడ్ ఫైళ్లు తొలగించబడతాయి; అయితే, మీరు గతంలో మెసేజింగ్ యాప్‌లు, ఇమెయిల్ లేదా బాహ్య నిల్వకు షేర్ చేసిన కాపీలను ConsentMate తొలగించలేదు.</string>
     <string name="privacy_limits_title">6. ధృవీకరణ &amp; న్యాయ పరిధి పరిమితులు</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX నివేదికను రూపొందించండి</string>
     <string name="reports_versions_btn">మార్చలేని వెర్షన్ చరిత్రను చూడండి (%1$s)</string>
     <string name="reports_sig_heading">డిజిటల్ సంతకం నిర్మాణం</string>
-    <string name="reports_sig_body">ప్రతి పరికరం దాని స్వంత Android Keystore EC P-256 కీతో నిర్ధారణలపై సంతకం చేస్తుంది. డెవలపర్ ప్రైవేట్ కీ ఏదీ పొందుపరచబడలేదు. నివేదికలు గుర్తింపు, వయస్సు, మానసిక సామర్థ్యం లేదా నిజమైన సమ్మతిని నిరూపించవు మరియు కోర్టు ఆమోదయోగ్యతకు హామీ ఇవ్వవు.</string>
+    <string name="reports_sig_body">ప్రతి పరికరం తన స్వంత Android Keystore EC P-256 కీతో నిర్ధారణలపై సంతకం చేస్తుంది. డెవలపర్‌కు చెందిన ప్రైవేట్ కీ ఏదీ యాప్‌లో పొందుపరచబడలేదు. నివేదికలు గుర్తింపు, వయస్సు, మానసిక సామర్థ్యం లేదా నిజమైన సమ్మతిని నిరూపించవు; కోర్టులో ఆమోదం లభిస్తుందని హామీ ఇవ్వవు.</string>
     <string name="reports_gen_key_btn">Keystore లో పరికర EC P-256 కీని నమోదు చేయండి</string>
     <string name="reports_empty_title">ఇంకా రూపొందించిన నివేదికలు లేవు</string>
     <string name="reports_empty_desc">మీ భాగస్వామితో తుది పారామితి సెట్‌ను నిర్ధారించి, పైన PDF (ప్రాథమిక), DOCX లేదా XLSX రికార్డును రూపొందించండి.</string>
     <string name="reports_preview_btn">ప్రివ్యూ</string>
     <string name="reports_share_btn">%1$s షేర్ చేయండి</string>
     <string name="reports_delete_dialog_title">ఎగుమతి చేసిన నివేదికను తొలగించాలా?</string>
-    <string name="reports_delete_dialog_body">స్థానిక నివేదిక రికార్డు మరియు దాని యాప్-ప్రైవేట్ PDF/DOCX/XLSX ఫైల్‌ను తొలగిస్తుంది. గతంలో ఇతర యాప్‌లకు షేర్ చేసిన బాహ్య కాపీలు ప్రభావితం కావు.</string>
+    <string name="reports_delete_dialog_body">ఇది స్థానిక నివేదిక రికార్డును మరియు యాప్‌కు చెందిన ప్రైవేట్ PDF/DOCX/XLSX ఫైల్‌ను తొలగిస్తుంది. ఇతర యాప్‌లకు గతంలో పంచుకున్న కాపీలపై దీని ప్రభావం ఉండదు.</string>
     <string name="reports_delete_confirm_btn">తొలగించండి</string>
     <string name="profile_location_accuracy_note">*పరికరం తెలిపే స్థాన ఖచ్చితత్వం మారవచ్చు; అంచనా గరిష్ఠ వ్యాసార్థం 20 మీటర్ల వరకు ఉండవచ్చు.*</string>
     <string name="accessibility_local_only_notice">ప్రాప్యత సెట్టింగ్‌లు:
