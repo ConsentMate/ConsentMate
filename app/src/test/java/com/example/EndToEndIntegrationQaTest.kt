@@ -205,12 +205,22 @@ class EndToEndIntegrationQaTest {
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
         private val _syncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
+        var sessionIdProvider: () -> String = { "" }
         override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope> = _syncStream.asSharedFlow()
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         fun emitSync(event: IncomingParameterSyncEvent) {
             incomingParameterSyncEvents.value = event
-            _syncStream.tryEmit(IncomingParameterSyncEnvelope(event = event))
+            val peer = connectionState.value.partnerSummary
+            _syncStream.tryEmit(
+                IncomingParameterSyncEnvelope(
+                    event = event,
+                    sessionId = sessionIdProvider(),
+                    authenticatedPartnerInstallationId = peer?.installationId,
+                    authenticatedPartnerSigningPublicKeyBase64 = peer?.signingPublicKeyBase64,
+                    authenticatedPartnerKeyFingerprint = null
+                )
+            )
         }
 
         override fun refreshAdapterAndBondedDevices() {}
@@ -312,6 +322,7 @@ class EndToEndIntegrationQaTest {
             reportExporter = exporter,
             scope = scope
         )
+        transport.sessionIdProvider = { sessionRepo.sessionState.value.sessionId }
         val partnerRepo = object : PartnerConnectionRepository {
             override val connectionState = transport.connectionState
             override fun refreshDevices() = transport.refreshAdapterAndBondedDevices()
