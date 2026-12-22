@@ -1479,6 +1479,58 @@ class LocalConsentSessionRepository(
             return
         }
 
+        // An ended session is terminal too. A stale active snapshot must never reopen it.
+        if (localState.status == SessionLifecycleStatus.ENDED ||
+            event.partnerStatus == SessionLifecycleStatus.ENDED
+        ) {
+            if (localState.status != SessionLifecycleStatus.ENDED) {
+                val endedVersion = appendImmutableVersion(
+                    changeSummary = "Reconciled session end from authenticated partner snapshot — no further edits permitted",
+                    isWithdrawal = false,
+                    confirmedByLocal = false,
+                    confirmedByPartner = false,
+                    selfieSha256 = null,
+                    profile = profile,
+                    connectionState = connectionState
+                )
+                _sessionState.update {
+                    it.copy(
+                        status = SessionLifecycleStatus.ENDED,
+                        currentVersionNumber = endedVersion.versionNumber,
+                        latestRecordSha256 = endedVersion.recordSha256,
+                        localParametersConfirmed = false,
+                        partnerParametersConfirmed = false,
+                        localConfirmedDigest = null,
+                        partnerConfirmedDigest = null,
+                        requiresReconciliation = false,
+                        reconciliationStatus = ReconciliationStatus.RECONCILED
+                    )
+                }
+            } else {
+                _sessionState.update {
+                    it.copy(
+                        status = SessionLifecycleStatus.ENDED,
+                        localParametersConfirmed = false,
+                        partnerParametersConfirmed = false,
+                        localConfirmedDigest = null,
+                        partnerConfirmedDigest = null,
+                        requiresReconciliation = false,
+                        reconciliationStatus = ReconciliationStatus.RECONCILED
+                    )
+                }
+            }
+            recordTimelineEvent(
+                type = TimelineEventType.SESSION,
+                title = "Reconciled Terminal Session End",
+                detail = "An authenticated participant's session-end state was preserved. Stale active snapshots cannot reactivate this session.",
+                hasDiscrepancy = false,
+                verificationTag = "RECONCILE-ENDED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
+
         // 2. Identical parameter digest -> resume cleanly without losing confirmation status
         if (event.partnerCanonicalDigest == localDigest && event.partnerCanonicalDigest.isNotBlank()) {
             _sessionState.update {
