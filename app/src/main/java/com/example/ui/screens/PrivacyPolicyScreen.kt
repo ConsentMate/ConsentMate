@@ -34,8 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,14 +45,11 @@ import com.example.ui.components.ConsentMateTopBar
 import com.example.ui.components.HumanLegalReviewBanner
 import com.example.ui.components.SectionHeading
 import com.example.ui.components.focusHighlight
-import com.example.ui.util.PublisherContacts
 
 @Composable
 fun PrivacyPolicyScreen(
     onNavigateBack: () -> Unit
 ) {
-    val context = LocalContext.current
-    val mailSubject = stringResource(R.string.publisher_email_subject_privacy)
 
     Column(
         modifier = Modifier
@@ -113,22 +108,20 @@ fun PrivacyPolicyScreen(
                 body = stringResource(R.string.privacy_limits_body)
             )
 
-            PublisherContactCard(
-                onPrimaryEmailClick = {
-                    PublisherContacts.launchEmailIntent(
-                        context = context,
-                        emailAddress = PublisherContacts.PRIMARY_EMAIL,
-                        subject = mailSubject
+            ConsentMateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeading(
+                        text = stringResource(R.string.publisher_contact_heading),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                },
-                onSecondaryEmailClick = {
-                    PublisherContacts.launchEmailIntent(
-                        context = context,
-                        emailAddress = PublisherContacts.SECONDARY_EMAIL,
-                        subject = mailSubject
-                    )
+                    Text("Independent Cyber Litigation Advisor", style = MaterialTheme.typography.bodyMedium)
+                    Text("Independent Cyber Security Advisor", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_website_value), style = MaterialTheme.typography.bodyMedium)
                 }
-            )
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
         }
