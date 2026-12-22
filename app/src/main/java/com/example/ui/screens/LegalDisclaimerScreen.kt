@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.example.R
 import com.example.domain.model.LegalConsentState
 import com.example.ui.components.AccessibleErrorBanner
@@ -241,12 +242,12 @@ private fun DisclaimerClauseCard(
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Justify
                 )
             }
         }
-    }
-}
+    }}
 
 @Composable
 private fun AcknowledgmentCheckboxRow(
