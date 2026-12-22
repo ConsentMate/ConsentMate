@@ -144,17 +144,15 @@ interface BluetoothTransportService {
     fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean
     fun sendSelfieReset(sessionId: String): Boolean
     fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String): Boolean = false
-    fun sendParameterVote(sessionId: String, parameterId: String, vote: ParameterParticipantVote, note: String): Boolean =
-        sendParameterVote(parameterId, vote, note)
+    // Session-scoped methods must never fall back to legacy unscoped transports.
+    // An implementation that has not adopted session binding fails closed.
+    fun sendParameterVote(sessionId: String, parameterId: String, vote: ParameterParticipantVote, note: String): Boolean = false
     fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean = false
-    fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean =
-        sendCustomParameterAdded(parameter)
+    fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean = false
     fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean = false
-    fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean =
-        sendActivityConditionAdded(parameterId, condition)
+    fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean = false
     fun sendActivityConditionAck(parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
-    fun sendActivityConditionAck(sessionId: String, parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean =
-        sendActivityConditionAck(parameterId, conditionId, ack)
+    fun sendActivityConditionAck(sessionId: String, parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
     fun sendParameterFinalConfirmation(
         confirmed: Boolean,
         versionNumber: Int,
@@ -171,11 +169,9 @@ interface BluetoothTransportService {
         signatureBase64: String?,
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
-    ): Boolean = sendParameterFinalConfirmation(
-        confirmed, versionNumber, canonicalDigest, signatureBase64, signerPublicKeyBase64, signerKeySha256
-    )
+    ): Boolean = false
     fun sendConsentWithdrawal(reason: String): Boolean = false
-    fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean = sendConsentWithdrawal(reason)
+    fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean = false
     fun sendVersionSyncSnapshot(
         sessionId: String,
         versionNumber: Int,
