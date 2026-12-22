@@ -61,7 +61,7 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `encrypted storage inventory counts recoverable records but ignores atomic temporary files`() {
+  fun `encrypted storage inventory reports physical atomic recovery footprint`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val directory = java.io.File(context.cacheDir, "storage-inventory-test")
     directory.deleteRecursively()
@@ -72,8 +72,8 @@ class ExampleRobolectricTest {
     java.io.File(directory, "unfinished.enc.new").writeBytes(byteArrayOf(8, 9))
 
     val inventory = LocalEncryptedStorageManager(directory).inspectEncryptedStorage()
-    assertEquals(2, inventory.first)
-    assertEquals(7L, inventory.second)
+    assertEquals(4, inventory.first)
+    assertEquals(11L, inventory.second)
     directory.deleteRecursively()
   }
 
