@@ -221,7 +221,12 @@ class LocalSelfieConfirmationRepository(
             )
         }
 
-        val detectionResult = faceDetectionService.detectFaces(bitmap)
+        val detectionResult = try {
+            faceDetectionService.detectFaces(bitmap)
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         if (detectionResult.isFailure) {
             _selfieState.update {
                 it.copy(
@@ -263,6 +268,10 @@ class LocalSelfieConfirmationRepository(
             sha256 = sha256,
             faceCount = faces.faceCount
         )
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) {
+            runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
+            return
+        }
 
         _selfieState.value = JointSelfieState(
             phase = JointSelfiePhase.PENDING_DUAL_APPROVAL,
