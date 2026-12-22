@@ -250,7 +250,18 @@ class LocalConsentSessionRepository(
         }
         // Commit the pending state before network I/O. A crash or failed write after this
         // point must not make a reconnect appear reconciled on the next launch.
-        persistWorkspaceState()
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation State Persistence Failed",
+                detail = "The pending reconciliation lock could not be confirmed in encrypted storage. Version snapshot delivery was withheld until durable local state can be saved.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
         val snapshotSent = bluetoothTransport.sendVersionSyncSnapshot(
             sessionId = _sessionState.value.sessionId,
             versionNumber = _sessionState.value.currentVersionNumber,
@@ -872,7 +883,18 @@ class LocalConsentSessionRepository(
             profile = profile,
             connectionState = connectionState
         )
-        persistWorkspaceState()
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Withdrawal Persistence Could Not Be Confirmed",
+                detail = "Withdrawal is applied in the current process, but encrypted workspace storage did not confirm a durable write. Partner notification was withheld; preserve the app state and retry storage recovery before closing the app.",
+                hasDiscrepancy = true,
+                verificationTag = "WITHDRAWAL-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
 
         // Direct delivery is only an attempt; a successful transport write is not proof
         // of partner receipt. Reconciliation remains necessary after any interruption.
@@ -2330,7 +2352,7 @@ class LocalConsentSessionRepository(
     private fun defaultParameters(timestamp: Long): List<ConsentParameter> =
         StandardIntimacyCatalogue.createInitialParameters(timestamp)
 
-    private fun persistWorkspaceState() {
+    private fun persistWorkspaceState(): Boolean =
         runCatching {
             val payload = WorkspaceSerializer.encode(
                 session = _sessionState.value,
@@ -2343,8 +2365,8 @@ class LocalConsentSessionRepository(
                 partnerSigningKeyFingerprint = lastKnownPartnerSigningKeyFingerprint
             )
             encryptedStorage.writeEncryptedText(activeStorageFile(), payload)
-        }
-    }
+            true
+        }.getOrDefault(false)
 
     private fun restoreWorkspaceState() {
         runCatching {
