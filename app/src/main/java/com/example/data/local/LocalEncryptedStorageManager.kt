@@ -128,6 +128,12 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         require(fileName != "." && fileName != ".." && !fileName.endsWith(".")) {
             "Encrypted storage file name is not a valid file component."
         }
+        // AtomicFile owns these suffixes for its backup and interrupted-write files.
+        // A caller must never be allowed to address an artefact as an independent file.
+        require(!fileName.endsWith(".bak", ignoreCase = true) &&
+            !fileName.endsWith(".new", ignoreCase = true)) {
+            "Encrypted storage file name uses a reserved AtomicFile suffix."
+        }
         val candidate = File(secureDir, fileName)
         val baseCanonical = secureDir.canonicalFile
         val targetCanonical = candidate.canonicalFile
