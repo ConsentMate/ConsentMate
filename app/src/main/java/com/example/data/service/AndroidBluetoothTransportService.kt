@@ -150,12 +150,12 @@ internal object BluetoothSessionCipher {
         lastAcceptedSeq: Long,
         seenMsgIds: MutableSet<String>
     ): Pair<Long, JSONObject>? = runCatching {
-        if (envelope.optString("enc") != ENVELOPE_FORMAT) return null
+        if (envelope.opt("enc") !is String || envelope.opt("enc") != ENVELOPE_FORMAT) return null
         val seqValue = envelope.opt("seq") as? Number ?: return null
         val seq = seqValue.toLong()
         if (seq <= 0L || seqValue.toDouble() != seq.toDouble() || seq <= lastAcceptedSeq) return null
         val msgId = envelope.opt("msgId") as? String ?: return null
-        if (!msgId.matches(Regex("^[0-9a-fA-F-]{36}$")) ||
+        if (!msgId.matches(Regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")) ||
             seenMsgIds.contains(msgId)
         ) return null
         val ivEncoded = envelope.opt("iv") as? String ?: return null
