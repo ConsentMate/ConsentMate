@@ -396,7 +396,7 @@ data class JointSelfieState(
         get() = phase == JointSelfiePhase.APPROVED_BY_BOTH &&
             localDecision == ApprovalDecision.APPROVED &&
             partnerDecision == ApprovalDecision.APPROVED &&
-            detectedFaceCount >= 2 &&
+            detectedFaceCount == 2 &&
             !imageSha256.isNullOrBlank() &&
             !encryptedFilePath.isNullOrBlank()
 }
