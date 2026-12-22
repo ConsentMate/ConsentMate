@@ -285,6 +285,7 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class VersionReconciliationReceived(
+        val sessionId: String,
         val partnerVersionNumber: Int,
         val partnerStatus: SessionLifecycleStatus,
         val partnerWithdrawalReason: String?,
