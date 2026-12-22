@@ -378,7 +378,11 @@
     <string name="reports_delete_dialog_body">Deletes the local report record and its app-private PDF/DOCX/XLSX file. External copies previously shared to other apps are unaffected.</string>
     <string name="reports_delete_confirm_btn">Delete</string>
   <string name="profile_location_accuracy_note">*Device-reported Location Accuracy may vary at an estimated maximum radius of upto 20 meters.*</string>
-  <string name="local_only_settings_notice">Settings are:
+  <string name="accessibility_local_only_notice">Accessibility Settings are:
+1. Never transmitted over Bluetooth.
+2. Never copied to a Partner Profile.
+3. Never written into shared Session Records.</string>
+  <string name="themes_local_only_notice">Themes and Languages Settings are:
 1. Never transmitted over Bluetooth.
 2. Never copied to a Partner Profile.
 3. Never written into shared Session Records.</string>
