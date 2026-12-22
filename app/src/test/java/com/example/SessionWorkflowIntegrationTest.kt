@@ -1479,6 +1479,10 @@ class SessionWorkflowIntegrationTest {
             scope = TestScope(UnconfinedTestDispatcher())
         )
         repo.syncParticipantContext(localProfile, transport.connectionState.value)
+        repo.onConnectionLostDuringSession(localProfile, transport.connectionState.value)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "BT-DROP-PERSISTENCE-FAILED"
+        })
         repo.onConnectionReauthenticatedNeedReconcile(localProfile, transport.connectionState.value)
         assertEquals(0, transport.sentVersionSyncs)
         assertTrue(repo.timelineEvents.value.any {
