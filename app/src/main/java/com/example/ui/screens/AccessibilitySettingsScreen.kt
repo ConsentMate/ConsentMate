@@ -131,6 +131,15 @@ fun AccessibilitySettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            ConsentMateCard {
+                Text(
+                    text = stringResource(R.string.local_only_settings_notice),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             // Local-Only Privacy Banner
             Surface(
@@ -394,18 +403,7 @@ fun AccessibilitySettingsScreen(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().height(80.dp)
             )
-            ConsentMateCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeading(
-                        text = stringResource(R.string.accessibility_support_heading),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.contact_website_value), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+
 
             Spacer(modifier = Modifier.height(10.dp))
         }
