@@ -142,11 +142,12 @@ interface BluetoothTransportService {
     fun sendSelfieImage(sessionId: String, jpegBytes: ByteArray, sha256: String, faceCount: Int): Boolean
     fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean
     fun sendSelfieReset(sessionId: String): Boolean
-    fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String): Boolean
-    fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean
-    fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean = false
-    fun sendActivityConditionAck(parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
+    fun sendParameterVote(sessionId: String, parameterId: String, vote: ParameterParticipantVote, note: String): Boolean
+    fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean
+    fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean = false
+    fun sendActivityConditionAck(sessionId: String, parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
     fun sendParameterFinalConfirmation(
+        sessionId: String,
         confirmed: Boolean,
         versionNumber: Int,
         canonicalDigest: String,
@@ -154,7 +155,7 @@ interface BluetoothTransportService {
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
     ): Boolean
-    fun sendConsentWithdrawal(reason: String): Boolean
+    fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean
     fun sendVersionSyncSnapshot(
         sessionId: String,
         versionNumber: Int,
@@ -186,6 +187,7 @@ data class IncomingSelfieDecision(
 
 data class IncomingParameterSyncEnvelope(
     val event: IncomingParameterSyncEvent,
+    val sessionId: String,
     val authenticatedPartnerInstallationId: String? = null,
     val authenticatedPartnerSigningPublicKeyBase64: String? = null,
     val authenticatedPartnerSigningKeyFingerprint: String? = null
@@ -193,6 +195,7 @@ data class IncomingParameterSyncEnvelope(
 
 sealed interface IncomingParameterSyncEvent {
     data class PartnerVoteUpdated(
+        val sessionId: String,
         val parameterId: String,
         val partnerVote: ParameterParticipantVote,
         val note: String,
@@ -200,17 +203,20 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class CustomParameterAdded(
+        val sessionId: String,
         val parameter: ConsentParameter,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
 
     data class PartnerConditionAdded(
+        val sessionId: String,
         val parameterId: String,
         val condition: ActivityCondition,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
 
     data class PartnerConditionAckUpdated(
+        val sessionId: String,
         val parameterId: String,
         val conditionId: String,
         val partnerAck: ConditionAckStatus,
@@ -218,6 +224,7 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class PartnerFinalConfirmationChanged(
+        val sessionId: String,
         val confirmed: Boolean,
         val versionNumber: Int,
         val canonicalDigest: String,
@@ -228,6 +235,7 @@ sealed interface IncomingParameterSyncEvent {
     ) : IncomingParameterSyncEvent
 
     data class PartnerWithdrewConsent(
+        val sessionId: String,
         val reason: String,
         val receivedAtMillis: Long
     ) : IncomingParameterSyncEvent
