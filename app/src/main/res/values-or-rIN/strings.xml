@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">ଡିଭାଇସ୍-ଆଧାରିତ ଟାଇମଷ୍ଟାମ୍ପ, GNSS/ନେଟୱାର୍କ ଫ୍ଲାଗ୍ ଏବଂ GPS ସ୍ଥାନାଙ୍କ କେବଳ ପର୍ଯ୍ୟବେକ୍ଷଣମୂଳକ ଟେଲିମେଟ୍ରି ଅଟେ ଏବଂ ସ୍ୱାଧୀନ ଭାବରେ ପ୍ରମାଣିତ ତଥ୍ୟ ନୁହେଁ।</string>
     <string name="timeline_versions_btn">ହସ୍ତକ୍ଷେପ ହୋଇଥିଲେ ଚିହ୍ନଟ କରିହେବା ଭଳି ସଂସ୍କରଣ ଇତିହାସ ଯାଞ୍ଚ କରନ୍ତୁ</string>
 
-    <string name="versions_title">ଅପରିବର୍ତ୍ତନୀୟ ସଂସ୍କରଣ ଇତିହାସ</string>
+    <string name="versions_title">ହସ୍ତକ୍ଷେପ ଚିହ୍ନଟଯୋଗ୍ୟ ସଂସ୍କରଣ ଇତିହାସ</string>
     <string name="versions_subtitle">ହ୍ୟାସ୍-ଚେନ୍ଡ୍ ଅଧିବେଶନ ସ୍ନାପସଟ୍</string>
     <string name="versions_chain_intact">SHA-256 ସଂସ୍କରଣ ଶୃଙ୍ଖଳା ଅକ୍ଷୁଣ୍ଣ ଅଛି</string>
     <string name="versions_chain_broken">ହ୍ୟାସ୍ ଶୃଙ୍ଖଳା ଅସଙ୍ଗତି ଚିହ୍ନଟ ହୋଇଛି</string>
-    <string name="versions_chain_desc">ପ୍ରତ୍ୟେକ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ପରିବର୍ତ୍ତନ ପୂର୍ବ ସଂସ୍କରଣର SHA-256 ଡାଇଜେଷ୍ଟକୁ ସୂଚାଉଥିବା ଏକ ଅପରିବର୍ତ୍ତନୀୟ ନୂଆ ସଂସ୍କରଣ ସୃଷ୍ଟି କରେ। ପୂର୍ବ ଅଭିଲେଖଗୁଡ଼ିକ କେବେ ପରିବର୍ତ୍ତନ ହୁଏ ନାହିଁ।</string>
+    <string name="versions_chain_desc">ପ୍ରତ୍ୟେକ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ ପରିବର୍ତ୍ତନ ପୂର୍ବ ସଂସ୍କରଣର SHA-256 ଡାଇଜେଷ୍ଟକୁ ସୂଚାଉଥିବା ଏକ ନୂଆ ସଂସ୍କରଣ ସୃଷ୍ଟି କରେ, ଯାହାଦ୍ୱାରା ପରବର୍ତ୍ତୀ ପରିବର୍ତ୍ତନ ଚିହ୍ନଟ ହୋଇପାରେ। ପୂର୍ବ ରେକର୍ଡଗୁଡ଼ିକ ସଂରକ୍ଷିତ ରହେ।</string>
     <string name="versions_compare_title">ସଂସ୍କରଣ ତୁଳନା କରନ୍ତୁ</string>
     <string name="versions_empty_title">ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି କମିଟ୍ ହୋଇଥିବା ସଂସ୍କରଣ ନାହିଁ</string>
     <string name="versions_empty_desc">ସଂସ୍କରଣ 1 ସୃଷ୍ଟି କରିବାକୁ ଏବଂ SHA-256 ହ୍ୟାସ୍ ଶୃଙ୍ଖଳା ଆରମ୍ଭ କରିବାକୁ ସମ୍ମତି ମାନଦଣ୍ଡ ଅଦ୍ୟତନ କିମ୍ବା ନିଶ୍ଚିତ କରନ୍ତୁ।</string>
