@@ -230,6 +230,8 @@ class LocalConsentSessionRepository(
             profile = profile,
             connectionState = connectionState
         )
+        // Persist the lock before any process death can erase the reconciliation requirement.
+        persistWorkspaceState()
     }
 
     override fun onConnectionReauthenticatedNeedReconcile(
@@ -246,6 +248,9 @@ class LocalConsentSessionRepository(
                 reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
             )
         }
+        // Commit the pending state before network I/O. A crash or failed write after this
+        // point must not make a reconnect appear reconciled on the next launch.
+        persistWorkspaceState()
         val snapshotSent = bluetoothTransport.sendVersionSyncSnapshot(
             sessionId = _sessionState.value.sessionId,
             versionNumber = _sessionState.value.currentVersionNumber,
