@@ -340,7 +340,7 @@
     <string name="reports_title">அறிக்கை மையம்</string>
     <string name="reports_subtitle">PDF சான்று மற்றும் திருத்தக்கூடிய ஏற்றுமதிகள்</string>
     <string name="reports_bsa_title">சான்று வரம்பு &amp; BSA 2023 அறிவிப்பு</string>
-    <string name="reports_bsa_body">PDF முதன்மை சான்று-நோக்கு வடிவம்; DOCX மற்றும் XLSX வசதிக்கான திருத்தக்கூடிய வடிவங்கள். அறிக்கை தயாரிப்பது BSA 2023 பிரிவுகள் 57, 61 அல்லது 63 இன் கீழ் ஏற்புடைமையைக் கோராது.</string>
+    <string name="reports_bsa_body">PDF முதன்மையான சான்று-மைய வடிவமாகும்; DOCX மற்றும் XLSX வசதிக்காகத் திருத்தக்கூடிய வடிவங்கள். எந்த அறிக்கையையும் உருவாக்குவது இந்திய சாக்ஷ்ய அதினியம் (BSA), 2023 இன் பிரிவுகள் 57, 61 அல்லது 63 இன் கீழ் இணக்கம், நீதிமன்ற ஏற்புடைமை அல்லது ஏற்றுக்கொள்ளப்படும் உத்தரவாதத்தைக் கோராது.</string>
     <string name="reports_generate_heading">அமர்வு அறிக்கையை உருவாக்கு</string>
     <string name="reports_gen_pdf">PDF அறிக்கை உருவாக்கு</string>
     <string name="reports_gen_docx">DOCX அறிக்கை உருவாக்கு</string>
