@@ -380,6 +380,30 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `outbound Bluetooth updates use the active consent session identifier`() {
+        val (repo, transport, _) = fixture()
+        val activeSessionId = repo.sessionState.value.sessionId
+        val parameter = repo.parameters.value.first()
+
+        repo.setLocalParameterVote(
+            parameter.id,
+            ParameterParticipantVote.AGREE,
+            localProfile,
+            transport.connectionState.value,
+            approvedSelfie
+        )
+        repo.withdrawConsentLocally(
+            "Session-scoped withdrawal regression test",
+            localProfile,
+            transport.connectionState.value,
+            approvedSelfie
+        )
+
+        assertTrue(transport.sentSessionScopedMessageIds.isNotEmpty())
+        assertTrue(transport.sentSessionScopedMessageIds.all { it == activeSessionId })
+    }
+
+    @Test
     fun `different partner installation is rejected until deliberate workspace wipe`() {
         val (repo, transport, _) = fixture()
         val original = transport.connectionState.value
