@@ -61,6 +61,9 @@ import java.security.SecureRandom
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.UUID
+import java.security.KeyFactory
+import java.security.MessageDigest
+import java.security.spec.X509EncodedKeySpec
 import java.util.concurrent.atomic.AtomicLong
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
@@ -169,7 +172,7 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
-        private const val HANDSHAKE_PROTOCOL_VERSION = 2
+        private const val HANDSHAKE_PROTOCOL_VERSION = 3
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -780,6 +783,20 @@ class AndroidBluetoothTransportService(
         }
 
         val keyMeta = signingService?.generateDeviceSigningKeyIfNeeded()
+        if (keyMeta == null || !keyMeta.keyGenerated ||
+            keyMeta.publicKeyBase64.isBlank() ||
+            keyMeta.publicKeySha256Preview.isBlank()
+        ) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "A valid Android Keystore participant signing key is unavailable. Secure pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly()
+            return
+        }
 
         // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
         val hello = JSONObject().apply {
@@ -883,6 +900,23 @@ class AndroidBluetoothTransportService(
                 val peerInstallId = json.optString("installationId", "")
                 val peerNonce = json.optString("nonce", "")
                 val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
+                val peerSigningPub = json.optString("signingPublicKeyBase64", "")
+                val peerSigningFingerprint = json.optString("signingPublicKeySha256", "")
+                val localSigningKey = signingService?.inspectDeviceSigningKey()
+                if (localSigningKey == null || !localSigningKey.keyGenerated ||
+                    !isValidSigningIdentity(peerSigningPub, peerSigningFingerprint) ||
+                    localSigningKey.publicKeyBase64.isBlank()
+                ) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner signing identity is missing or invalid. Secure pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly()
+                    return
+                }
                 val localPair = ephemeralKeyPair
                 if (
                     peerInstallId.isBlank() ||
@@ -950,7 +984,9 @@ class AndroidBluetoothTransportService(
                     localNonce,
                     peerNonce,
                     localEcdhPub,
-                    peerEcdhPub
+                    peerEcdhPub,
+                    localSigningKey.publicKeyBase64,
+                    peerSigningPub
                 )
 
                 val partnerEligible = summary.calculatedAge >= 18 && summary.adultDeclared
@@ -1258,25 +1294,44 @@ class AndroidBluetoothTransportService(
         idB: String,
         nonceA: String,
         nonceB: String,
-        publicKeyA: String,
-        publicKeyB: String
+        ecdhPublicKeyA: String,
+        ecdhPublicKeyB: String,
+        signingPublicKeyA: String,
+        signingPublicKeyB: String
     ): String {
         require(idA.isNotBlank() && idB.isNotBlank() && idA != idB)
+        require(nonceA.isNotBlank() && nonceB.isNotBlank())
+        require(ecdhPublicKeyA.isNotBlank() && ecdhPublicKeyB.isNotBlank())
+        require(signingPublicKeyA.isNotBlank() && signingPublicKeyB.isNotBlank())
         val transcript = listOf(
-            Triple(idA, nonceA, publicKeyA),
-            Triple(idB, nonceB, publicKeyB)
-        ).sortedBy { it.first }
-        val canonicalTranscript = transcript.joinToString("|") {
-            "${it.first}:${it.second}:${it.third}"
+            listOf(idA, nonceA, ecdhPublicKeyA, signingPublicKeyA),
+            listOf(idB, nonceB, ecdhPublicKeyB, signingPublicKeyB)
+        ).sortedBy { it.first() }
+        val canonicalTranscript = transcript.joinToString("|") { fields ->
+            fields.joinToString(":")
         }
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("ConsentMate-BT-SAS-v2|$canonicalTranscript".toByteArray(Charsets.UTF_8))
+            .digest("ConsentMate-BT-SAS-v3|$canonicalTranscript".toByteArray(Charsets.UTF_8))
         val value = ((digest[0].toInt() and 0x7F) shl 24) or
             ((digest[1].toInt() and 0xFF) shl 16) or
             ((digest[2].toInt() and 0xFF) shl 8) or
             (digest[3].toInt() and 0xFF)
         return (value % 1_000_000).toString().padStart(6, '0')
     }
+
+    private fun isValidSigningIdentity(publicKeyBase64: String, fingerprintPreview: String): Boolean =
+        runCatching {
+            require(publicKeyBase64.isNotBlank() && fingerprintPreview.length == 24)
+            val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+            val publicKey = KeyFactory.getInstance("EC")
+                .generatePublic(X509EncodedKeySpec(encoded))
+            require(publicKey.algorithm.equals("EC", ignoreCase = true))
+            val expectedPreview = MessageDigest.getInstance("SHA-256")
+                .digest(encoded)
+                .take(12)
+                .joinToString("") { "%02X".format(it) }
+            expectedPreview.equals(fingerprintPreview, ignoreCase = true)
+        }.getOrDefault(false)
 
     private fun generateNonceHex(): String {
         val bytes = ByteArray(16)
