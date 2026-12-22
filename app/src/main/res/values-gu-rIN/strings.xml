@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">જીવંત ચકાસણી અને અખંડિતતા સ્થિતિ</string>
     <string name="dash_modules_heading">કાર્યક્ષેત્ર અને પુરાવા વિભાગો</string>
     <string name="dash_end_dialog_title">સત્ર સમાપ્ત કરવું છે?</string>
-    <string name="dash_end_dialog_body">આ સત્ર સમાપ્ત કરવાથી 1-થી-1 Bluetooth લિંક બંધ થાય છે અને સક્રિય સેલ્ફી ટોકન દૂર થાય છે. સાચવેલાં સંસ્કરણો અને નિકાસ કાઢી નાખો ત્યાં સુધી રહે છે.</string>
+    <string name="dash_end_dialog_body">આ સત્ર પૂર્ણ કરવાથી 1-થી-1 Bluetooth લિંક બંધ થાય છે અને સક્રિય સેલ્ફી ઍક્સેસ ટોકન દૂર થાય છે. અપરિવર્તનીય આવૃત્તિઓ અને નિકાસ કરેલા ડ્રાફ્ટ્સ કાઢી નાખવામાં ન આવે ત્યાં સુધી ફોનમાં સ્થાનિક રીતે સાચવેલા રહે છે.</string>
 
     <string name="params_title">સંમતિ માપદંડ</string>
     <string name="params_subtitle">1-થી-1 સિંક · સ્વતંત્ર દ્વિ-પસંદગી</string>
