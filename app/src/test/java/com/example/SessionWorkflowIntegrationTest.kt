@@ -104,7 +104,14 @@ class SessionWorkflowIntegrationTest {
         var incomingEnvelopeSessionId: String = ""
         override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
             get() = incomingParameterSyncEvents.filterNotNull().map {
-                IncomingParameterSyncEnvelope(event = it, sessionId = incomingEnvelopeSessionId)
+                val peer = connectionState.value.partnerSummary
+                IncomingParameterSyncEnvelope(
+                    event = it,
+                    sessionId = incomingEnvelopeSessionId,
+                    authenticatedPartnerInstallationId = peer?.installationId,
+                    authenticatedPartnerSigningPublicKeyBase64 = peer?.signingPublicKeyBase64,
+                    authenticatedPartnerSigningKeyFingerprint = peer?.signingPublicKeySha256
+                )
             }
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
