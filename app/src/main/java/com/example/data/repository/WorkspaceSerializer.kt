@@ -468,6 +468,12 @@ internal object WorkspaceSerializer {
                 "Duplicate parameter identifiers in a version snapshot."
             }
         }
+        require(partnerSigningPublicKeyBase64.isBlank() == partnerSigningKeyFingerprint.isBlank()) {
+            "Trusted partner signing-key binding is incomplete."
+        }
+        require(partnerSigningPublicKeyBase64.isBlank() || partnerId.isNotBlank()) {
+            "Trusted partner signing-key binding has no associated installation ID."
+        }
         val hydratedVersions = loadedVersions.map { v ->
             v.copy(parameterSnapshot = versionParams[v.versionNumber].orEmpty())
         }
