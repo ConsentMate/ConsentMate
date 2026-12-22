@@ -1433,6 +1433,35 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `repeated local and partner withdrawals do not create duplicate versions`() {
+        val (localRepo, localTransport, _) = fixture()
+        val localConn = localTransport.connectionState.value
+        localRepo.withdrawConsentLocally("Stop now", localProfile, localConn, approvedSelfie)
+        val localVersionCount = localRepo.recordVersions.value.size
+        localRepo.withdrawConsentLocally("Stop now", localProfile, localConn, approvedSelfie)
+        assertEquals(localVersionCount, localRepo.recordVersions.value.size)
+        assertTrue(localRepo.timelineEvents.value.any {
+            it.verificationTag == "DUPLICATE-WITHDRAWAL-IGNORED"
+        })
+
+        val (partnerRepo, partnerTransport, _) = fixture()
+        partnerTransport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerWithdrewConsent(
+            reason = "Partner stopped",
+            receivedAtMillis = 1_700_000_010_000L
+        )
+        val partnerVersionCount = partnerRepo.recordVersions.value.size
+        partnerTransport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerWithdrewConsent(
+            reason = "Partner stopped",
+            receivedAtMillis = 1_700_000_010_500L
+        )
+        assertEquals(partnerVersionCount, partnerRepo.recordVersions.value.size)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, partnerRepo.sessionState.value.status)
+        assertTrue(partnerRepo.timelineEvents.value.any {
+            it.verificationTag == "DUPLICATE-WITHDRAWAL-IGNORED"
+        })
+    }
+
+    @Test
     fun `delayed partner parameter updates cannot mutate a withdrawn session`() {
         val (repo, transport, _) = fixture()
         val conn = transport.connectionState.value
