@@ -171,7 +171,7 @@ class AndroidBluetoothTransportService(
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
         private const val HANDSHAKE_PROTOCOL_VERSION = 3
-        private const val HANDSHAKE_TIMEOUT_MILLIS = 25_000L
+        private const val HANDSHAKE_TIMEOUT_MILLIS = 120_000L
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -527,9 +527,22 @@ class AndroidBluetoothTransportService(
             return
         }
 
-        sendJsonFrame(JSONObject().apply {
+        val acknowledgementSent = sendJsonFrame(JSONObject().apply {
             put("type", "SAS_ACK")
         })
+        if (!acknowledgementSent) {
+            closeActiveSocketOnly()
+            _connectionState.update {
+                it.copy(
+                    phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                    localSasConfirmed = false,
+                    remoteSasConfirmed = false,
+                    sasVerificationCode = null,
+                    errorMessage = "Your SAS confirmation could not be transmitted. Pairing remains incomplete."
+                )
+            }
+            return
+        }
 
         _connectionState.update { state ->
             val bothConfirmed = true && state.remoteSasConfirmed
@@ -1067,16 +1080,24 @@ class AndroidBluetoothTransportService(
 
             "SAS_ACK" -> {
                 _connectionState.update { state ->
-                    val bothConfirmed = state.localSasConfirmed && true
-                    state.copy(
-                        remoteSasConfirmed = true,
-                        phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
-                        statusMessage = if (bothConfirmed) {
-                            "1-to-1 partner session authenticated and locked."
-                        } else {
-                            "Partner confirmed the code. Confirm on this device to complete pairing."
-                        }
-                    )
+                    // An acknowledgement is meaningful only for the current derived-key
+                    // handshake while the human SAS comparison is pending.
+                    if (state.phase != ConnectionPhase.AWAITING_SAS_CONFIRMATION ||
+                        sessionCipherKey == null || ephemeralKeyPair == null
+                    ) {
+                        state
+                    } else {
+                        val bothConfirmed = state.localSasConfirmed
+                        state.copy(
+                            remoteSasConfirmed = true,
+                            phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
+                            statusMessage = if (bothConfirmed) {
+                                "1-to-1 partner session authenticated and locked."
+                            } else {
+                                "Partner confirmed the code. Confirm on this device to complete pairing."
+                            }
+                        )
+                    }
                 }
             }
 
