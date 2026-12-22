@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">ఉపసంహరించుకోండి</string>
     <string name="params_withdraw_offline_btn">ఆఫ్‌లైన్‌లో ఉపసంహరించుకోండి</string>
     <string name="params_withdraw_dialog_title">సమ్మతిని వెంటనే ఉపసంహరించుకోవాలా?</string>
-    <string name="params_withdraw_dialog_body">సమ్మతిని ఉపసంహరించుకోవడం వెంటనే అమలులోకి వస్తుంది, Bluetooth ద్వారా మీ భాగస్వామి ఫోన్‌కు సింక్ అవుతుంది, శాశ్వత ఉపసంహరణ వెర్షన్‌ను సృష్టిస్తుంది మరియు మునుపటి అన్ని పారామితి నిర్ధారణలను చెల్లుబాటు కాకుండా చేస్తుంది.</string>
+    <string name="params_withdraw_dialog_body">సమ్మతిని ఉపసంహరించుకోవడం వెంటనే అమలులోకి వస్తుంది, Bluetooth ద్వారా మీ భాగస్వామి ఫోన్‌తో సమకాలీకరించబడుతుంది, ఈవెంట్ చైన్‌లో ఉపసంహరణ సంస్కరణను నమోదు చేస్తుంది మరియు మునుపటి అన్ని పరామితి నిర్ధారణలను చెల్లనివిగా చేస్తుంది.</string>
     <string name="params_withdraw_confirm_btn">ఉపసంహరణను నిర్ధారించండి</string>
     <string name="params_add_cd">కస్టమ్ సమ్మతి పారామితిని జోడించండి</string>
 
