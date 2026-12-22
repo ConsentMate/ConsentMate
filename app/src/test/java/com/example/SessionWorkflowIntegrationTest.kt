@@ -1014,6 +1014,21 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `incoming selfie events require the persisted authenticated partner identity`() {
+        val (repo, transport, partnerSigning) = fixture()
+        val partnerKey = partnerSigning.inspectDeviceSigningKey()
+        val partnerId = transport.connectionState.value.partnerSummary!!.installationId
+        val fingerprint = partnerKey.publicKeySha256Preview
+
+        assertTrue(repo.isTrustedIncomingPartnerIdentity(partnerId, partnerKey.publicKeyBase64, fingerprint))
+        assertFalse(repo.isTrustedIncomingPartnerIdentity("CM-UNTRUSTED", partnerKey.publicKeyBase64, fingerprint))
+        assertFalse(repo.isTrustedIncomingPartnerIdentity(partnerId, "invalid-key", fingerprint))
+        assertFalse(repo.isTrustedIncomingPartnerIdentity(partnerId, partnerKey.publicKeyBase64, "000000000000000000000000"))
+        transport.connectionState.value = PartnerConnectionState(phase = ConnectionPhase.DISCONNECTED_RECOVERABLE)
+        assertFalse(repo.isTrustedIncomingPartnerIdentity(partnerId, partnerKey.publicKeyBase64, fingerprint))
+    }
+
+    @Test
     fun `selfie event stream preserves multiple decisions in arrival order`() = runTest {
         val transport = FakeBluetoothTransport()
         val received = mutableListOf<Long>()
