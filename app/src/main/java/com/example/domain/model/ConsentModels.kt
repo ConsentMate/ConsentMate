@@ -579,7 +579,7 @@ enum class ReportFormat(
 enum class SignatureArchitectureStatus(val label: String) {
     NOT_YET_SIGNED("Architecture Ready — Cryptographic Signatures Pending"),
     LOCAL_KEY_REGISTERED_UNVERIFIED("Locally Signed with Device ECDSA Key — Partner Signature Pending"),
-    SIGNED_BY_BOTH_DEVICES("Signed Independently by Both Devices (EC P-256 / SHA256withECDSA)")
+    SIGNED_BY_BOTH_DEVICES("Both Device Confirmation Signatures Recorded — Export File Not Digitally Signed")
 }
 
 data class DeviceKeyMetadata(
