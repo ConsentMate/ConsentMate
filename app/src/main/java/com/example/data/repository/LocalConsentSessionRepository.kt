@@ -160,6 +160,7 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        if (rejectUnexpectedPartnerInstallation(profile, connectionState)) return
         updateKnownIds(profile, connectionState)
         val partnerName = connectionState.partnerSummary?.displayName
         if (connectionState.isAuthenticated && !partnerName.isNullOrBlank()) {
@@ -198,6 +199,7 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        if (rejectUnexpectedPartnerInstallation(profile, connectionState)) return
         lastKnownLocalInstallId = profile.installationId
         lastKnownPartnerInstallId = connectionState.partnerSummary?.installationId ?: lastKnownPartnerInstallId
         val currentDigest = refreshCanonicalDigest()
@@ -1815,6 +1817,39 @@ class LocalConsentSessionRepository(
             !session.requiresReconciliation &&
             session.status != SessionLifecycleStatus.WITHDRAWN &&
             session.status != SessionLifecycleStatus.ENDED
+    }
+
+    /**
+     * The workspace persists the previously paired partner installation ID. A newly
+     * authenticated but different installation must not silently inherit that workspace.
+     * Explicit local reset is required before establishing a different partner identity.
+     */
+    private fun rejectUnexpectedPartnerInstallation(
+        profile: ParticipantProfile,
+        connectionState: PartnerConnectionState
+    ): Boolean {
+        val incomingPartnerId = connectionState.partnerSummary?.installationId
+            ?.takeIf { it.isNotBlank() } ?: return false
+        val knownPartnerId = lastKnownPartnerInstallId
+        if (knownPartnerId.isBlank() || knownPartnerId == incomingPartnerId) return false
+
+        _sessionState.update {
+            it.copy(
+                requiresReconciliation = true,
+                reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
+            )
+        }
+        recordTimelineEvent(
+            type = TimelineEventType.INTEGRITY,
+            title = "Different Partner Installation Rejected",
+            detail = "A Bluetooth-authenticated device presented a different installation identifier from the partner already associated with this local workspace. The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
+            hasDiscrepancy = true,
+            verificationTag = "PARTNER-INSTALLATION-MISMATCH",
+            profile = profile,
+            connectionState = connectionState
+        )
+        persistWorkspaceState()
+        return true
     }
 
     private fun updateKnownIds(profile: ParticipantProfile, connectionState: PartnerConnectionState) {
