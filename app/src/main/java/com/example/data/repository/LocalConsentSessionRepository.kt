@@ -422,12 +422,29 @@ class LocalConsentSessionRepository(
             persistWorkspaceState()
             return
         }
-        _sessionState.update { it.copy(status = SessionLifecycleStatus.ENDED) }
+        _sessionState.update {
+            it.copy(
+                status = SessionLifecycleStatus.ENDED,
+                localParametersConfirmed = false,
+                partnerParametersConfirmed = false,
+                localConfirmedDigest = null,
+                partnerConfirmedDigest = null
+            )
+        }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
             title = "Session Concluded",
             detail = "Session closed. Retained version history is tamper-evident, not immutable; exported drafts remain available locally.",
             verificationTag = "ENDED",
+            profile = profile,
+            connectionState = connectionState
+        )
+        appendImmutableVersion(
+            changeSummary = "Session ended locally. Final parameter confirmations invalidated.",
+            isWithdrawal = false,
+            confirmedByLocal = false,
+            confirmedByPartner = false,
+            selfieSha256 = null,
             profile = profile,
             connectionState = connectionState
         )
