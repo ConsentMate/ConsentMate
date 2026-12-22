@@ -1418,12 +1418,15 @@ class AndroidBluetoothTransportService(
                 val parameterIds = mutableSetOf<String>()
                 for (i in 0 until paramsArray.length()) {
                     val obj = paramsArray.optJSONObject(i) ?: return
-                    val parameterId = obj.optString("id", "")
-                    if (parameterId.isBlank() || !parameterIds.add(parameterId) ||
+                    val parameterId = strictBluetoothText(obj.opt("id")) ?: return
+                    if (!parameterIds.add(parameterId) ||
+                        strictBluetoothText(obj.opt("category")) == null ||
                         ConsentParameterCategory.entries.none { it.name == obj.optString("category") } ||
+                        strictBluetoothText(obj.opt("senderVote")) == null ||
                         ParameterParticipantVote.entries.none { it.name == obj.optString("senderVote") } ||
+                        strictBluetoothText(obj.opt("receiverVote")) == null ||
                         ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
-                        obj.optString("title", "").isBlank() ||
+                        strictBluetoothText(obj.opt("title")) == null ||
                         obj.opt("description") !is String ||
                         strictBluetoothNonNegativeLong(obj.opt("updatedAtMillis")) == null ||
                         strictBluetoothPositiveInt(obj.opt("versionIntroduced")) == null ||
@@ -1436,10 +1439,13 @@ class AndroidBluetoothTransportService(
                     val conditionIds = mutableSetOf<String>()
                     for (j in 0 until condArr.length()) {
                         val condition = condArr.optJSONObject(j) ?: return
-                        val conditionId = condition.optString("id", "")
-                        if (conditionId.isBlank() || !conditionIds.add(conditionId) ||
+                        val conditionId = strictBluetoothText(condition.opt("id")) ?: return
+                        if (!conditionIds.add(conditionId) ||
+                            strictBluetoothText(condition.opt("type")) == null ||
                             ConditionType.entries.none { it.name == condition.optString("type") } ||
+                            strictBluetoothText(condition.opt("senderAck")) == null ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
+                            strictBluetoothText(condition.opt("receiverAck")) == null ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
                             condition.opt("description") !is String ||
                             condition.opt("proposedByLocal") !is Boolean ||
