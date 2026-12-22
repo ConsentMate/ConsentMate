@@ -242,7 +242,9 @@ class WorkspaceSerializerTest {
             session = session,
             parameters = emptyList(),
             events = emptyList(),
-            versions = emptyList()
+            versions = emptyList(),
+            localInstallId = "local-install",
+            partnerInstallId = "partner-install"
         )
 
         val restored = WorkspaceSerializer.decode(encoded).session
