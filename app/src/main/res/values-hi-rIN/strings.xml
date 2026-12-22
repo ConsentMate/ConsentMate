@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">इससे 1-से-1 Bluetooth लिंक बंद होगा, वर्तमान एन्क्रिप्टेड सेल्फ़ी हटेगी और सत्र समयरेखा/संस्करण/निर्यात साफ़ होंगे। आपकी प्रोफ़ाइल सहेजी रहेगी।</string>
     <string name="settings_reset_dialog_confirm">सत्र रीसेट करें</string>
     <string name="settings_wipe_dialog_title">सारा एन्क्रिप्टेड स्थानीय डेटा मिटाएँ?</string>
-    <string name="settings_wipe_dialog_body">स्थायी स्थानीय विलोपन: सभी एन्क्रिप्टेड प्रोफ़ाइल, सेल्फ़ी, संस्करण और ऐप-निजी रिपोर्ट हट जाएँगी। बाहरी ऐप्स में भेजी प्रतियाँ स्वतः नहीं हटेंगी।</string>
+    <string name="settings_wipe_dialog_body">पूर्ण स्थानीय विलोपन: ConsentMate सभी एन्क्रिप्टेड प्रोफ़ाइल, संयुक्त सेल्फ़ी, दर्ज सत्र संस्करण और ऐप-निजी रिपोर्ट हटाता है। पहले बाहरी ऐप्स में साझा की गई प्रतियाँ अपने आप नहीं हटतीं।</string>
     <string name="settings_wipe_dialog_confirm">स्थायी रूप से मिटाएँ</string>
     <string name="app_info_title">एप्लिकेशन जानकारी</string>
     <string name="app_info_subtitle">संस्करण, प्रकाशक और संरचना</string>
