@@ -98,6 +98,12 @@ class LocalSelfieConfirmationRepository(
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
                 val eventGeneration = captureGeneration.incrementAndGet()
+                deleteCurrentEncryptedSelfie()
+                _selfieState.value = JointSelfieState(
+                    phase = JointSelfiePhase.PROCESSING_CAPTURE,
+                    sessionId = payload.sessionId,
+                    statusMessage = "Validating partner selfie on this device..."
+                )
                 val actualSha = sha256Hex(payload.jpegBytes)
                 if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
                     _selfieState.update {
@@ -388,8 +394,8 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun resetForNewCapture(sessionId: String) {
-        captureGeneration.incrementAndGet()
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+        captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
         val resetSent = canSendToCurrentPartner() && bluetoothTransport.sendSelfieReset(sessionId)
         _selfieState.value = JointSelfieState(
