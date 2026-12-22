@@ -548,6 +548,8 @@ internal object WorkspaceSerializer {
             require(ConditionType.fromName(fields[1]).name == fields[1]) {
                 "Unknown activity condition type."
             }
+            val description = unescSub(fields[2])
+            require(description.isNotBlank()) { "Activity condition description is missing." }
             val proposedByLocal = fields[3].toBooleanStrictOrNull()
                 ?: throw IllegalArgumentException("Invalid activity condition proposer flag.")
             require(ConditionAckStatus.fromName(fields[4]).name == fields[4]) {
@@ -558,10 +560,11 @@ internal object WorkspaceSerializer {
             }
             val updatedAt = fields[6].toLongOrNull()
                 ?: throw IllegalArgumentException("Invalid activity condition timestamp.")
+            require(updatedAt >= 0L) { "Activity condition timestamp cannot be negative." }
             ActivityCondition(
                 id = id,
                 type = ConditionType.fromName(fields[1]),
-                description = unescSub(fields[2]),
+                description = description,
                 proposedByLocal = proposedByLocal,
                 localAck = ConditionAckStatus.fromName(fields[4]),
                 partnerAck = ConditionAckStatus.fromName(fields[5]),
