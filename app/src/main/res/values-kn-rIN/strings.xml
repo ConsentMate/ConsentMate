@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">ಹಿಂಪಡೆಯಿರಿ</string>
     <string name="params_withdraw_offline_btn">ಆಫ್‌ಲೈನ್ ಹಿಂಪಡೆಯಿರಿ</string>
     <string name="params_withdraw_dialog_title">ತಕ್ಷಣ ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯಬೇಕೇ?</string>
-    <string name="params_withdraw_dialog_body">ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ ತಕ್ಷಣ ಜಾರಿಗೆ ಬರುತ್ತದೆ, Bluetooth ಮೂಲಕ ಪಾಲುದಾರರ ಫೋನ್‌ಗೆ ಸಿಂಕ್ ಆಗುತ್ತದೆ, ಶಾಶ್ವತ ಹಿಂಪಡೆಯುವಿಕೆ ಆವೃತ್ತಿಯನ್ನು ರಚಿಸುತ್ತದೆ ಮತ್ತು ಹಿಂದಿನ ದೃಢೀಕರಣಗಳನ್ನು ರದ್ದುಗೊಳಿಸುತ್ತದೆ.</string>
+    <string name="params_withdraw_dialog_body">ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯುವುದು ತಕ್ಷಣವೇ ಜಾರಿಗೆ ಬರುತ್ತದೆ, Bluetooth ಮೂಲಕ ನಿಮ್ಮ ಪಾಲುದಾರರ ಫೋನ್‌ಗೆ ಸಿಂಕ್ ಆಗುತ್ತದೆ, ಈವೆಂಟ್ ಚೈನ್‌ನಲ್ಲಿ ಹಿಂಪಡೆಯುವಿಕೆಯ ಆವೃತ್ತಿಯನ್ನು ದಾಖಲಿಸುತ್ತದೆ ಮತ್ತು ಹಿಂದಿನ ಎಲ್ಲಾ ಪ್ಯಾರಾಮೀಟರ್ ದೃಢೀಕರಣಗಳನ್ನು ಅಮಾನ್ಯಗೊಳಿಸುತ್ತದೆ.</string>
     <string name="params_withdraw_confirm_btn">ಹಿಂಪಡೆಯುವಿಕೆ ದೃಢೀಕರಿಸಿ</string>
     <string name="params_add_cd">ಕಸ್ಟಮ್ ಒಪ್ಪಿಗೆ ಅಂಶ ಸೇರಿಸಿ</string>
 
