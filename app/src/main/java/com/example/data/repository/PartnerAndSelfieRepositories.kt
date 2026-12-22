@@ -83,6 +83,9 @@ class LocalSelfieConfirmationRepository(
     }
 
     private val captureGeneration = AtomicLong(0L)
+    // Serializes local and inbound decision/reset transitions so two near-simultaneous
+    // approvals, rejections, or retakes cannot both commit against the same stale state.
+    private val stateLock = Any()
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
 
@@ -191,22 +194,24 @@ class LocalSelfieConfirmationRepository(
                     envelope.authenticatedPartnerSigningPublicKeyBase64,
                     envelope.authenticatedPartnerSigningKeyFingerprint
                 )) return@collect
-                val expectedSessionId = expectedActiveSessionId()
-                if (expectedSessionId.isBlank() || decision.sessionId != expectedSessionId) return@collect
-                val current = _selfieState.value
-                val sameSession = current.sessionId == decision.sessionId
-                val sameExactImage = !current.imageSha256.isNullOrBlank() &&
-                    current.imageSha256.equals(decision.imageSha256, ignoreCase = true)
-                val reviewablePhase = current.phase == JointSelfiePhase.PENDING_DUAL_APPROVAL ||
-                    current.phase == JointSelfiePhase.APPROVED_BY_BOTH
-                if (!sameSession || !sameExactImage || !reviewablePhase) return@collect
+                synchronized(stateLock) {
+                    val expectedSessionId = expectedActiveSessionId()
+                    if (expectedSessionId.isBlank() || decision.sessionId != expectedSessionId) return@synchronized
+                    val current = _selfieState.value
+                    val sameSession = current.sessionId == decision.sessionId
+                    val sameExactImage = !current.imageSha256.isNullOrBlank() &&
+                        current.imageSha256.equals(decision.imageSha256, ignoreCase = true)
+                    val reviewablePhase = current.phase == JointSelfiePhase.PENDING_DUAL_APPROVAL ||
+                        current.phase == JointSelfiePhase.APPROVED_BY_BOTH
+                    if (!sameSession || !sameExactImage || !reviewablePhase) return@synchronized
 
-                val partnerChoice = if (decision.approved) {
-                    ApprovalDecision.APPROVED
-                } else {
-                    ApprovalDecision.REJECTED
+                    val partnerChoice = if (decision.approved) {
+                        ApprovalDecision.APPROVED
+                    } else {
+                        ApprovalDecision.REJECTED
+                    }
+                    applyDecisionUpdate(local = current.localDecision, partner = partnerChoice)
                 }
-                applyDecisionUpdate(local = current.localDecision, partner = partnerChoice)
             }
         }
 
@@ -219,17 +224,19 @@ class LocalSelfieConfirmationRepository(
                     envelope.authenticatedPartnerSigningPublicKeyBase64,
                     envelope.authenticatedPartnerSigningKeyFingerprint
                 )) return@collect
-                val expectedSessionId = expectedActiveSessionId()
-                if (expectedSessionId.isBlank() || resetSessionId != expectedSessionId) return@collect
-                val current = _selfieState.value
-                if (current.sessionId == resetSessionId) {
-                    captureGeneration.incrementAndGet()
-                    deleteCurrentEncryptedSelfie()
-                    _selfieState.value = JointSelfieState(
-                        phase = JointSelfiePhase.CAMERA_READY,
-                        sessionId = resetSessionId,
-                        statusMessage = "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie."
-                    )
+                synchronized(stateLock) {
+                    val expectedSessionId = expectedActiveSessionId()
+                    if (expectedSessionId.isBlank() || resetSessionId != expectedSessionId) return@synchronized
+                    val current = _selfieState.value
+                    if (current.sessionId == resetSessionId) {
+                        captureGeneration.incrementAndGet()
+                        deleteCurrentEncryptedSelfie()
+                        _selfieState.value = JointSelfieState(
+                            phase = JointSelfiePhase.CAMERA_READY,
+                            sessionId = resetSessionId,
+                            statusMessage = "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie."
+                        )
+                    }
                 }
             }
         }
@@ -354,12 +361,12 @@ class LocalSelfieConfirmationRepository(
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 
-    override fun approveLocalSelfie() {
+    override fun approveLocalSelfie() = synchronized(stateLock) {
         val current = _selfieState.value
-        val sha = current.imageSha256 ?: return
+        val sha = current.imageSha256 ?: return@synchronized
         if (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL ||
             (activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId())
-        ) return
+        ) return@synchronized
         // Do not record a transmitted partner-facing approval unless the authenticated
         // transport confirms that the exact image decision was actually sent.
         if (!canSendToCurrentPartner() ||
@@ -370,18 +377,18 @@ class LocalSelfieConfirmationRepository(
                     it.copy(transferStatusMessage = "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval.")
                 } else it
             }
-            return
+            return@synchronized
         }
         applyDecisionUpdate(local = ApprovalDecision.APPROVED, partner = current.partnerDecision)
     }
 
-    override fun rejectLocalSelfie() {
+    override fun rejectLocalSelfie() = synchronized(stateLock) {
         val current = _selfieState.value
         val sha = current.imageSha256
         if ((activeSessionIdProvider != null && current.sessionId != expectedActiveSessionId()) ||
             (current.phase != JointSelfiePhase.PENDING_DUAL_APPROVAL &&
                 current.phase != JointSelfiePhase.APPROVED_BY_BOTH)
-        ) return
+        ) return@synchronized
         val rejectionSent = !sha.isNullOrBlank() && canSendToCurrentPartner() &&
             bluetoothTransport.sendSelfieDecision(current.sessionId, sha, approved = false)
         applyDecisionUpdate(local = ApprovalDecision.REJECTED, partner = current.partnerDecision)
@@ -392,8 +399,8 @@ class LocalSelfieConfirmationRepository(
         }
     }
 
-    override fun resetForNewCapture(sessionId: String) {
-        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+    override fun resetForNewCapture(sessionId: String) = synchronized(stateLock) {
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return@synchronized
         captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
         val resetSent = canSendToCurrentPartner() && bluetoothTransport.sendSelfieReset(sessionId)
@@ -409,7 +416,7 @@ class LocalSelfieConfirmationRepository(
         )
     }
 
-    override fun clearSessionSelfie() {
+    override fun clearSessionSelfie() = synchronized(stateLock) {
         captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
         _selfieState.value = JointSelfieState()
