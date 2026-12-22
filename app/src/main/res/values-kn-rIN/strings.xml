@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">ಇದು 1-ರಿಂದ-1 Bluetooth ಲಿಂಕ್ ಅನ್ನು ಕಡಿತಗೊಳಿಸುತ್ತದೆ, ಪ್ರಸ್ತುತ ಸೆಲ್ಫಿಯನ್ನು ಅಳಿಸುತ್ತದೆ ಮತ್ತು ಸೆಷನ್ ಕಾಲರೇಖೆ/ಆವೃತ್ತಿಗಳನ್ನು ತೆರವುಗೊಳಿಸುತ್ತದೆ. ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಉಳಿದಿರುತ್ತದೆ.</string>
     <string name="settings_reset_dialog_confirm">ಸೆಷನ್ ಮರುಹೊಂದಿಸಿ</string>
     <string name="settings_wipe_dialog_title">ಎಲ್ಲಾ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಸ್ಥಳೀಯ ಡೇಟಾ ಅಳಿಸಬೇಕೇ?</string>
-    <string name="settings_wipe_dialog_body">ಶಾಶ್ವತ ಸ್ಥಳೀಯ ಅಳಿಸುವಿಕೆ: ಎಲ್ಲಾ ಪ್ರೊಫೈಲ್‌ಗಳು, ಸೆಲ್ಫಿಗಳು, ಆವೃತ್ತಿಗಳು ಮತ್ತು ವರದಿಗಳು ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತವೆ. ಬಾಹ್ಯ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಂಚಿದ ಪ್ರತಿಗಳು ಸ್ವಯಂ ಅಳಿಸಲ್ಪಡುವುದಿಲ್ಲ.</string>
+    <string name="settings_wipe_dialog_body">ಸಂಪೂರ್ಣ ಸ್ಥಳೀಯ ಅಳಿಸುವಿಕೆ: ConsentMate ಎಲ್ಲಾ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಪ್ರೊಫೈಲ್‌ಗಳು, ಜಂಟಿ ಸೆಲ್ಫಿಗಳು, ದಾಖಲಾದ ಸೆಷನ್ ಆವೃತ್ತಿಗಳು ಮತ್ತು ಆ್ಯಪ್-ಖಾಸಗಿ ವರದಿಗಳನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಹಿಂದೆ ಬಾಹ್ಯ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಂಚಿದ ಪ್ರತಿಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಅಳಿಸಲ್ಪಡುವುದಿಲ್ಲ.</string>
     <string name="settings_wipe_dialog_confirm">ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಿ</string>
     <string name="app_info_title">ಅಪ್ಲಿಕೇಶನ್ ಮಾಹಿತಿ</string>
     <string name="app_info_subtitle">ಆವೃತ್ತಿ, ಪ್ರಕಾಶಕರು ಮತ್ತು ವಿನ್ಯಾಸ</string>
