@@ -1430,7 +1430,23 @@ class LocalConsentSessionRepository(
         isSimulated: Boolean
     ): Result<ConsentReport> {
         val currentSession = _sessionState.value
-        val snapshotVersion = _recordVersions.value.firstOrNull()
+        val versionsSnapshot = _recordVersions.value
+        val eventsSnapshot = _timelineEvents.value
+        if (!ConsentValidationService.verifyWorkspaceIntegrity(versionsSnapshot, eventsSnapshot)) {
+            return Result.failure(
+                IllegalStateException("Report export blocked: the local version chain or its event references failed integrity verification.")
+            )
+        }
+        val snapshotVersion = versionsSnapshot.firstOrNull()
+        if (
+            snapshotVersion == null ||
+            snapshotVersion.versionNumber != currentSession.currentVersionNumber ||
+            snapshotVersion.canonicalParameterDigest != currentSession.currentCanonicalParameterDigest
+        ) {
+            return Result.failure(
+                IllegalStateException("Report export blocked: the latest committed version does not match the current session state.")
+            )
+        }
         val gate = ConsentFinalisationEvaluator.evaluate(
             parameters = _parameters.value,
             sessionState = currentSession,
@@ -1453,8 +1469,8 @@ class LocalConsentSessionRepository(
             format = format,
             committedVersion = committedVersion,
             currentSession = currentSession,
-            allVersions = _recordVersions.value,
-            allEvents = _timelineEvents.value,
+            allVersions = versionsSnapshot,
+            allEvents = eventsSnapshot,
             profile = profile,
             connectionState = connectionState,
             selfieState = selfieState,
