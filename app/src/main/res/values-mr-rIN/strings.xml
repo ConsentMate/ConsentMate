@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">सुसंगत</string>
     <string name="timeline_discrepancy_pill">विसंगती</string>
     <string name="timeline_observational_note">डिव्हाइस वेळ नोंदी, GNSS/नेटवर्क ध्वज आणि GPS निर्देशांक फक्त निरीक्षणात्मक माहिती आहेत आणि स्वतंत्रपणे प्रमाणित तथ्ये नाहीत.</string>
-    <string name="timeline_versions_btn">अपरिवर्तनीय आवृत्ती इतिहास पहा</string>
+    <string name="timeline_versions_btn">छेडछाड झाल्यास ती ओळखता येणारा आवृत्ती इतिहास तपासा</string>
 
     <string name="versions_title">अपरिवर्तनीय आवृत्ती इतिहास</string>
     <string name="versions_subtitle">हॅश-साखळीबद्ध सत्र नोंदी</string>
