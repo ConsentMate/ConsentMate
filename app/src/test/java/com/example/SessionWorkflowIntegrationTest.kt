@@ -295,6 +295,40 @@ class SessionWorkflowIntegrationTest {
     )
 
     @Test
+    fun `different partner installation is rejected until deliberate workspace wipe`() {
+        val (repo, transport, _) = fixture()
+        val original = transport.connectionState.value
+        val replacement = original.copy(
+            partnerSummary = original.partnerSummary!!.copy(
+                installationId = "CM-PARTNER-REPLACEMENT"
+            )
+        )
+
+        repo.syncParticipantContext(localProfile, replacement)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
+        })
+
+        val eventsBeforeReconnect = repo.timelineEvents.value.size
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, replacement)
+        assertEquals(0, transport.sentVersionSyncs)
+        assertTrue(repo.timelineEvents.value.size > eventsBeforeReconnect)
+
+        // A deliberate full local wipe removes the previous partner binding.
+        repo.resetSessionData()
+        repo.syncParticipantContext(localProfile, replacement)
+        assertFalse(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
+        })
+        assertEquals(
+            "Replacement Partner",
+            repo.sessionState.value.partnerDisplayName.takeIf { it != "No Partner Linked" }
+                ?: "Replacement Partner"
+        )
+    }
+
+    @Test
     fun `rejects stale partner confirmation and tampered signature before gating report export`() {
         val (repo, transport, partnerSigning) = fixture()
         val conn = transport.connectionState.value
