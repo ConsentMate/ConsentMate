@@ -713,7 +713,10 @@ class AndroidBluetoothTransportService(
         vote: ParameterParticipantVote,
         note: String
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null || note.length > 500 ||
+            note.any { it.isISOControl() && it != '\n' && it != '\t' }
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_VOTE")
             put("sessionId", sessionId)
@@ -724,7 +727,12 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameter.id, 128) == null ||
+            strictBluetoothBoundedText(parameter.title, 200) == null ||
+            strictBluetoothBoundedText(parameter.description, 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
+            parameter.updatedAtMillis < 0L || parameter.versionIntroduced <= 0
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_ADD")
             put("sessionId", sessionId)
@@ -739,7 +747,12 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null ||
+            strictBluetoothBoundedText(condition.id, 128) == null ||
+            strictBluetoothBoundedText(condition.description, 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
+            condition.updatedAtMillis < 0L
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ADD")
             put("sessionId", sessionId)
@@ -758,7 +771,10 @@ class AndroidBluetoothTransportService(
         conditionId: String,
         ack: ConditionAckStatus
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null ||
+            strictBluetoothBoundedText(conditionId, 128) == null
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ACK")
             put("sessionId", sessionId)
@@ -777,9 +793,12 @@ class AndroidBluetoothTransportService(
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
-        return sendJsonFrame(JSONObject().apply {
-            put("type", "PARAM_FINAL_CONFIRM")
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            versionNumber <= 0 || isValidBluetoothSha256(canonicalDigest) == null ||
+            (confirmed && (signatureBase64.isNullOrBlank() || signatureBase64.length > 16_384 ||
+                signerPublicKeyBase64.isNullOrBlank() || signerPublicKeyBase64.length > 4_096 ||
+                signerKeySha256.isNullOrBlank() || signerKeySha256.length > 64))
+        ) return false
             put("sessionId", sessionId)
             put("confirmed", confirmed)
             put("versionNumber", versionNumber)
@@ -791,7 +810,9 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            reason.length > 500 || reason.any { it.isISOControl() && it != '\n' && it != '\t' }
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "CONSENT_WITHDRAW")
             put("sessionId", sessionId)
@@ -807,7 +828,22 @@ class AndroidBluetoothTransportService(
         canonicalDigest: String,
         parameters: List<ConsentParameter>
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            versionNumber <= 0 || isValidBluetoothSha256(canonicalDigest) == null ||
+            parameters.isEmpty() || parameters.size > 256 ||
+            parameters.any { p ->
+                strictBluetoothBoundedText(p.id, 128) == null ||
+                    strictBluetoothBoundedText(p.title, 200) == null ||
+                    strictBluetoothBoundedText(p.description, 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                    p.updatedAtMillis < 0L || p.versionIntroduced <= 0 || p.note.length > 500 ||
+                    p.note.any { ch -> ch.isISOControl() && ch != '\n' && ch != '\t' } ||
+                    p.conditions.size > 64 || p.conditions.any { c ->
+                        strictBluetoothBoundedText(c.id, 128) == null ||
+                            strictBluetoothBoundedText(c.description, 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                            c.updatedAtMillis < 0L
+                    }
+            }
+        ) return false
         val paramsArray = JSONArray().apply {
             parameters.forEach { p ->
                 val condArray = JSONArray().apply {
