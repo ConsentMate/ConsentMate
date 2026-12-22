@@ -33,13 +33,17 @@ import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.domain.model.TimeIntegritySnapshot
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.CryptographicSigningService
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingParameterSyncEvent
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
@@ -67,6 +71,18 @@ class IntimacyCatalogueTest {
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
+        var incomingEnvelopeSessionId: String = ""
+        override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
+            get() = incomingParameterSyncEvents.filterNotNull().map {
+                val peer = connectionState.value.partnerSummary
+                IncomingParameterSyncEnvelope(
+                    event = it,
+                    sessionId = incomingEnvelopeSessionId,
+                    authenticatedPartnerInstallationId = peer?.installationId,
+                    authenticatedPartnerSigningPublicKeyBase64 = peer?.signingPublicKeyBase64,
+                    authenticatedPartnerSigningKeyFingerprint = peer?.signingPublicKeySha256
+                )
+            }
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
         override fun refreshAdapterAndBondedDevices() {}
         override fun startDiscovery() {}
@@ -219,6 +235,7 @@ class IntimacyCatalogueTest {
             sessionLockedToTwoParticipants = true
         )
         repo.syncParticipantContext(localProfile, transport.connectionState.value)
+        transport.incomingEnvelopeSessionId = repo.sessionState.value.sessionId
         return Triple(repo, transport, partnerSigning)
     }
 
