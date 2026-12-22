@@ -119,6 +119,14 @@ fun WelcomeSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            StatusPill(
+                label = stringResource(R.string.welcome_badge_local_first),
+                containerColor = Color.White.copy(alpha = 0.14f),
+                contentColor = Color.White,
+                icon = Icons.Rounded.Lock,
+                modifier = Modifier.fillMaxWidth(),
+                centered = true
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,14 +149,7 @@ fun WelcomeSplashScreen(
                     Text(stringResource(R.string.appearance_locale_title), color = Color.White)
                 }
             }
-            StatusPill(
-                label = stringResource(R.string.welcome_badge_local_first),
-                containerColor = Color.White.copy(alpha = 0.14f),
-                contentColor = Color.White,
-                icon = Icons.Rounded.Lock,
-                modifier = Modifier.fillMaxWidth(),
-                centered = true
-            )
+
 
             AnimatedVisibility(
                 visible = visible,
