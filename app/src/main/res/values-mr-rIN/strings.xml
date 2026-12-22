@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">निर्यात केलेला अहवाल हटवायचा?</string>
     <string name="reports_delete_dialog_body">स्थानिक अहवाल नोंद आणि अ‍ॅप-खाजगी PDF/DOCX/XLSX फाइल हटवते. पूर्वी शेअर केलेल्या बाह्य प्रती तशाच राहतात.</string>
     <string name="reports_delete_confirm_btn">हटावा</string>
+    <string name="profile_location_accuracy_note">*डिव्हाइसने नोंदवलेली स्थान-अचूकता बदलू शकते; अंदाजित कमाल त्रिज्या 20 मीटरपर्यंत असू शकते.*</string>
+    <string name="accessibility_local_only_notice">अॅक्सेसिबिलिटी सेटिंग्ज:
+1. Bluetooth द्वारे कधीही पाठवली जात नाहीत.
+2. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.
+3. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
+    <string name="themes_local_only_notice">थीम आणि भाषा सेटिंग्ज:
+1. Bluetooth द्वारे कधीही पाठवली जात नाहीत.
+2. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.
+3. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
+    <string name="accessibility_support_heading">अॅक्सेसिबिलिटीविषयक प्रश्न आणि सहाय्य</string>
+    <string name="contact_name_value">नाव: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ईमेल पत्ता: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">फोन: +91 9664332984</string>
+    <string name="contact_website_value">वेबसाइट: https://linktr.ee/ertapanjatakia</string>
 </resources>

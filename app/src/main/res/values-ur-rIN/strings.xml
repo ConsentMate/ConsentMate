@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">برآمد شدہ رپورٹ حذف کریں؟</string>
     <string name="reports_delete_dialog_body">مقامی رپورٹ ریکارڈ اور اس کی ایپ-نجی PDF/DOCX/XLSX فائل حذف کرتا ہے۔ دوسری ایپس میں شیئر کی گئی بیرونی نقول متاثر نہیں ہوتیں۔</string>
     <string name="reports_delete_confirm_btn">حذف کریں</string>
+    <string name="profile_location_accuracy_note">*ڈیوائس کی بتائی گئی مقام کی درستگی مختلف ہو سکتی ہے؛ اندازاً زیادہ سے زیادہ رداس 20 میٹر تک ہو سکتا ہے۔*</string>
+    <string name="accessibility_local_only_notice">رسائی کی ترتیبات:
+1. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔
+2. Partner Profile میں کبھی نقل نہیں کی جاتیں۔
+3. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
+    <string name="themes_local_only_notice">تھیمز اور زبانوں کی ترتیبات:
+1. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔
+2. Partner Profile میں کبھی نقل نہیں کی جاتیں۔
+3. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
+    <string name="accessibility_support_heading">رسائی سے متعلق سوالات اور معاونت</string>
+    <string name="contact_name_value">نام: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ای میل پتہ: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">فون: +91 9664332984</string>
+    <string name="contact_website_value">ویب سائٹ: https://linktr.ee/ertapanjatakia</string>
 </resources>

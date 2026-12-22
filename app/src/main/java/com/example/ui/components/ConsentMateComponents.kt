@@ -259,29 +259,23 @@ fun WcagTargetBadge(
         color = MaterialTheme.colorScheme.primaryContainer,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Icon(
-                imageVector = Icons.Rounded.AccessibilityNew,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center
             )
-            Column(modifier = Modifier.weight(1f, fill = false)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                Text(
-                    text = hint,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -432,7 +426,8 @@ fun StatusPill(
     containerColor: Color,
     contentColor: Color,
     icon: ImageVector? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    centered: Boolean = false
 ) {
     val reducedMotion = LocalReducedMotion.current
     val highContrast = LocalHighContrast.current
@@ -446,8 +441,10 @@ fun StatusPill(
         border = BorderStroke(if (highContrast) 1.5.dp else 1.dp, animatedFg.copy(alpha = if (highContrast) 0.9f else 0.35f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier
+                .then(if (centered) Modifier.fillMaxWidth() else Modifier)
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = if (centered) Arrangement.Center else Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
@@ -846,6 +843,12 @@ fun BrandedLaunchSplashOverlay(
                     )
                 }
             }
+            Image(
+                painter = painterResource(R.drawable.wcag_22_aa_blue),
+                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth(0.72f).height(72.dp)
+            )
         }
     }
 }

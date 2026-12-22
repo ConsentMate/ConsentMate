@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">निर्यातित रिपोर्ट हटाएँ?</string>
     <string name="reports_delete_dialog_body">स्थानीय रिपोर्ट अभिलेख और उसकी ऐप-निजी PDF/DOCX/XLSX फ़ाइल हटाता है। अन्य ऐप्स में भेजी गई बाहरी प्रतियाँ प्रभावित नहीं होतीं।</string>
     <string name="reports_delete_confirm_btn">हटाएँ</string>
+    <string name="profile_location_accuracy_note">*डिवाइस द्वारा बताई गई स्थान सटीकता अलग-अलग हो सकती है; अनुमानित अधिकतम त्रिज्या 20 मीटर तक हो सकती है।*</string>
+    <string name="accessibility_local_only_notice">सुगम्यता सेटिंग्स:
+1. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।
+2. कभी भी Partner Profile में कॉपी नहीं की जातीं।
+3. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
+    <string name="themes_local_only_notice">थीम और भाषा सेटिंग्स:
+1. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।
+2. कभी भी Partner Profile में कॉपी नहीं की जातीं।
+3. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
+    <string name="accessibility_support_heading">सुगम्यता संबंधी प्रश्न और सहायता</string>
+    <string name="contact_name_value">नाम: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ईमेल पता: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">फ़ोन: +91 9664332984</string>
+    <string name="contact_website_value">वेबसाइट: https://linktr.ee/ertapanjatakia</string>
 </resources>

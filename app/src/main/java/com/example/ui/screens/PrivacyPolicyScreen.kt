@@ -33,13 +33,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.example.R
 import com.example.ui.components.ConsentMateCard
 import com.example.ui.components.ConsentMateTopBar
@@ -52,8 +52,6 @@ import com.example.ui.util.PublisherContacts
 fun PrivacyPolicyScreen(
     onNavigateBack: () -> Unit
 ) {
-    val context = LocalContext.current
-    val mailSubject = stringResource(R.string.publisher_email_subject_privacy)
 
     Column(
         modifier = Modifier
@@ -112,22 +110,20 @@ fun PrivacyPolicyScreen(
                 body = stringResource(R.string.privacy_limits_body)
             )
 
-            PublisherContactCard(
-                onPrimaryEmailClick = {
-                    PublisherContacts.launchEmailIntent(
-                        context = context,
-                        emailAddress = PublisherContacts.PRIMARY_EMAIL,
-                        subject = mailSubject
+            ConsentMateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeading(
+                        text = stringResource(R.string.publisher_contact_heading),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                },
-                onSecondaryEmailClick = {
-                    PublisherContacts.launchEmailIntent(
-                        context = context,
-                        emailAddress = PublisherContacts.SECONDARY_EMAIL,
-                        subject = mailSubject
-                    )
+                    Text("Independent Cyber Litigation Advisor", style = MaterialTheme.typography.bodyMedium)
+                    Text("Independent Cyber Security Advisor", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_website_value), style = MaterialTheme.typography.bodyMedium)
                 }
-            )
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
         }
@@ -157,12 +153,14 @@ internal fun PolicyClauseCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() }
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().semantics { heading() }
                 )
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -196,7 +194,7 @@ internal fun PublisherContactCard(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = PublisherContacts.ROLE,
+                text = PublisherContacts.ROLE.replace(" | ", "\n"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

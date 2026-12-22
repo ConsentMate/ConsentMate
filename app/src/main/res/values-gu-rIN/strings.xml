@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">નિકાસ કરેલ અહેવાલ કાઢવો છે?</string>
     <string name="reports_delete_dialog_body">સ્થાનિક અહેવાલ નોંધ અને તેની ઍપ-ખાનગી PDF/DOCX/XLSX ફાઇલ કાઢે છે. અન્ય ઍપ્સમાં શેર કરેલ બાહ્ય નકલો યથાવત રહે છે.</string>
     <string name="reports_delete_confirm_btn">કાઢો</string>
+    <string name="profile_location_accuracy_note">*ઉપકરણ દ્વારા દર્શાવેલી સ્થાનની ચોકસાઈ બદલાઈ શકે છે; અંદાજિત મહત્તમ ત્રિજ્યા 20 મીટર સુધી હોઈ શકે છે.*</string>
+    <string name="accessibility_local_only_notice">ઍક્સેસિબિલિટી સેટિંગ્સ:
+1. Bluetooth દ્વારા ક્યારેય મોકલાતી નથી.
+2. Partner Profile માં ક્યારેય કૉપી થતી નથી.
+3. શેર કરેલા Session Records માં ક્યારેય લખાતી નથી.</string>
+    <string name="themes_local_only_notice">થીમ અને ભાષા સેટિંગ્સ:
+1. Bluetooth દ્વારા ક્યારેય મોકલાતી નથી.
+2. Partner Profile માં ક્યારેય કૉપી થતી નથી.
+3. શેર કરેલા Session Records માં ક્યારેય લખાતી નથી.</string>
+    <string name="accessibility_support_heading">ઍક્સેસિબિલિટી પ્રશ્નો અને સહાય</string>
+    <string name="contact_name_value">નામ: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ઈમેઇલ સરનામું: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">ફોન: +91 9664332984</string>
+    <string name="contact_website_value">વેબસાઇટ: https://linktr.ee/ertapanjatakia</string>
 </resources>

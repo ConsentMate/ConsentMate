@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">ఎగుమతి చేసిన నివేదికను తొలగించాలా?</string>
     <string name="reports_delete_dialog_body">స్థానిక నివేదిక రికార్డు మరియు దాని యాప్-ప్రైవేట్ PDF/DOCX/XLSX ఫైల్‌ను తొలగిస్తుంది. గతంలో ఇతర యాప్‌లకు షేర్ చేసిన బాహ్య కాపీలు ప్రభావితం కావు.</string>
     <string name="reports_delete_confirm_btn">తొలగించండి</string>
+    <string name="profile_location_accuracy_note">*పరికరం తెలిపే స్థాన ఖచ్చితత్వం మారవచ్చు; అంచనా గరిష్ఠ వ్యాసార్థం 20 మీటర్ల వరకు ఉండవచ్చు.*</string>
+    <string name="accessibility_local_only_notice">ప్రాప్యత సెట్టింగ్‌లు:
+1. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.
+2. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.
+3. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
+    <string name="themes_local_only_notice">థీమ్‌లు మరియు భాష సెట్టింగ్‌లు:
+1. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.
+2. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.
+3. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
+    <string name="accessibility_support_heading">ప్రాప్యత ప్రశ్నలు మరియు సహాయం</string>
+    <string name="contact_name_value">పేరు: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ఇమెయిల్ చిరునామా: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">ఫోన్: +91 9664332984</string>
+    <string name="contact_website_value">వెబ్‌సైట్: https://linktr.ee/ertapanjatakia</string>
 </resources>

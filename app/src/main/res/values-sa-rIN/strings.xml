@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">निर्यातितप्रतिवेदनं विलोपयतु?</string>
     <string name="reports_delete_dialog_body">स्थानीयप्रतिवेदनम् अनुप्रयोगनिजी-PDF/DOCX/XLSX सञ्चिकां च विलोपयति। अन्यत्र प्रेषिताः प्रतयः न प्रभाविताः।</string>
     <string name="reports_delete_confirm_btn">विलोपयतु</string>
+    <string name="profile_location_accuracy_note">*यन्त्रेण सूचिता स्थानस्य शुद्धता परिवर्तितुं शक्नोति; अनुमानितं अधिकतमं त्रिज्यं २० मीटर् यावत् भवितुम् अर्हति।*</string>
+    <string name="accessibility_local_only_notice">सुगम्यता-विन्यासाः:
+1. Bluetooth-माध्यमेन कदापि न प्रेष्यन्ते।
+2. Partner Profile मध्ये कदापि न प्रतिलिप्यन्ते।
+3. साझा Session Records मध्ये कदापि न लिख्यन्ते।</string>
+    <string name="themes_local_only_notice">विषय-वर्ण-भाषा-विन्यासाः:
+1. Bluetooth-माध्यमेन कदापि न प्रेष्यन्ते।
+2. Partner Profile मध्ये कदापि न प्रतिलिप्यन्ते।
+3. साझा Session Records मध्ये कदापि न लिख्यन्ते।</string>
+    <string name="accessibility_support_heading">सुगम्यता-प्रश्नाः तथा सहायता</string>
+    <string name="contact_name_value">नाम: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ईमेल-सङ्केतः: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">दूरवाणी: +91 9664332984</string>
+    <string name="contact_website_value">जालपुटम्: https://linktr.ee/ertapanjatakia</string>
 </resources>

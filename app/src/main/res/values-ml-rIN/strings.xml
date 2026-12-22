@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">കയറ്റുമതി ചെയ്ത റിപ്പോർട്ട് നീക്കണോ?</string>
     <string name="reports_delete_dialog_body">ലോക്കൽ റിപ്പോർട്ട് രേഖയും ആപ്പ്-സ്വകാര്യ PDF/DOCX/XLSX ഫയലും നീക്കം ചെയ്യുന്നു. മറ്റ് ആപ്പുകളിലേക്ക് മുമ്പ് പങ്കിട്ട പകർപ്പുകളെ ബാധിക്കില്ല.</string>
     <string name="reports_delete_confirm_btn">നീക്കുക</string>
+    <string name="profile_location_accuracy_note">*ഉപകരണം റിപ്പോർട്ട് ചെയ്യുന്ന സ്ഥാന കൃത്യത മാറാം; കണക്കാക്കിയ പരമാവധി ആരം 20 മീറ്റർ വരെ ആയിരിക്കാം.*</string>
+    <string name="accessibility_local_only_notice">ആക്സസിബിലിറ്റി ക്രമീകരണങ്ങൾ:
+1. Bluetooth വഴി ഒരിക്കലും കൈമാറില്ല.
+2. Partner Profile-ലേക്ക് ഒരിക്കലും പകർത്തില്ല.
+3. പങ്കിട്ട Session Records-ൽ ഒരിക്കലും രേഖപ്പെടുത്തില്ല.</string>
+    <string name="themes_local_only_notice">തീമുകളും ഭാഷകളും സംബന്ധിച്ച ക്രമീകരണങ്ങൾ:
+1. Bluetooth വഴി ഒരിക്കലും കൈമാറില്ല.
+2. Partner Profile-ലേക്ക് ഒരിക്കലും പകർത്തില്ല.
+3. പങ്കിട്ട Session Records-ൽ ഒരിക്കലും രേഖപ്പെടുത്തില്ല.</string>
+    <string name="accessibility_support_heading">ആക്സസിബിലിറ്റി ചോദ്യങ്ങളും പിന്തുണയും</string>
+    <string name="contact_name_value">പേര്: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ഇമെയിൽ വിലാസം: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">ഫോൺ: +91 9664332984</string>
+    <string name="contact_website_value">വെബ്സൈറ്റ്: https://linktr.ee/ertapanjatakia</string>
 </resources>

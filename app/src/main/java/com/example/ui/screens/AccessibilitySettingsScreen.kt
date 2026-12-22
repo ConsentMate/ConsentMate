@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -49,7 +50,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -119,6 +122,16 @@ fun AccessibilitySettingsScreen(
                 onClick = onOpenAccessibilityStatement,
                 modifier = Modifier.fillMaxWidth()
             )
+            ConsentMateCard {
+                Text(
+                    text = stringResource(R.string.accessibility_local_only_notice),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
 
             // Local-Only Privacy Banner
             Surface(
@@ -364,6 +377,25 @@ fun AccessibilitySettingsScreen(
                 icon = Icons.Rounded.RestartAlt,
                 testTag = "a11y_reset_all_button"
             )
+            ConsentMateCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeading(
+                        text = stringResource(R.string.accessibility_support_heading),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.contact_website_value), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Image(
+                painter = painterResource(R.drawable.wcag_22_aa_blue),
+                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(80.dp)
+            )
+
 
             Spacer(modifier = Modifier.height(10.dp))
         }
