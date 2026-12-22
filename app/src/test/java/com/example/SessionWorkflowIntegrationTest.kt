@@ -32,12 +32,16 @@ import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.CryptographicSigningService
 import com.example.domain.repository.FaceDetectionService
 import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -67,6 +71,11 @@ class SessionWorkflowIntegrationTest {
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
+        var incomingEnvelopeSessionId: String? = null
+        override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
+            get() = incomingParameterSyncEvents.filterNotNull().map {
+                IncomingParameterSyncEnvelope(event = it, sessionId = incomingEnvelopeSessionId)
+            }
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         var sentConfirmations = 0
@@ -293,6 +302,35 @@ class SessionWorkflowIntegrationTest {
         localDecision = ApprovalDecision.APPROVED,
         partnerDecision = ApprovalDecision.APPROVED
     )
+
+    @Test
+    fun `queued Bluetooth update from another consent session is rejected`() {
+        val (repo, transport, _) = fixture()
+        val activeSessionId = repo.sessionState.value.sessionId
+        transport.incomingEnvelopeSessionId = activeSessionId
+        val parameter = repo.parameters.value.first()
+        val originalVote = parameter.partnerVote
+
+        transport.incomingEnvelopeSessionId = "SES-STALE-PREVIOUS"
+        transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerVoteUpdated(
+            parameterId = parameter.id,
+            partnerVote = if (originalVote == ParameterParticipantVote.AGREE) {
+                ParameterParticipantVote.DISAGREE
+            } else {
+                ParameterParticipantVote.AGREE
+            },
+            note = "stale update must not cross session boundary",
+            receivedAtMillis = 1_800_000_000_000L
+        )
+
+        assertEquals(
+            originalVote,
+            repo.parameters.value.first { it.id == parameter.id }.partnerVote
+        )
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "QUEUED-EVENT-SESSION-MISMATCH"
+        })
+    }
 
     @Test
     fun `different partner installation is rejected until deliberate workspace wipe`() {
