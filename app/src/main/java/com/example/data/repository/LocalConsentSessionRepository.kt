@@ -246,7 +246,7 @@ class LocalConsentSessionRepository(
                 reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
             )
         }
-        bluetoothTransport.sendVersionSyncSnapshot(
+        val snapshotSent = bluetoothTransport.sendVersionSyncSnapshot(
             sessionId = _sessionState.value.sessionId,
             versionNumber = _sessionState.value.currentVersionNumber,
             status = _sessionState.value.status,
@@ -254,6 +254,18 @@ class LocalConsentSessionRepository(
             canonicalDigest = currentDigest,
             parameters = _parameters.value
         )
+        if (!snapshotSent) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation Snapshot Delivery Pending",
+                detail = "The authenticated reconnect did not accept the current version snapshot. Shared edits remain paused; retry reconciliation before resuming.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SNAPSHOT-DELIVERY-PENDING",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
+        persistWorkspaceState()
     }
 
     override fun requestManualVersionReconciliation(
@@ -279,24 +291,34 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        val currentStatus = _sessionState.value.status
+        if (currentStatus == SessionLifecycleStatus.WITHDRAWN ||
+            currentStatus == SessionLifecycleStatus.ENDED
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session Cannot Be Reactivated",
+                detail = "A withdrawn or ended session cannot be resumed. Start a separate session after the existing session has been closed.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-REACTIVATION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         val now = System.currentTimeMillis()
-        val wasPaused = _sessionState.value.status == SessionLifecycleStatus.PAUSED
-        val wasWithdrawn = _sessionState.value.status == SessionLifecycleStatus.WITHDRAWN
+        val wasPaused = currentStatus == SessionLifecycleStatus.PAUSED
         _sessionState.update {
             it.copy(
                 status = SessionLifecycleStatus.ACTIVE,
-                withdrawalReason = if (wasWithdrawn) null else it.withdrawalReason,
                 startedAtMillis = it.startedAtMillis ?: now,
                 lastCheckInMillis = now
             )
         }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
-            title = when {
-                wasWithdrawn -> "New Active Session Phase Started"
-                wasPaused -> "Session Resumed"
-                else -> "Session Started"
-            },
+            title = if (wasPaused) "Session Resumed" else "Session Started",
             detail = "Mutual session marked active on device. Prior confirmations remain unverified until re-confirmed.",
             isSimulated = false,
             verificationTag = if (wasPaused) "RESUMED" else "STARTED",
