@@ -68,7 +68,7 @@ class WorkspaceSerializerTest {
 
     @Test
     fun `withdrawn workspace requires reason and withdrawal version without confirmations`() {
-        val session = "SESSION|one|WITHDRAWN|Partner|1|record-hash|digest|false|false|||false|RECONCILED|Stopped||||0|local|partner"
+        val session = "SESSION|one|WITHDRAWN|Partner|1|record-hash|digest|false|false|||false|RECONCILED|Stopped|||0|local|partner"
         val version = listOf(
             "VERSION", "1", "100", "utc", "Withdrawal", "true", "GENESIS",
             "record-hash", "digest", "false", "false", "", "", "", "",
