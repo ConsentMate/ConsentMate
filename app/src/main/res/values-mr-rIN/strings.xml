@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">माघार घ्या</string>
     <string name="params_withdraw_offline_btn">ऑफलाइन माघार</string>
     <string name="params_withdraw_dialog_title">त्वरित संमती मागे घ्यायची?</string>
-    <string name="params_withdraw_dialog_body">संमती माघार त्वरित लागू होते, Bluetooth द्वारे जोडीदाराच्या फोनवर सिंक होते, कायमची माघार आवृत्ती तयार करते आणि आधीच्या पुष्टी रद्द करते.</string>
+    <string name="params_withdraw_dialog_body">संमती मागे घेणे त्वरित लागू होते, Bluetooth द्वारे तुमच्या जोडीदाराच्या फोनवर सिंक होते, इव्हेंट चेनमध्ये माघारीची आवृत्ती नोंदवते आणि पॅरामीटरशी संबंधित आधीच्या सर्व पुष्टी अमान्य करते.</string>
     <string name="params_withdraw_confirm_btn">माघार निश्चित करा</string>
     <string name="params_add_cd">सानुकूल संमती घटक जोडा</string>
 
