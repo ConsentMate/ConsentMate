@@ -247,6 +247,11 @@ class LocalSelfieConfirmationRepository(
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         val eventGeneration = captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
+        _selfieState.value = JointSelfieState(
+            phase = JointSelfiePhase.PROCESSING_CAPTURE,
+            sessionId = sessionId,
+            statusMessage = "Validating captured selfie on this device..."
+        )
         if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
             _selfieState.update {
                 it.copy(
@@ -257,17 +262,6 @@ class LocalSelfieConfirmationRepository(
             }
             return
         }
-        _selfieState.update {
-            it.copy(
-                phase = JointSelfiePhase.PROCESSING_CAPTURE,
-                sessionId = sessionId,
-                localDecision = ApprovalDecision.PENDING,
-                partnerDecision = ApprovalDecision.PENDING,
-                imageSha256 = null,
-                statusMessage = "Running on-device face detection..."
-            )
-        }
-
         val detectionResult = try {
             faceDetectionService.detectFaces(bitmap)
         } catch (error: Exception) {
