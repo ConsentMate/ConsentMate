@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">ਇਕਸਾਰ</string>
     <string name="timeline_discrepancy_pill">ਵਖਰੇਵਾਂ</string>
     <string name="timeline_observational_note">ਡਿਵਾਈਸ-ਅਧਾਰਿਤ ਟਾਈਮਸਟੈਂਪ, GNSS/ਨੈੱਟਵਰਕ ਫਲੈਗ ਅਤੇ GPS ਨਿਰਦੇਸ਼ਾਂਕ ਸਿਰਫ਼ ਨਿਰੀਖਣ ਟੈਲੀਮੈਟਰੀ ਹਨ ਅਤੇ ਸੁਤੰਤਰ ਤੌਰ \'ਤੇ ਪ੍ਰਮਾਣਿਤ ਤੱਥ ਨਹੀਂ ਹਨ।</string>
-    <string name="timeline_versions_btn">ਅਟੱਲ ਸੰਸਕਰਣ ਇਤਿਹਾਸ ਵੇਖੋ</string>
+    <string name="timeline_versions_btn">ਛੇੜਛਾੜ ਦਾ ਪਤਾ ਲਗਾਉਣ ਯੋਗ ਸੰਸਕਰਣ ਇਤਿਹਾਸ ਵੇਖੋ</string>
 
     <string name="versions_title">ਅਟੱਲ ਸੰਸਕਰਣ ਇਤਿਹਾਸ</string>
     <string name="versions_subtitle">ਹੈਸ਼-ਚੇਨ ਵਾਲੇ ਸੈਸ਼ਨ ਸਨੈਪਸ਼ਾਟ</string>
