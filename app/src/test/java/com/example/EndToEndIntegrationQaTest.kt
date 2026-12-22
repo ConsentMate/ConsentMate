@@ -218,7 +218,7 @@ class EndToEndIntegrationQaTest {
                     sessionId = sessionIdProvider(),
                     authenticatedPartnerInstallationId = peer?.installationId,
                     authenticatedPartnerSigningPublicKeyBase64 = peer?.signingPublicKeyBase64,
-                    authenticatedPartnerKeyFingerprint = null
+                    authenticatedPartnerSigningKeyFingerprint = peer?.signingPublicKeySha256
                 )
             )
         }
