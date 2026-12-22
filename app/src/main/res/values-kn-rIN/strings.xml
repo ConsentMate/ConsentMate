@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">ಸ್ಥಿರ</string>
     <string name="timeline_discrepancy_pill">ವ್ಯತ್ಯಾಸ</string>
     <string name="timeline_observational_note">ಸಾಧನ-ಆಧಾರಿತ ಸಮಯ ಮುದ್ರೆಗಳು, GNSS/ನೆಟ್‌ವರ್ಕ್ ಸೂಚಕಗಳು ಮತ್ತು GPS ನಿರ್ದೇಶಾಂಕಗಳು ವೀಕ್ಷಣಾ ಮಾಹಿತಿ ಮಾತ್ರ, ಸ್ವತಂತ್ರವಾಗಿ ದೃಢೀಕೃತ ಸತ್ಯಗಳಲ್ಲ.</string>
-    <string name="timeline_versions_btn">ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿ ಇತಿಹಾಸ ನೋಡಿ</string>
+    <string name="timeline_versions_btn">ತಿದ್ದುಪಡಿ ನಡೆದಿರುವುದನ್ನು ಪತ್ತೆಹಚ್ಚಬಹುದಾದ ಆವೃತ್ತಿ ಇತಿಹಾಸ ಪರಿಶೀಲಿಸಿ</string>
 
     <string name="versions_title">ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿ ಇತಿಹಾಸ</string>
     <string name="versions_subtitle">ಹ್ಯಾಶ್-ಸರಣಿ ಸೆಷನ್ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳು</string>
