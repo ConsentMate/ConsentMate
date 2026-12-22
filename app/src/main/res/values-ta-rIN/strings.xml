@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">ஏற்றுமதி அறிக்கையை நீக்கவா?</string>
     <string name="reports_delete_dialog_body">உள்ளூர் அறிக்கை பதிவையும் செயலி-தனிப்பட்ட PDF/DOCX/XLSX கோப்பையும் நீக்கும். பிற செயலிகளுக்குப் பகிரப்பட்ட நகல்கள் பாதிக்கப்படாது.</string>
     <string name="reports_delete_confirm_btn">நீக்கு</string>
+    <string name="profile_location_accuracy_note">*சாதனம் தெரிவிக்கும் இருப்பிடத் துல்லியம் மாறுபடலாம்; மதிப்பிடப்பட்ட அதிகபட்ச ஆரம் 20 மீட்டர் வரை இருக்கலாம்.*</string>
+    <string name="accessibility_local_only_notice">அணுகல்தன்மை அமைப்புகள்:
+1. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.
+2. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.
+3. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
+    <string name="themes_local_only_notice">தீம்கள் மற்றும் மொழி அமைப்புகள்:
+1. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.
+2. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.
+3. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
+    <string name="accessibility_support_heading">அணுகல்தன்மை கேள்விகள் மற்றும் ஆதரவு</string>
+    <string name="contact_name_value">பெயர்: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">மின்னஞ்சல் முகவரி: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">தொலைபேசி: +91 9664332984</string>
+    <string name="contact_website_value">இணையதளம்: https://linktr.ee/ertapanjatakia</string>
 </resources>
