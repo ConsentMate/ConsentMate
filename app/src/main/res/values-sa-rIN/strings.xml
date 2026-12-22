@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. साक्षात् दूरभाष-दूरभाष Bluetooth प्रेषणम्</string>
     <string name="privacy_bluetooth_body">षडङ्क-SAS-पुष्टेः अनन्तरं सत्रदत्तांशः Bluetooth RFCOMM द्वारा केवलं द्वयोः योजितयोः ConsentMate यन्त्रयोः मध्ये प्रेष्यते। सुगम्यता-वर्णविन्यास-भाषाविकल्पाः स्थानीयतया एव तिष्ठन्ति।</string>
     <string name="privacy_exports_title">4. गूढलेखहस्ताक्षरः प्रतिवेदननिर्यातश्च</string>
-    <string name="privacy_exports_body">प्रत्येकं यन्त्रं स्वकीया Android Keystore EC P-256 कुञ्जिकया पुष्टीः हस्ताक्षरयति, SHA-256 शृङ्खलां च निर्माति। PDF, DOCX, XLSX निर्याताः भवतः स्वेच्छया प्रेषणपर्यन्तं निजीकोशे तिष्ठन्ति।</string>
+    <string name="privacy_exports_body">प्रत्येकं दूरभाषयन्त्रं स्वकीयां Android Keystore EC P-256 हस्ताक्षर-कुञ्जिकां जनयति, तया च मापदण्ड-पुष्टीकरणेषु स्थानीयतया हस्ताक्षरं करोति; SHA-256 हैश-शृङ्खलायुक्तानि स्नैपशॉट्-चित्राणि अपि निर्माति। PDF, DOCX तथा XLSX निर्याताः अनुप्रयोगस्य निज-सञ्चयस्थाने लिख्यन्ते, तथा Android साझा-पट्टिकया भवता स्पष्टतया प्रेषिताः सन्ति चेत् एव यन्त्रात् बहिर्गच्छन्ति।</string>
     <string name="privacy_retention_title">5. धारणावधिः विलोपनम् अनइंस्टॉलसीमाश्च</string>
     <string name="privacy_retention_body">भवान् गोपनीयता-विकल्पेभ्यः निर्यातान् ममार्जयितुं सत्रं पुनः स्थापयितुं सर्वं स्थानीयदत्तांशं विलोपयितुं च शक्नोति। अनुप्रयोग-अपसारणेन स्थानीयकोशः लुप्प्यते, किन्तु पूर्वं बाह्य-अनुप्रयोगेभ्यः प्रेषिताः प्रतयः न लुप्प्यन्ते।</string>
     <string name="privacy_limits_title">6. सत्यापन-विधिकपरिधि-सीमाः</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX प्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_versions_btn">अपरिवर्तनीय-आवृत्ति-इतिहासं पश्यतु (%1$s)</string>
     <string name="reports_sig_heading">अङ्कीय-हस्ताक्षर-संरचना</string>
-    <string name="reports_sig_body">प्रत्येकं यन्त्रं स्वकीया Android Keystore EC P-256 कुञ्जिकया पुष्टीः हस्ताक्षरयति। प्रतिवेदनानि परिचयं वयः मानसिकसामर्थ्यं सत्यां सहमतिं वा न साधयन्ति।</string>
+    <string name="reports_sig_body">प्रत्येकं यन्त्रं स्वकीयया Android Keystore EC P-256 कुञ्जिकया पुष्टीकरणेषु हस्ताक्षरं करोति। विकासकस्य निजा कुञ्जिका अनुप्रयोगे निहिता नास्ति। प्रतिवेदनानि परिचयं, वयः, मानसिकसामर्थ्यं वा वास्तविकसम्मतिं न प्रमाणयन्ति; न्यायालये ग्राह्यतायाः आश्वासनमपि न ददति।</string>
     <string name="reports_gen_key_btn">Keystore मध्ये यन्त्र EC P-256 कुञ्जिकां पञ्जीकरोतु</string>
     <string name="reports_empty_title">अद्यापि किमपि प्रतिवेदनं न निर्मितम्</string>
     <string name="reports_empty_desc">सहभागिना अन्तिमान् मानदण्डान् पुष्टयित्वा उपरि PDF, DOCX वा XLSX प्रतिवेदनं निर्मिमीताम्।</string>
     <string name="reports_preview_btn">पूर्वावलोकनम्</string>
     <string name="reports_share_btn">%1$s प्रेषयतु</string>
     <string name="reports_delete_dialog_title">निर्यातितप्रतिवेदनं विलोपयतु?</string>
-    <string name="reports_delete_dialog_body">स्थानीयप्रतिवेदनम् अनुप्रयोगनिजी-PDF/DOCX/XLSX सञ्चिकां च विलोपयति। अन्यत्र प्रेषिताः प्रतयः न प्रभाविताः।</string>
+    <string name="reports_delete_dialog_body">एतत् स्थानीयं प्रतिवेदन-अभिलेखं तथा अनुप्रयोगस्य निजां PDF/DOCX/XLSX सञ्चिकां निरस्यति। अन्येषु अनुप्रयोगेषु पूर्वं प्रेषिताः प्रतिलिपयः अप्रभाविताः तिष्ठन्ति।</string>
     <string name="reports_delete_confirm_btn">विलोपयतु</string>
     <string name="profile_location_accuracy_note">*यन्त्रेण सूचिता स्थानस्य शुद्धता परिवर्तितुं शक्नोति; अनुमानितं अधिकतमं त्रिज्यं २० मीटर् यावत् भवितुम् अर्हति।*</string>
     <string name="accessibility_local_only_notice">सुगम्यता-विन्यासाः:
