@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">પાછા ખેંચો</string>
     <string name="params_withdraw_offline_btn">ઑફલાઇન પાછા ખેંચો</string>
     <string name="params_withdraw_dialog_title">તરત જ સંમતિ પાછી ખેંચવી છે?</string>
-    <string name="params_withdraw_dialog_body">સંમતિ પાછી ખેંચવી તરત અમલમાં આવે છે, Bluetooth દ્વારા સાથીના ફોન પર સિંક થાય છે, કાયમી પાછા ખેંચવાનું સંસ્કરણ બનાવે છે અને અગાઉની પુષ્ટિ રદ કરે છે.</string>
+    <string name="params_withdraw_dialog_body">સંમતિ પાછી ખેંચવી તરત જ અમલમાં આવે છે, Bluetooth દ્વારા તમારા સાથીના ફોન સાથે સિંક થાય છે, ઇવેન્ટ ચેઇનમાં પાછી ખેંચવાના સંસ્કરણની નોંધ કરે છે અને અગાઉની તમામ પરિમાણ-સંબંધિત પુષ્ટિઓને અમાન્ય બનાવે છે.</string>
     <string name="params_withdraw_confirm_btn">પાછા ખેંચવાની ખાતરી કરો</string>
     <string name="params_add_cd">કસ્ટમ સંમતિ માપદંડ ઉમેરો</string>
 
