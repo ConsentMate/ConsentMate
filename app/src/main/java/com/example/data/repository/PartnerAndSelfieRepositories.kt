@@ -67,9 +67,7 @@ class LocalSelfieConfirmationRepository(
             bluetoothTransport.incomingSelfieFrame.collect { payload ->
                 if (payload == null) return@collect
                 val expectedSessionId = expectedActiveSessionId()
-                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
-                    expectedSessionId.isBlank() || payload.sessionId != expectedSessionId
-                ) return@collect
+                if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
                 val actualSha = sha256Hex(payload.jpegBytes)
                 if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
                     _selfieState.update {
@@ -130,9 +128,7 @@ class LocalSelfieConfirmationRepository(
             bluetoothTransport.incomingSelfieDecision.collect { decision ->
                 if (decision == null) return@collect
                 val expectedSessionId = expectedActiveSessionId()
-                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
-                    expectedSessionId.isBlank() || decision.sessionId != expectedSessionId
-                ) return@collect
+                if (expectedSessionId.isBlank() || decision.sessionId != expectedSessionId) return@collect
                 val current = _selfieState.value
                 val sameSession = current.sessionId == decision.sessionId
                 val sameExactImage = !current.imageSha256.isNullOrBlank() &&
@@ -155,9 +151,7 @@ class LocalSelfieConfirmationRepository(
             bluetoothTransport.incomingSelfieReset.collect { resetSessionId ->
                 if (resetSessionId.isNullOrBlank()) return@collect
                 val expectedSessionId = expectedActiveSessionId()
-                if (!bluetoothTransport.connectionState.value.isAuthenticated ||
-                    expectedSessionId.isBlank() || resetSessionId != expectedSessionId
-                ) return@collect
+                if (expectedSessionId.isBlank() || resetSessionId != expectedSessionId) return@collect
                 val current = _selfieState.value
                 if (current.sessionId == resetSessionId) {
                     deleteCurrentEncryptedSelfie()
@@ -176,6 +170,7 @@ class LocalSelfieConfirmationRepository(
         bitmap: Bitmap,
         jpegBytes: ByteArray
     ) {
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         _selfieState.update {
             it.copy(
                 phase = JointSelfiePhase.PROCESSING_CAPTURE,
@@ -199,6 +194,8 @@ class LocalSelfieConfirmationRepository(
         }
 
         val faces = detectionResult.getOrThrow()
+        // Face detection suspends; do not let a capture from an old session overwrite the current one.
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         if (faces.faceCount < 2) {
             _selfieState.update {
                 it.copy(
@@ -272,6 +269,7 @@ class LocalSelfieConfirmationRepository(
     }
 
     override fun resetForNewCapture(sessionId: String) {
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
         deleteCurrentEncryptedSelfie()
         bluetoothTransport.sendSelfieReset(sessionId)
         _selfieState.value = JointSelfieState(
