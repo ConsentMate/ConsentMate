@@ -6,6 +6,28 @@ import org.junit.Test
 
 class BluetoothTransportValidationTest {
 
+
+    @Test
+    fun `accepts selfie payload only when size face count and sha256 match`() {
+        val bytes = byteArrayOf(1, 2, 3, 4, 5)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+
+        assertEquals(true, isValidBluetoothSelfiePayload(bytes, digest, 2))
+        assertEquals(false, isValidBluetoothSelfiePayload(bytes, digest.uppercase(), 1))
+        assertEquals(false, isValidBluetoothSelfiePayload(bytes, "0".repeat(64), 2))
+        assertEquals(false, isValidBluetoothSelfiePayload(byteArrayOf(), digest, 2))
+        assertEquals(false, isValidBluetoothSelfiePayload(
+            ByteArray(MAX_BLUETOOTH_SELFIE_IMAGE_BYTES + 1), digest, 2
+        ))
+    }
+
+    @Test
+    fun `selfie base64 limit fits inside the maximum transport frame`() {
+        assertEquals(true, MAX_BLUETOOTH_SELFIE_BASE64_CHARS < 12 * 1024 * 1024)
+        assertEquals(11_184_812, MAX_BLUETOOTH_SELFIE_BASE64_CHARS)
+    }
+
     @Test
     fun `accepts only nonblank string session identifiers`() {
         assertEquals("SES-VALID-001", strictBluetoothSessionId("SES-VALID-001"))
