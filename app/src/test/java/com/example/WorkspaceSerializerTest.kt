@@ -92,7 +92,7 @@ class WorkspaceSerializerTest {
 
     @Test
     fun `ended workspace cannot restore final confirmations or pending reconciliation`() {
-        val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED|||0|local|partner"
+        val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED||||0|local|partner"
         val version = listOf(
             "VERSION", "1", "100", "utc", "Session ended", "false", "GENESIS",
             "record-hash", "digest", "false", "false", "", "", "", "",
