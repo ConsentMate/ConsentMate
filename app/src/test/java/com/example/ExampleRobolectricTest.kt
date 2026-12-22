@@ -77,4 +77,34 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+
+  @Test
+  fun `encrypted storage rejects traversal and ambiguous filenames`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "storage-filename-validation-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val storage = LocalEncryptedStorageManager(directory)
+
+    listOf(
+      "../outside.enc",
+      "nested/workspace.enc",
+      "nested\\\\workspace.enc",
+      "workspace enc",
+      "workspace.enc ",
+      "",
+      ".",
+      "..",
+      "workspace.enc."
+    ).forEach { unsafeName ->
+      assertTrue(
+        "Expected unsafe filename to be rejected: '$unsafeName'",
+        runCatching { storage.readEncryptedBytes(unsafeName) }.isFailure
+      )
+    }
+
+    assertEquals(null, storage.readEncryptedBytes("session_workspace_v1.enc"))
+    directory.deleteRecursively()
+  }
+
 }
