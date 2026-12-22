@@ -571,7 +571,7 @@ class AndroidBluetoothTransportService(
         sha256: String,
         faceCount: Int
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         val encoded = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_IMAGE")
@@ -583,7 +583,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_DECISION")
             put("sessionId", sessionId)
@@ -593,7 +593,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendSelfieReset(sessionId: String): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_RESET")
             put("sessionId", sessionId)
@@ -606,7 +606,7 @@ class AndroidBluetoothTransportService(
         vote: ParameterParticipantVote,
         note: String
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_VOTE")
             put("sessionId", sessionId)
@@ -617,7 +617,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_ADD")
             put("sessionId", sessionId)
@@ -632,7 +632,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ADD")
             put("sessionId", sessionId)
@@ -651,7 +651,7 @@ class AndroidBluetoothTransportService(
         conditionId: String,
         ack: ConditionAckStatus
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ACK")
             put("sessionId", sessionId)
@@ -670,7 +670,7 @@ class AndroidBluetoothTransportService(
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_FINAL_CONFIRM")
             put("sessionId", sessionId)
@@ -684,7 +684,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "CONSENT_WITHDRAW")
             put("sessionId", sessionId)
@@ -700,7 +700,7 @@ class AndroidBluetoothTransportService(
         canonicalDigest: String,
         parameters: List<ConsentParameter>
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || sessionId.isBlank()) return false
         val paramsArray = JSONArray().apply {
             parameters.forEach { p ->
                 val condArray = JSONArray().apply {
