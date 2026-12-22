@@ -627,7 +627,7 @@ internal object WorkspaceSerializer {
         input.replace("\\", "\\\\")
             .replace("|", "\\p")
             .replace("\n", "\\n")
-            .replace("\r", "")
+            .replace("\r", "\\r")
 
     private fun unesc(input: String): String {
         val sb = StringBuilder(input.length)
@@ -640,6 +640,7 @@ internal object WorkspaceSerializer {
                     '\\' -> sb.append('\\')
                     'p' -> sb.append('|')
                     'n' -> sb.append('\n')
+                    'r' -> sb.append('\r')
                     else -> throw IllegalArgumentException("Unknown workspace escape sequence.")
                 }
                 i += 2
