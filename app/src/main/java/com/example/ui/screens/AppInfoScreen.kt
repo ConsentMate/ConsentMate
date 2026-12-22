@@ -113,7 +113,8 @@ fun AppInfoScreen(
                 Text(
                     text = stringResource(R.string.brand_tagline),
                     style = MaterialTheme.typography.titleSmall,
-                    color = ext.goldAccent
+                    color = ext.goldAccent,
+                    textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 StatusPill(
@@ -142,7 +143,8 @@ fun AppInfoScreen(
                         Text(
                             text = stringResource(R.string.app_info_offline_body),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Justify
                         )
                     }
                 }
@@ -192,7 +194,8 @@ fun AppInfoScreen(
                         Text(
                             text = stringResource(R.string.app_info_capabilities_body),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Justify
                         )
                     }
                 }
