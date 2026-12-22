@@ -50,7 +50,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -1033,7 +1032,7 @@ class SessionWorkflowIntegrationTest {
         val transport = FakeBluetoothTransport()
         val received = mutableListOf<Long>()
         val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            transport.incomingSelfieDecisionStream.take(2).toList { received.add(it.decision.decidedAtMillis) }
+            transport.incomingSelfieDecisionStream.take(2).collect { received.add(it.decision.decidedAtMillis) }
         }
         assertTrue(transport.emitQueuedSelfieDecision(
             IncomingSelfieDecision("SES-STREAM", "a".repeat(64), true, 101L)
