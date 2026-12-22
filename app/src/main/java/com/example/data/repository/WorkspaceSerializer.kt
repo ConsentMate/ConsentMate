@@ -220,6 +220,68 @@ internal object WorkspaceSerializer {
         require(rows.filter { it[0] == "VERSION" }.map { it[1] }.distinct().size ==
             rows.count { it[0] == "VERSION" }) { "Duplicate version numbers." }
 
+        // A persisted "confirmed" flag is meaningful only when its complete signed
+        // confirmation tuple is present. Never restore a partial or unsigned approval.
+        rows.filter { it[0] == "VERSION" }.forEach { parts ->
+            fun hasValue(index: Int) = parts[index].isNotBlank()
+            fun requireConfirmationTuple(
+                confirmedIndex: Int,
+                timestampIndex: Int,
+                signatureIndex: Int,
+                keyHashIndex: Int,
+                participant: String
+            ) {
+                val confirmed = parts[confirmedIndex].toBooleanStrict()
+                val tuplePresent = hasValue(timestampIndex) &&
+                    hasValue(signatureIndex) && hasValue(keyHashIndex)
+                val tupleAbsent = !hasValue(timestampIndex) &&
+                    !hasValue(signatureIndex) && !hasValue(keyHashIndex)
+                require(if (confirmed) tuplePresent else tupleAbsent) {
+                    "Inconsistent $participant confirmation metadata in version ${parts[1]}."
+                }
+            }
+            requireConfirmationTuple(9, 11, 13, 14, "local")
+            requireConfirmationTuple(10, 12, 15, 16, "partner")
+        }
+
+        val sessionRow = rows.single { it[0] == "SESSION" }
+        val currentVersion = sessionRow[4].toInt()
+        val localConfirmed = sessionRow[7].toBooleanStrict()
+        val partnerConfirmed = sessionRow[8].toBooleanStrict()
+        val localDigest = sessionRow[9]
+        val partnerDigest = sessionRow[10]
+        val currentDigest = sessionRow[6]
+        require(localConfirmed == localDigest.isNotBlank()) {
+            "Local session confirmation flag and digest are inconsistent."
+        }
+        require(partnerConfirmed == partnerDigest.isNotBlank()) {
+            "Partner session confirmation flag and digest are inconsistent."
+        }
+        if (localConfirmed) require(localDigest == currentDigest) {
+            "Local confirmation does not match the current session digest."
+        }
+        if (partnerConfirmed) require(partnerDigest == currentDigest) {
+            "Partner confirmation does not match the current session digest."
+        }
+        val latestVersionRow = rows.filter { it[0] == "VERSION" }
+            .maxByOrNull { it[1].toInt() }
+        if (currentVersion == 0) {
+            require(latestVersionRow == null && !localConfirmed && !partnerConfirmed) {
+                "An unversioned session cannot contain final confirmations."
+            }
+        } else {
+            require(latestVersionRow != null && latestVersionRow[1].toInt() == currentVersion) {
+                "Current session version is missing from version history."
+            }
+            require(latestVersionRow[8] == currentDigest) {
+                "Current session digest does not match its latest version."
+            }
+            require(latestVersionRow[9].toBooleanStrict() == localConfirmed &&
+                latestVersionRow[10].toBooleanStrict() == partnerConfirmed) {
+                "Session confirmation flags do not match the latest version."
+            }
+        }
+
         var loadedSession: ConsentSessionState? = null
         val loadedParams = mutableListOf<ConsentParameter>()
         val loadedEvents = mutableListOf<TimelineEvent>()
@@ -433,12 +495,13 @@ internal object WorkspaceSerializer {
         var i = 0
         while (i < input.length) {
             val ch = input[i]
-            if (ch == '\\' && i + 1 < input.length) {
+            if (ch == '\\') {
+                require(i + 1 < input.length) { "Incomplete workspace escape sequence." }
                 when (input[i + 1]) {
                     '\\' -> sb.append('\\')
                     'p' -> sb.append('|')
                     'n' -> sb.append('\n')
-                    else -> sb.append(input[i + 1])
+                    else -> throw IllegalArgumentException("Unknown workspace escape sequence.")
                 }
                 i += 2
             } else {
