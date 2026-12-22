@@ -35,7 +35,7 @@ import com.example.domain.model.TimelineEvent
 import com.example.domain.model.TimelineEventType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.filterNotNull\nimport kotlinx.coroutines.flow.map
 import java.io.File
 
 interface ProfileRepository {
@@ -129,8 +129,8 @@ interface BluetoothTransportService {
     val incomingSelfieDecision: StateFlow<IncomingSelfieDecision?>
     val incomingSelfieReset: StateFlow<String?>
     val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?>
-    val incomingParameterSyncStream: Flow<IncomingParameterSyncEvent>
-        get() = incomingParameterSyncEvents.filterNotNull()
+    val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
+        get() = incomingParameterSyncEvents.filterNotNull().map { IncomingParameterSyncEnvelope(it) }
     val thirdPartyRejectionEvents: StateFlow<String?>
 
     fun refreshAdapterAndBondedDevices()
@@ -182,6 +182,13 @@ data class IncomingSelfieDecision(
     val imageSha256: String,
     val approved: Boolean,
     val decidedAtMillis: Long
+)
+
+data class IncomingParameterSyncEnvelope(
+    val event: IncomingParameterSyncEvent,
+    val authenticatedPartnerInstallationId: String? = null,
+    val authenticatedPartnerSigningPublicKeyBase64: String? = null,
+    val authenticatedPartnerSigningKeyFingerprint: String? = null
 )
 
 sealed interface IncomingParameterSyncEvent {
