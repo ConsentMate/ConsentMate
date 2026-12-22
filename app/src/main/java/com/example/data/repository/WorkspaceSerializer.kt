@@ -328,9 +328,8 @@ internal object WorkspaceSerializer {
             require(!localConfirmed && !partnerConfirmed) {
                 "A withdrawn session cannot retain final parameter confirmations."
             }
-            require(!requiresReconciliation) {
-                "A terminal withdrawn session cannot restore as an editable pending workspace."
-            }
+            // A terminal withdrawal can still be awaiting delivery/reconciliation with
+            // the partner. Terminal lifecycle guards prevent edits while this lock remains.
             require(latestVersionRow?.get(5)?.toBooleanStrict() == true) {
                 "A withdrawn session must end with a withdrawal version."
             }
@@ -339,9 +338,8 @@ internal object WorkspaceSerializer {
             require(!localConfirmed && !partnerConfirmed) {
                 "An ended session cannot retain final parameter confirmations."
             }
-            require(!requiresReconciliation) {
-                "An ended session cannot restore as an editable pending workspace."
-            }
+            // An ended session can remain pending until its terminal state reaches the
+            // authenticated partner. The terminal status itself continues to block edits.
         }
         if (currentVersion == 0) {
             require(latestVersionRow == null && !localConfirmed && !partnerConfirmed) {
