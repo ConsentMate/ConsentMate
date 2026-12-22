@@ -99,7 +99,7 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         AtomicFile(target).delete()
     }
 
-    fun wipeAllEncryptedFiles() {
+    open fun wipeAllEncryptedFiles() {
         secureDir.listFiles()?.forEach { file ->
             if (!file.name.endsWith(".bak") && !file.name.endsWith(".new")) {
                 AtomicFile(file).delete()
