@@ -200,7 +200,9 @@ class LocalSelfieConfirmationRepository(
         jpegBytes: ByteArray
     ) {
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
-        if (jpegBytes.isEmpty() || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
+        if (!isSafeSelfieImageDimensions(bitmap.width, bitmap.height) ||
+            jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES
+        ) {
             _selfieState.update {
                 it.copy(
                     phase = JointSelfiePhase.FACE_CHECK_FAILED,
