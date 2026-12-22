@@ -906,6 +906,25 @@ class LocalConsentSessionRepository(
             }
         }
         if (rejectUnexpectedPartnerInstallation(emptyProfile, conn)) return
+        val terminalStatus = _sessionState.value.status
+        val withdrawalOrReconciliation = event is IncomingParameterSyncEvent.PartnerWithdrewConsent ||
+            event is IncomingParameterSyncEvent.VersionReconciliationReceived
+        if ((terminalStatus == SessionLifecycleStatus.WITHDRAWN ||
+                terminalStatus == SessionLifecycleStatus.ENDED) &&
+            !withdrawalOrReconciliation
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Blocked Partner Update for Terminal Session",
+                detail = "Ignored a partner parameter or confirmation update because this consent session is already ${terminalStatus.name.lowercase(Locale.ROOT)}.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-UPDATE-BLOCKED",
+                profile = emptyProfile,
+                connectionState = conn
+            )
+            persistWorkspaceState()
+            return
+        }
         when (event) {
             is IncomingParameterSyncEvent.PartnerVoteUpdated -> {
                 if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN) return
