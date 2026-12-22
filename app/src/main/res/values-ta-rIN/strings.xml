@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">இது 1-க்கு-1 Bluetooth இணைப்பைத் துண்டித்து, தற்போதைய செல்ஃபியை நீக்கி, அமர்வுப் பதிவுகளை அழிக்கும். உங்கள் சுயவிவரம் சேமிக்கப்பட்டிருக்கும்.</string>
     <string name="settings_reset_dialog_confirm">அமர்வை மீட்டமை</string>
     <string name="settings_wipe_dialog_title">அனைத்து மறைகுறியாக்கப்பட்ட உள்ளூர் தரவையும் அழிக்கவா?</string>
-    <string name="settings_wipe_dialog_body">நிரந்தர உள்ளூர் நீக்கம்: அனைத்து சுயவிவரங்கள், செல்ஃபிகள், பதிப்புகள் மற்றும் அறிக்கைகள் நீங்கும். வெளி செயலிகளுக்குப் பகிர்ந்த நகல்கள் தானாக நீங்காது.</string>
+    <string name="settings_wipe_dialog_body">முழுமையான உள்ளூர் நீக்கம்: ConsentMate அனைத்து மறைகுறியாக்கப்பட்ட சுயவிவரங்கள், கூட்டுச் செல்ஃபிகள், பதிவுசெய்யப்பட்ட அமர்வு பதிப்புகள் மற்றும் செயலிக்குரிய தனிப்பட்ட அறிக்கைகளை நீக்குகிறது. முன்பு வெளிச் செயலிகளுக்குப் பகிரப்பட்ட நகல்கள் தானாக நீங்காது.</string>
     <string name="settings_wipe_dialog_confirm">நிரந்தரமாக அழி</string>
     <string name="app_info_title">செயலி தகவல்</string>
     <string name="app_info_subtitle">பதிப்பு, வெளியீட்டாளர் மற்றும் அமைப்பு</string>
