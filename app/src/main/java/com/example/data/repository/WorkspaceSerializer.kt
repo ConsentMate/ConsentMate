@@ -384,19 +384,39 @@ internal object WorkspaceSerializer {
 
     private fun decodeConditions(raw: String): List<ActivityCondition> {
         if (raw.isBlank()) return emptyList()
-        return raw.split(";;").mapNotNull { entry ->
+        val entries = raw.split(";;")
+        val conditions = entries.map { entry ->
             val fields = entry.split("::")
-            if (fields.size < 7) return@mapNotNull null
+            require(fields.size == 7) { "Malformed activity condition record." }
+            val id = unescSub(fields[0])
+            require(id.isNotBlank()) { "Activity condition identifier is missing." }
+            require(ConditionType.fromName(fields[1]).name == fields[1]) {
+                "Unknown activity condition type."
+            }
+            val proposedByLocal = fields[3].toBooleanStrictOrNull()
+                ?: throw IllegalArgumentException("Invalid activity condition proposer flag.")
+            require(ConditionAckStatus.fromName(fields[4]).name == fields[4]) {
+                "Unknown local activity condition acknowledgement."
+            }
+            require(ConditionAckStatus.fromName(fields[5]).name == fields[5]) {
+                "Unknown partner activity condition acknowledgement."
+            }
+            val updatedAt = fields[6].toLongOrNull()
+                ?: throw IllegalArgumentException("Invalid activity condition timestamp.")
             ActivityCondition(
-                id = unescSub(fields[0]),
+                id = id,
                 type = ConditionType.fromName(fields[1]),
                 description = unescSub(fields[2]),
-                proposedByLocal = fields[3].toBooleanStrictOrNull() ?: true,
+                proposedByLocal = proposedByLocal,
                 localAck = ConditionAckStatus.fromName(fields[4]),
                 partnerAck = ConditionAckStatus.fromName(fields[5]),
-                updatedAtMillis = fields[6].toLongOrNull() ?: 0L
+                updatedAtMillis = updatedAt
             )
         }
+        require(conditions.map { it.id }.distinct().size == conditions.size) {
+            "Duplicate activity condition identifiers."
+        }
+        return conditions
     }
 
     private fun esc(input: String): String =
