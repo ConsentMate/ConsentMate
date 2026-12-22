@@ -1076,8 +1076,13 @@ class LocalConsentSessionRepository(
                     return
                 }
 
-                val expectedVersionNumber = _recordVersions.value.firstOrNull()?.versionNumber
-                    ?: (_sessionState.value.currentVersionNumber + 1)
+                val latestBeforeConfirmation = _recordVersions.value.firstOrNull()
+                val latestMatchesDigest = latestBeforeConfirmation?.canonicalParameterDigest == currentDigest
+                val expectedVersionNumber = if (latestMatchesDigest) {
+                    latestBeforeConfirmation!!.versionNumber
+                } else {
+                    (latestBeforeConfirmation?.versionNumber ?: _sessionState.value.currentVersionNumber) + 1
+                }
                 if (event.versionNumber != expectedVersionNumber) {
                     recordTimelineEvent(
                         type = TimelineEventType.INTEGRITY,
@@ -1113,6 +1118,7 @@ class LocalConsentSessionRepository(
                 }
 
                 val latest = _recordVersions.value.firstOrNull()
+                    ?.takeIf { it.canonicalParameterDigest == currentDigest }
                     ?: appendImmutableVersion(
                         changeSummary = "Committed parameter snapshot for mutual confirmation",
                         isWithdrawal = false,
