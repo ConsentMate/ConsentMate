@@ -178,6 +178,12 @@ internal object WorkspaceSerializer {
                     requiredInt(4); strictBoolean(7); strictBoolean(8); strictBoolean(11)
                     optionalLong(14); optionalLong(15); requiredInt(16)
                     require(parts[1].isNotBlank())
+                    require(parts[16].toInt() >= 0) { "Negative session check-in count." }
+                    require(parts[14].isBlank() || parts[14].toLong() >= 0L) { "Invalid session start time." }
+                    require(parts[15].isBlank() || parts[15].toLong() >= 0L) { "Invalid session check-in time." }
+                    require(parts[14].isBlank() || parts[15].isBlank() || parts[15].toLong() >= parts[14].toLong()) {
+                        "Session check-in time precedes session start."
+                    }
                 }
                 "PARAM", "VPARAM" -> {
                     val offset = if (tag == "PARAM") 0 else 1
@@ -192,15 +198,33 @@ internal object WorkspaceSerializer {
                     require(parts[localVoteIndex] in ParameterParticipantVote.entries.map { it.name })
                     require(parts[partnerVoteIndex] in ParameterParticipantVote.entries.map { it.name })
                     requiredLong(updatedIndex); requiredInt(introducedIndex)
+                    require(parts[updatedIndex].toLong() >= 0L) { "Negative parameter update time." }
+                    require(parts[introducedIndex].toInt() > 0) { "Invalid parameter introduction version." }
                     strictBoolean(10 + offset); strictBoolean(11 + offset); strictBoolean(12 + offset)
                 }
                 "EVENT" -> {
                     require(parts[1].isNotBlank())
                     requiredLong(2); requiredLong(5)
+                    require(parts[2].toLong() >= 0L && parts[5].toLong() >= 0L) {
+                        "Negative event timestamp or monotonic time."
+                    }
                     optionalInt(6); optionalLong(10)
-                    require(parts[7].isBlank() || parts[7].toDoubleOrNull()?.isFinite() == true)
-                    require(parts[8].isBlank() || parts[8].toDoubleOrNull()?.isFinite() == true)
-                    require(parts[9].isBlank() || parts[9].toFloatOrNull()?.isFinite() == true)
+                    require(parts[6].isBlank() || parts[6].toInt() >= 0) { "Negative event boot count." }
+                    val latitude = parts[7].takeIf { it.isNotBlank() }?.toDouble()
+                    val longitude = parts[8].takeIf { it.isNotBlank() }?.toDouble()
+                    val accuracy = parts[9].takeIf { it.isNotBlank() }?.toFloat()
+                    require(latitude == null || latitude.isFinite() && latitude in -90.0..90.0) {
+                        "Event latitude is outside valid bounds."
+                    }
+                    require(longitude == null || longitude.isFinite() && longitude in -180.0..180.0) {
+                        "Event longitude is outside valid bounds."
+                    }
+                    require((latitude == null) == (longitude == null)) {
+                        "Event location must contain both latitude and longitude."
+                    }
+                    require(accuracy == null || accuracy.isFinite() && accuracy >= 0f) {
+                        "Invalid event location accuracy."
+                    }
                     require(parts[11] in TimelineEventType.entries.map { it.name })
                     strictBoolean(14); strictBoolean(15)
                 }
@@ -209,6 +233,7 @@ internal object WorkspaceSerializer {
                     strictBoolean(9); strictBoolean(10)
                     optionalLong(11); optionalLong(12)
                     require(parts[1].toInt() > 0)
+                    require(parts[2].toLong() >= 0L) { "Negative version creation time." }
                     require(parts[7].isNotBlank() && parts[8].isNotBlank())
                 }
             }
