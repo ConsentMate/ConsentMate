@@ -135,7 +135,7 @@ fun ThemeAndLanguageScreen(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = stringResource(R.string.local_only_settings_notice),
+                        text = stringResource(R.string.themes_local_only_notice),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
