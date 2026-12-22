@@ -1431,7 +1431,7 @@ class SessionWorkflowIntegrationTest {
         val signingFailureRepo = LocalConsentSessionRepository(
             timeAndIntegrityService = FakeTimeIntegrityService(),
             bluetoothTransport = transport,
-            encryptedStorage = LocalEncryptedStorageManager(Files.createTempDirectory("cm_signing_failure").toFile()),
+            encryptedStorage = FileBackedWorkspaceStorage(Files.createTempDirectory("cm_signing_failure").toFile()),
             signingService = FailingLocalSigningService(JvmEcdsaSigningService()),
             reportExporter = TempReportExporter(),
             scope = TestScope(UnconfinedTestDispatcher())
