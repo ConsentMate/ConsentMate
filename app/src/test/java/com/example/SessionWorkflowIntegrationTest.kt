@@ -82,6 +82,7 @@ class SessionWorkflowIntegrationTest {
             }
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
+        var selfieDecisionSendSucceeds = true
         var sentConfirmations = 0
         var sentWithdrawals = 0
         var sentVersionSyncs = 0
@@ -101,7 +102,7 @@ class SessionWorkflowIntegrationTest {
         override fun connectToPeer(peer: BluetoothPeer, localProfile: ParticipantProfile) {}
         override fun confirmSasMatch() {}
         override fun sendSelfieImage(sessionId: String, jpegBytes: ByteArray, sha256: String, faceCount: Int) = true
-        override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean) = true
+        override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean) = selfieDecisionSendSucceeds
         override fun sendSelfieReset(sessionId: String) = true
         override fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String) =
             connectionState.value.isAuthenticated
@@ -910,7 +911,14 @@ class SessionWorkflowIntegrationTest {
         assertEquals("SES-SELFIE-1", selfieRepo.selfieState.value.sessionId)
         assertTrue(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
 
-        // Local device approves selfie 1
+        // A local approval must not be recorded when delivery to the partner fails.
+        transport.selfieDecisionSendSucceeds = false
+        selfieRepo.approveLocalSelfie()
+        assertEquals(ApprovalDecision.PENDING, selfieRepo.selfieState.value.localDecision)
+        assertTrue(selfieRepo.selfieState.value.transferStatusMessage.contains("not sent"))
+        transport.selfieDecisionSendSucceeds = true
+
+        // Local device approves selfie 1 only after the transport accepts delivery.
         selfieRepo.approveLocalSelfie()
         assertEquals(ApprovalDecision.APPROVED, selfieRepo.selfieState.value.localDecision)
 
