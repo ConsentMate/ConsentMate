@@ -675,7 +675,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendConsentWithdrawal(reason: String): Boolean {
-        if (!_connectionState.value.sessionLockedToTwoParticipants) return false
+        if (!_connectionState.value.isAuthenticated) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "CONSENT_WITHDRAW")
             put("reason", reason)
@@ -735,8 +735,13 @@ class AndroidBluetoothTransportService(
     }
 
     override fun closePartnerSession() {
+        closePartnerSession(notifyPeer = true)
+    }
+
+    @Synchronized
+    private fun closePartnerSession(notifyPeer: Boolean) {
         isClosingIntentionally = true
-        runCatching {
+        if (notifyPeer && _connectionState.value.isAuthenticated) {
             sendJsonFrame(JSONObject().apply { put("type", "SESSION_CLOSED") })
         }
         closeActiveSocketOnly()
@@ -763,6 +768,7 @@ class AndroidBluetoothTransportService(
         }
     }
 
+    @Synchronized
     private fun handleConnectedSocket(
         socket: BluetoothSocket,
         peer: BluetoothPeer,
@@ -1328,7 +1334,8 @@ class AndroidBluetoothTransportService(
             }
 
             "SESSION_CLOSED" -> {
-                closePartnerSession()
+                // The peer already closed its side; do not echo another close frame.
+                closePartnerSession(notifyPeer = false)
             }
         }
     }
@@ -1357,7 +1364,7 @@ class AndroidBluetoothTransportService(
         val writer = socketWriter ?: return false
         val frameType = json.optString("type")
         val cipherKey = sessionCipherKey
-        val wireJson = if (cipherKey != null && frameType != "HELLO" && frameType != "SESSION_LOCKED") {
+        val wireJson = if (cipherKey != null && frameType != "HELLO") {
             val seq = outboundSeq.incrementAndGet()
             val msgId = UUID.randomUUID().toString()
             BluetoothSessionCipher.encryptFrame(json, cipherKey, seq, msgId)
