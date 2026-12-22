@@ -64,6 +64,15 @@ class BluetoothTransportValidationTest {
     }
 
     @Test
+    fun `bounded text rejects oversized and control character fields`() {
+        assertEquals("short", strictBluetoothBoundedText("short", 10))
+        assertNull(strictBluetoothBoundedText(null, 10))
+        assertNull(strictBluetoothBoundedText(42, 10))
+        assertNull(strictBluetoothBoundedText("x".repeat(11), 10))
+        assertNull(strictBluetoothBoundedText("bad\\nvalue", 20))
+    }
+
+    @Test
     fun `accepts only nonblank typed text values`() {
         assertEquals("peer-installation", strictBluetoothText("peer-installation"))
         assertNull(strictBluetoothText(null))
