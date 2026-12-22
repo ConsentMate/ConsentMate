@@ -252,7 +252,7 @@
     <string name="profile_location_acquiring">निर्देशाङ्काः प्राप्यन्ते...</string>
     <string name="profile_location_err">यन्त्रजनितस्थाननिर्देशाङ्काः अनिवार्याः।</string>
     <string name="profile_adult_heading">स्वतन्त्रवयस्कघोषणा *</string>
-    <string name="profile_adult_desc">अहं स्वतन्त्रतया घोषयामि यत् मम वयः 18 वर्षेभ्यः अधिकम्, अहं निरुपाधिकं प्रवर्ते तथा मम जन्मतिथिः स्वघोषिता अस्ति।</string>
+    <string name="profile_adult_desc">अहं स्वतन्त्रतया घोषयामि यत् मम वयः अष्टादशवर्षाणि वा ततोऽधिकम् अस्ति, अहं बलप्रयोगं विना स्वेच्छया प्रवर्ते, मम च उपरि लिखिता जन्मतिथिः स्वघोषिता अस्ति।</string>
     <string name="profile_adult_err">कृपया स्वतन्त्रवयस्क-घोषणां (18+) पुष्टयतु।</string>
     <string name="profile_continue_btn">गूढरूपरेखां रक्षित्वा अग्रे गच्छतु</string>
 
