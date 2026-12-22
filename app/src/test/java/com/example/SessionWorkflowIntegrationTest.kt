@@ -865,6 +865,10 @@ class SessionWorkflowIntegrationTest {
             ParameterParticipantVote.DO_NOT_AGREE,
             repo.parameters.value.first { it.id == "aft-communication" }.localVote
         )
+        assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "WITHDRAWAL-DELIVERY-PENDING"
+        })
         // PDF export strictly blocked after withdrawal
         assertTrue(
             repo.generateReport(
