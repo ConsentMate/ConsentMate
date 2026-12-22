@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">நேரடி சரிபார்ப்பு மற்றும் நேர்மை நிலை</string>
     <string name="dash_modules_heading">பணியிடம் மற்றும் சான்றுப் பகுதிகள்</string>
     <string name="dash_end_dialog_title">அமர்வை முடிக்கவா?</string>
-    <string name="dash_end_dialog_body">இதை முடித்தால் 1-க்கு-1 Bluetooth இணைப்பு மூடப்பட்டு செல்ஃபி அணுகல் டோக்கன் அழிக்கப்படும். சேமித்த பதிப்புகள் மற்றும் ஏற்றுமதிகள் நீக்கும் வரை இருக்கும்.</string>
+    <string name="dash_end_dialog_body">இந்த அமர்வை முடிப்பதால் 1-க்கு-1 Bluetooth இணைப்பு மூடப்பட்டு செயலில் உள்ள செல்ஃபி அணுகல் டோக்கன் நீக்கப்படும். மாற்ற முடியாத பதிப்புகளும் ஏற்றுமதி செய்யப்பட்ட வரைவுகளும் நீக்கும் வரை தொலைபேசியில் உள்ளூரில் சேமிக்கப்பட்டிருக்கும்.</string>
 
     <string name="params_title">சம்மத விருப்பங்கள்</string>
     <string name="params_subtitle">1-க்கு-1 ஒத்திசைவு · சுயாதீன இருவர் தேர்வு</string>
