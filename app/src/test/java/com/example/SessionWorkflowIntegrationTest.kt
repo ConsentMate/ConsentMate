@@ -1461,6 +1461,44 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `critical Bluetooth delivery is withheld when encrypted persistence fails`() {
+        val tempDir = Files.createTempDirectory("cm_storage_failure").toFile()
+        val failingStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File {
+                throw IllegalStateException("simulated encrypted storage failure")
+            }
+            override fun readEncryptedText(fileName: String): String? = null
+        }
+        val transport = FakeBluetoothTransport()
+        val repo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport,
+            encryptedStorage = failingStorage,
+            signingService = JvmEcdsaSigningService(),
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        repo.syncParticipantContext(localProfile, transport.connectionState.value)
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, transport.connectionState.value)
+        assertEquals(0, transport.sentVersionSyncs)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "RECONCILE-PERSISTENCE-FAILED"
+        })
+
+        repo.withdrawConsentLocally(
+            "Storage failure withdrawal test",
+            localProfile,
+            transport.connectionState.value,
+            approvedSelfie
+        )
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals(0, transport.sentWithdrawals)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "WITHDRAWAL-PERSISTENCE-FAILED"
+        })
+    }
+
+    @Test
     fun `failed reconciliation snapshot remains pending after repository recreation`() {
         val tempDir = Files.createTempDirectory("cm_reconcile_send_recovery").toFile()
         val storage = object : LocalEncryptedStorageManager(tempDir) {
