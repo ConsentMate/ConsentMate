@@ -198,7 +198,6 @@ internal fun isValidBluetoothEcdhPublicKey(publicKeyBase64: String): Boolean =
         val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(encoded))
         val ecKey = key as? java.security.interfaces.ECPublicKey ?: return false
         require(ecKey.params.curve.field.fieldSize == 256)
-        require(ecKey.params.generator == ecKey.params.generator)
         true
     }.getOrDefault(false)
 
@@ -1094,14 +1093,30 @@ class AndroidBluetoothTransportService(
                 } else null
                 val localClockNow = System.currentTimeMillis()
                 val skewMillis = partnerClock?.let { it - localClockNow }
+                val declaredAge = json.opt("age") as? Number ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val ageValue = strictBluetoothPositiveInt(declaredAge) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val adultDeclared = json.opt("adultDeclared") as? Boolean ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                if (ageValue > 130) {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
                 val summary = PartnerProfileSummary(
                     installationId = peerInstallId,
                     displayName = json.optString("displayName", peer.deviceName),
-                    calculatedAge = json.optInt("age", 0),
+                    calculatedAge = ageValue,
                     genderLabel = json.optString("gender", ""),
                     latitude = json.optDouble("lat", 0.0),
                     longitude = json.optDouble("lng", 0.0),
-                    adultDeclared = json.optBoolean("adultDeclared", false),
+                    adultDeclared = adultDeclared,
                     partnerWallClockMillis = partnerClock,
                     partnerTimezoneId = json.optString("timezoneId", "").ifBlank { null },
                     partnerElapsedRealtimeMillis = if (json.has("elapsedRealtimeMillis")) json.getLong("elapsedRealtimeMillis") else null,
@@ -1409,9 +1424,10 @@ class AndroidBluetoothTransportService(
                         ParameterParticipantVote.entries.none { it.name == obj.optString("senderVote") } ||
                         ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
                         obj.optString("title", "").isBlank() ||
-                        !obj.has("description") ||
-                        obj.opt("updatedAtMillis") !is Number || obj.optLong("updatedAtMillis", -1L) < 0L ||
-                        obj.opt("versionIntroduced") !is Number || obj.optInt("versionIntroduced", 0) <= 0 ||
+                        obj.opt("description") !is String ||
+                        strictBluetoothNonNegativeLong(obj.opt("updatedAtMillis")) == null ||
+                        strictBluetoothPositiveInt(obj.opt("versionIntroduced")) == null ||
+                        (obj.has("note") && obj.opt("note") !is String) ||
                         obj.opt("senderResponded") !is Boolean ||
                         obj.opt("receiverResponded") !is Boolean ||
                         obj.opt("isStandard") !is Boolean
@@ -1425,10 +1441,9 @@ class AndroidBluetoothTransportService(
                             ConditionType.entries.none { it.name == condition.optString("type") } ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
                             ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
-                            !condition.has("description") ||
+                            condition.opt("description") !is String ||
                             condition.opt("proposedByLocal") !is Boolean ||
-                            condition.opt("updatedAtMillis") !is Number ||
-                            condition.optLong("updatedAtMillis", -1L) < 0L
+                            strictBluetoothNonNegativeLong(condition.opt("updatedAtMillis")) == null
                         ) return
                     }
                 }
