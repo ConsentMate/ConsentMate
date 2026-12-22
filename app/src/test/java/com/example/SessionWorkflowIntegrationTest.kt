@@ -1461,6 +1461,51 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `failed reconciliation snapshot remains pending after repository recreation`() {
+        val tempDir = Files.createTempDirectory("cm_reconcile_send_recovery").toFile()
+        val storage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File =
+                File(tempDir, fileName).apply { writeText(plainText, Charsets.UTF_8) }
+            override fun readEncryptedText(fileName: String): String? =
+                File(tempDir, fileName).takeIf { it.exists() }?.readText(Charsets.UTF_8)
+        }
+        val transport = FakeBluetoothTransport()
+        val signing = JvmEcdsaSigningService()
+        val repo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport,
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        repo.syncParticipantContext(localProfile, transport.connectionState.value)
+        transport.versionSyncSendSucceeds = false
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, transport.connectionState.value)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "RECONCILE-SNAPSHOT-DELIVERY-PENDING"
+        })
+
+        val restored = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = FakeBluetoothTransport(),
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(restored.sessionState.value.requiresReconciliation)
+        assertEquals(
+            ReconciliationStatus.AWAITING_PARTNER_SYNC,
+            restored.sessionState.value.reconciliationStatus
+        )
+        assertTrue(restored.timelineEvents.value.any {
+            it.verificationTag == "RECONCILE-SNAPSHOT-DELIVERY-PENDING"
+        })
+    }
+
+    @Test
     fun `reconciliation lock survives repository recreation after Bluetooth loss`() {
         val tempDir = Files.createTempDirectory("cm_reconcile_recovery").toFile()
         val storage = object : LocalEncryptedStorageManager(tempDir) {
