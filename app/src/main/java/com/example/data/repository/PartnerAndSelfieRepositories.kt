@@ -106,7 +106,14 @@ class LocalSelfieConfirmationRepository(
                     return@collect
                 }
 
-                val detection = faceDetectionService.detectFaces(bitmap).getOrNull()
+                val detectionResult = try {
+                    faceDetectionService.detectFaces(bitmap)
+                } catch (error: Exception) {
+                    Result.failure(error)
+                } finally {
+                    bitmap.recycle()
+                }
+                val detection = detectionResult.getOrNull()
                 val faceCount = detection?.faceCount ?: 0
                 if (payload.sessionId != expectedActiveSessionId()) return@collect
                 if (faceCount != 2) {
@@ -123,6 +130,10 @@ class LocalSelfieConfirmationRepository(
 
                 val fileName = selfieFileName(payload.sessionId)
                 val encryptedFile = encryptedStorage.writeEncryptedBytes(fileName, payload.jpegBytes)
+                if (payload.sessionId != expectedActiveSessionId()) {
+                    runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
+                    return@collect
+                }
                 _selfieState.value = JointSelfieState(
                     phase = JointSelfiePhase.PENDING_DUAL_APPROVAL,
                     sessionId = payload.sessionId,
@@ -229,6 +240,10 @@ class LocalSelfieConfirmationRepository(
         val fileName = selfieFileName(sessionId)
         val encryptedFile = withContext(Dispatchers.IO) {
             encryptedStorage.writeEncryptedBytes(fileName, jpegBytes)
+        }
+        if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) {
+            runCatching { encryptedStorage.deleteFile(encryptedFile.name) }
+            return
         }
 
         val transferred = bluetoothTransport.sendSelfieImage(
