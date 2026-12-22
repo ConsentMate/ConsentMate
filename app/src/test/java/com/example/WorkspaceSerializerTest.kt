@@ -75,6 +75,16 @@ class WorkspaceSerializerTest {
             "", "", "", "utc", "timezone", "+05:30"
         ).joinToString("|")
         WorkspaceSerializer.decode("$session\n$version")
+        val pendingWithdrawal = session.replace(
+            "|false|RECONCILED|",
+            "|true|AWAITING_PARTNER_SYNC|"
+        )
+        val restoredPending = WorkspaceSerializer.decode("$pendingWithdrawal\n$version")
+        assertEquals(true, restoredPending.session?.requiresReconciliation)
+        assertEquals(
+            com.example.domain.model.ReconciliationStatus.AWAITING_PARTNER_SYNC,
+            restoredPending.session?.reconciliationStatus
+        )
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(session.replace("|Stopped|", "||") + "\n" + version)
         }
@@ -91,7 +101,7 @@ class WorkspaceSerializerTest {
     }
 
     @Test
-    fun `ended workspace cannot restore final confirmations or pending reconciliation`() {
+    fun `ended workspace cannot restore final confirmations and preserves pending sync`() {
         val session = "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED||||0|local|partner"
         val version = listOf(
             "VERSION", "1", "100", "utc", "Session ended", "false", "GENESIS",
@@ -99,14 +109,19 @@ class WorkspaceSerializerTest {
             "", "", "", "utc", "timezone", "+05:30"
         ).joinToString("|")
         WorkspaceSerializer.decode("$session\n$version")
+        val pendingEnd = session.replace(
+            "|false|RECONCILED|",
+            "|true|AWAITING_PARTNER_SYNC|"
+        )
+        val restoredPending = WorkspaceSerializer.decode("$pendingEnd\n$version")
+        assertEquals(true, restoredPending.session?.requiresReconciliation)
+        assertEquals(
+            com.example.domain.model.ReconciliationStatus.AWAITING_PARTNER_SYNC,
+            restoredPending.session?.reconciliationStatus
+        )
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(
                 session.replace("|false|false|||", "|true|false|digest||") + "\n" + version
-            )
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            WorkspaceSerializer.decode(
-                session.replace("|false|RECONCILED|", "|true|AWAITING_PARTNER_SYNC|") + "\n" + version
             )
         }
     }
