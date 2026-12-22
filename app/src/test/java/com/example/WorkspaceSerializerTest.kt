@@ -58,4 +58,36 @@ class WorkspaceSerializerTest {
         }
     }
 
+    @Test
+    fun `confirmed version without complete signature metadata is rejected`() {
+        val session = "SESSION|one|READY|Partner|1|record-hash|digest|true|false|digest||false|IDLE||||0|local|partner"
+        val version = listOf(
+            "VERSION", "1", "100", "utc", "confirmed", "false", "GENESIS",
+            "record-hash", "digest", "true", "false", "100", "", "", "",
+            "", "", "", "utc", "timezone", "+05:30"
+        ).joinToString("|")
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$session\n$version")
+        }
+    }
+
+    @Test
+    fun `session confirmation digest must match the active digest`() {
+        val invalid = "SESSION|one|READY|Partner|0|UNCOMMITTED|active-digest|true|false|stale-digest||false|IDLE||||0|local|partner"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(invalid)
+        }
+    }
+
+    @Test
+    fun `unknown and incomplete workspace escape sequences are rejected`() {
+        val base = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(base.replace("Partner", "Bad\\qName"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(base.replace("Partner", "Trailing\\"))
+        }
+    }
+
 }
