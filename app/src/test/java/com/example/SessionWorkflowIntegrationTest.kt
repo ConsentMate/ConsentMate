@@ -974,6 +974,13 @@ class SessionWorkflowIntegrationTest {
         )
         assertEquals(JointSelfiePhase.APPROVED_BY_BOTH, selfieRepo.selfieState.value.phase)
         assertTrue(selfieRepo.selfieState.value.isAccessUnlocked)
+
+        // A local rejection is effective locally even if delivery fails, and the UI must disclose that limitation.
+        transport.selfieDecisionSendSucceeds = false
+        selfieRepo.rejectLocalSelfie()
+        assertEquals(JointSelfiePhase.REJECTED, selfieRepo.selfieState.value.phase)
+        assertTrue(selfieRepo.selfieState.value.transferStatusMessage.contains("could not be delivered"))
+        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
     }
 
     @Test
