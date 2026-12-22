@@ -71,7 +71,7 @@ class SessionWorkflowIntegrationTest {
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
-        var incomingEnvelopeSessionId: String? = null
+        var incomingEnvelopeSessionId: String = ""
         override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
             get() = incomingParameterSyncEvents.filterNotNull().map {
                 IncomingParameterSyncEnvelope(event = it, sessionId = incomingEnvelopeSessionId)
@@ -279,6 +279,7 @@ class SessionWorkflowIntegrationTest {
             installationId = "CM-LOCAL-A"
         )
         repo.syncParticipantContext(profile, transport.connectionState.value)
+        transport.incomingEnvelopeSessionId = repo.sessionState.value.sessionId
         return Triple(repo, transport, partnerSigning)
     }
 
