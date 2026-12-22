@@ -3,6 +3,15 @@ package com.example.data.service
 internal fun strictBluetoothSessionId(value: Any?): String? =
     (value as? String)?.takeIf { it.isNotBlank() }
 
+internal fun strictBluetoothPositiveInt(value: Any?): Int? {
+    val number = value as? Number ?: return null
+    val longValue = number.toLong()
+    if (longValue <= 0L || longValue > Int.MAX_VALUE ||
+        number.toDouble() != longValue.toDouble()
+    ) return null
+    return longValue.toInt()
+}
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -1314,11 +1323,9 @@ class AndroidBluetoothTransportService(
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
-                val versionNumber = json.opt("versionNumber") as? Number ?: return
-                val canonicalDigest = json.optString("canonicalDigest", "")
-                if (versionNumber.toInt() <= 0 || versionNumber.toDouble() != versionNumber.toInt().toDouble() ||
-                    canonicalDigest.isBlank()
-                ) return
+                val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
+                val canonicalDigest = json.opt("canonicalDigest", "")
+                if (!canonicalDigest.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
                 val signature = json.optString("signatureBase64", "").ifBlank { null }
                 val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
                 val signerFingerprint = json.optString("signerKeySha256", "").ifBlank { null }
@@ -1326,7 +1333,7 @@ class AndroidBluetoothTransportService(
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
                         confirmed = confirmed,
-                        versionNumber = versionNumber.toInt(),
+                        versionNumber = versionNumber,
                         canonicalDigest = canonicalDigest,
                         signatureBase64 = signature,
                         signerPublicKeyBase64 = signerKey,
@@ -1354,9 +1361,7 @@ class AndroidBluetoothTransportService(
                 // Reject incomplete headers instead of silently coercing malformed values
                 // into an ACTIVE session or an empty parameter set.
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
-                val versionValue = json.opt("versionNumber") as? Number ?: return
-                if (versionValue.toDouble() != versionValue.toInt().toDouble()) return
-                val versionNumber = versionValue.toInt()
+                val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
                 val statusName = json.opt("status") as? String ?: return
                 val status = SessionLifecycleStatus.entries.firstOrNull { it.name == statusName }
                     ?: return
