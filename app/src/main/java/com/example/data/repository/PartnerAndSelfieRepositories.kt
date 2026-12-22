@@ -58,6 +58,7 @@ class LocalSelfieConfirmationRepository(
     private val encryptedStorage: LocalEncryptedStorageManager,
     private val bluetoothTransport: BluetoothTransportService,
     private val activeSessionIdProvider: (() -> String)? = null,
+    private val partnerIdentityValidator: ((String?, String?, String?) -> Boolean)? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : SelfieConfirmationRepository {
 
@@ -65,14 +66,22 @@ class LocalSelfieConfirmationRepository(
         activeSessionIdProvider?.invoke()?.takeIf { it.isNotBlank() }
             ?: _selfieState.value.sessionId
 
+    private fun isTrustedEventIdentity(id: String?, key: String?, fingerprint: String?): Boolean =
+        partnerIdentityValidator?.invoke(id, key, fingerprint) ?: true
+
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
 
     init {
         // Handle incoming original selfie transferred from the connected partner phone
         scope.launch {
-            bluetoothTransport.incomingSelfieFrame.collect { payload ->
-                if (payload == null) return@collect
+            bluetoothTransport.incomingSelfieFrameStream.collect { envelope ->
+                val payload = envelope.payload
+                if (!isTrustedEventIdentity(
+                    envelope.authenticatedPartnerInstallationId,
+                    envelope.authenticatedPartnerSigningPublicKeyBase64,
+                    envelope.authenticatedPartnerSigningKeyFingerprint
+                )) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
                 val actualSha = sha256Hex(payload.jpegBytes)
@@ -155,8 +164,13 @@ class LocalSelfieConfirmationRepository(
 
         // Handle independent approval or rejection from the partner's phone, strictly bound to exact imageSha256
         scope.launch {
-            bluetoothTransport.incomingSelfieDecision.collect { decision ->
-                if (decision == null) return@collect
+            bluetoothTransport.incomingSelfieDecisionStream.collect { envelope ->
+                val decision = envelope.decision
+                if (!isTrustedEventIdentity(
+                    envelope.authenticatedPartnerInstallationId,
+                    envelope.authenticatedPartnerSigningPublicKeyBase64,
+                    envelope.authenticatedPartnerSigningKeyFingerprint
+                )) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || decision.sessionId != expectedSessionId) return@collect
                 val current = _selfieState.value
@@ -178,8 +192,13 @@ class LocalSelfieConfirmationRepository(
 
         // Clear any stale approvals if partner initiates a retake
         scope.launch {
-            bluetoothTransport.incomingSelfieReset.collect { resetSessionId ->
-                if (resetSessionId.isNullOrBlank()) return@collect
+            bluetoothTransport.incomingSelfieResetStream.collect { envelope ->
+                val resetSessionId = envelope.sessionId
+                if (!isTrustedEventIdentity(
+                    envelope.authenticatedPartnerInstallationId,
+                    envelope.authenticatedPartnerSigningPublicKeyBase64,
+                    envelope.authenticatedPartnerSigningKeyFingerprint
+                )) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || resetSessionId != expectedSessionId) return@collect
                 val current = _selfieState.value
