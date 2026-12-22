@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. सीधा फ़ोन-से-फ़ोन Bluetooth स्थानांतरण</string>
     <string name="privacy_bluetooth_body">6-अंकीय SAS कोड पुष्टि के बाद सत्र डेटा Bluetooth RFCOMM के माध्यम से केवल दो जुड़े ConsentMate फ़ोनों के बीच सीधा भेजा जाता है। सुगम्यता, थीम और भाषा प्राथमिकताएँ केवल आपके फ़ोन पर रहती हैं।</string>
     <string name="privacy_exports_title">4. क्रिप्टोग्राफ़िक हस्ताक्षर और रिपोर्ट निर्यात</string>
-    <string name="privacy_exports_body">प्रत्येक फ़ोन स्थानीय रूप से सहमति पुष्टि पर हस्ताक्षर करने हेतु अपनी Android Keystore EC P-256 कुंजी बनाता है और SHA-256 हैश-श्रृंखला स्नैपशॉट तैयार करता है। PDF, DOCX और XLSX निर्यात ऐप-निजी कैश में बनते हैं और केवल आपके शेयर करने पर ही बाहर जाते हैं।</string>
+    <string name="privacy_exports_body">हर फ़ोन अपनी Android Keystore EC P-256 हस्ताक्षर कुंजी बनाता है, जिससे पैरामीटर पुष्टियों पर स्थानीय रूप से हस्ताक्षर किए जाते हैं; साथ ही SHA-256 हैश-चेन वाले स्नैपशॉट बनाए जाते हैं। PDF, DOCX और XLSX निर्यात ऐप के निजी कैश में रखे जाते हैं और केवल तभी डिवाइस से बाहर जाते हैं जब आप Android की शेयर शीट से उन्हें स्पष्ट रूप से साझा करते हैं।</string>
     <string name="privacy_retention_title">5. संग्रहण अवधि, विलोपन और अनइंस्टॉल सीमाएँ</string>
     <string name="privacy_retention_body">आप गोपनीयता एवं सेटिंग्स से कैश निर्यात साफ़ कर सकते हैं, वर्तमान सत्र रीसेट कर सकते हैं या सारा स्थानीय एन्क्रिप्टेड डेटा मिटा सकते हैं। ConsentMate अनइंस्टॉल करने से ऐप-निजी एन्क्रिप्टेड फ़ाइलें हट जाती हैं; किंतु बाहरी ऐप्स में पहले भेजी गई प्रतियाँ ConsentMate द्वारा नहीं हटाई जा सकतीं।</string>
     <string name="privacy_limits_title">6. सत्यापन और विधिक कार्यक्षेत्र की सीमाएँ</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX रिपोर्ट बनाएँ</string>
     <string name="reports_versions_btn">अपरिवर्तनीय संस्करण इतिहास देखें (%1$s)</string>
     <string name="reports_sig_heading">डिजिटल हस्ताक्षर संरचना</string>
-    <string name="reports_sig_body">प्रत्येक डिवाइस अपनी Android Keystore EC P-256 कुंजी से स्थानीय पुष्टि पर हस्ताक्षर करता है। रिपोर्ट पहचान, आयु, मानसिक क्षमता या वास्तविक सहमति सिद्ध नहीं करती और न्यायालयीन स्वीकार्यता की गारंटी नहीं देती।</string>
+    <string name="reports_sig_body">हर डिवाइस अपनी Android Keystore EC P-256 कुंजी से पुष्टियों पर हस्ताक्षर करता है। डेवलपर की कोई निजी कुंजी ऐप में शामिल नहीं है। रिपोर्ट पहचान, उम्र, मानसिक क्षमता या वास्तविक सहमति साबित नहीं करतीं और अदालत में स्वीकार्यता की गारंटी नहीं देतीं।</string>
     <string name="reports_gen_key_btn">Keystore में डिवाइस EC P-256 कुंजी पंजीकृत करें</string>
     <string name="reports_empty_title">अभी कोई रिपोर्ट नहीं बनी</string>
     <string name="reports_empty_desc">अपने साथी के साथ अंतिम मापदंड सेट पुष्ट करें, फिर ऊपर PDF, DOCX या XLSX रिपोर्ट बनाएँ।</string>
     <string name="reports_preview_btn">पूर्वावलोकन</string>
     <string name="reports_share_btn">%1$s साझा करें</string>
     <string name="reports_delete_dialog_title">निर्यातित रिपोर्ट हटाएँ?</string>
-    <string name="reports_delete_dialog_body">स्थानीय रिपोर्ट अभिलेख और उसकी ऐप-निजी PDF/DOCX/XLSX फ़ाइल हटाता है। अन्य ऐप्स में भेजी गई बाहरी प्रतियाँ प्रभावित नहीं होतीं।</string>
+    <string name="reports_delete_dialog_body">यह स्थानीय रिपोर्ट रिकॉर्ड और ऐप की निजी PDF/DOCX/XLSX फ़ाइल मिटाता है। अन्य ऐप्स के साथ पहले साझा की गई प्रतियाँ अप्रभावित रहती हैं।</string>
     <string name="reports_delete_confirm_btn">हटाएँ</string>
     <string name="profile_location_accuracy_note">*डिवाइस द्वारा बताई गई स्थान सटीकता अलग-अलग हो सकती है; अनुमानित अधिकतम त्रिज्या 20 मीटर तक हो सकती है।*</string>
     <string name="accessibility_local_only_notice">सुगम्यता सेटिंग्स:
