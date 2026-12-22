@@ -578,7 +578,9 @@ enum class ReportFormat(
 
 enum class SignatureArchitectureStatus(val label: String) {
     NOT_YET_SIGNED("Architecture Ready — Cryptographic Signatures Pending"),
-    LOCAL_KEY_REGISTERED_UNVERIFIED("Locally Signed with Device ECDSA Key — Partner Signature Pending"),
+    LOCAL_KEY_REGISTERED_UNVERIFIED("Device ECDSA Key Registered — Confirmation Signature Not Verified"),
+    PARTNER_SIGNATURE_RECORDED_UNVERIFIED("Partner Confirmation Signature Recorded — Local Confirmation Pending"),
+    SIGNATURE_METADATA_INCOMPLETE("Confirmation Metadata Incomplete — Signature Status Unverified"),
     SIGNED_BY_BOTH_DEVICES("Both Device Confirmation Signatures Recorded — Export File Not Digitally Signed")
 }
 
