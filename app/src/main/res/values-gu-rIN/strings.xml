@@ -108,9 +108,9 @@
     <string name="privacy_collected_title">1. તમે દાખલ કરેલ ડેટા અને ઉપકરણ ટેલિમેટ્રી</string>
     <string name="privacy_collected_body">ConsentMate ફક્ત સ્વ-જાહેર પ્રોફાઇલ વિગતો (નામ, ઉપનામ, સ્વ-જાહેર જન્મ તારીખ, લિંગ), ઉપકરણ GPS નિર્દેશાંકો, CameraX સંયુક્ત સેલ્ફી, પરસ્પર સંમતિ માપદંડો અને સમય/સ્થાન અખંડિતતા ટેલિમેટ્રી (UTC, મોનોટોનિક અપટાઇમ, બૂટ સંખ્યા, GNSS/નેટવર્ક ફ્લેગ્સ) એકત્રિત કરે છે.</string>
     <string name="privacy_on_device_title">2. એન્ક્રિપ્ટેડ સ્થાનિક સંગ્રહ અને શૂન્ય સર્વર</string>
-    <string name="privacy_on_device_body">તમામ પ્રોફાઇલ, સત્ર સ્થિતિ, સંસ્કરણો અને સેલ્ફી ફક્ત તમારા ઉપકરણમાં Android Keystore કી વડે AES-256-GCM એન્ક્રિપ્ટેડ ઍપ-ખાનગી સંગ્રહમાં રહે છે. કોઈ સર્વર, ક્લાઉડ, ઍનાલિટિક્સ, જાહેરાત કે INTERNET પરવાનગી નથી. Android ક્લાઉડ બેકઅપ બંધ છે.</string>
+    <string name="privacy_on_device_body">તમામ ભાગીદારોની પ્રોફાઇલ, સત્રની સ્થિતિ, આવૃત્તિઓ અને સંયુક્ત સેલ્ફી ફક્ત તમારા ઉપકરણમાં જ, Android Keystore કીથી સુરક્ષિત ઍપ-ખાનગી AES-256-GCM એન્ક્રિપ્ટેડ સંગ્રહમાં સચવાય છે. ConsentMate પાસે કોઈ બૅકએન્ડ સર્વર, ક્લાઉડ સંગ્રહ, ઍનાલિટિક્સ SDK કે જાહેરાતો નથી અને INTERNET પરવાનગી પણ નથી. આ ફાઇલો માટે Android ક્લાઉડ બૅકઅપ અક્ષમ છે.</string>
     <string name="privacy_bluetooth_title">3. સીધું ફોન-થી-ફોન Bluetooth ટ્રાન્સફર</string>
-    <string name="privacy_bluetooth_body">6-અંકના SAS કોડની ખાતરી પછી સત્ર ડેટા Bluetooth RFCOMM દ્વારા ફક્ત બે જોડાયેલા ConsentMate ફોન વચ્ચે સીધો મોકલાય છે. સુલભતા, થીમ અને ભાષા સેટિંગ્સ ફક્ત તમારા ફોનમાં જ રહે છે.</string>
+    <string name="privacy_bluetooth_body">બંને પક્ષે ૬-અંકના SAS કોડની પુષ્ટિ કર્યા પછી જ Bluetooth RFCOMM દ્વારા ફક્ત પેર કરાયેલા બે ConsentMate ફોન વચ્ચે સત્ર ડેટા સીધો પીઅર-ટુ-પીઅર મોકલાય છે. ઍક્સેસિબિલિટી, થીમ અને ભાષાની પસંદગીઓ તમારા ફોનમાં જ રહે છે અને ભાગીદારના ઉપકરણ પર ક્યારેય મોકલાતી નથી.</string>
     <string name="privacy_exports_title">4. ક્રિપ્ટોગ્રાફિક સહી અને અહેવાલ નિકાસ</string>
     <string name="privacy_exports_body">દરેક ફોન પોતાની Android Keystore EC P-256 સહી કરવાની કી બનાવે છે, જે પરિમાણોની પુષ્ટિઓ પર સ્થાનિક રીતે સહી કરે છે; તે SHA-256 હૅશ-ચેઇનવાળા સ્નૅપશૉટ્સ પણ બનાવે છે. PDF, DOCX અને XLSX નિકાસ એપના ખાનગી કૅશમાં લખાય છે અને તમે Androidની શેર શીટ દ્વારા સ્પષ્ટ રીતે શેર કરો ત્યારે જ તમારા ઉપકરણની બહાર જાય છે.</string>
     <string name="privacy_retention_title">5. જાળવણી, કાઢી નાખવું અને અનઇન્સ્ટોલ મર્યાદાઓ</string>
