@@ -31,7 +31,8 @@ import com.example.domain.model.PartnerProfileSummary
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.CryptographicSigningService
-import com.example.domain.repository.IncomingParameterSyncEvent\nimport com.example.domain.repository.IncomingParameterSyncEnvelope
+import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.ui.developer.DeveloperModeConfig
