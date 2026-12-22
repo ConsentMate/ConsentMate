@@ -941,6 +941,7 @@ class AndroidBluetoothTransportService(
         _incomingParameterSyncStream.tryEmit(event)
     }
 
+    @Synchronized
     private fun handleIncomingJsonLine(
         line: String,
         peer: BluetoothPeer,
