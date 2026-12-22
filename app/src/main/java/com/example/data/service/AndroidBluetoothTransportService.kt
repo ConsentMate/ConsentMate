@@ -144,6 +144,20 @@ internal object BluetoothSessionCipher {
         }
     }
 
+    const val MAX_TRACKED_MESSAGE_IDS = 4096
+
+    internal fun rememberAuthenticatedMessageId(seenMsgIds: MutableSet<String>, msgId: String) {
+        synchronized(seenMsgIds) {
+            seenMsgIds.add(msgId)
+            while (seenMsgIds.size > MAX_TRACKED_MESSAGE_IDS) {
+                val oldest = seenMsgIds.iterator()
+                if (!oldest.hasNext()) break
+                oldest.next()
+                oldest.remove()
+            }
+        }
+    }
+
     fun decryptFrame(
         envelope: JSONObject,
         sessionKey: SecretKey,
@@ -155,9 +169,10 @@ internal object BluetoothSessionCipher {
         val seq = seqValue.toLong()
         if (seq <= 0L || seqValue.toDouble() != seq.toDouble() || seq <= lastAcceptedSeq) return null
         val msgId = envelope.opt("msgId") as? String ?: return null
-        if (!msgId.matches(Regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")) ||
-            seenMsgIds.contains(msgId)
-        ) return null
+        if (!msgId.matches(Regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"))) return null
+        synchronized(seenMsgIds) {
+            if (seenMsgIds.contains(msgId)) return null
+        }
         val ivEncoded = envelope.opt("iv") as? String ?: return null
         val ctEncoded = envelope.opt("ct") as? String ?: return null
         val iv = Base64.decode(ivEncoded, Base64.NO_WRAP)
@@ -169,7 +184,7 @@ internal object BluetoothSessionCipher {
         cipher.init(Cipher.DECRYPT_MODE, sessionKey, GCMParameterSpec(128, iv))
         cipher.updateAAD(aad)
         val plainBytes = cipher.doFinal(ct)
-        seenMsgIds.add(msgId)
+        rememberAuthenticatedMessageId(seenMsgIds, msgId)
         seq to JSONObject(String(plainBytes, Charsets.UTF_8))
     }.getOrNull()
 }
@@ -269,7 +284,7 @@ class AndroidBluetoothTransportService(
     @Volatile private var sessionCipherKey: SecretKey? = null
     private val outboundSeq = AtomicLong(0L)
     @Volatile private var lastInboundSeq: Long = 0L
-    private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+    private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(linkedSetOf())
     @Volatile private var isClosingIntentionally = false
     @Volatile private var receiverRegistered = false
 
@@ -926,22 +941,26 @@ class AndroidBluetoothTransportService(
         // Bound the unauthenticated handshake lifetime.
         scope.launch {
             delay(HANDSHAKE_TIMEOUT_MILLIS)
-            val state = _connectionState.value
-            if (activeSocket === socket &&
-                (state.phase == ConnectionPhase.HANDSHAKING ||
-                    state.phase == ConnectionPhase.AWAITING_SAS_CONFIRMATION)
-            ) {
-                closeActiveSocketOnly(socket)
-                _connectionState.update {
-                    it.copy(
-                        phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
-                        partnerSummary = null,
-                        sasVerificationCode = null,
-                        localSasConfirmed = false,
-                        remoteSasConfirmed = false,
-                        statusMessage = "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
-                        errorMessage = "Secure pairing did not complete within the allowed time."
-                    )
+            // Serialize timeout cleanup with socket replacement so stale timeouts
+            // cannot overwrite the state of a newly connected socket.
+            synchronized(this@AndroidBluetoothTransportService) {
+                val state = _connectionState.value
+                if (activeSocket === socket &&
+                    (state.phase == ConnectionPhase.HANDSHAKING ||
+                        state.phase == ConnectionPhase.AWAITING_SAS_CONFIRMATION)
+                ) {
+                    closeActiveSocketOnly(socket)
+                    _connectionState.update {
+                        it.copy(
+                            phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                            partnerSummary = null,
+                            sasVerificationCode = null,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
+                            statusMessage = "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
+                            errorMessage = "Secure pairing did not complete within the allowed time."
+                        )
+                    }
                 }
             }
         }
