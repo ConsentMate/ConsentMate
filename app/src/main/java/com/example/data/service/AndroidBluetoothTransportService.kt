@@ -61,9 +61,6 @@ import java.security.SecureRandom
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
 import java.util.UUID
-import java.security.KeyFactory
-import java.security.MessageDigest
-import java.security.spec.X509EncodedKeySpec
 import java.util.concurrent.atomic.AtomicLong
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
@@ -812,10 +809,8 @@ class AndroidBluetoothTransportService(
             put("wallClockMillis", System.currentTimeMillis())
             put("timezoneId", java.util.TimeZone.getDefault().id)
             put("elapsedRealtimeMillis", SystemClock.elapsedRealtime())
-            if (keyMeta != null && keyMeta.keyGenerated) {
-                put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
-                put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
-            }
+            put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
+            put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
             if (ecdhPair != null) {
                 put("ecdhPubKeyBase64", Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP))
             }
