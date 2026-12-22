@@ -779,14 +779,12 @@ class LocalConsentSessionRepository(
             )
         }
 
-        // Best-effort Bluetooth delivery if connected; if offline, withdrawal persists locally
-        // and propagates unconditionally on reconnect via VERSION_SYNC.
-        bluetoothTransport.sendConsentWithdrawal(_sessionState.value.sessionId, cleanReason)
-
+        // Commit the withdrawal and its evidence record before attempting network delivery.
+        // A Bluetooth send failure must never delay or roll back the local withdrawal.
         recordTimelineEvent(
             type = TimelineEventType.WITHDRAWAL,
             title = "Consent Withdrawn Immediately",
-            detail = "$cleanReason — Effective immediately (even offline). All prior parameter confirmations invalidated.",
+            detail = "$cleanReason — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.",
             hasDiscrepancy = false,
             verificationTag = "WITHDRAWN",
             profile = profile,
@@ -803,6 +801,25 @@ class LocalConsentSessionRepository(
             connectionState = connectionState
         )
         persistWorkspaceState()
+
+        // Direct delivery is only an attempt; a successful transport write is not proof
+        // of partner receipt. Reconciliation remains necessary after any interruption.
+        val withdrawalSent = bluetoothTransport.sendConsentWithdrawal(
+            _sessionState.value.sessionId,
+            cleanReason
+        )
+        if (!withdrawalSent) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Partner Withdrawal Notification Not Confirmed",
+                detail = "The local withdrawal is committed and effective on this device. Bluetooth did not confirm transmission; partner state must be reconciled after an authenticated reconnection.",
+                hasDiscrepancy = true,
+                verificationTag = "WITHDRAWAL-DELIVERY-PENDING",
+                profile = profile,
+                connectionState = bluetoothTransport.connectionState.value
+            )
+            persistWorkspaceState()
+        }
     }
 
     private fun handleIncomingPartnerSync(envelope: IncomingParameterSyncEnvelope) {
