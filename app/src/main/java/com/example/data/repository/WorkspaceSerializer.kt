@@ -535,7 +535,7 @@ internal object WorkspaceSerializer {
         return conditions
     }
 
-    private fun isValidTrustedPartnerSigningKey(publicKeyBase64: String, fingerprintPreview: String): Boolean =
+    internal fun isValidTrustedPartnerSigningKey(publicKeyBase64: String, fingerprintPreview: String): Boolean =
         runCatching {
             require(publicKeyBase64.isNotBlank())
             require(fingerprintPreview.matches(Regex("[A-Fa-f0-9]{24}")))
