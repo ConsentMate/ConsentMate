@@ -67,9 +67,9 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
     assertTrue(directory.mkdirs())
     java.io.File(directory, "workspace.enc").writeBytes(byteArrayOf(1, 2, 3))
+    java.io.File(directory, "workspace.enc.bak").writeBytes(byteArrayOf(11, 12))
     java.io.File(directory, "recoverable.enc.bak").writeBytes(byteArrayOf(4, 5, 6, 7))
     java.io.File(directory, "unfinished.enc.new").writeBytes(byteArrayOf(8, 9))
-    java.io.File(directory, "ignored.enc.bak").writeBytes(byteArrayOf(10))
 
     val inventory = LocalEncryptedStorageManager(directory).inspectEncryptedStorage()
     assertEquals(2, inventory.first)
