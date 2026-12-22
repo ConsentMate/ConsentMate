@@ -232,7 +232,7 @@ class WorkspaceSerializerTest {
     @Test
     fun `workspace text round trip preserves carriage returns pipes and backslashes`() {
         val originalName = "Partner\r|\\Name\nSecond line"
-        val originalReason = "Line one\\rLine two |\\"
+        val originalReason = "Line one\rLine two |\\"
         val session = ConsentSessionState(
             sessionId = "session-escape-test",
             partnerDisplayName = originalName,
