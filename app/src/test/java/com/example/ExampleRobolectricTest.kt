@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import android.util.AtomicFile
+import com.example.data.local.LocalEncryptedStorageManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
@@ -57,6 +58,23 @@ class ExampleRobolectricTest {
       atomic.openRead().use { it.readBytes().toString(Charsets.UTF_8) }
     )
     atomic.delete()
+  }
+
+  @Test
+  fun `encrypted storage inventory counts recoverable records but ignores atomic temporary files`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "storage-inventory-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    java.io.File(directory, "workspace.enc").writeBytes(byteArrayOf(1, 2, 3))
+    java.io.File(directory, "recoverable.enc.bak").writeBytes(byteArrayOf(4, 5, 6, 7))
+    java.io.File(directory, "unfinished.enc.new").writeBytes(byteArrayOf(8, 9))
+    java.io.File(directory, "ignored.enc.bak").writeBytes(byteArrayOf(10))
+
+    val inventory = LocalEncryptedStorageManager(directory).inspectEncryptedStorage()
+    assertEquals(2, inventory.first)
+    assertEquals(7L, inventory.second)
+    directory.deleteRecursively()
   }
 
 }
