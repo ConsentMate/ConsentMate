@@ -3,6 +3,7 @@ package com.example.data.repository
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.example.data.local.LocalEncryptedStorageManager
+import com.example.data.service.MAX_BLUETOOTH_SELFIE_IMAGE_BYTES
 import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.BluetoothPeer
 import com.example.domain.model.JointSelfiePhase
@@ -122,7 +123,7 @@ class LocalSelfieConfirmationRepository(
                             phase = JointSelfiePhase.FACE_CHECK_FAILED,
                             detectedFaceCount = faceCount,
                             faceBoxes = detection?.boundingBoxes.orEmpty(),
-                            statusMessage = "Partner sent a selfie, but on-device detection found $faceCount face(s). Both participants must be visible."
+                            statusMessage = "Partner sent a selfie, but on-device detection found $faceCount face(s). Exactly two participants must be visible."
                         )
                     }
                     return@collect
@@ -199,6 +200,16 @@ class LocalSelfieConfirmationRepository(
         jpegBytes: ByteArray
     ) {
         if (activeSessionIdProvider != null && sessionId != expectedActiveSessionId()) return
+        if (jpegBytes.isEmpty() || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES) {
+            _selfieState.update {
+                it.copy(
+                    phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                    sessionId = sessionId,
+                    statusMessage = "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie."
+                )
+            }
+            return
+        }
         _selfieState.update {
             it.copy(
                 phase = JointSelfiePhase.PROCESSING_CAPTURE,
@@ -230,7 +241,7 @@ class LocalSelfieConfirmationRepository(
                     phase = JointSelfiePhase.FACE_CHECK_FAILED,
                     detectedFaceCount = faces.faceCount,
                     faceBoxes = faces.boundingBoxes,
-                    statusMessage = "Detected ${faces.faceCount} face(s). Both participants' faces must be clearly detected before continuing."
+                    statusMessage = "Detected ${faces.faceCount} face(s). Exactly two participants' faces must be clearly detected before continuing."
                 )
             }
             return
