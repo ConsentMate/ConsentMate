@@ -328,11 +328,11 @@
     <string name="timeline_observational_note">சாதன நேர முத்திரைகள், GNSS/நெட்வொர்க் குறிகள் மற்றும் GPS ஆயத்தொலைவுகள் கண்காணிப்புத் தகவல்கள் மட்டுமே; சுயாதீனமாக நிரூபிக்கப்பட்ட உண்மைகள் அல்ல.</string>
     <string name="timeline_versions_btn">மாற்றம் செய்யப்பட்டதைக் கண்டறியக்கூடிய பதிப்பு வரலாற்றைப் பார்க்கவும்</string>
 
-    <string name="versions_title">மாற்ற முடியாத பதிப்பு வரலாறு</string>
+    <string name="versions_title">மாற்றத்தைக் கண்டறியக்கூடிய பதிப்பு வரலாறு</string>
     <string name="versions_subtitle">ஹாஷ்-சங்கிலி அமர்வுப் பதிவுகள்</string>
     <string name="versions_chain_intact">SHA-256 பதிப்புச் சங்கிலி பாதுகாப்பானது</string>
     <string name="versions_chain_broken">ஹாஷ் சங்கிலியில் வேறுபாடு</string>
-    <string name="versions_chain_desc">ஒவ்வொரு முக்கிய மாற்றமும் முந்தைய பதிப்பின் SHA-256 மதிப்புடன் இணைந்த புதிய மாற்ற முடியாத பதிப்பை உருவாக்கும்.</string>
+    <string name="versions_chain_desc">ஒவ்வொரு முக்கிய மாற்றமும் முந்தைய பதிப்பின் SHA-256 டைஜெஸ்டைக் குறிப்பிடும் புதிய பதிப்பை உருவாக்குகிறது; இதனால் பின்னர் செய்யப்பட்ட மாற்றங்களைக் கண்டறியலாம். முந்தைய பதிவுகள் பாதுகாக்கப்படுகின்றன.</string>
     <string name="versions_compare_title">பதிப்புகளை ஒப்பிடு</string>
     <string name="versions_empty_title">உறுதிசெய்யப்பட்ட பதிப்புகள் இல்லை</string>
     <string name="versions_empty_desc">பதிப்பு 1 ஐ உருவாக்கி SHA-256 சங்கிலியைத் தொடங்க விருப்பங்களைப் புதுப்பிக்கவும் அல்லது உறுதிப்படுத்தவும்.</string>
