@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.AppContainer
 import com.example.data.service.LauncherAppearanceManager
 import com.example.domain.model.AccessibilityScaleSpec
+import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppThemeId
