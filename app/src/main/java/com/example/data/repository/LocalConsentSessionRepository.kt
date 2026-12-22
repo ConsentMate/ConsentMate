@@ -170,6 +170,26 @@ class LocalConsentSessionRepository(
         _sessionState.update { it.copy(partnerDisplayName = cleanName) }
     }
 
+    override fun isTrustedIncomingPartnerIdentity(
+        installationId: String?,
+        signingPublicKeyBase64: String?,
+        signingKeyFingerprint: String?
+    ): Boolean {
+        val current = bluetoothTransport.connectionState.value
+        if (!current.isAuthenticated) return false
+        val summary = current.partnerSummary ?: return false
+        val incomingId = installationId?.takeIf { it.isNotBlank() } ?: return false
+        val incomingKey = signingPublicKeyBase64?.takeIf { it.isNotBlank() } ?: return false
+        val incomingFingerprint = signingKeyFingerprint?.takeIf { it.isNotBlank() } ?: return false
+        return incomingId == lastKnownPartnerInstallId &&
+            incomingKey == lastKnownPartnerSigningPublicKeyBase64 &&
+            incomingFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true) &&
+            summary.installationId == incomingId &&
+            summary.signingPublicKeyBase64 == incomingKey &&
+            summary.signingPublicKeySha256.equals(incomingFingerprint, ignoreCase = true) &&
+            WorkspaceSerializer.isValidTrustedPartnerSigningKey(incomingKey, incomingFingerprint)
+    }
+
     override fun syncParticipantContext(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
