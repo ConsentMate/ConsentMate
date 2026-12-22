@@ -232,6 +232,9 @@ internal fun strictBluetoothFiniteDouble(value: Any?, min: Double, max: Double):
 internal fun strictBluetoothText(value: Any?): String? =
     (value as? String)?.takeIf { it.isNotBlank() }
 
+internal fun strictBluetoothBoundedText(value: Any?, maxChars: Int): String? =
+    (value as? String)?.takeIf { it.isNotBlank() && it.length <= maxChars && it.none { ch -> ch.isISOControl() } }
+
 internal const val MAX_BLUETOOTH_SELFIE_IMAGE_BYTES = 8 * 1024 * 1024
 internal const val MAX_BLUETOOTH_SELFIE_BASE64_CHARS =
     ((MAX_BLUETOOTH_SELFIE_IMAGE_BYTES + 2) / 3) * 4
@@ -1344,16 +1347,17 @@ class AndroidBluetoothTransportService(
             "PARAM_VOTE" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
-                val parameterId = json.optString("parameterId", "")
-                val voteName = json.optString("vote", "")
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val voteName = strictBluetoothBoundedText(json.opt("vote"), 64) ?: return
                 val vote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
                     ?: return
-                if (parameterId.isBlank() || !json.has("note") || json.opt("note") !is String) return
+                val note = json.opt("note") as? String ?: return
+                if (note.length > 500 || note.any { it.isISOControl() && it != '\n' && it != '\t' }) return
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerVoteUpdated(
                         parameterId = parameterId,
                         partnerVote = vote,
-                        note = json.optString("note"),
+                        note = note.trim(),
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
@@ -1362,21 +1366,17 @@ class AndroidBluetoothTransportService(
             "PARAM_ADD" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
-                val parameterId = json.optString("id", "")
-                val categoryName = json.optString("category", "")
+                val parameterId = strictBluetoothBoundedText(json.opt("id"), 128) ?: return
+                val categoryName = strictBluetoothBoundedText(json.opt("category"), 64) ?: return
                 val category = ConsentParameterCategory.entries.firstOrNull { it.name == categoryName }
                     ?: return
-                val voteName = json.optString("localVote", "")
+                val voteName = strictBluetoothBoundedText(json.opt("localVote"), 64) ?: return
                 val partnerVote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
                     ?: return
-                val title = json.optString("title", "")
-                val description = json.opt("description") as? String ?: return
-                val updatedAt = json.opt("updatedAtMillis") as? Number ?: return
-                val introducedVersion = json.opt("versionIntroduced") as? Number ?: return
-                if (parameterId.isBlank() || title.isBlank() || updatedAt.toLong() < 0L ||
-                    introducedVersion.toInt() <= 0 || updatedAt.toDouble() != updatedAt.toLong().toDouble() ||
-                    introducedVersion.toDouble() != introducedVersion.toInt().toDouble()
-                ) return
+                val title = strictBluetoothBoundedText(json.opt("title"), 200) ?: return
+                val description = strictBluetoothBoundedText(json.opt("description"), 2_000) ?: return
+                val updatedAt = strictBluetoothNonNegativeLong(json.opt("updatedAtMillis")) ?: return
+                val introducedVersion = strictBluetoothPositiveInt(json.opt("versionIntroduced")) ?: return
                 val param = ConsentParameter(
                     id = parameterId,
                     category = category,
@@ -1401,19 +1401,16 @@ class AndroidBluetoothTransportService(
             "PARAM_COND_ADD" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
-                val parameterId = json.optString("parameterId", "")
-                val conditionId = json.optString("conditionId", "")
-                val typeName = json.optString("conditionType", "")
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val conditionId = strictBluetoothBoundedText(json.opt("conditionId"), 128) ?: return
+                val typeName = strictBluetoothBoundedText(json.opt("conditionType"), 64) ?: return
                 val conditionType = ConditionType.entries.firstOrNull { it.name == typeName }
                     ?: return
-                val description = json.opt("description") as? String ?: return
-                val ackName = json.optString("senderAck", "")
+                val description = strictBluetoothBoundedText(json.opt("description"), 1_000) ?: return
+                val ackName = strictBluetoothBoundedText(json.opt("senderAck"), 64) ?: return
                 val partnerAck = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
                     ?: return
-                val updatedAt = json.opt("updatedAtMillis") as? Number ?: return
-                if (parameterId.isBlank() || conditionId.isBlank() || updatedAt.toLong() < 0L ||
-                    updatedAt.toDouble() != updatedAt.toLong().toDouble()
-                ) return
+                val updatedAt = strictBluetoothNonNegativeLong(json.opt("updatedAtMillis")) ?: return
                 val cond = ActivityCondition(
                     id = conditionId,
                     type = conditionType,
@@ -1435,12 +1432,11 @@ class AndroidBluetoothTransportService(
             "PARAM_COND_ACK" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
-                val parameterId = json.optString("parameterId", "")
-                val conditionId = json.optString("conditionId", "")
-                val ackName = json.optString("ack", "")
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val conditionId = strictBluetoothBoundedText(json.opt("conditionId"), 128) ?: return
+                val ackName = strictBluetoothBoundedText(json.opt("ack"), 64) ?: return
                 val ack = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
                     ?: return
-                if (parameterId.isBlank() || conditionId.isBlank()) return
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAckUpdated(
                         parameterId = parameterId,
@@ -1456,8 +1452,7 @@ class AndroidBluetoothTransportService(
                 if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
                 val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
-                val canonicalDigest = json.opt("canonicalDigest") as? String ?: return
-                if (!canonicalDigest.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
+                val canonicalDigest = isValidBluetoothSha256(json.opt("canonicalDigest")) ?: return
                 val signature = json.optString("signatureBase64", "").ifBlank { null }
                 val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
                 val signerFingerprint = json.optString("signerKeySha256", "").ifBlank { null }
