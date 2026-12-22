@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. थेट फोन-ते-फोन Bluetooth हस्तांतरण</string>
     <string name="privacy_bluetooth_body">6-अंकी SAS कोड पडताळणीनंतर सत्र डेटा Bluetooth RFCOMM द्वारे फक्त जोडलेल्या दोन ConsentMate फोनमध्ये थेट पाठवला जातो. प्रवेशयोग्यता, थीम आणि भाषा सेटिंग्ज तुमच्या फोनवरच राहतात.</string>
     <string name="privacy_exports_title">4. क्रिप्टोग्राफिक स्वाक्षरी आणि अहवाल निर्यात</string>
-    <string name="privacy_exports_body">प्रत्येक फोन स्थानिक पातळीवर पुष्टीकरणावर स्वाक्षरी करण्यासाठी स्वतःची Android Keystore EC P-256 की तयार करतो आणि SHA-256 हॅश-साखळी स्नॅपशॉट जतन करतो. PDF, DOCX आणि XLSX अहवाल तुम्ही स्वतः शेअर करेपर्यंत अ‍ॅप-खाजगी संचयनात राहतात.</string>
+    <string name="privacy_exports_body">प्रत्येक फोन स्वतःची Android Keystore EC P-256 स्वाक्षरी-किल्ली तयार करतो आणि पॅरामीटर पुष्टीकरणांवर स्थानिकरीत्या स्वाक्षरी करतो; तसेच SHA-256 हॅश-चेन असलेले स्नॅपशॉट तयार करतो. PDF, DOCX आणि XLSX निर्यात अॅपच्या खाजगी कॅशमध्ये साठवली जाते आणि तुम्ही Android च्या शेअर शीटद्वारे स्पष्टपणे शेअर केल्यावरच डिव्हाइसबाहेर जाते.</string>
     <string name="privacy_retention_title">5. जतन कालावधी, हटवणे आणि अनइंस्टॉल मर्यादा</string>
     <string name="privacy_retention_body">तुम्ही गोपनीयता आणि सेटिंग्जमधून कधीही कॅश निर्यात हटवू शकता, सत्र रीसेट करू शकता किंवा सर्व स्थानिक एन्क्रिप्टेड डेटा पुसू शकता. अनइंस्टॉल केल्याने अ‍ॅप-खाजगी फाइल्स हटतात; परंतु इतर अ‍ॅप्सना पूर्वी शेअर केलेल्या प्रती ConsentMate हटवू शकत नाही.</string>
     <string name="privacy_limits_title">6. पडताळणी आणि कायदेशीर व्याप्ती मर्यादा</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX अहवाल तयार करा</string>
     <string name="reports_versions_btn">अपरिवर्तनीय आवृत्ती इतिहास पहा (%1$s)</string>
     <string name="reports_sig_heading">डिजिटल स्वाक्षरी रचना</string>
-    <string name="reports_sig_body">प्रत्येक डिव्हाइस आपल्या Android Keystore EC P-256 की ने स्थानिक पुष्टीवर स्वाक्षरी करते. अहवाल ओळख, वय, मानसिक क्षमता किंवा खरी संमती सिद्ध करत नाहीत.</string>
+    <string name="reports_sig_body">प्रत्येक डिव्हाइस स्वतःच्या Android Keystore EC P-256 किल्लीने पुष्टीकरणांवर स्वाक्षरी करते. डेव्हलपरची कोणतीही खाजगी किल्ली अॅपमध्ये समाविष्ट केलेली नाही. अहवाल ओळख, वय, मानसिक क्षमता किंवा वास्तविक संमती सिद्ध करत नाहीत आणि न्यायालयीन ग्राह्यतेची हमी देत नाहीत。</string>
     <string name="reports_gen_key_btn">Keystore मध्ये डिव्हाइस EC P-256 की नोंदवा</string>
     <string name="reports_empty_title">अद्याप कोणताही अहवाल तयार नाही</string>
     <string name="reports_empty_desc">जोडीदारासोबत अंतिम घटक संच निश्चित करा, नंतर वरून PDF, DOCX किंवा XLSX अहवाल तयार करा.</string>
     <string name="reports_preview_btn">पूर्वावलोकन</string>
     <string name="reports_share_btn">%1$s शेअर करा</string>
     <string name="reports_delete_dialog_title">निर्यात केलेला अहवाल हटवायचा?</string>
-    <string name="reports_delete_dialog_body">स्थानिक अहवाल नोंद आणि अ‍ॅप-खाजगी PDF/DOCX/XLSX फाइल हटवते. पूर्वी शेअर केलेल्या बाह्य प्रती तशाच राहतात.</string>
+    <string name="reports_delete_dialog_body">यामुळे स्थानिक अहवालाची नोंद आणि अॅपमधील खाजगी PDF/DOCX/XLSX फाइल हटवली जाते. इतर अॅप्सना यापूर्वी शेअर केलेल्या प्रतींवर याचा परिणाम होत नाही.</string>
     <string name="reports_delete_confirm_btn">हटावा</string>
     <string name="profile_location_accuracy_note">*डिव्हाइसने नोंदवलेली स्थान-अचूकता बदलू शकते; अंदाजित कमाल त्रिज्या 20 मीटरपर्यंत असू शकते.*</string>
     <string name="accessibility_local_only_notice">अॅक्सेसिबिलिटी सेटिंग्ज:
