@@ -34,6 +34,9 @@ import com.example.domain.repository.CryptographicSigningService
 import com.example.domain.repository.IncomingParameterSyncEvent
 import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
+import com.example.domain.repository.IncomingSelfieFrameEnvelope
+import com.example.domain.repository.IncomingSelfieDecisionEnvelope
+import com.example.domain.repository.IncomingSelfieResetEnvelope
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.ui.developer.DeveloperModeConfig
 import kotlinx.coroutines.CoroutineScope
@@ -304,6 +307,15 @@ class AndroidBluetoothTransportService(
 
     private val _incomingSelfieReset = MutableStateFlow<String?>(null)
     override val incomingSelfieReset: StateFlow<String?> = _incomingSelfieReset.asStateFlow()
+
+    // Bounded event queues avoid StateFlow conflation. Overflow is treated as a protocol
+    // failure and disconnects the peer rather than silently losing a consent decision.
+    private val _incomingSelfieFrameStream = MutableSharedFlow<IncomingSelfieFrameEnvelope>(extraBufferCapacity = 4)
+    override val incomingSelfieFrameStream: Flow<IncomingSelfieFrameEnvelope> = _incomingSelfieFrameStream.asSharedFlow()
+    private val _incomingSelfieDecisionStream = MutableSharedFlow<IncomingSelfieDecisionEnvelope>(extraBufferCapacity = 16)
+    override val incomingSelfieDecisionStream: Flow<IncomingSelfieDecisionEnvelope> = _incomingSelfieDecisionStream.asSharedFlow()
+    private val _incomingSelfieResetStream = MutableSharedFlow<IncomingSelfieResetEnvelope>(extraBufferCapacity = 16)
+    override val incomingSelfieResetStream: Flow<IncomingSelfieResetEnvelope> = _incomingSelfieResetStream.asSharedFlow()
 
     private val _incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
     override val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?> = _incomingParameterSyncEvents.asStateFlow()
@@ -1099,6 +1111,25 @@ class AndroidBluetoothTransportService(
         }
     }
 
+    private fun authenticatedSelfieIdentity(): Triple<String?, String?, String?> {
+        val summary = _connectionState.value.partnerSummary
+        return Triple(
+            summary?.installationId?.takeIf { it.isNotBlank() },
+            summary?.signingPublicKeyBase64?.takeIf { it.isNotBlank() },
+            summary?.signingPublicKeySha256?.takeIf { it.isNotBlank() }
+        )
+    }
+
+    private fun failSelfieEventBackpressure(sourceSocket: BluetoothSocket) {
+        closeActiveSocketOnly(sourceSocket)
+        _connectionState.update {
+            it.copy(
+                phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                errorMessage = "Secure selfie event processing fell behind. The Bluetooth session was closed to avoid silently losing a consent event."
+            )
+        }
+    }
+
     private fun emitSyncEvent(sessionId: String, event: IncomingParameterSyncEvent) {
         _incomingParameterSyncEvents.value = event
         val partner = _connectionState.value.partnerSummary
@@ -1369,31 +1400,54 @@ class AndroidBluetoothTransportService(
                 if (faceCount != 2 || encoded.length > MAX_BLUETOOTH_SELFIE_BASE64_CHARS) return
                 val bytes = runCatching { Base64.decode(encoded, Base64.NO_WRAP) }.getOrNull() ?: return
                 if (!isValidBluetoothSelfiePayload(bytes, imageSha256, faceCount)) return
-                _incomingSelfieFrame.value = IncomingSelfiePayload(
+                val payload = IncomingSelfiePayload(
                     sessionId = sessionId,
                     jpegBytes = bytes,
                     sha256 = imageSha256.lowercase(),
                     senderFaceCount = faceCount.toInt(),
                     receivedAtMillis = System.currentTimeMillis()
                 )
+                _incomingSelfieFrame.value = payload
+                val identity = authenticatedSelfieIdentity()
+                if (!_incomingSelfieFrameStream.tryEmit(
+                    IncomingSelfieFrameEnvelope(payload, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "SELFIE_DECISION" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 val imageSha256 = isValidBluetoothSha256(json.opt("imageSha256")) ?: return
                 val approved = json.opt("approved") as? Boolean ?: return
-                _incomingSelfieDecision.value = IncomingSelfieDecision(
+                val decision = IncomingSelfieDecision(
                     sessionId = sessionId,
                     imageSha256 = imageSha256.lowercase(),
                     approved = approved,
                     decidedAtMillis = System.currentTimeMillis()
                 )
+                _incomingSelfieDecision.value = decision
+                val identity = authenticatedSelfieIdentity()
+                if (!_incomingSelfieDecisionStream.tryEmit(
+                    IncomingSelfieDecisionEnvelope(decision, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "SELFIE_RESET" -> {
                 val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 _incomingSelfieReset.value = sessionId
+                val identity = authenticatedSelfieIdentity()
+                if (!_incomingSelfieResetStream.tryEmit(
+                    IncomingSelfieResetEnvelope(sessionId, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "PARAM_VOTE" -> {
