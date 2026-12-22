@@ -142,7 +142,9 @@ class WorkspaceSerializerTest {
             events = emptyList(),
             versions = listOf(version),
             localInstallId = "local-install",
-            partnerInstallId = "partner-install"
+            partnerInstallId = "partner-install",
+            partnerSigningPublicKeyBase64 = "cGFydG5lci1wdWJsaWMta2V5",
+            partnerSigningKeyFingerprint = "AABBCCDDEEFF001122334455"
         )
         val restored = WorkspaceSerializer.decode(encoded)
         val restoredVersion = restored.versions.single()
@@ -155,6 +157,8 @@ class WorkspaceSerializerTest {
         assertEquals(102L, restoredVersion.partnerConfirmTimestampMillis)
         assertEquals(digest, restored.session?.localConfirmedDigest)
         assertEquals(digest, restored.session?.partnerConfirmedDigest)
+        assertEquals("cGFydG5lci1wdWJsaWMta2V5", restored.partnerSigningPublicKeyBase64)
+        assertEquals("AABBCCDDEEFF001122334455", restored.partnerSigningKeyFingerprint)
     }
 
     @Test
@@ -171,6 +175,20 @@ class WorkspaceSerializerTest {
         ).joinToString("|")
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$validSession\n$invalidEvent")
+        }
+    }
+
+    @Test
+    fun `malformed trusted partner signing key binding is rejected`() {
+        val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$session\nPARTNER_KEY||AABBCCDDEEFF001122334455")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|not-a-fingerprint")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$session\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455\nPARTNER_KEY|public-key|AABBCCDDEEFF001122334455")
         }
     }
 
