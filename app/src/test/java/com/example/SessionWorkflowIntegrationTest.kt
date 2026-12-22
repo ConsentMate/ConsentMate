@@ -1511,6 +1511,56 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `offline withdrawal and pending partner sync survive repository recreation`() {
+        val tempDir = Files.createTempDirectory("cm_withdrawal_recovery").toFile()
+        val storage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File =
+                File(tempDir, fileName).apply { writeText(plainText, Charsets.UTF_8) }
+            override fun readEncryptedText(fileName: String): String? =
+                File(tempDir, fileName).takeIf { it.exists() }?.readText(Charsets.UTF_8)
+        }
+        val transport = FakeBluetoothTransport()
+        val signing = JvmEcdsaSigningService()
+        val repo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = transport,
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        repo.syncParticipantContext(localProfile, transport.connectionState.value)
+        repo.withdrawConsentLocally(
+            "Offline recovery withdrawal",
+            localProfile,
+            transport.connectionState.value,
+            approvedSelfie
+        )
+        repo.onConnectionLostDuringSession(localProfile, transport.connectionState.value)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertTrue(File(tempDir, "session_workspace_v1.enc").exists())
+
+        val restored = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = FakeBluetoothTransport(),
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, restored.sessionState.value.status)
+        assertEquals("Offline recovery withdrawal", restored.sessionState.value.withdrawalReason)
+        assertTrue(restored.sessionState.value.requiresReconciliation)
+        assertEquals(
+            ReconciliationStatus.AWAITING_PARTNER_SYNC,
+            restored.sessionState.value.reconciliationStatus
+        )
+        assertTrue(restored.recordVersions.value.first().isWithdrawalVersion)
+    }
+
+    @Test
     fun `failed reconciliation snapshot remains pending after repository recreation`() {
         val tempDir = Files.createTempDirectory("cm_reconcile_send_recovery").toFile()
         val storage = object : LocalEncryptedStorageManager(tempDir) {
