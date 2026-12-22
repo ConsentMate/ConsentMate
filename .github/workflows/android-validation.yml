@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+      - localization/en-in-authoritative-audit
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - ".github/workflows/android-validation.yml"
   pull_request:
     branches:
       - main
