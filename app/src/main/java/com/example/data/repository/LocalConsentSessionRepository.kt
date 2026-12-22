@@ -182,6 +182,9 @@ class LocalConsentSessionRepository(
             _sessionState.update { it.copy(partnerDisplayName = "No Partner Linked") }
         }
         refreshCanonicalDigest()
+        // Persist the authenticated partner key binding immediately, before any
+        // parameter edit or confirmation can happen to trigger a later save.
+        persistWorkspaceState()
     }
 
     override fun onConnectionLostDuringSession(
