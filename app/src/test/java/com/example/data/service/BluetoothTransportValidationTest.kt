@@ -23,6 +23,27 @@ class BluetoothTransportValidationTest {
     }
 
     @Test
+    fun `accepts only nonblank typed text values`() {
+        assertEquals("peer-installation", strictBluetoothText("peer-installation"))
+        assertNull(strictBluetoothText(null))
+        assertNull(strictBluetoothText(""))
+        assertNull(strictBluetoothText("   "))
+        assertNull(strictBluetoothText(42))
+        assertNull(strictBluetoothText(true))
+    }
+
+    @Test
+    fun `accepts only nonnegative integral timestamp values`() {
+        assertEquals(0L, strictBluetoothNonNegativeLong(0))
+        assertEquals(42L, strictBluetoothNonNegativeLong(42L))
+        assertNull(strictBluetoothNonNegativeLong(null))
+        assertNull(strictBluetoothNonNegativeLong("42"))
+        assertNull(strictBluetoothNonNegativeLong(-1L))
+        assertNull(strictBluetoothNonNegativeLong(1.5))
+        assertNull(strictBluetoothNonNegativeLong(Double.NaN))
+    }
+
+    @Test
     fun `accepts only positive integral version numbers within integer range`() {
         assertEquals(4, strictBluetoothPositiveInt(4))
         assertEquals(4, strictBluetoothPositiveInt(4L))
