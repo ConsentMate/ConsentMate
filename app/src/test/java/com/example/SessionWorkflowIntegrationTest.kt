@@ -369,6 +369,78 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `trusted partner signing identity survives workspace restore and rejects same install key substitution`() {
+        val tempDir = Files.createTempDirectory("cm_partner_key_restore").toFile()
+        val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File =
+                File(tempDir, fileName).apply { writeText(plainText, Charsets.UTF_8) }
+            override fun readEncryptedText(fileName: String): String? =
+                File(tempDir, fileName).takeIf { it.exists() }?.readText(Charsets.UTF_8)
+        }
+        val originalPartnerSigning = JvmEcdsaSigningService()
+        val replacementPartnerSigning = JvmEcdsaSigningService()
+        val localSigning = JvmEcdsaSigningService()
+        val originalKey = originalPartnerSigning.inspectDeviceSigningKey()
+        val originalTransport = FakeBluetoothTransport()
+        val originalConnection = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "Partner Pixel", isBonded = true),
+            partnerSummary = PartnerProfileSummary(
+                installationId = "CM-PARTNER-PERSISTED",
+                displayName = "Alex Partner",
+                calculatedAge = 24,
+                genderLabel = "Male",
+                latitude = 37.77,
+                longitude = -122.41,
+                adultDeclared = true,
+                signingPublicKeyBase64 = originalKey.publicKeyBase64,
+                signingPublicKeySha256 = originalKey.publicKeySha256Preview
+            ),
+            sasVerificationCode = "123456",
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
+        originalTransport.connectionState.value = originalConnection
+        val firstRepository = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = originalTransport,
+            encryptedStorage = fakeStorage,
+            signingService = localSigning,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        firstRepository.syncParticipantContext(localProfile, originalConnection)
+        firstRepository.startOrResumeSession(localProfile, originalConnection)
+
+        val restoredTransport = FakeBluetoothTransport()
+        val replacementKey = replacementPartnerSigning.inspectDeviceSigningKey()
+        val replacementConnection = originalConnection.copy(
+            partnerSummary = originalConnection.partnerSummary!!.copy(
+                signingPublicKeyBase64 = replacementKey.publicKeyBase64,
+                signingPublicKeySha256 = replacementKey.publicKeySha256Preview
+            )
+        )
+        restoredTransport.connectionState.value = replacementConnection
+        val restoredRepository = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = restoredTransport,
+            encryptedStorage = fakeStorage,
+            signingService = localSigning,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+
+        restoredRepository.syncParticipantContext(localProfile, replacementConnection)
+
+        assertTrue(restoredRepository.sessionState.value.requiresReconciliation)
+        assertEquals("Alex Partner", restoredRepository.sessionState.value.partnerDisplayName)
+        assertTrue(restoredRepository.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+    }
+
+    @Test
     fun `rejects stale partner confirmation and tampered signature before gating report export`() {
         val (repo, transport, partnerSigning) = fixture()
         val conn = transport.connectionState.value
