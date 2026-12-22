@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">لائیو تصدیق اور سالمیت کی حالت</string>
     <string name="dash_modules_heading">ورک اسپیس اور شواہد ماڈیولز</string>
     <string name="dash_end_dialog_title">سیشن ختم کریں؟</string>
-    <string name="dash_end_dialog_body">اس سیشن کو ختم کرنے سے 1-بمقابلہ-1 Bluetooth لنک بند ہو جاتا ہے اور فعال سیلفی رسائی ٹوکن صاف ہو جاتا ہے۔ محفوظ ورژنز اور برآمدات حذف کرنے تک مقامی طور پر برقرار رہتے ہیں۔</string>
+    <string name="dash_end_dialog_body">اس سیشن کو ختم کرنے سے 1-بمقابلہ-1 Bluetooth لنک بند ہو جاتا ہے اور فعال سیلفی رسائی ٹوکن ہٹا دیا جاتا ہے۔ ناقابلِ تبدیلی ورژنز اور برآمد کردہ مسودے حذف کیے جانے تک فون پر مقامی طور پر محفوظ رہتے ہیں۔</string>
 
     <string name="params_title">رضامندی کے پیرامیٹرز</string>
     <string name="params_subtitle">1-بمقابلہ-1 سنک · آزاد دوہرا انتخاب</string>
