@@ -356,4 +356,18 @@
     <string name="reports_delete_dialog_title">ರಫ್ತು ಮಾಡಿದ ವರದಿ ಅಳಿಸಬೇಕೇ?</string>
     <string name="reports_delete_dialog_body">ಸ್ಥಳೀಯ ವರದಿ ದಾಖಲೆ ಮತ್ತು ಆ್ಯಪ್-ಖಾಸಗಿ PDF/DOCX/XLSX ಫೈಲ್ ಅಳಿಸುತ್ತದೆ. ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಿಂದೆ ಹಂಚಿದ ಪ್ರತಿಗಳ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುವುದಿಲ್ಲ.</string>
     <string name="reports_delete_confirm_btn">ಅಳಿಸಿ</string>
+    <string name="profile_location_accuracy_note">*ಸಾಧನ ವರದಿ ಮಾಡುವ ಸ್ಥಳದ ನಿಖರತೆ ಬದಲಾಗಬಹುದು; ಅಂದಾಜು ಗರಿಷ್ಠ ತ್ರಿಜ್ಯ 20 ಮೀಟರ್‌ವರೆಗೆ ಇರಬಹುದು.*</string>
+    <string name="accessibility_local_only_notice">ಪ್ರವೇಶಸೌಲಭ್ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:
+1. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.
+2. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.
+3. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="themes_local_only_notice">ಥೀಮ್ ಮತ್ತು ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:
+1. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.
+2. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.
+3. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="accessibility_support_heading">ಪ್ರವೇಶಸೌಲಭ್ಯ ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಬೆಂಬಲ</string>
+    <string name="contact_name_value">ಹೆಸರು: Er. Tapan Jatakia (C.Eng.)</string>
+    <string name="contact_email_value">ಇಮೇಲ್ ವಿಳಾಸ: cyber.litigation.advisor@gmail.com</string>
+    <string name="contact_phone_value">ಫೋನ್: +91 9664332984</string>
+    <string name="contact_website_value">ವೆಬ್‌ಸೈಟ್: https://linktr.ee/ertapanjatakia</string>
 </resources>
