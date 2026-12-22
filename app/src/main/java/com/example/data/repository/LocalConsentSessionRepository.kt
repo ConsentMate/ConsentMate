@@ -788,9 +788,7 @@ class LocalConsentSessionRepository(
     private fun handleIncomingPartnerSync(envelope: IncomingParameterSyncEnvelope) {
         val event = envelope.event
         val activeSessionId = _sessionState.value.sessionId
-        if (envelope.sessionId != null &&
-            (envelope.sessionId.isBlank() || envelope.sessionId != activeSessionId)
-        ) {
+        if (envelope.sessionId.isNullOrBlank() || envelope.sessionId != activeSessionId) {
             val rejectedProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
             val rejectedConnection = bluetoothTransport.connectionState.value
             recordTimelineEvent(
