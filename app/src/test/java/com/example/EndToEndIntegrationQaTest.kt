@@ -56,8 +56,8 @@ import com.example.ui.viewmodel.ConsentMateViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -205,7 +205,7 @@ class EndToEndIntegrationQaTest {
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
         private val _syncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
-        override val incomingParameterSyncStream: SharedFlow<IncomingParameterSyncEnvelope> = _syncStream.asSharedFlow()
+        override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope> = _syncStream.asSharedFlow()
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         fun emitSync(event: IncomingParameterSyncEvent) {
