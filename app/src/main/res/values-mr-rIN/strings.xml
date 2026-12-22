@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">थेट पडताळणी आणि अखंडता स्थिती</string>
     <string name="dash_modules_heading">कार्यक्षेत्र आणि पुरावा मॉड्यूल्स</string>
     <string name="dash_end_dialog_title">सत्र समाप्त करायचे?</string>
-    <string name="dash_end_dialog_body">हे सत्र समाप्त केल्याने 1-ते-1 Bluetooth दुवा बंद होतो आणि सक्रिय सेल्फी टोकन पुसले जाते. जतन केलेल्या आवृत्त्या आणि निर्यात हटवेपर्यंत स्थानिकरीत्या राहतात.</string>
+    <string name="dash_end_dialog_body">हे सत्र संपवल्याने 1-ते-1 Bluetooth लिंक बंद होते आणि सक्रिय सेल्फी प्रवेश टोकन हटवले जाते. अपरिवर्तनीय आवृत्त्या आणि निर्यात केलेले मसुदे हटवले जाईपर्यंत फोनवर स्थानिकरीत्या जतन राहतात.</string>
 
     <string name="params_title">संमती घटक</string>
     <string name="params_subtitle">1-ते-1 सिंक · स्वतंत्र दुहेरी निवड</string>
