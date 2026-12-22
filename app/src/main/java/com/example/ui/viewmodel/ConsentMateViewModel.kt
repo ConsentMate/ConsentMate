@@ -548,10 +548,17 @@ class ConsentMateViewModel(
 
     fun approveLocalSelfie() {
         selfieConfirmationRepository.approveLocalSelfie()
+        val result = selfieConfirmationRepository.selfieState.value
+        if (result.localDecision != ApprovalDecision.APPROVED) {
+            feedbackFlow.value = result.transferStatusMessage.ifBlank {
+                "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry."
+            }
+            return
+        }
         consentSessionRepository.recordTimelineEvent(
             type = TimelineEventType.CONFIRMATION,
-            title = "Joint Selfie Approved Locally",
-            detail = "Participant independently approved the session joint selfie.",
+            title = "Joint Selfie Approval Sent",
+            detail = "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted delivery to the partner phone.",
             verificationTag = "SELFIE-OK",
             profile = uiState.value.profile,
             connectionState = uiState.value.connectionState
@@ -560,10 +567,18 @@ class ConsentMateViewModel(
 
     fun rejectLocalSelfie() {
         selfieConfirmationRepository.rejectLocalSelfie()
+        val result = selfieConfirmationRepository.selfieState.value
+        if (result.phase != JointSelfiePhase.REJECTED ||
+            result.localDecision != ApprovalDecision.REJECTED
+        ) return
         consentSessionRepository.recordTimelineEvent(
             type = TimelineEventType.CONFIRMATION,
-            title = "Joint Selfie Rejected",
-            detail = "Session access remains locked until a new selfie is captured and approved by both, or session is closed.",
+            title = "Joint Selfie Rejected Locally",
+            detail = if (result.transferStatusMessage.contains("could not be delivered", ignoreCase = true)) {
+                "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation."
+            } else {
+                "This device rejected the joint selfie and invalidated local approvals; the partner was notified through the authenticated Bluetooth link."
+            },
             verificationTag = "SELFIE-REJECT",
             profile = uiState.value.profile,
             connectionState = uiState.value.connectionState
