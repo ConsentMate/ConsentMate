@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">सजीवसत्यापनम् अखण्डतास्थितिश्च</string>
     <string name="dash_modules_heading">कार्यक्षेत्रं साक्ष्यविभागाश्च</string>
     <string name="dash_end_dialog_title">सत्रं समापयतु?</string>
-    <string name="dash_end_dialog_body">सत्रसमापनेन 1-प्रति-1 Bluetooth सम्बन्धः पिधीयते सक्रिय-आत्मचित्र-मुद्रा च लुप्प्यते। रक्षिताः आवृत्तयः निर्याताश्च विलोपनपर्यन्तं तिष्ठन्ति।</string>
+    <string name="dash_end_dialog_body">अनेन सत्रस्य समाप्त्या 1-प्रति-1 Bluetooth सम्बन्धः पिधीयते, सक्रिय-आत्मचित्र-प्रवेश-मुद्रा च निष्कास्यते। अपरिवर्तनीयाः आवृत्तयः निर्यातितानि प्रारूपाणि च विलोपनपर्यन्तं दूरभाषे स्थानीयतया रक्षितानि तिष्ठन्ति।</string>
 
     <string name="params_title">सहमतिमानदण्डाः</string>
     <string name="params_subtitle">1-प्रति-1 समन्वयः · स्वतन्त्रद्विचयनम्</string>
