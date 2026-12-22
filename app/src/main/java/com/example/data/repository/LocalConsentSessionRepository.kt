@@ -1985,12 +1985,51 @@ class LocalConsentSessionRepository(
         runCatching {
             val raw = encryptedStorage.readEncryptedText(activeStorageFile()) ?: return
             val decoded = WorkspaceSerializer.decode(raw)
+            val restoredSession = decoded.session
+            val latestVersion = decoded.versions.firstOrNull()
+            val hasVersionHistory = decoded.versions.isNotEmpty()
+            val integrityValid = ConsentValidationService.verifyWorkspaceIntegrity(
+                decoded.versions,
+                decoded.events
+            ) && (
+                !hasVersionHistory ||
+                    (restoredSession != null &&
+                        latestVersion?.versionNumber == restoredSession.currentVersionNumber &&
+                        latestVersion.canonicalParameterDigest == restoredSession.currentCanonicalParameterDigest &&
+                        latestVersion.recordSha256 == restoredSession.latestRecordSha256)
+                )
+            if (!integrityValid) {
+                val event = createTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Workspace Restore Blocked — Integrity Check Failed",
+                    detail = "Stored session data was not loaded because its version chain, event references, or latest-session linkage failed validation. The encrypted source file was left untouched for investigation.",
+                    isSimulated = false,
+                    hasDiscrepancy = true,
+                    verificationTag = "RESTORE-INTEGRITY-BLOCKED",
+                    snapshot = _latestIntegritySnapshot.value,
+                    profile = ParticipantProfile()
+                )
+                _timelineEvents.value = listOf(event) + _timelineEvents.value
+                return
+            }
             if (decoded.localInstallId.isNotBlank()) lastKnownLocalInstallId = decoded.localInstallId
             if (decoded.partnerInstallId.isNotBlank()) lastKnownPartnerInstallId = decoded.partnerInstallId
-            decoded.session?.let { _sessionState.value = it }
+            restoredSession?.let { _sessionState.value = it }
             if (decoded.parameters.isNotEmpty()) _parameters.value = decoded.parameters
             if (decoded.events.isNotEmpty()) _timelineEvents.value = decoded.events
             if (decoded.versions.isNotEmpty()) _recordVersions.value = decoded.versions
+        }.onFailure {
+            val event = createTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Workspace Restore Failed",
+                detail = "Stored workspace could not be decoded. No partial stored state was applied; the encrypted source file was left untouched.",
+                isSimulated = false,
+                hasDiscrepancy = true,
+                verificationTag = "RESTORE-DECODE-FAILED",
+                snapshot = _latestIntegritySnapshot.value,
+                profile = ParticipantProfile()
+            )
+            _timelineEvents.value = listOf(event) + _timelineEvents.value
         }
     }
 
