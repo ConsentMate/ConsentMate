@@ -1,5 +1,8 @@
 package com.example.data.service
 
+internal fun strictBluetoothSessionId(value: Any?): String? =
+    (value as? String)?.takeIf { it.isNotBlank() }
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
@@ -1156,7 +1159,7 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_IMAGE" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 val imageSha256 = json.optString("sha256", "")
                 val faceCount = json.opt("faceCount") as? Number ?: return
                 val encoded = json.optString("jpegBase64", "")
@@ -1179,7 +1182,7 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_DECISION" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 val imageSha256 = json.optString("imageSha256", "")
                 val approved = json.opt("approved") as? Boolean ?: return
                 if (sessionId.isBlank() || !imageSha256.matches(Regex("(?i)^[a-f0-9]{64}$"))) return
@@ -1192,13 +1195,13 @@ class AndroidBluetoothTransportService(
             }
 
             "SELFIE_RESET" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 _incomingSelfieReset.value = sessionId
             }
 
             "PARAM_VOTE" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val voteName = json.optString("vote", "")
@@ -1216,7 +1219,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_ADD" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("id", "")
                 val categoryName = json.optString("category", "")
@@ -1255,7 +1258,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ADD" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
@@ -1289,7 +1292,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ACK" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
@@ -1308,7 +1311,7 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_FINAL_CONFIRM" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
                 val versionNumber = json.opt("versionNumber") as? Number ?: return
@@ -1334,7 +1337,7 @@ class AndroidBluetoothTransportService(
             }
 
             "CONSENT_WITHDRAW" -> {
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 if (sessionId.isBlank()) return
                 if (!json.has("reason") || json.opt("reason") !is String) return
                 val reason = json.optString("reason").trim().take(500)
@@ -1350,7 +1353,7 @@ class AndroidBluetoothTransportService(
                 // Reconciliation snapshots are security-sensitive state transitions.
                 // Reject incomplete headers instead of silently coercing malformed values
                 // into an ACTIVE session or an empty parameter set.
-                val sessionId = json.opt("sessionId") as? String ?: return
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
                 val versionValue = json.opt("versionNumber") as? Number ?: return
                 if (versionValue.toDouble() != versionValue.toInt().toDouble()) return
                 val versionNumber = versionValue.toInt()
