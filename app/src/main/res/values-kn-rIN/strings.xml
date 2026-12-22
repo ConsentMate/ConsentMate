@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. ನೇರ ಫೋನ್-ನಿಂದ-ಫೋನ್ Bluetooth ವರ್ಗಾವಣೆ</string>
     <string name="privacy_bluetooth_body">6-ಅಂಕಿಯ SAS ಕೋಡ್ ದೃಢೀಕರಣದ ನಂತರ ಸೆಷನ್ ಡೇಟಾವನ್ನು Bluetooth RFCOMM ಮೂಲಕ ಜೋಡಿಸಿದ ಎರಡು ConsentMate ಫೋನ್‌ಗಳ ನಡುವೆ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಪ್ರವೇಶಸಾಧ್ಯತೆ, ಥೀಮ್ ಮತ್ತು ಭಾಷಾ ಆಯ್ಕೆಗಳು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="privacy_exports_title">4. ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಸಹಿ ಮತ್ತು ವರದಿ ರಫ್ತು</string>
-    <string name="privacy_exports_body">ಪ್ರತಿ ಫೋನ್ ಸ್ಥಳೀಯ ದೃಢೀಕರಣಗಳಿಗೆ ಸಹಿ ಹಾಕಲು ತನ್ನದೇ Android Keystore EC P-256 ಕೀ ರಚಿಸುತ್ತದೆ ಮತ್ತು SHA-256 ಹ್ಯಾಶ್-ಚೈನ್ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ತಯಾರಿಸುತ್ತದೆ. PDF, DOCX ಮತ್ತು XLSX ಫೈಲ್‌ಗಳು ನೀವು ಹಂಚಿಕೊಂಡಾಗ ಮಾತ್ರ ಸಾಧನದಿಂದ ಹೊರಹೋಗುತ್ತವೆ.</string>
+    <string name="privacy_exports_body">ಪ್ರತಿ ಫೋನ್ ತನ್ನದೇ Android Keystore EC P-256 ಸಹಿ ಕೀಲಿಯನ್ನು ರಚಿಸಿ, ನಿಯತಾಂಕ ದೃಢೀಕರಣಗಳಿಗೆ ಸ್ಥಳೀಯವಾಗಿ ಸಹಿ ಮಾಡುತ್ತದೆ; ಜೊತೆಗೆ SHA-256 ಹ್ಯಾಶ್-ಚೈನ್ ಹೊಂದಿದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ರಚಿಸುತ್ತದೆ. PDF, DOCX ಮತ್ತು XLSX ರಫ್ತುಗಳು ಆ್ಯಪ್‌ನ ಖಾಸಗಿ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ; Android ಹಂಚಿಕೆ ಶೀಟ್ ಮೂಲಕ ನೀವು ಸ್ಪಷ್ಟವಾಗಿ ಹಂಚಿದಾಗ ಮಾತ್ರ ಸಾಧನದಿಂದ ಹೊರಗೆ ಹೋಗುತ್ತವೆ.</string>
     <string name="privacy_retention_title">5. ಉಳಿಸಿಕೊಳ್ಳುವ ಅವಧಿ, ಅಳಿಸುವಿಕೆ ಮತ್ತು ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಿತಿಗಳು</string>
     <string name="privacy_retention_body">ಗೌಪ್ಯತೆ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಂದ ನೀವು ಕ್ಯಾಶ್ ರಫ್ತುಗಳನ್ನು ಅಳಿಸಬಹುದು, ಸೆಷನ್ ಮರುಹೊಂದಿಸಬಹುದು ಅಥವಾ ಎಲ್ಲಾ ಸ್ಥಳೀಯ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಡೇಟಾವನ್ನು ಅಳಿಸಬಹುದು. ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವುದರಿಂದ ಆ್ಯಪ್-ಖಾಸಗಿ ಫೈಲ್‌ಗಳು ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತವೆ; ಆದರೆ ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಿಂದೆ ಹಂಚಿದ ಪ್ರತಿಗಳನ್ನು ConsentMate ಅಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="privacy_limits_title">6. ಪರಿಶೀಲನೆ ಮತ್ತು ಕಾನೂನು ವ್ಯಾಪ್ತಿ ಮಿತಿಗಳು</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX ವರದಿ ರಚಿಸಿ</string>
     <string name="reports_versions_btn">ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿ ಇತಿಹಾಸ ನೋಡಿ (%1$s)</string>
     <string name="reports_sig_heading">ಡಿಜಿಟಲ್ ಸಹಿ ವಿನ್ಯಾಸ</string>
-    <string name="reports_sig_body">ಪ್ರತಿ ಸಾಧನವು ಸ್ಥಳೀಯ ದೃಢೀಕರಣಗಳಿಗೆ ಸಹಿ ಹಾಕಲು ತನ್ನದೇ Android Keystore EC P-256 ಕೀ ಬಳಸುತ್ತದೆ. ವರದಿಗಳು ಗುರುತು, ವಯಸ್ಸು, ಮಾನಸಿಕ ಸಾಮರ್ಥ್ಯ ಅಥವಾ ನಿಜವಾದ ಒಪ್ಪಿಗೆಯನ್ನು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ.</string>
+    <string name="reports_sig_body">ಪ್ರತಿ ಸಾಧನವು ತನ್ನದೇ Android Keystore EC P-256 ಕೀಲಿಯಿಂದ ದೃಢೀಕರಣಗಳಿಗೆ ಸಹಿ ಮಾಡುತ್ತದೆ. ಡೆವಲಪರ್‌ನ ಖಾಸಗಿ ಕೀ ಯಾವುದೂ ಆ್ಯಪ್‌ನಲ್ಲಿ ಅಳವಡಿಸಿಲ್ಲ. ವರದಿಗಳು ಗುರುತು, ವಯಸ್ಸು, ಮಾನಸಿಕ ಸಾಮರ್ಥ್ಯ ಅಥವಾ ನಿಜವಾದ ಸಮ್ಮತಿಯನ್ನು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ ಮತ್ತು ನ್ಯಾಯಾಲಯದ ಸ್ವೀಕಾರಾರ್ಹತೆಯ ಖಾತರಿಯನ್ನೂ ನೀಡುವುದಿಲ್ಲ.</string>
     <string name="reports_gen_key_btn">Keystore ನಲ್ಲಿ ಸಾಧನ EC P-256 ಕೀ ನೋಂದಾಯಿಸಿ</string>
     <string name="reports_empty_title">ಇನ್ನೂ ಯಾವುದೇ ವರದಿಗಳನ್ನು ರಚಿಸಲಾಗಿಲ್ಲ</string>
     <string name="reports_empty_desc">ನಿಮ್ಮ ಪಾಲುದಾರರೊಂದಿಗೆ ಅಂತಿಮ ಅಂಶ ಸೆಟ್ ದೃಢೀಕರಿಸಿದ ನಂತರ ಮೇಲೆ PDF, DOCX ಅಥವಾ XLSX ವರದಿ ರಚಿಸಿ.</string>
     <string name="reports_preview_btn">ಪೂರ್ವವೀಕ್ಷಣೆ</string>
     <string name="reports_share_btn">%1$s ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="reports_delete_dialog_title">ರಫ್ತು ಮಾಡಿದ ವರದಿ ಅಳಿಸಬೇಕೇ?</string>
-    <string name="reports_delete_dialog_body">ಸ್ಥಳೀಯ ವರದಿ ದಾಖಲೆ ಮತ್ತು ಆ್ಯಪ್-ಖಾಸಗಿ PDF/DOCX/XLSX ಫೈಲ್ ಅಳಿಸುತ್ತದೆ. ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಿಂದೆ ಹಂಚಿದ ಪ್ರತಿಗಳ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುವುದಿಲ್ಲ.</string>
+    <string name="reports_delete_dialog_body">ಇದು ಸ್ಥಳೀಯ ವರದಿ ದಾಖಲೆಯನ್ನು ಮತ್ತು ಆ್ಯಪ್‌ನ ಖಾಸಗಿ PDF/DOCX/XLSX ಕಡತವನ್ನು ಅಳಿಸುತ್ತದೆ. ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಿಂದೆ ಹಂಚಿದ ಪ್ರತಿಗಳ ಮೇಲೆ ಇದರ ಪರಿಣಾಮವಿಲ್ಲ.</string>
     <string name="reports_delete_confirm_btn">ಅಳಿಸಿ</string>
     <string name="profile_location_accuracy_note">*ಸಾಧನ ವರದಿ ಮಾಡುವ ಸ್ಥಳದ ನಿಖರತೆ ಬದಲಾಗಬಹುದು; ಅಂದಾಜು ಗರಿಷ್ಠ ತ್ರಿಜ್ಯ 20 ಮೀಟರ್‌ವರೆಗೆ ಇರಬಹುದು.*</string>
     <string name="accessibility_local_only_notice">ಪ್ರವೇಶಸೌಲಭ್ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:
