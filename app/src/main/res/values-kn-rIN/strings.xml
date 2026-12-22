@@ -340,7 +340,7 @@
     <string name="reports_title">ವರದಿ ಕೇಂದ್ರ</string>
     <string name="reports_subtitle">PDF ಸಾಕ್ಷ್ಯ ಮತ್ತು ಸಂಪಾದಿಸಬಹುದಾದ ರಫ್ತುಗಳು</string>
     <string name="reports_bsa_title">ಸಾಕ್ಷ್ಯ ವ್ಯಾಪ್ತಿ ಮತ್ತು BSA 2023 ಸೂಚನೆ</string>
-    <string name="reports_bsa_body">PDF ಪ್ರಾಥಮಿಕ ಸಾಕ್ಷ್ಯ-ಆಧಾರಿತ ಸ್ವರೂಪವಾಗಿದೆ; DOCX ಮತ್ತು XLSX ಅನುಕೂಲಕ್ಕಾಗಿ ಸಂಪಾದಿಸಬಹುದಾದ ಸ್ವರೂಪಗಳಾಗಿವೆ. ವರದಿ ರಚನೆಯು BSA 2023 ವಿಭಾಗಗಳು 57, 61 ಅಥವಾ 63 ಅಡಿಯಲ್ಲಿ ಸ್ವೀಕಾರಾರ್ಹತೆಯನ್ನು ಹಕ್ಕು ಸಾಧಿಸುವುದಿಲ್ಲ.</string>
+    <string name="reports_bsa_body">PDF ಪ್ರಾಥಮಿಕ ಸಾಕ್ಷ್ಯ-ಕೇಂದ್ರಿತ ಸ್ವರೂಪವಾಗಿದೆ; DOCX ಮತ್ತು XLSX ಅನುಕೂಲಕ್ಕಾಗಿ ಸಂಪಾದಿಸಬಹುದಾದ ಸ್ವರೂಪಗಳಾಗಿವೆ. ಯಾವುದೇ ವರದಿಯನ್ನು ರಚಿಸುವುದರಿಂದ ಭಾರತೀಯ ಸಾಕ್ಷ್ಯ ಅಧಿನಿಯಮ (BSA), 2023ರ ಸೆಕ್ಷನ್ 57, 61 ಅಥವಾ 63ರ ಅಡಿಯಲ್ಲಿ ಅನುಸರಣೆ, ನ್ಯಾಯಾಲಯದಲ್ಲಿ ಸ್ವೀಕಾರಾರ್ಹತೆ ಅಥವಾ ಸ್ವೀಕಾರದ ಖಾತರಿ ಇದೆ ಎಂದು ಹೇಳುವುದಿಲ್ಲ.</string>
     <string name="reports_generate_heading">ಸೆಷನ್ ವರದಿ ರಚಿಸಿ</string>
     <string name="reports_gen_pdf">PDF ವರದಿ ರಚಿಸಿ</string>
     <string name="reports_gen_docx">DOCX ವರದಿ ರಚಿಸಿ</string>
