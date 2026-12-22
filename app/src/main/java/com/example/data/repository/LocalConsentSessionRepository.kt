@@ -1986,7 +1986,7 @@ class LocalConsentSessionRepository(
             val raw = encryptedStorage.readEncryptedText(activeStorageFile()) ?: return
             val decoded = WorkspaceSerializer.decode(raw)
             val restoredSession = decoded.session
-            val latestVersion = decoded.versions.firstOrNull()
+            val latestVersion = decoded.versions.maxByOrNull { it.versionNumber }
             val hasVersionHistory = decoded.versions.isNotEmpty()
             val integrityValid = restoredSession != null &&
                 ConsentValidationService.verifyWorkspaceIntegrity(decoded.versions, decoded.events) &&
