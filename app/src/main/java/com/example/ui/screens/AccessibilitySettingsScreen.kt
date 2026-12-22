@@ -124,7 +124,7 @@ fun AccessibilitySettingsScreen(
             )
             ConsentMateCard {
                 Text(
-                    text = stringResource(R.string.local_only_settings_notice),
+                    text = stringResource(R.string.accessibility_local_only_notice),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
