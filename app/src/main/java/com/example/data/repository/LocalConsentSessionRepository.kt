@@ -1674,7 +1674,7 @@ class LocalConsentSessionRepository(
             scenario == DeveloperCatalogueScenario.MIXED_DISAGREEMENTS_AND_DECLINES
         ) {
             val sessionId = _sessionState.value.sessionId
-            val payload = "$sessionId|$digest".toByteArray(Charsets.UTF_8)
+            val payload = "$sessionId|${committed.versionNumber}|$digest".toByteArray(Charsets.UTF_8)
             val localSig = signingService.signConfirmationPayload(payload)
             val finalVer = committed.copy(
                 confirmedByLocal = true,
