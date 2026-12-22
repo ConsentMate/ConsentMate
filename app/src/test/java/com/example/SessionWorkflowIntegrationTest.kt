@@ -308,7 +308,7 @@ class SessionWorkflowIntegrationTest {
         repo.syncParticipantContext(localProfile, replacement)
         assertTrue(repo.sessionState.value.requiresReconciliation)
         assertTrue(repo.timelineEvents.value.any {
-            it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
         })
         assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
         val guardedParameterId = repo.parameters.value.first().id
