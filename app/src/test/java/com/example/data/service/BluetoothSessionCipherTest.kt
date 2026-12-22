@@ -63,6 +63,44 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun handshakeSignaturePayloadBindsProtocolInstallationNonceAndEphemeralKey() {
+        val base = BluetoothSessionCipher.handshakeSignaturePayload(
+            3, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedId = BluetoothSessionCipher.handshakeSignaturePayload(
+            3, "installation-b", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedNonce = BluetoothSessionCipher.handshakeSignaturePayload(
+            3, "installation-a", "1123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedKey = BluetoothSessionCipher.handshakeSignaturePayload(
+            3, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-b"
+        )
+        val changedProtocol = BluetoothSessionCipher.handshakeSignaturePayload(
+            4, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+
+        assertEquals(false, base.contentEquals(changedId))
+        assertEquals(false, base.contentEquals(changedNonce))
+        assertEquals(false, base.contentEquals(changedKey))
+        assertEquals(false, base.contentEquals(changedProtocol))
+    }
+
+    @Test
+    fun publicKeyFingerprintIsFullSha256OfEncodedKey() {
+        val signingPair = java.security.KeyPairGenerator.getInstance("EC").apply {
+            initialize(java.security.spec.ECGenParameterSpec("secp256r1"))
+        }.generateKeyPair()
+        val encoded = Base64.encodeToString(signingPair.public.encoded, Base64.NO_WRAP)
+        val expected = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(signingPair.public.encoded)
+            .joinToString("") { "%02X".format(it) }
+
+        assertEquals(expected, BluetoothSessionCipher.publicKeySha256(encoded))
+        assertEquals(64, BluetoothSessionCipher.publicKeySha256(encoded)?.length)
+    }
+
+    @Test
     fun encryptedFramesRejectReplay() {
         val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
         val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
