@@ -308,7 +308,7 @@ class SecurityTimelineAndAccessibilityQaTest {
         assertEquals(keyA!!.encoded.toList(), keyB!!.encoded.toList())
 
         val payload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val envelope = BluetoothSessionCipher.encryptFrame(payload, keyA, seq = 1L, msgId = "msg-1")
+        val envelope = BluetoothSessionCipher.encryptFrame(payload, keyA, seq = 1L, msgId = "00000000-0000-4000-8000-000000000001")
         assertEquals(BluetoothSessionCipher.ENVELOPE_FORMAT, envelope.getString("enc"))
 
         val seen = mutableSetOf<String>()
@@ -651,7 +651,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
         // 1. Rogue session key frame rejected
         val roguePayload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val rogueEnvelope = BluetoothSessionCipher.encryptFrame(roguePayload, keyCB!!, seq = 1L, msgId = "rogue-1")
+        val rogueEnvelope = BluetoothSessionCipher.encryptFrame(roguePayload, keyCB!!, seq = 1L, msgId = "00000000-0000-4000-8000-000000000002")
 
         val seen = mutableSetOf<String>()
         val rejectedDecryption = BluetoothSessionCipher.decryptFrame(rogueEnvelope, keyAB!!, lastAcceptedSeq = 0L, seenMsgIds = seen)
@@ -659,7 +659,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
         // 2. Corrupted envelope components
         val validPayload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val validEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "msg-5")
+        val validEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "00000000-0000-4000-8000-000000000005")
 
         // Corrupted IV
         val badIv = JSONObject(validEnvelope.toString()).apply {
@@ -685,15 +685,15 @@ class SecurityTimelineAndAccessibilityQaTest {
         assertEquals(5L, validDecrypted!!.first)
 
         // Attempt seq <= 5
-        val oldSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 3L, msgId = "msg-3")
+        val oldSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 3L, msgId = "00000000-0000-4000-8000-000000000003")
         assertNull(BluetoothSessionCipher.decryptFrame(oldSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen))
 
         // Duplicate seq = 5
-        val dupSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "msg-5-dup")
+        val dupSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "00000000-0000-4000-8000-000000000006")
         assertNull(BluetoothSessionCipher.decryptFrame(dupSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen))
 
         // Higher sequence succeeds
-        val higherSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 6L, msgId = "msg-6")
+        val higherSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 6L, msgId = "00000000-0000-4000-8000-000000000007")
         val higherDecrypted = BluetoothSessionCipher.decryptFrame(higherSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen)
         assertNotNull(higherDecrypted)
         assertEquals(6L, higherDecrypted!!.first)
