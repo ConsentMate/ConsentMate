@@ -880,7 +880,12 @@ class SessionWorkflowIntegrationTest {
         val unsafeField = Unsafe::class.java.getDeclaredField("theUnsafe").apply { isAccessible = true }
         val dummyBitmap = (unsafeField.get(null) as Unsafe).allocateInstance(Bitmap::class.java) as Bitmap
 
-        // Capture selfie 1
+        // Malformed image bytes must be rejected before encrypted storage or transfer.
+        selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, "not-a-jpeg".toByteArray())
+        assertEquals(JointSelfiePhase.FACE_CHECK_FAILED, selfieRepo.selfieState.value.phase)
+        assertFalse(File(tempDir, "selfie_SES-SELFIE-1.enc").exists())
+
+        // Capture selfie 1 with a JPEG-shaped payload.
         selfieRepo.processCapturedSelfie("SES-SELFIE-1", dummyBitmap, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0x11, 0xFF.toByte(), 0xD9.toByte()))
         val firstSha = selfieRepo.selfieState.value.imageSha256!!
         assertEquals(JointSelfiePhase.PENDING_DUAL_APPROVAL, selfieRepo.selfieState.value.phase)
