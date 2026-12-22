@@ -891,6 +891,22 @@ class SessionWorkflowIntegrationTest {
                 Result.success(FaceDetectionResult(faceCount = 2))
         }
         val transport = FakeBluetoothTransport()
+        transport.connectionState.value = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "Partner", isBonded = true),
+            partnerSummary = PartnerProfileSummary(
+                installationId = "CM-PARTNER-SELFIE",
+                displayName = "Partner",
+                calculatedAge = 24,
+                genderLabel = "Not specified",
+                latitude = 0.0,
+                longitude = 0.0,
+                adultDeclared = true
+            ),
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
         var activeSessionId = "SES-SELFIE-1"
         val selfieRepo = LocalSelfieConfirmationRepository(
