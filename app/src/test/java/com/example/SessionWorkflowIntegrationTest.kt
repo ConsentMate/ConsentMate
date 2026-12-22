@@ -1461,6 +1461,52 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `reconciliation lock survives repository recreation after Bluetooth loss`() {
+        val tempDir = Files.createTempDirectory("cm_reconcile_recovery").toFile()
+        val storage = object : LocalEncryptedStorageManager(tempDir) {
+            override fun writeEncryptedText(fileName: String, plainText: String): File =
+                File(tempDir, fileName).apply { writeText(plainText, Charsets.UTF_8) }
+            override fun readEncryptedText(fileName: String): String? =
+                File(tempDir, fileName).takeIf { it.exists() }?.readText(Charsets.UTF_8)
+        }
+        val firstTransport = FakeBluetoothTransport()
+        val signing = JvmEcdsaSigningService()
+        val firstRepo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = firstTransport,
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        firstRepo.syncParticipantContext(localProfile, firstTransport.connectionState.value)
+        val disconnected = firstTransport.connectionState.value.copy(
+            phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+            bluetoothInterruptionCount = 1
+        )
+        firstTransport.connectionState.value = disconnected
+        firstRepo.onConnectionLostDuringSession(localProfile, disconnected)
+        assertTrue(File(tempDir, "session_workspace_v1.enc").exists())
+
+        val restoredRepo = LocalConsentSessionRepository(
+            timeAndIntegrityService = FakeTimeIntegrityService(),
+            bluetoothTransport = FakeBluetoothTransport(),
+            encryptedStorage = storage,
+            signingService = signing,
+            reportExporter = TempReportExporter(),
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(restoredRepo.sessionState.value.requiresReconciliation)
+        assertEquals(
+            ReconciliationStatus.AWAITING_PARTNER_SYNC,
+            restoredRepo.sessionState.value.reconciliationStatus
+        )
+        assertTrue(restoredRepo.timelineEvents.value.any {
+            it.verificationTag == "BT-DROP-PAUSE"
+        })
+    }
+
+    @Test
     fun `ended session state dominates stale active reconciliation snapshots`() {
         val (locallyEndedRepo, localTransport, _) = fixture()
         val localConn = localTransport.connectionState.value
