@@ -308,6 +308,41 @@ internal object WorkspaceSerializer {
         }
         val latestVersionRow = rows.filter { it[0] == "VERSION" }
             .maxByOrNull { it[1].toInt() }
+        val sessionStatus = SessionLifecycleStatus.valueOf(sessionRow[2])
+        val requiresReconciliation = sessionRow[11].toBooleanStrict()
+        val reconciliationStatus = ReconciliationStatus.valueOf(sessionRow[12])
+        val withdrawalReason = unesc(sessionRow[13])
+        if (requiresReconciliation) {
+            require(reconciliationStatus == ReconciliationStatus.AWAITING_PARTNER_SYNC) {
+                "A workspace awaiting reconciliation must retain the pending reconciliation status."
+            }
+        } else {
+            require(reconciliationStatus != ReconciliationStatus.AWAITING_PARTNER_SYNC) {
+                "A workspace cannot claim reconciliation is complete while retaining a pending status."
+            }
+        }
+        if (sessionStatus == SessionLifecycleStatus.WITHDRAWN) {
+            require(withdrawalReason.isNotBlank()) {
+                "A withdrawn session must retain its withdrawal reason."
+            }
+            require(!localConfirmed && !partnerConfirmed) {
+                "A withdrawn session cannot retain final parameter confirmations."
+            }
+            require(!requiresReconciliation) {
+                "A terminal withdrawn session cannot restore as an editable pending workspace."
+            }
+            require(latestVersionRow?.get(5)?.toBooleanStrict() == true) {
+                "A withdrawn session must end with a withdrawal version."
+            }
+        }
+        if (sessionStatus == SessionLifecycleStatus.ENDED) {
+            require(!localConfirmed && !partnerConfirmed) {
+                "An ended session cannot retain final parameter confirmations."
+            }
+            require(!requiresReconciliation) {
+                "An ended session cannot restore as an editable pending workspace."
+            }
+        }
         if (currentVersion == 0) {
             require(latestVersionRow == null && !localConfirmed && !partnerConfirmed) {
                 "An unversioned session cannot contain final confirmations."
