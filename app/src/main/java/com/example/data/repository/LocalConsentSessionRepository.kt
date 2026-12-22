@@ -1988,16 +1988,16 @@ class LocalConsentSessionRepository(
             val restoredSession = decoded.session
             val latestVersion = decoded.versions.firstOrNull()
             val hasVersionHistory = decoded.versions.isNotEmpty()
-            val integrityValid = ConsentValidationService.verifyWorkspaceIntegrity(
-                decoded.versions,
-                decoded.events
-            ) && (
-                !hasVersionHistory ||
-                    (restoredSession != null &&
-                        latestVersion?.versionNumber == restoredSession.currentVersionNumber &&
+            val integrityValid = restoredSession != null &&
+                ConsentValidationService.verifyWorkspaceIntegrity(decoded.versions, decoded.events) &&
+                if (hasVersionHistory) {
+                    latestVersion != null &&
+                        latestVersion.versionNumber == restoredSession.currentVersionNumber &&
                         latestVersion.canonicalParameterDigest == restoredSession.currentCanonicalParameterDigest &&
-                        latestVersion.recordSha256 == restoredSession.latestRecordSha256)
-                )
+                        latestVersion.recordSha256 == restoredSession.latestRecordSha256
+                } else {
+                    restoredSession.currentVersionNumber == 0
+                }
             if (!integrityValid) {
                 val event = createTimelineEvent(
                     type = TimelineEventType.INTEGRITY,
