@@ -97,13 +97,6 @@ class LocalSelfieConfirmationRepository(
                 if (!isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
-                val eventGeneration = captureGeneration.incrementAndGet()
-                deleteCurrentEncryptedSelfie()
-                _selfieState.value = JointSelfieState(
-                    phase = JointSelfiePhase.PROCESSING_CAPTURE,
-                    sessionId = payload.sessionId,
-                    statusMessage = "Validating partner selfie on this device..."
-                )
                 val actualSha = sha256Hex(payload.jpegBytes)
                 if (payload.sha256.isNotBlank() && !actualSha.equals(payload.sha256, ignoreCase = true)) {
                     _selfieState.update {
@@ -136,6 +129,18 @@ class LocalSelfieConfirmationRepository(
                     }
                     return@collect
                 }
+
+                if (!isValidBluetoothSelfiePayload(payload.jpegBytes, payload.sha256, payload.senderFaceCount)) {
+                    bitmap.recycle()
+                    return@collect
+                }
+                val eventGeneration = captureGeneration.incrementAndGet()
+                deleteCurrentEncryptedSelfie()
+                _selfieState.value = JointSelfieState(
+                    phase = JointSelfiePhase.PROCESSING_CAPTURE,
+                    sessionId = payload.sessionId,
+                    statusMessage = "Validating partner selfie on this device..."
+                )
 
                 val detectionResult = try {
                     faceDetectionService.detectFaces(bitmap)
