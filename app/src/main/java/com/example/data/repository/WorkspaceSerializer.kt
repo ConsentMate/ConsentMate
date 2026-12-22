@@ -21,7 +21,9 @@ internal data class DecodedWorkspace(
     val events: List<TimelineEvent>,
     val versions: List<SessionRecordVersion>,
     val localInstallId: String,
-    val partnerInstallId: String
+    val partnerInstallId: String,
+    val partnerSigningPublicKeyBase64: String,
+    val partnerSigningKeyFingerprint: String
 )
 
 internal object WorkspaceSerializer {
@@ -32,7 +34,9 @@ internal object WorkspaceSerializer {
         events: List<TimelineEvent>,
         versions: List<SessionRecordVersion>,
         localInstallId: String,
-        partnerInstallId: String
+        partnerInstallId: String,
+        partnerSigningPublicKeyBase64: String = "",
+        partnerSigningKeyFingerprint: String = ""
     ): String = buildString {
         append("SESSION|")
             .append(esc(session.sessionId)).append('|')
@@ -54,6 +58,13 @@ internal object WorkspaceSerializer {
             .append(esc(localInstallId)).append('|')
             .append(esc(partnerInstallId))
             .append('\n')
+
+        if (partnerSigningPublicKeyBase64.isNotBlank() || partnerSigningKeyFingerprint.isNotBlank()) {
+            append("PARTNER_KEY|")
+                .append(esc(partnerSigningPublicKeyBase64)).append('|')
+                .append(esc(partnerSigningKeyFingerprint))
+                .append('\n')
+        }
 
         parameters.forEach { p ->
             append("PARAM|")
@@ -153,6 +164,7 @@ internal object WorkspaceSerializer {
                 "EVENT" -> 17
                 "VERSION" -> 22
                 "VPARAM" -> 15
+                "PARTNER_KEY" -> 3
                 else -> throw IllegalArgumentException("Unknown workspace record type.")
             }
             require(parts.size == expectedFields) { "Malformed $tag workspace record field count." }
@@ -228,6 +240,11 @@ internal object WorkspaceSerializer {
                     require(parts[11] in TimelineEventType.entries.map { it.name })
                     strictBoolean(14); strictBoolean(15)
                 }
+                "PARTNER_KEY" -> {
+                    require(parts[1].isNotBlank() && parts[2].matches(Regex("[A-Fa-f0-9]{24}"))) {
+                        "Incomplete or malformed trusted partner signing-key binding."
+                    }
+                }
                 "VERSION" -> {
                     requiredInt(1); requiredLong(2); strictBoolean(5)
                     strictBoolean(9); strictBoolean(10)
@@ -238,6 +255,7 @@ internal object WorkspaceSerializer {
                 }
             }
         }
+        require(rows.count { it[0] == "PARTNER_KEY" } <= 1) { "Duplicate trusted partner signing-key binding." }
         require(rows.filter { it[0] == "EVENT" }.map { it[1] }.distinct().size ==
             rows.count { it[0] == "EVENT" }) { "Duplicate timeline event identifiers." }
         require(rows.filter { it[0] == "PARAM" }.map { it[1] }.distinct().size ==
@@ -314,10 +332,16 @@ internal object WorkspaceSerializer {
         val versionParams = mutableMapOf<Int, MutableList<ConsentParameter>>()
         var localId = ""
         var partnerId = ""
+        var partnerSigningPublicKeyBase64 = ""
+        var partnerSigningKeyFingerprint = ""
 
         raw.lineSequence().filter { it.isNotBlank() }.forEach { line ->
             val parts = line.split('|')
             when (parts.firstOrNull()) {
+                "PARTNER_KEY" -> {
+                    partnerSigningPublicKeyBase64 = unesc(parts[1])
+                    partnerSigningKeyFingerprint = unesc(parts[2])
+                }
                 "SESSION" -> if (parts.size >= 19) {
                     localId = unesc(parts[17])
                     partnerId = unesc(parts[18])
@@ -453,7 +477,9 @@ internal object WorkspaceSerializer {
             events = loadedEvents,
             versions = hydratedVersions,
             localInstallId = localId,
-            partnerInstallId = partnerId
+            partnerInstallId = partnerId,
+            partnerSigningPublicKeyBase64 = partnerSigningPublicKeyBase64,
+            partnerSigningKeyFingerprint = partnerSigningKeyFingerprint
         )
     }
 
