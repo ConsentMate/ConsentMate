@@ -1198,13 +1198,16 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_VOTE" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val voteName = json.optString("vote", "")
                 val vote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
                     ?: return
                 if (parameterId.isBlank() || !json.has("note") || json.opt("note") !is String) return
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerVoteUpdated(
+                        sessionId = sessionId,
                         parameterId = parameterId,
                         partnerVote = vote,
                         note = json.optString("note"),
@@ -1214,6 +1217,8 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_ADD" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 val parameterId = json.optString("id", "")
                 val categoryName = json.optString("category", "")
                 val category = ConsentParameterCategory.entries.firstOrNull { it.name == categoryName }
@@ -1242,8 +1247,9 @@ class AndroidBluetoothTransportService(
                     hasPartnerResponded = partnerVote != ParameterParticipantVote.NOT_DECIDED,
                     isStandardCatalogueItem = false
                 )
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.CustomParameterAdded(
+                        sessionId = sessionId,
                         parameter = param,
                         receivedAtMillis = System.currentTimeMillis()
                     )
@@ -1251,6 +1257,8 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ADD" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
                 val typeName = json.optString("conditionType", "")
@@ -1273,8 +1281,9 @@ class AndroidBluetoothTransportService(
                     partnerAck = partnerAck,
                     updatedAtMillis = updatedAt.toLong()
                 )
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAdded(
+                        sessionId = sessionId,
                         parameterId = parameterId,
                         condition = cond,
                         receivedAtMillis = System.currentTimeMillis()
@@ -1283,14 +1292,17 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ACK" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 val parameterId = json.optString("parameterId", "")
                 val conditionId = json.optString("conditionId", "")
                 val ackName = json.optString("ack", "")
                 val ack = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
                     ?: return
                 if (parameterId.isBlank() || conditionId.isBlank()) return
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAckUpdated(
+                        sessionId = sessionId,
                         parameterId = parameterId,
                         conditionId = conditionId,
                         partnerAck = ack,
@@ -1300,6 +1312,8 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_FINAL_CONFIRM" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 val confirmed = json.opt("confirmed") as? Boolean ?: return
                 val versionNumber = json.opt("versionNumber") as? Number ?: return
                 val canonicalDigest = json.optString("canonicalDigest", "")
@@ -1310,8 +1324,9 @@ class AndroidBluetoothTransportService(
                 val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
                 val signerFingerprint = json.optString("signerKeySha256", "").ifBlank { null }
                 if (confirmed && (signature == null || signerKey == null || signerFingerprint == null)) return
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
+                        sessionId = sessionId,
                         confirmed = confirmed,
                         versionNumber = versionNumber.toInt(),
                         canonicalDigest = canonicalDigest,
@@ -1324,10 +1339,13 @@ class AndroidBluetoothTransportService(
             }
 
             "CONSENT_WITHDRAW" -> {
+                val sessionId = json.optString("sessionId", "")
+                if (sessionId.isBlank()) return
                 if (!json.has("reason") || json.opt("reason") !is String) return
                 val reason = json.optString("reason").trim().take(500)
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerWithdrewConsent(
+                        sessionId = sessionId,
                         reason = reason.ifBlank { "Consent withdrawn by partner" },
                         receivedAtMillis = System.currentTimeMillis()
                     )
