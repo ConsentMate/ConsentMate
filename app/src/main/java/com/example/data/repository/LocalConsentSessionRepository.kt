@@ -138,6 +138,9 @@ class LocalConsentSessionRepository(
             sandboxActive = true
             reportExporter.setSandboxMode(true)
             lastPartnerVoteTimestampMs.clear()
+            // Sandbox has its own workspace identity and must not inherit production pairing.
+            lastKnownLocalInstallId = ""
+            lastKnownPartnerInstallId = ""
             resetInMemoryWorkspaceState(title = "Developer Sandbox Workspace", detail = "Isolated sandbox workspace active; production data preserved separately.")
         } else {
             reportExporter.setSandboxMode(false)
