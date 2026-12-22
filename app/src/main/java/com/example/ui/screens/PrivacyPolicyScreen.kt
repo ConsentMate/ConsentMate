@@ -157,7 +157,7 @@ internal fun PolicyClauseCard(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Justify
+                    textAlign = TextAlign.Center
                 )
             }
         }
