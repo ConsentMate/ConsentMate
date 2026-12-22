@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">આ 1-થી-1 Bluetooth લિંક બંધ કરે છે, વર્તમાન એન્ક્રિપ્ટેડ સેલ્ફી કાઢે છે અને સત્ર સમયરેખા/સંસ્કરણો/નિકાસ સાફ કરે છે. તમારી પ્રોફાઇલ સાચવેલ રહે છે.</string>
     <string name="settings_reset_dialog_confirm">સત્ર રીસેટ કરો</string>
     <string name="settings_wipe_dialog_title">બધો એન્ક્રિપ્ટેડ સ્થાનિક ડેટા ભૂંસવો છે?</string>
-    <string name="settings_wipe_dialog_body">કાયમી સ્થાનિક વિલોપન: બધી પ્રોફાઇલ, સેલ્ફી, સંસ્કરણો અને ઍપ-ખાનગી અહેવાલો દૂર થશે. બાહ્ય ઍપ્સમાં શેર કરેલ નકલો આપમેળે દૂર થશે નહીં.</string>
+    <string name="settings_wipe_dialog_body">સંપૂર્ણ સ્થાનિક વિલોપન: ConsentMate બધી એન્ક્રિપ્ટેડ પ્રોફાઇલ, સંયુક્ત સેલ્ફી, નોંધાયેલા સત્ર સંસ્કરણો અને ઍપ-ખાનગી અહેવાલો દૂર કરે છે. અગાઉ બાહ્ય ઍપમાં શેર કરેલી નકલો આપમેળે દૂર થતી નથી.</string>
     <string name="settings_wipe_dialog_confirm">કાયમ માટે ભૂંસો</string>
     <string name="app_info_title">ઍપ્લिकेशन માહિતી</string>
     <string name="app_info_subtitle">સંસ્કરણ, પ્રકાશક અને રચના</string>
