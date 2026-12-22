@@ -400,9 +400,7 @@ class ConsentDomainRulesTest {
 
     @Test
     fun `record version hash chain verification detects broken previousVersionSha256 links`() {
-        val service = com.example.data.service.AndroidCryptographicSigningService(
-            android.app.Application()
-        )
+        val service = com.example.domain.model.ConsentValidationService
         val snap = com.example.domain.model.TimeIntegritySnapshot(
             capturedAtWallClockMillis = 1_700_000_000_000L,
             utcIsoTimestamp = "2023-11-14T22:13:20Z",
