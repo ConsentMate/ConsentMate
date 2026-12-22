@@ -340,7 +340,7 @@
     <string name="reports_title">ରିପୋର୍ଟ କେନ୍ଦ୍ର</string>
     <string name="reports_subtitle">PDF ପ୍ରମାଣ ଓ ସମ୍ପାଦନୀୟ ରପ୍ତାନି</string>
     <string name="reports_bsa_title">ପ୍ରମାଣ ପରିସର ଓ BSA 2023 ସୂଚନା</string>
-    <string name="reports_bsa_body">PDF ହେଉଛି ପ୍ରାଥମିକ ପ୍ରମାଣ-ଆଧାରିତ ଫର୍ମାଟ୍; DOCX ଏବଂ XLSX ହେଉଛି ସମ୍ପାଦନୀୟ ସୁବିଧାଜନକ ଫର୍ମାଟ୍। କୌଣସି ରିପୋର୍ଟ ସୃଷ୍ଟି କରିବା ଭାରତୀୟ ସାକ୍ଷ୍ୟ ଅଧିନିୟମ (BSA) 2023 ଧାରା 57, 61, କିମ୍ବା 63 ଅଧୀନରେ ଅନୁପାଳନ, ଗ୍ରହଣୀୟତା କିମ୍ବା ନିଶ୍ଚିତ ସ୍ୱୀକୃତି ଦାବି କରେ ନାହିଁ।</string>
+    <string name="reports_bsa_body">PDF ହେଉଛି ପ୍ରାଥମିକ ପ୍ରମାଣ-କେନ୍ଦ୍ରିତ ଫର୍ମାଟ୍; DOCX ଏବଂ XLSX ସୁବିଧା ପାଇଁ ସମ୍ପାଦନଯୋଗ୍ୟ ଫର୍ମାଟ୍। କୌଣସି ରିପୋର୍ଟ ସୃଷ୍ଟି କରିବା ଦ୍ୱାରା ଭାରତୀୟ ସାକ୍ଷ୍ୟ ଅଧିନିୟମ (BSA), 2023ର ଧାରା 57, 61 କିମ୍ବା 63 ଅନୁଯାୟୀ ଅନୁପାଳନ, ଅଦାଲତରେ ଗ୍ରହଣୀୟତା କିମ୍ବା ଗ୍ରହଣର ନିଶ୍ଚିତତା ଦାବି ହୁଏ ନାହିଁ।</string>
     <string name="reports_generate_heading">ଅଧିବେଶନ ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ</string>
     <string name="reports_gen_pdf">PDF ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ</string>
     <string name="reports_gen_docx">DOCX ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ</string>
