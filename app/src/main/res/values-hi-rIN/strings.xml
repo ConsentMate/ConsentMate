@@ -326,7 +326,7 @@
     <string name="timeline_consistent_pill">संगत</string>
     <string name="timeline_discrepancy_pill">विसंगति</string>
     <string name="timeline_observational_note">डिवाइस-आधारित टाइमस्टैम्प, GNSS/नेटवर्क फ़्लैग और GPS निर्देशांक केवल प्रेक्षणात्मक टेलीमेट्री हैं और स्वतंत्र रूप से प्रमाणित तथ्य नहीं हैं।</string>
-    <string name="timeline_versions_btn">अपरिवर्तनीय संस्करण इतिहास देखें</string>
+    <string name="timeline_versions_btn">छेड़छाड़ का पता लगाने योग्य संस्करण इतिहास देखें</string>
 
     <string name="versions_title">अपरिवर्तनीय संस्करण इतिहास</string>
     <string name="versions_subtitle">हैश-श्रृंखलाबद्ध सत्र स्नैपशॉट</string>
