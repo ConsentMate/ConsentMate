@@ -388,6 +388,39 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `authenticated partner with missing installation ID is rejected`() {
+        val (repo, transport, _) = fixture()
+        val missingId = transport.connectionState.value.copy(
+            partnerSummary = transport.connectionState.value.partnerSummary!!.copy(
+                installationId = ""
+            )
+        )
+
+        repo.syncParticipantContext(localProfile, missingId)
+
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH" &&
+                it.detail.contains("installation ID missing")
+        })
+    }
+
+    @Test
+    fun `authenticated partner without summary is rejected`() {
+        val (repo, transport, _) = fixture()
+        val missingSummary = transport.connectionState.value.copy(partnerSummary = null)
+
+        repo.syncParticipantContext(localProfile, missingSummary)
+
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
+    }
+
+    @Test
     fun `trusted partner signing identity survives workspace restore and rejects same install key substitution`() {
         val tempDir = Files.createTempDirectory("cm_partner_key_restore").toFile()
         val fakeStorage = object : LocalEncryptedStorageManager(tempDir) {
