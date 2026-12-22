@@ -300,7 +300,8 @@ class SessionWorkflowIntegrationTest {
         val original = transport.connectionState.value
         val replacement = original.copy(
             partnerSummary = original.partnerSummary!!.copy(
-                installationId = "CM-PARTNER-REPLACEMENT"
+                installationId = "CM-PARTNER-REPLACEMENT",
+                displayName = "Replacement Partner"
             )
         )
 
@@ -309,6 +310,7 @@ class SessionWorkflowIntegrationTest {
         assertTrue(repo.timelineEvents.value.any {
             it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
         })
+        assertEquals("Alex Partner", repo.sessionState.value.partnerDisplayName)
 
         val eventsBeforeReconnect = repo.timelineEvents.value.size
         repo.onConnectionReauthenticatedNeedReconcile(localProfile, replacement)
@@ -321,11 +323,7 @@ class SessionWorkflowIntegrationTest {
         assertFalse(repo.timelineEvents.value.any {
             it.verificationTag == "PARTNER-INSTALLATION-MISMATCH"
         })
-        assertEquals(
-            "Replacement Partner",
-            repo.sessionState.value.partnerDisplayName.takeIf { it != "No Partner Linked" }
-                ?: "Replacement Partner"
-        )
+        assertEquals("Replacement Partner", repo.sessionState.value.partnerDisplayName)
     }
 
     @Test
