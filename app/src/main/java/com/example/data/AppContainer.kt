@@ -16,6 +16,7 @@ import com.example.data.service.AndroidTimeAndIntegrityService
 import com.example.data.service.LauncherAppearanceManager
 import com.example.data.service.LocalReportDocumentExporter
 import com.example.data.service.MlKitFaceDetectionService
+import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.ConsentSessionRepository
 import com.example.domain.repository.CryptographicSigningService
@@ -63,7 +64,13 @@ class AppContainer(context: Context) {
             faceDetectionService = faceDetectionService,
             encryptedStorage = encryptedStorageManager,
             bluetoothTransport = bluetoothTransportService,
-            activeSessionIdProvider = { consentSessionRepository.sessionState.value.sessionId },
+            activeSessionIdProvider = {
+                consentSessionRepository.sessionState.value.let { session ->
+                    if (session.status == SessionLifecycleStatus.WITHDRAWN ||
+                        session.status == SessionLifecycleStatus.ENDED
+                    ) "" else session.sessionId
+                }
+            },
             partnerIdentityValidator = { installationId, signingKey, fingerprint ->
                 consentSessionRepository.isTrustedIncomingPartnerIdentity(
                     installationId,
