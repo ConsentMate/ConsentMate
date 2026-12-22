@@ -129,6 +129,19 @@ interface BluetoothTransportService {
     val incomingSelfieFrame: StateFlow<IncomingSelfiePayload?>
     val incomingSelfieDecision: StateFlow<IncomingSelfieDecision?>
     val incomingSelfieReset: StateFlow<String?>
+    // Event streams preserve every accepted protocol event; StateFlow remains for legacy observers.
+    val incomingSelfieFrameStream: Flow<IncomingSelfieFrameEnvelope>
+        get() = incomingSelfieFrame.filterNotNull().map {
+            IncomingSelfieFrameEnvelope(it, null, null, null)
+        }
+    val incomingSelfieDecisionStream: Flow<IncomingSelfieDecisionEnvelope>
+        get() = incomingSelfieDecision.filterNotNull().map {
+            IncomingSelfieDecisionEnvelope(it, null, null, null)
+        }
+    val incomingSelfieResetStream: Flow<IncomingSelfieResetEnvelope>
+        get() = incomingSelfieReset.filterNotNull().map {
+            IncomingSelfieResetEnvelope(it, null, null, null)
+        }
     val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?>
     val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
         get() = incomingParameterSyncEvents.filterNotNull().map { IncomingParameterSyncEnvelope(it) }
@@ -199,6 +212,27 @@ data class IncomingSelfieDecision(
     val imageSha256: String,
     val approved: Boolean,
     val decidedAtMillis: Long
+)
+
+data class IncomingSelfieFrameEnvelope(
+    val payload: IncomingSelfiePayload,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
+)
+
+data class IncomingSelfieDecisionEnvelope(
+    val decision: IncomingSelfieDecision,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
+)
+
+data class IncomingSelfieResetEnvelope(
+    val sessionId: String,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
 )
 
 data class IncomingParameterSyncEnvelope(
