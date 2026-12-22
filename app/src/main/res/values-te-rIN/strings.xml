@@ -340,7 +340,7 @@
     <string name="reports_title">నివేదిక కేంద్రం</string>
     <string name="reports_subtitle">PDF ఆధారం &amp; సవరించగల ఎగుమతులు</string>
     <string name="reports_bsa_title">ఆధారాల పరిధి &amp; BSA 2023 నోటీసు</string>
-    <string name="reports_bsa_body">PDF అనేది ప్రాథమిక ఆధార-ఆధారిత ఫార్మాట్; DOCX మరియు XLSX సవరించగల సౌకర్యవంతమైన ఫార్మాట్‌లు. ఏదైనా నివేదికను రూపొందించడం భారతీయ సాక్ష్య అధినియం (BSA) 2023 సెక్షన్లు 57, 61, లేదా 63 కింద సమ్మతి, ఆమోదయోగ్యత లేదా హామీ ఇవ్వబడిన అంగీకారాన్ని క్లెయిమ్ చేయదు.</string>
+    <string name="reports_bsa_body">PDF ప్రాథమిక సాక్ష్య-కేంద్రిత ఫార్మాట్; DOCX మరియు XLSX సౌలభ్యం కోసం సవరించగల ఫార్మాట్‌లు. ఏ నివేదికను రూపొందించినా భారతీయ సాక్ష్య అధినియం (BSA), 2023లోని సెక్షన్లు 57, 61 లేదా 63 కింద అనుసరణ, న్యాయస్థానంలో ఆమోదయోగ్యత లేదా అంగీకారానికి హామీ ఉందని అర్థం కాదు.</string>
     <string name="reports_generate_heading">సెషన్ నివేదికను రూపొందించండి</string>
     <string name="reports_gen_pdf">PDF నివేదికను రూపొందించండి</string>
     <string name="reports_gen_docx">DOCX నివేదికను రూపొందించండి</string>
