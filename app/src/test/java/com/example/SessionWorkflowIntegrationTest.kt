@@ -463,6 +463,7 @@ class SessionWorkflowIntegrationTest {
             scope = TestScope(UnconfinedTestDispatcher())
         )
         firstRepository.syncParticipantContext(localProfile, originalConnection)
+        assertTrue(File(tempDir, "session_workspace_v1.enc").exists())
         firstRepository.startOrResumeSession(localProfile, originalConnection)
 
         val matchingTransport = FakeBluetoothTransport()
