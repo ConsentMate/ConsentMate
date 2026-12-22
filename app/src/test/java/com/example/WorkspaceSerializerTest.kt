@@ -20,15 +20,15 @@ class WorkspaceSerializerTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(
-                "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false||||IDLE||||0|local|partner\n" +
-                    "SESSION|two|READY|Partner|0|UNCOMMITTED||false|false||||IDLE||||0|local|partner"
+                "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE|||0|local|partner\n" +
+                    "SESSION|two|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE|||0|local|partner"
             )
         }
     }
 
     @Test
     fun `unknown and truncated workspace records are rejected`() {
-        val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false||||IDLE||||0|local|partner"
+        val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE|||0|local|partner"
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$session\nUNRECOGNISED|payload")
         }
@@ -38,7 +38,7 @@ class WorkspaceSerializerTest {
     }
     @Test
     fun `invalid session enums booleans and numbers are rejected instead of defaulted`() {
-        val valid = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false||||IDLE||||0|local|partner"
+        val valid = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE|||0|local|partner"
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode(valid.replace("|READY|", "|UNKNOWN_STATUS|"))
         }
@@ -52,7 +52,7 @@ class WorkspaceSerializerTest {
 
     @Test
     fun `extra fields are rejected to prevent ambiguous record parsing`() {
-        val valid = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false||||IDLE||||0|local|partner"
+        val valid = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE|||0|local|partner"
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("$valid|unexpected")
         }
