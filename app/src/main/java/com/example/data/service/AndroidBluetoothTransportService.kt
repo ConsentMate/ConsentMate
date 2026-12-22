@@ -1267,6 +1267,42 @@ class AndroidBluetoothTransportService(
                     ?: return
                 val paramsArray = json.optJSONArray("parameters") ?: return
                 if (sessionId.isBlank() || versionNumber <= 0 || paramsArray.length() == 0) return
+
+                // Validate the complete snapshot before constructing any domain objects.
+                // A malformed child must reject the entire snapshot, not silently disappear
+                // or be coerced into a default vote/category/condition.
+                val parameterIds = mutableSetOf<String>()
+                for (i in 0 until paramsArray.length()) {
+                    val obj = paramsArray.optJSONObject(i) ?: return
+                    val parameterId = obj.optString("id", "")
+                    if (parameterId.isBlank() || !parameterIds.add(parameterId) ||
+                        ConsentParameterCategory.entries.none { it.name == obj.optString("category") } ||
+                        ParameterParticipantVote.entries.none { it.name == obj.optString("senderVote") } ||
+                        ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
+                        obj.optString("title", "").isBlank() ||
+                        !obj.has("description") ||
+                        !obj.has("updatedAtMillis") || obj.optLong("updatedAtMillis", -1L) < 0L ||
+                        !obj.has("versionIntroduced") || obj.optInt("versionIntroduced", 0) <= 0 ||
+                        !obj.has("senderResponded") || !obj.has("receiverResponded") ||
+                        !obj.has("isStandard")
+                    ) return
+                    val condArr = obj.optJSONArray("conditions") ?: return
+                    val conditionIds = mutableSetOf<String>()
+                    for (j in 0 until condArr.length()) {
+                        val condition = condArr.optJSONObject(j) ?: return
+                        val conditionId = condition.optString("id", "")
+                        if (conditionId.isBlank() || !conditionIds.add(conditionId) ||
+                            ConditionType.entries.none { it.name == condition.optString("type") } ||
+                            ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
+                            ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
+                            !condition.has("description") ||
+                            !condition.has("proposedByLocal") ||
+                            !condition.has("updatedAtMillis") ||
+                            condition.optLong("updatedAtMillis", -1L) < 0L
+                        ) return
+                    }
+                }
+
                 val parsedParams = buildList {
                     if (paramsArray != null) {
                         for (i in 0 until paramsArray.length()) {
