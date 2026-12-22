@@ -112,7 +112,7 @@
     <string name="privacy_bluetooth_title">3. நேரடி தொலைபேசி-தொலைபேசி Bluetooth பரிமாற்றம்</string>
     <string name="privacy_bluetooth_body">6-இலக்க SAS குறியீடு உறுதிப்படுத்தப்பட்ட பின் அமர்வு தரவு Bluetooth RFCOMM வழியாக இணைக்கப்பட்ட இரு ConsentMate தொலைபேசிகளுக்கு இடையே மட்டுமே அனுப்பப்படும். அணுகல்தன்மை, தீம் மற்றும் மொழி அமைப்புகள் உங்கள் தொலைபேசியில் மட்டுமே இருக்கும்.</string>
     <string name="privacy_exports_title">4. கிரிப்டோகிராஃபிக் கையொப்பம் மற்றும் அறிக்கை ஏற்றுமதி</string>
-    <string name="privacy_exports_body">ஒவ்வொரு தொலைபேசியும் உள்ளூர் உறுதிப்படுத்தலில் கையொப்பமிட தனது Android Keystore EC P-256 சாவியை உருவாக்கி SHA-256 ஹாஷ் சங்கிலிப் பதிவுகளை உருவாக்குகிறது. PDF, DOCX, XLSX கோப்புகள் நீங்கள் பகிரும்போது மட்டுமே சாதனத்தை விட்டு வெளியேறும்.</string>
+    <string name="privacy_exports_body">ஒவ்வொரு தொலைபேசியும் தனக்கென Android Keystore EC P-256 கையொப்ப விசையை உருவாக்கி, அளவுரு உறுதிப்படுத்தல்களில் சாதனத்திலேயே கையொப்பமிடுகிறது; மேலும் SHA-256 ஹாஷ்-சங்கிலி ஸ்னாப்ஷாட்களையும் உருவாக்குகிறது. PDF, DOCX மற்றும் XLSX ஏற்றுமதிகள் செயலியின் தனிப்பட்ட கேஷில் சேமிக்கப்படுகின்றன; Android பகிர்வு தாள் மூலம் நீங்கள் வெளிப்படையாகப் பகிரும்போது மட்டுமே சாதனத்தை விட்டு வெளியேறுகின்றன.</string>
     <string name="privacy_retention_title">5. சேமிப்புக் காலம், நீக்கம் மற்றும் நிறுவல் நீக்க வரம்புகள்</string>
     <string name="privacy_retention_body">தனியுரிமை மற்றும் அமைப்புகளிலிருந்து தற்காலிக ஏற்றுமதிகளை அழிக்கலாம், அமர்வை மீட்டமைக்கலாம் அல்லது அனைத்து உள்ளூர் தரவையும் நீக்கலாம். செயலியை நீக்கினால் தனிப்பட்ட கோப்புகள் நீங்கும்; ஆனால் பிற செயலிகளுக்கு முன்பு பகிரப்பட்ட நகல்களை ConsentMate நீக்க முடியாது.</string>
     <string name="privacy_limits_title">6. சரிபார்ப்பு மற்றும் சட்ட வரம்புகள்</string>
@@ -347,14 +347,14 @@
     <string name="reports_gen_xlsx">XLSX அறிக்கை உருவாக்கு</string>
     <string name="reports_versions_btn">மாற்ற முடியாத பதிப்பு வரலாறு (%1$s)</string>
     <string name="reports_sig_heading">டிஜிட்டல் கையொப்ப அமைப்பு</string>
-    <string name="reports_sig_body">ஒவ்வொரு சாதனமும் உள்ளூர் உறுதிப்படுத்தலில் கையொப்பமிட தனது Android Keystore EC P-256 சாவியைப் பயன்படுத்துகிறது. அறிக்கைகள் அடையாளம், வயது, மனத் திறன் அல்லது உண்மையான சம்மதத்தை நிரூபிக்காது.</string>
+    <string name="reports_sig_body">ஒவ்வொரு சாதனமும் தனது Android Keystore EC P-256 விசையால் உறுதிப்படுத்தல்களில் கையொப்பமிடுகிறது. உருவாக்குநரின் தனிப்பட்ட விசை எதுவும் செயலியில் உட்பொதிக்கப்படவில்லை. அறிக்கைகள் அடையாளம், வயது, மனத்திறன் அல்லது உண்மையான ஒப்புதலை நிரூபிப்பதில்லை; நீதிமன்ற ஏற்றுக்கொள்ளுதலுக்கும் உத்தரவாதம் அளிப்பதில்லை.</string>
     <string name="reports_gen_key_btn">Keystore இல் சாதன EC P-256 சாவியைப் பதிவு செய்</string>
     <string name="reports_empty_title">அறிக்கைகள் இன்னும் உருவாக்கப்படவில்லை</string>
     <string name="reports_empty_desc">கூட்டாளருடன் இறுதி விருப்பத் தொகுப்பை உறுதிப்படுத்திய பின் மேலே PDF, DOCX அல்லது XLSX அறிக்கையை உருவாக்கவும்.</string>
     <string name="reports_preview_btn">முன்னோட்டம்</string>
     <string name="reports_share_btn">%1$s பகிர்</string>
     <string name="reports_delete_dialog_title">ஏற்றுமதி அறிக்கையை நீக்கவா?</string>
-    <string name="reports_delete_dialog_body">உள்ளூர் அறிக்கை பதிவையும் செயலி-தனிப்பட்ட PDF/DOCX/XLSX கோப்பையும் நீக்கும். பிற செயலிகளுக்குப் பகிரப்பட்ட நகல்கள் பாதிக்கப்படாது.</string>
+    <string name="reports_delete_dialog_body">இது உள்ளூர் அறிக்கைப் பதிவையும் செயலியின் தனிப்பட்ட PDF/DOCX/XLSX கோப்பையும் நீக்குகிறது. பிற செயலிகளுடன் முன்பே பகிரப்பட்ட நகல்கள் பாதிக்கப்படாது.</string>
     <string name="reports_delete_confirm_btn">நீக்கு</string>
     <string name="profile_location_accuracy_note">*சாதனம் தெரிவிக்கும் இருப்பிடத் துல்லியம் மாறுபடலாம்; மதிப்பிடப்பட்ட அதிகபட்ச ஆரம் 20 மீட்டர் வரை இருக்கலாம்.*</string>
     <string name="accessibility_local_only_notice">அணுகல்தன்மை அமைப்புகள்:
