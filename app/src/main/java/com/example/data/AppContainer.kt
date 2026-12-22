@@ -63,6 +63,13 @@ class AppContainer(context: Context) {
             faceDetectionService = faceDetectionService,
             encryptedStorage = encryptedStorageManager,
             bluetoothTransport = bluetoothTransportService,
-            activeSessionIdProvider = { consentSessionRepository.sessionState.value.sessionId }
+            activeSessionIdProvider = { consentSessionRepository.sessionState.value.sessionId },
+            partnerIdentityValidator = { installationId, signingKey, fingerprint ->
+                consentSessionRepository.isTrustedIncomingPartnerIdentity(
+                    installationId,
+                    signingKey,
+                    fingerprint
+                )
+            }
         )
 }
