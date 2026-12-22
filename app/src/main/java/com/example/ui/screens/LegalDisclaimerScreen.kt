@@ -247,7 +247,8 @@ private fun DisclaimerClauseCard(
                 )
             }
         }
-    }}
+    }
+}
 
 @Composable
 private fun AcknowledgmentCheckboxRow(
