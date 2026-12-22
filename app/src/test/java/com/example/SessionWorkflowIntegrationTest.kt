@@ -1433,6 +1433,53 @@ class SessionWorkflowIntegrationTest {
     }
 
     @Test
+    fun `ended session state dominates stale active reconciliation snapshots`() {
+        val (locallyEndedRepo, localTransport, _) = fixture()
+        val localConn = localTransport.connectionState.value
+        locallyEndedRepo.endSession(localProfile, localConn)
+        val localSessionId = locallyEndedRepo.sessionState.value.sessionId
+        val localVersion = locallyEndedRepo.sessionState.value.currentVersionNumber
+        locallyEndedRepo.onConnectionReauthenticatedNeedReconcile(localProfile, localConn)
+        localTransport.incomingEnvelopeSessionId = localSessionId
+        localTransport.incomingParameterSyncEvents.value =
+            IncomingParameterSyncEvent.VersionReconciliationReceived(
+                sessionId = localSessionId,
+                partnerVersionNumber = 1,
+                partnerStatus = SessionLifecycleStatus.ACTIVE,
+                partnerWithdrawalReason = null,
+                partnerCanonicalDigest = "STALE-ACTIVE-SNAPSHOT",
+                partnerParameters = locallyEndedRepo.parameters.value,
+                receivedAtMillis = System.currentTimeMillis()
+            )
+        assertEquals(SessionLifecycleStatus.ENDED, locallyEndedRepo.sessionState.value.status)
+        assertEquals(localVersion, locallyEndedRepo.sessionState.value.currentVersionNumber)
+        assertFalse(locallyEndedRepo.sessionState.value.requiresReconciliation)
+        assertTrue(locallyEndedRepo.timelineEvents.value.any {
+            it.verificationTag == "RECONCILE-ENDED"
+        })
+
+        val (partnerEndedRepo, partnerTransport, _) = fixture()
+        val partnerSessionId = partnerEndedRepo.sessionState.value.sessionId
+        val beforeVersion = partnerEndedRepo.sessionState.value.currentVersionNumber
+        partnerTransport.incomingEnvelopeSessionId = partnerSessionId
+        partnerTransport.incomingParameterSyncEvents.value =
+            IncomingParameterSyncEvent.VersionReconciliationReceived(
+                sessionId = partnerSessionId,
+                partnerVersionNumber = 2,
+                partnerStatus = SessionLifecycleStatus.ENDED,
+                partnerWithdrawalReason = null,
+                partnerCanonicalDigest = "PARTNER-ENDED-SNAPSHOT",
+                partnerParameters = partnerEndedRepo.parameters.value,
+                receivedAtMillis = System.currentTimeMillis()
+            )
+        assertEquals(SessionLifecycleStatus.ENDED, partnerEndedRepo.sessionState.value.status)
+        assertTrue(partnerEndedRepo.sessionState.value.currentVersionNumber > beforeVersion)
+        assertFalse(partnerEndedRepo.sessionState.value.localParametersConfirmed)
+        assertFalse(partnerEndedRepo.sessionState.value.partnerParametersConfirmed)
+        assertFalse(partnerEndedRepo.sessionState.value.requiresReconciliation)
+    }
+
+    @Test
     fun `repeated local and partner withdrawals do not create duplicate versions`() {
         val (localRepo, localTransport, _) = fixture()
         val localConn = localTransport.connectionState.value
