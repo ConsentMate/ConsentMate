@@ -1207,7 +1207,6 @@ class AndroidBluetoothTransportService(
                 if (parameterId.isBlank() || !json.has("note") || json.opt("note") !is String) return
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerVoteUpdated(
-                        sessionId = sessionId,
                         parameterId = parameterId,
                         partnerVote = vote,
                         note = json.optString("note"),
@@ -1249,7 +1248,6 @@ class AndroidBluetoothTransportService(
                 )
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.CustomParameterAdded(
-                        sessionId = sessionId,
                         parameter = param,
                         receivedAtMillis = System.currentTimeMillis()
                     )
@@ -1283,7 +1281,6 @@ class AndroidBluetoothTransportService(
                 )
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAdded(
-                        sessionId = sessionId,
                         parameterId = parameterId,
                         condition = cond,
                         receivedAtMillis = System.currentTimeMillis()
@@ -1302,7 +1299,6 @@ class AndroidBluetoothTransportService(
                 if (parameterId.isBlank() || conditionId.isBlank()) return
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAckUpdated(
-                        sessionId = sessionId,
                         parameterId = parameterId,
                         conditionId = conditionId,
                         partnerAck = ack,
@@ -1326,7 +1322,6 @@ class AndroidBluetoothTransportService(
                 if (confirmed && (signature == null || signerKey == null || signerFingerprint == null)) return
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
-                        sessionId = sessionId,
                         confirmed = confirmed,
                         versionNumber = versionNumber.toInt(),
                         canonicalDigest = canonicalDigest,
@@ -1345,7 +1340,6 @@ class AndroidBluetoothTransportService(
                 val reason = json.optString("reason").trim().take(500)
                 emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerWithdrewConsent(
-                        sessionId = sessionId,
                         reason = reason.ifBlank { "Consent withdrawn by partner" },
                         receivedAtMillis = System.currentTimeMillis()
                     )
