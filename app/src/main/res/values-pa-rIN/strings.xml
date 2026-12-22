@@ -195,7 +195,7 @@
     <string name="settings_reset_dialog_body">ਇਸ ਨਾਲ 1-ਨਾਲ-1 Bluetooth ਲਿੰਕ ਬੰਦ ਹੋਵੇਗਾ, ਮੌਜੂਦਾ ਇਨਕ੍ਰਿਪਟਡ ਸੈਲਫ਼ੀ ਹਟੇਗੀ ਅਤੇ ਸੈਸ਼ਨ ਸਮਾਂ-ਰੇਖਾ/ਸੰਸਕਰਣ/ਨਿਰਯਾਤ ਸਾਫ਼ ਹੋਣਗੇ। ਤੁਹਾਡਾ ਪ੍ਰੋਫ਼ਾਈਲ ਸੁਰੱਖਿਅਤ ਰਹੇਗਾ।</string>
     <string name="settings_reset_dialog_confirm">ਸੈਸ਼ਨ ਰੀਸੈਟ ਕਰੋ</string>
     <string name="settings_wipe_dialog_title">ਸਾਰਾ ਇਨਕ੍ਰਿਪਟਡ ਸਥਾਨਕ ਡੇਟਾ ਮਿਟਾਈਏ?</string>
-    <string name="settings_wipe_dialog_body">ਸਥਾਈ ਸਥਾਨਕ ਮਿਟਾਉਣਾ: ਸਾਰੇ ਇਨਕ੍ਰਿਪਟਡ ਪ੍ਰੋਫ਼ਾਈਲ, ਸੈਲਫ਼ੀਆਂ, ਸੰਸਕਰਣ ਅਤੇ ਐਪ-ਨਿੱਜੀ ਰਿਪੋਰਟਾਂ ਹਟ ਜਾਣਗੀਆਂ। ਬਾਹਰੀ ਐਪਾਂ ਵਿੱਚ ਸਾਂਝੀਆਂ ਕਾਪੀਆਂ ਆਪਣੇ-ਆਪ ਨਹੀਂ ਹਟਣਗੀਆਂ।</string>
+    <string name="settings_wipe_dialog_body">ਪੂਰਾ ਸਥਾਨਕ ਮਿਟਾਉਣਾ: ConsentMate ਸਾਰੇ ਇਨਕ੍ਰਿਪਟਡ ਪ੍ਰੋਫ਼ਾਈਲ, ਸਾਂਝੀਆਂ ਸੈਲਫ਼ੀਆਂ, ਦਰਜ ਸੈਸ਼ਨ ਸੰਸਕਰਣ ਅਤੇ ਐਪ-ਨਿੱਜੀ ਰਿਪੋਰਟਾਂ ਹਟਾਉਂਦਾ ਹੈ। ਪਹਿਲਾਂ ਬਾਹਰੀ ਐਪਾਂ ਵਿੱਚ ਸਾਂਝੀਆਂ ਕੀਤੀਆਂ ਕਾਪੀਆਂ ਆਪਣੇ-ਆਪ ਨਹੀਂ ਹਟਦੀਆਂ।</string>
     <string name="settings_wipe_dialog_confirm">ਸਥਾਈ ਤੌਰ \'ਤੇ ਮਿਟਾਓ</string>
     <string name="app_info_title">ਐਪਲੀਕੇਸ਼ਨ ਜਾਣਕਾਰੀ</string>
     <string name="app_info_subtitle">ਸੰਸਕਰਣ, ਪ੍ਰਕਾਸ਼ਕ ਅਤੇ ਬਣਤਰ</string>
