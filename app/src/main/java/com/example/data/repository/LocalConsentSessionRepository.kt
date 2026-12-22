@@ -658,7 +658,7 @@ class LocalConsentSessionRepository(
         }
 
         val sessionId = _sessionState.value.sessionId
-        val signingPayload = "$sessionId|$canonicalDigest".toByteArray(Charsets.UTF_8)
+        val signingPayload = "$sessionId|${targetVersion.versionNumber}|$canonicalDigest".toByteArray(Charsets.UTF_8)
         val localSig = signingService.signConfirmationPayload(signingPayload)
             ?: return Result.failure(
                 IllegalStateException("Android Keystore signing is unavailable. The confirmation was not recorded.")
@@ -1076,7 +1076,23 @@ class LocalConsentSessionRepository(
                     return
                 }
 
-                val payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
+                val expectedVersionNumber = _recordVersions.value.firstOrNull()?.versionNumber
+                    ?: (_sessionState.value.currentVersionNumber + 1)
+                if (event.versionNumber != expectedVersionNumber) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Rejected Partner Confirmation for Stale Version",
+                        detail = "Partner confirmation targeted v${event.versionNumber}; current expected version is v$expectedVersionNumber. Fresh confirmation required.",
+                        hasDiscrepancy = true,
+                        verificationTag = "STALE-VERSION-CONFIRM-BLOCKED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
+
+                val payload = "${_sessionState.value.sessionId}|${expectedVersionNumber}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
                 val sigValid = signingService.verifyConfirmationSignature(
                     payload = payload,
                     signatureBase64 = event.signatureBase64,
