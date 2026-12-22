@@ -52,6 +52,7 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
+import java.io.IOException
 import java.io.OutputStreamWriter
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -172,6 +173,7 @@ class AndroidBluetoothTransportService(
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
         private const val HANDSHAKE_PROTOCOL_VERSION = 3
         private const val HANDSHAKE_TIMEOUT_MILLIS = 120_000L
+        private const val MAX_FRAME_CHARS = 12 * 1024 * 1024
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -878,7 +880,7 @@ class AndroidBluetoothTransportService(
             runCatching {
                 val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
                 while (!isClosingIntentionally && activeSocket === socket) {
-                    val line = reader.readLine() ?: break
+                    val line = readBoundedLine(reader, MAX_FRAME_CHARS) ?: break
                     if (activeSocket !== socket) break
                     handleIncomingJsonLine(line, peer, localProfile, socket)
                 }
@@ -911,6 +913,19 @@ class AndroidBluetoothTransportService(
         }
     }
 
+    private fun readBoundedLine(reader: BufferedReader, maxChars: Int): String? {
+        val line = StringBuilder(minOf(maxChars, 8_192))
+        while (true) {
+            val next = reader.read()
+            if (next == -1) return if (line.isEmpty()) null else line.toString()
+            if (next == '\\n'.code) return line.toString().removeSuffix("\\r")
+            if (line.length >= maxChars) {
+                throw IOException("Bluetooth frame exceeds the maximum permitted size.")
+            }
+            line.append(next.toChar())
+        }
+    }
+
     private fun emitSyncEvent(event: IncomingParameterSyncEvent) {
         _incomingParameterSyncEvents.value = event
         _incomingParameterSyncStream.tryEmit(event)
@@ -936,11 +951,9 @@ class AndroidBluetoothTransportService(
             lastInboundSeq = decrypted.first
             decrypted.second
         } else {
-            val frameType = rawJson.optString("type")
-            if (activeKey != null && frameType != "SESSION_LOCKED") {
-                // Reject unencrypted post-handshake injection once AEAD channel is active
-                return
-            }
+            // Before ECDH completes, HELLO is the only permitted plaintext frame.
+            // Afterwards every frame, including close/reject controls, must be AEAD protected.
+            if (activeKey != null || rawJson.optString("type") != "HELLO") return
             rawJson
         }
         when (json.optString("type")) {
