@@ -379,6 +379,7 @@ class WorkspaceSerializerTest {
             category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
             title = "Conditions",
             description = "Serialization test",
+            updatedAtMillis = 987654321L,
             conditions = original
         )
         val encoded = WorkspaceSerializer.encode(
@@ -396,12 +397,12 @@ class WorkspaceSerializerTest {
 
     @Test
     fun `malformed condition records and invalid acknowledgement enums are rejected`() {
-        val session = "SESSION|condition-invalid|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
         val valid = ConsentParameter(
             id = "condition-invalid-param",
             category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
             title = "Conditions",
             description = "Test",
+            updatedAtMillis = 1L,
             conditions = listOf(
                 ActivityCondition(
                     id = "condition-valid",
