@@ -2425,6 +2425,7 @@ class LocalConsentSessionRepository(
             val latestVersion = decoded.versions.maxByOrNull { it.versionNumber }
             val hasVersionHistory = decoded.versions.isNotEmpty()
             val integrityValid = restoredSession != null &&
+                WorkspaceSerializer.verifyCanonicalDigests(decoded) &&
                 ConsentValidationService.verifyWorkspaceIntegrity(decoded.versions, decoded.events) &&
                 if (hasVersionHistory) {
                     latestVersion != null &&
