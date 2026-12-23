@@ -100,11 +100,33 @@ class LocalSelfieConfirmationRepository(
                 if (!isTrustedEventIdentity(eventPartnerId, eventPartnerKey, eventPartnerFingerprint)) return@collect
                 val expectedSessionId = expectedActiveSessionId()
                 if (expectedSessionId.isBlank() || payload.sessionId != expectedSessionId) return@collect
-                if (payload.jpegBytes.size < 5 || payload.jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
-                    !isValidBluetoothSelfiePayload(payload.jpegBytes, payload.sha256, payload.senderFaceCount)
-                ) return@collect
-                val actualSha = sha256Hex(payload.jpegBytes)
-                if (!actualSha.equals(payload.sha256, ignoreCase = true)) return@collect
+                val payloadWithinBounds = payload.jpegBytes.size >= 5 &&
+                    payload.jpegBytes.size <= MAX_BLUETOOTH_SELFIE_IMAGE_BYTES
+                val payloadIntegrityValid = payloadWithinBounds &&
+                    isValidBluetoothSelfiePayload(
+                        payload.jpegBytes,
+                        payload.sha256,
+                        payload.senderFaceCount
+                    )
+                val actualSha = if (payloadWithinBounds) sha256Hex(payload.jpegBytes) else ""
+                if (!payloadIntegrityValid ||
+                    !actualSha.equals(payload.sha256, ignoreCase = true)
+                ) {
+                    // Reject malformed or digest-mismatched input without replacing an
+                    // already validated image. When no valid image is present, expose
+                    // the failure locally instead of silently leaving the UI unchanged.
+                    synchronized(stateLock) {
+                        if (_selfieState.value.imageSha256.isNullOrBlank()) {
+                            _selfieState.value = JointSelfieState(
+                                phase = JointSelfiePhase.FACE_CHECK_FAILED,
+                                sessionId = payload.sessionId,
+                                detectedFaceCount = payload.senderFaceCount,
+                                statusMessage = "Received selfie failed its image integrity check or face-count validation. No image was accepted."
+                            )
+                        }
+                    }
+                    return@collect
+                }
 
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(payload.jpegBytes, 0, payload.jpegBytes.size, bounds)
