@@ -500,7 +500,12 @@ class SessionWorkflowIntegrationTest {
         val eventsBeforeReconnect = repo.timelineEvents.value.size
         repo.onConnectionReauthenticatedNeedReconcile(localProfile, replacement)
         assertEquals(0, transport.sentVersionSyncs)
-        assertTrue(repo.timelineEvents.value.size > eventsBeforeReconnect)
+        // The same rejected peer was already recorded; repeated reconnect attempts
+        // must remain blocked without flooding the tamper-evident timeline.
+        assertEquals(eventsBeforeReconnect, repo.timelineEvents.value.size)
+        assertTrue(repo.timelineEvents.value.any {
+            it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+        })
 
         // A deliberate full local wipe removes the previous partner binding.
         repo.resetSessionData()
