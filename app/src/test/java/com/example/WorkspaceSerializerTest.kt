@@ -19,6 +19,23 @@ import java.util.Base64
 class WorkspaceSerializerTest {
 
     @Test
+    fun `workspace restore rejects oversized serialized input before tokenization`() {
+        val oversized = "x".repeat(32 * 1024 * 1024 + 1)
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(oversized)
+        }
+    }
+
+    @Test
+    fun `workspace restore rejects excessive record counts`() {
+        val session = "SESSION|one|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
+        val excessiveRecords = session + "\n" + "X\n".repeat(100_000)
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(excessiveRecords)
+        }
+    }
+
+    @Test
     fun `empty workspace payload is rejected`() {
         assertThrows(IllegalArgumentException::class.java) {
             WorkspaceSerializer.decode("")
