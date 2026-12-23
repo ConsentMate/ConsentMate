@@ -161,11 +161,15 @@ internal object WorkspaceSerializer {
         require(raw.length <= MAX_SERIALIZED_WORKSPACE_CHARS) {
             "Workspace payload exceeds the supported restore size limit."
         }
-        val rows = raw.lineSequence().filter { it.isNotBlank() }.map { it.split('|') }.toList()
-        require(rows.isNotEmpty()) { "Workspace payload is empty." }
-        require(rows.size <= MAX_WORKSPACE_RECORDS) {
+        // Count logical records before split() materialises per-row field lists. This
+        // keeps the record ceiling effective as an allocation guard, not merely a
+        // post-allocation validation check.
+        val recordCount = raw.lineSequence().count { it.isNotBlank() }
+        require(recordCount <= MAX_WORKSPACE_RECORDS) {
             "Workspace payload contains too many records."
         }
+        val rows = raw.lineSequence().filter { it.isNotBlank() }.map { it.split('|') }.toList()
+        require(rows.isNotEmpty()) { "Workspace payload is empty." }
         require(rows.count { it.firstOrNull() == "SESSION" } == 1) {
             "Workspace must contain exactly one session header."
         }
