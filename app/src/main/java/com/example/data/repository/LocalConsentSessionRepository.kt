@@ -2316,10 +2316,13 @@ class LocalConsentSessionRepository(
 
         val paramsCopy = _parameters.value.map { it.copy() }
         val eventIds = _timelineEvents.value.map { it.id }
+        // Use the same persisted, authenticated participant identities as
+        // refreshCanonicalDigest(). A merely advertised partner summary must not
+        // change the digest namespace before its signing key has been trusted.
         val canonicalDigest = computeCanonicalDigest(
             parameters = paramsCopy,
-            localInstallationId = profile.installationId.ifBlank { lastKnownLocalInstallId },
-            partnerInstallationId = connectionState.partnerSummary?.installationId ?: lastKnownPartnerInstallId
+            localInstallationId = lastKnownLocalInstallId,
+            partnerInstallationId = lastKnownPartnerInstallId
         )
 
         val recordHash = ConsentValidationService.computeVersionRecordSha256(
