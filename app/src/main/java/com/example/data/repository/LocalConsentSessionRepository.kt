@@ -11,6 +11,7 @@ import com.example.domain.model.ConsentParameterCategory
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.ConsentSessionState
 import com.example.domain.model.ConsentValidationService
+import com.example.domain.model.ConnectionPhase
 import com.example.domain.model.CustomActivityValidator
 import com.example.domain.model.DeveloperCatalogueScenario
 import com.example.domain.model.DeviceKeyMetadata
