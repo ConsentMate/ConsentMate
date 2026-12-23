@@ -232,3 +232,18 @@ jobs:
             exit 1
           fi
           echo "Release APK contains no checked developer-only strings."
+
+      # Preserve machine-readable JUnit XML and HTML reports even when unit tests fail.
+      # This makes CI failures diagnosable without rerunning the workflow blindly.
+      - name: Upload Android validation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: consentmate-android-validation-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
