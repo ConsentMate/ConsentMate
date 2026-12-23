@@ -1,9 +1,6 @@
 package com.example.data.local
 
 import android.content.Context
-import android.system.ErrnoException
-import android.system.Os
-import android.system.OsConstants
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
@@ -161,14 +158,47 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     }
 
     /**
-     * Uses Android's API-21 lstat so symlink protection works on the app's API 24
-     * minimum. lstat examines the link itself, including dangling symbolic links.
+     * Prefer Android's API-21 lstat so this works on the API 24 minimum and detects
+     * dangling links. Plain local JVM tests ship Android framework stubs whose Os
+     * methods deliberately throw "not mocked"; in that host-only case, use the JDK
+     * NIO implementation reflectively. Reflection keeps API-26 NIO types out of the
+     * Android 24/25 verifier path.
      */
-    private fun isSymbolicLink(file: File): Boolean = try {
-        OsConstants.S_ISLNK(Os.lstat(file.absolutePath).st_mode)
-    } catch (failure: ErrnoException) {
-        if (failure.errno == OsConstants.ENOENT) false
-        else throw IllegalStateException("Unable to inspect encrypted storage path.", failure)
+    private fun isSymbolicLink(file: File): Boolean {
+        try {
+            val osClass = Class.forName("android.system.Os")
+            val stat = osClass.getMethod("lstat", String::class.java)
+                .invoke(null, file.absolutePath)
+            val mode = stat.javaClass.getField("st_mode").getInt(stat)
+            val constants = Class.forName("android.system.OsConstants")
+            return constants.getMethod("S_ISLNK", Int::class.javaPrimitiveType)
+                .invoke(null, mode) as Boolean
+        } catch (failure: java.lang.reflect.InvocationTargetException) {
+            val cause = failure.targetException
+            if (cause.javaClass.name == "android.system.ErrnoException") {
+                val errno = cause.javaClass.getField("errno").getInt(cause)
+                val noEntry = Class.forName("android.system.OsConstants").getField("ENOENT").getInt(null)
+                if (errno == noEntry) return false
+                throw IllegalStateException("Unable to inspect encrypted storage path.", cause)
+            }
+            if (cause !is RuntimeException || cause.message?.contains("not mocked", ignoreCase = true) != true) {
+                throw IllegalStateException("Unable to inspect encrypted storage path.", cause)
+            }
+            return isSymbolicLinkWithHostNio(file)
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Unable to inspect encrypted storage path.", failure)
+        }
+    }
+
+    /** Host-JVM test fallback; all NIO references remain reflective for API 24/25. */
+    private fun isSymbolicLinkWithHostNio(file: File): Boolean = try {
+        val path = File::class.java.getMethod("toPath").invoke(file)
+        val pathClass = Class.forName("java.nio.file.Path")
+        Class.forName("java.nio.file.Files")
+            .getMethod("isSymbolicLink", pathClass)
+            .invoke(null, path) as Boolean
+    } catch (failure: ReflectiveOperationException) {
+        throw IllegalStateException("Unable to inspect encrypted storage path.", failure)
     }
 
     private fun getOrCreateSecretKey(): SecretKey {
