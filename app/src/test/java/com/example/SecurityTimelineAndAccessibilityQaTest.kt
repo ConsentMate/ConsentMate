@@ -196,8 +196,28 @@ class SecurityTimelineAndAccessibilityQaTest {
             override suspend fun setLauncherPreset(preset: LauncherAppearancePreset) { settings.value = settings.value.copy(launcherPreset = preset) }
             override suspend fun resetDefaults() { settings.value = com.example.domain.model.PrivacySettings() }
         }
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val transport = object : BluetoothTransportService {
-            override val connectionState = MutableStateFlow(PartnerConnectionState())
+            override val connectionState = MutableStateFlow(
+                PartnerConnectionState(
+                    phase = ConnectionPhase.AUTHENTICATED,
+                    connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:71", "Trusted Partner", isBonded = true),
+                    partnerSummary = PartnerProfileSummary(
+                        installationId = "SELFIE-TRUSTED-PARTNER",
+                        displayName = "Trusted Partner",
+                        calculatedAge = 25,
+                        genderLabel = "Not specified",
+                        latitude = 12.97,
+                        longitude = 77.59,
+                        adultDeclared = true,
+                        signingPublicKeyBase64 = partnerPublicKey,
+                        signingPublicKeySha256 = partnerFingerprint
+                    ),
+                    localSasConfirmed = true,
+                    remoteSasConfirmed = true,
+                    sessionLockedToTwoParticipants = true
+                )
+            )
             override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
             override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
             override val incomingSelfieReset = MutableStateFlow<String?>(null)
