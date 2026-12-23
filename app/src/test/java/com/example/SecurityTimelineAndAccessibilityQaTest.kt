@@ -374,6 +374,10 @@ class SecurityTimelineAndAccessibilityQaTest {
             adultDeclarationConfirmed = true,
             installationId = "LOCAL-1"
         )
+        // createVmHarness seeds its transport with a separate ephemeral test identity.
+        // Reset the empty test workspace so this test's authenticated peer becomes the
+        // deliberate first binding rather than looking like an unexpected key rotation.
+        sessionRepo.resetSessionData()
         val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val conn = PartnerConnectionState(
             phase = ConnectionPhase.AUTHENTICATED,
