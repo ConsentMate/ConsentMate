@@ -340,4 +340,41 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+  @Test
+  fun `encrypted storage rejects oversized plaintext before encryption`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "oversized-encrypted-write-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val storage = LocalEncryptedStorageManager(directory)
+    val oversized = ByteArray(32 * 1024 * 1024 - 27)
+
+    val failure = runCatching {
+      storage.writeEncryptedBytes("oversized.enc", oversized)
+    }.exceptionOrNull()
+
+    assertTrue("Oversized plaintext must be rejected before Keystore access", failure is IllegalArgumentException)
+    assertTrue("Rejected writes must not create a target file", !java.io.File(directory, "oversized.enc").exists())
+    directory.deleteRecursively()
+  }
+
+  @Test
+  fun `encrypted storage bounds reads of oversized persisted payloads`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "oversized-encrypted-read-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val target = java.io.File(directory, "oversized.enc")
+    target.writeBytes(ByteArray(32 * 1024 * 1024 + 1) { 7 })
+
+    val failure = runCatching {
+      LocalEncryptedStorageManager(directory).readEncryptedBytes(target.name)
+    }.exceptionOrNull()
+
+    assertTrue("Oversized persisted payload must fail closed", failure is IllegalArgumentException)
+    assertTrue("Rejected source must remain available for diagnosis", target.exists())
+    assertEquals(32L * 1024L * 1024L + 1L, target.length())
+    directory.deleteRecursively()
+  }
+
 }
