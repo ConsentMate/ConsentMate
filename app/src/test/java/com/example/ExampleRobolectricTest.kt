@@ -150,4 +150,62 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+
+  @Test
+  fun `delete encrypted file also removes AtomicFile recovery artefacts`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "atomic-delete-recovery-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val target = java.io.File(directory, "workspace.enc")
+    target.writeBytes(byteArrayOf(1, 2, 3))
+    java.io.File(directory, "workspace.enc.bak").writeBytes(byteArrayOf(4, 5))
+    java.io.File(directory, "workspace.enc.new").writeBytes(byteArrayOf(6, 7))
+
+    LocalEncryptedStorageManager(directory).deleteFile(target.name)
+
+    assertTrue("Primary encrypted file must be deleted", !target.exists())
+    assertTrue("AtomicFile backup must be deleted", !java.io.File(directory, "workspace.enc.bak").exists())
+    assertTrue("AtomicFile temporary file must be deleted", !java.io.File(directory, "workspace.enc.new").exists())
+    directory.deleteRecursively()
+  }
+
+  @Test
+  fun `explicit full wipe removes orphaned AtomicFile artefacts`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "atomic-full-wipe-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    java.io.File(directory, "workspace.enc").writeBytes(byteArrayOf(1, 2, 3))
+    java.io.File(directory, "orphaned.enc.bak").writeBytes(byteArrayOf(4, 5))
+    java.io.File(directory, "unfinished.enc.new").writeBytes(byteArrayOf(6, 7))
+
+    LocalEncryptedStorageManager(directory).wipeAllEncryptedFiles()
+
+    assertTrue("Full wipe must leave no encrypted files or recovery artefacts", directory.listFiles().isNullOrEmpty())
+    directory.deleteRecursively()
+  }
+
+  @Test
+  fun `encrypted storage rejects symbolic links that escape its private directory`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "symlink-storage-confinement-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val outside = java.io.File(context.cacheDir, "symlink-storage-outside.enc")
+    outside.writeBytes(byteArrayOf(9, 8, 7))
+    val link = java.io.File(directory, "linked.enc")
+    java.nio.file.Files.createSymbolicLink(link.toPath(), outside.toPath())
+
+    val failure = runCatching {
+      LocalEncryptedStorageManager(directory).readEncryptedBytes(link.name)
+    }.exceptionOrNull()
+
+    assertTrue("A symbolic link must not escape the app-private encrypted directory", failure is IllegalArgumentException)
+    assertTrue("The external target must remain untouched", outside.readBytes().contentEquals(byteArrayOf(9, 8, 7)))
+    link.delete()
+    outside.delete()
+    directory.deleteRecursively()
+  }
+
 }
