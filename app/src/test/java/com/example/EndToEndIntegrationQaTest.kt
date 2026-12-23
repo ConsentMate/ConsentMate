@@ -496,7 +496,7 @@ class EndToEndIntegrationQaTest {
         // Both confirm exact same version & digest
         val localConfirmed = h.sessionRepo.confirmFinalParametersLocally(adultProfile, conn, selfie).getOrThrow()
         val digest = h.sessionRepo.sessionState.value.currentCanonicalParameterDigest
-        val signingPayload = "${h.sessionRepo.sessionState.value.sessionId}|$digest".toByteArray(Charsets.UTF_8)
+        val signingPayload = "${h.sessionRepo.sessionState.value.sessionId}|${localConfirmed.versionNumber}|$digest".toByteArray(Charsets.UTF_8)
         val partnerSig = h.partnerSigning.signConfirmationPayload(signingPayload)
         h.transport.emitSync(
             IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
@@ -640,7 +640,9 @@ class EndToEndIntegrationQaTest {
                 genderLabel = "Female",
                 latitude = 12.97,
                 longitude = 77.59,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = h.partnerSigning.inspectDeviceSigningKey().publicKeyBase64,
+                signingPublicKeySha256 = h.partnerSigning.inspectDeviceSigningKey().publicKeySha256Preview
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,
