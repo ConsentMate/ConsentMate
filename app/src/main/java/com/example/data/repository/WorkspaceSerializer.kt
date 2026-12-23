@@ -28,6 +28,13 @@ internal data class DecodedWorkspace(
 
 internal object WorkspaceSerializer {
 
+    // Keep restore input bounded before split()/toList() can amplify attacker-controlled
+    // strings into many retained row and field objects. The encrypted storage layer has
+    // a matching 32 MiB ciphertext ceiling; this character ceiling is a conservative
+    // upper bound for UTF-16 payloads and avoids allocating a second UTF-8 copy here.
+    private const val MAX_SERIALIZED_WORKSPACE_CHARS = 32 * 1024 * 1024
+    private const val MAX_WORKSPACE_RECORDS = 100_000
+
     fun encode(
         session: ConsentSessionState,
         parameters: List<ConsentParameter>,
@@ -151,8 +158,14 @@ internal object WorkspaceSerializer {
     }
 
     fun decode(raw: String): DecodedWorkspace {
+        require(raw.length <= MAX_SERIALIZED_WORKSPACE_CHARS) {
+            "Workspace payload exceeds the supported restore size limit."
+        }
         val rows = raw.lineSequence().filter { it.isNotBlank() }.map { it.split('|') }.toList()
         require(rows.isNotEmpty()) { "Workspace payload is empty." }
+        require(rows.size <= MAX_WORKSPACE_RECORDS) {
+            "Workspace payload contains too many records."
+        }
         require(rows.count { it.firstOrNull() == "SESSION" } == 1) {
             "Workspace must contain exactly one session header."
         }
