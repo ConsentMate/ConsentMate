@@ -110,7 +110,7 @@ class WorkspaceSerializerTest {
         val version = listOf(
             "VERSION", "1", "100", "utc", "Session ended", "false", "GENESIS",
             "record-hash", "digest", "false", "false", "", "", "", "",
-            "", "", "", "utc", "timezone", "+05:30"
+            "", "", "", "", "utc", "timezone", "+05:30"
         ).joinToString("|")
         WorkspaceSerializer.decode("$session\n$version")
         val pendingEnd = session.replace(
