@@ -6,6 +6,7 @@ import com.example.domain.model.ConditionType
 import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ConsentParameterCategory
 import com.example.domain.model.ConsentSessionState
+import com.example.domain.model.ConsentValidationService
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.model.SessionRecordVersion
 import com.example.domain.model.TimeIntegritySnapshot
@@ -457,5 +458,41 @@ class WorkspaceSerializerTest {
         }
     }
 
+
+
+    @Test
+    fun `restore digest validation recomputes current parameters instead of trusting stored digest`() {
+        val parameter = ConsentParameter(
+            id = "digest-bound-parameter",
+            category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
+            title = "Original title",
+            description = "Digest integrity test",
+            updatedAtMillis = 100L
+        )
+        val localId = "local-digest-test"
+        val partnerId = "partner-digest-test"
+        val digest = ConsentValidationService.computeCanonicalDigest(
+            listOf(parameter), localId, partnerId
+        )
+        val session = ConsentSessionState(
+            sessionId = "digest-bound-session",
+            currentCanonicalParameterDigest = digest
+        )
+        val encoded = WorkspaceSerializer.encode(
+            session = session,
+            parameters = listOf(parameter),
+            events = emptyList(),
+            versions = emptyList(),
+            localInstallId = localId,
+            partnerInstallId = partnerId
+        )
+        val decoded = WorkspaceSerializer.decode(encoded)
+        assertEquals(true, WorkspaceSerializer.verifyCanonicalDigests(decoded))
+
+        val tampered = WorkspaceSerializer.decode(
+            encoded.replace("Original title", "Tampered title")
+        )
+        assertEquals(false, WorkspaceSerializer.verifyCanonicalDigests(tampered))
+    }
 
 }
