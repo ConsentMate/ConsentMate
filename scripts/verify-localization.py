@@ -13,7 +13,7 @@ LOCALE_DIRS = sorted(
     if (path / "strings.xml").is_file()
 )
 EXPECTED_LOCALES = 12
-PLACEHOLDER = re.compile(r"%(?:[0-9]+\\$)?[a-zA-Z]")
+PLACEHOLDER = re.compile(r"%(?:[0-9]+\$)?[a-zA-Z]")
 
 
 def load(path: Path):
