@@ -187,6 +187,43 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  fun `encrypted storage rejects internal and dangling symbolic links for every operation`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "symlink-storage-alias-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val realTarget = java.io.File(directory, "real-workspace.enc")
+    realTarget.writeBytes(byteArrayOf(3, 2, 1))
+    val internalLink = java.io.File(directory, "alias.enc")
+    java.nio.file.Files.createSymbolicLink(internalLink.toPath(), realTarget.toPath())
+    val danglingLink = java.io.File(directory, "dangling.enc")
+    java.nio.file.Files.createSymbolicLink(
+      danglingLink.toPath(),
+      java.io.File(directory, "missing-target.enc").toPath()
+    )
+    val storage = LocalEncryptedStorageManager(directory)
+
+    listOf(internalLink, danglingLink).forEach { link ->
+      assertTrue("Read must reject symbolic link: ${link.name}", runCatching {
+        storage.readEncryptedBytes(link.name)
+      }.exceptionOrNull() is IllegalArgumentException)
+      assertTrue("Write must reject symbolic link: ${link.name}", runCatching {
+        storage.writeEncryptedBytes(link.name, byteArrayOf(7))
+      }.exceptionOrNull() is IllegalArgumentException)
+      assertTrue("Delete must reject symbolic link: ${link.name}", runCatching {
+        storage.deleteFile(link.name)
+      }.exceptionOrNull() is IllegalArgumentException)
+      assertTrue("Symbolic link must remain untouched for diagnosis", java.nio.file.Files.isSymbolicLink(link.toPath()))
+    }
+
+    assertTrue("The real in-directory target must remain untouched", realTarget.readBytes().contentEquals(byteArrayOf(3, 2, 1)))
+    internalLink.delete()
+    danglingLink.delete()
+    realTarget.delete()
+    directory.deleteRecursively()
+  }
+
+  @Test
   fun `encrypted storage rejects symbolic links that escape its private directory`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val directory = java.io.File(context.cacheDir, "symlink-storage-confinement-test")
