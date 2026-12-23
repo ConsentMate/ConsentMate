@@ -143,11 +143,13 @@ open class LocalEncryptedStorageManager(baseDir: File) {
             "Encrypted storage file name uses a reserved AtomicFile suffix."
         }
         val candidate = File(secureDir, fileName)
-        // Canonical containment alone permits a symlink whose target is another file
-        // inside secureDir. Reject every symlink (including dangling links) so storage
-        // names cannot alias other records or redirect AtomicFile operations.
-        require(!isSymbolicLink(candidate)) {
-            "Symbolic links are not valid encrypted storage targets."
+        // AtomicFile also touches sibling .bak and .new paths. Checking only the
+        // primary name leaves a write-through escape: startWrite opens .new and
+        // openRead may restore .bak. Reject links at all three paths before handing
+        // any path to AtomicFile, including dangling links.
+        val atomicPaths = listOf(candidate, File(candidate.path + ".bak"), File(candidate.path + ".new"))
+        require(atomicPaths.none(::isSymbolicLink)) {
+            "Symbolic links are not valid encrypted storage targets or recovery artefacts."
         }
         val baseCanonical = secureDir.canonicalFile
         val targetCanonical = candidate.canonicalFile
