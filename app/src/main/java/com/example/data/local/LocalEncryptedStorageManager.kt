@@ -1,6 +1,9 @@
 package com.example.data.local
 
 import android.content.Context
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
@@ -23,8 +26,14 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     constructor(context: Context) : this(File(context.filesDir, "secure"))
 
     private val secureDir = baseDir.apply {
+        require(!isSymbolicLink(this)) {
+            "Encrypted storage directory must not be a symbolic link."
+        }
         if (!exists() && !mkdirs()) {
             throw IllegalStateException("Unable to create app-private encrypted storage directory.")
+        }
+        require(!isSymbolicLink(this)) {
+            "Encrypted storage directory must not be a symbolic link."
         }
         require(isDirectory) { "Encrypted storage path is not a directory." }
     }
@@ -114,7 +123,9 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     fun inspectEncryptedStorage(): Pair<Int, Long> {
         // Report the physical encrypted-storage footprint, including AtomicFile
         // recovery backups and interrupted-write temporary files.
-        val files = secureDir.listFiles()?.filter { it.isFile }.orEmpty()
+        // Do not follow links while measuring the private storage footprint. A rogue
+        // link must not cause inventory to inspect files outside this directory.
+        val files = secureDir.listFiles()?.filter { !isSymbolicLink(it) && it.isFile }.orEmpty()
         return files.size to files.sumOf { it.length() }
     }
 
@@ -138,7 +149,7 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         // Canonical containment alone permits a symlink whose target is another file
         // inside secureDir. Reject every symlink (including dangling links) so storage
         // names cannot alias other records or redirect AtomicFile operations.
-        require(!java.nio.file.Files.isSymbolicLink(candidate.toPath())) {
+        require(!isSymbolicLink(candidate)) {
             "Symbolic links are not valid encrypted storage targets."
         }
         val baseCanonical = secureDir.canonicalFile
@@ -147,6 +158,17 @@ open class LocalEncryptedStorageManager(baseDir: File) {
             "Invalid encrypted storage path."
         }
         return candidate
+    }
+
+    /**
+     * Uses Android's API-21 lstat so symlink protection works on the app's API 24
+     * minimum. lstat examines the link itself, including dangling symbolic links.
+     */
+    private fun isSymbolicLink(file: File): Boolean = try {
+        OsConstants.S_ISLNK(Os.lstat(file.absolutePath).st_mode)
+    } catch (failure: ErrnoException) {
+        if (failure.errno == OsConstants.ENOENT) false
+        else throw IllegalStateException("Unable to inspect encrypted storage path.", failure)
     }
 
     private fun getOrCreateSecretKey(): SecretKey {
