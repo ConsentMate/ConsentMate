@@ -599,7 +599,7 @@ class EndToEndIntegrationQaTest {
         h.vm.generateReport(ReportFormat.DOCX)
         testScheduler.advanceUntilIdle()
         val devReports = h.sessionRepo.reports.value
-        assertEquals("Report generation feedback: ${h.vm.uiState.value.feedback}", 1, devReports.size)
+        assertEquals("Report generation feedback: ${h.vm.uiState.value.latestFeedbackMessage}", 1, devReports.size)
         val devReport = devReports.first()
         assertTrue(devReport.isSimulated)
         val devDocx = h.exporter.getExportedFile(devReport.exportedFileName!!)
