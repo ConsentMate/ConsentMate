@@ -368,8 +368,10 @@ internal object WorkspaceSerializer {
         var partnerSigningPublicKeyBase64 = ""
         var partnerSigningKeyFingerprint = ""
 
-        raw.lineSequence().filter { it.isNotBlank() }.forEach { line ->
-            val parts = line.split('|')
+        // Reuse the already validated token rows. Re-splitting the raw payload here
+        // duplicated every record's strings and arrays during restore, increasing peak
+        // memory for larger histories without adding validation coverage.
+        rows.forEach { parts ->
             when (parts.firstOrNull()) {
                 "PARTNER_KEY" -> {
                     partnerSigningPublicKeyBase64 = unesc(parts[1])
