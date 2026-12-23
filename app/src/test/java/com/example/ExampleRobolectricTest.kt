@@ -298,4 +298,46 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+  @Test
+  fun `encrypted storage rejects symlinked AtomicFile recovery artefacts`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "atomic-recovery-symlink-boundary-test")
+    val outsideNew = java.io.File(context.cacheDir, "atomic-recovery-outside-new.bin")
+    val outsideBackup = java.io.File(context.cacheDir, "atomic-recovery-outside-backup.bin")
+    directory.deleteRecursively()
+    outsideNew.delete()
+    outsideBackup.delete()
+    assertTrue(directory.mkdirs())
+    val protectedNew = byteArrayOf(4, 5, 6, 7)
+    val protectedBackup = byteArrayOf(8, 9, 10, 11)
+    outsideNew.writeBytes(protectedNew)
+    outsideBackup.writeBytes(protectedBackup)
+
+    val newLink = java.io.File(directory, "new-target.enc.new")
+    java.nio.file.Files.createSymbolicLink(newLink.toPath(), outsideNew.toPath())
+    val backupLink = java.io.File(directory, "backup-target.enc.bak")
+    java.nio.file.Files.createSymbolicLink(backupLink.toPath(), outsideBackup.toPath())
+    val storage = LocalEncryptedStorageManager(directory)
+
+    val writeFailure = runCatching {
+      storage.writeEncryptedBytes("new-target.enc", byteArrayOf(1, 2, 3))
+    }.exceptionOrNull()
+    val readFailure = runCatching {
+      storage.readEncryptedBytes("backup-target.enc")
+    }.exceptionOrNull()
+
+    assertTrue("A symlinked .new path must block writes", writeFailure is IllegalArgumentException)
+    assertTrue("A symlinked .bak path must block recovery reads", readFailure is IllegalArgumentException)
+    assertTrue("The .new link target must remain unchanged", outsideNew.readBytes().contentEquals(protectedNew))
+    assertTrue("The .bak link target must remain unchanged", outsideBackup.readBytes().contentEquals(protectedBackup))
+    assertTrue("The .new symlink must remain untouched", java.nio.file.Files.isSymbolicLink(newLink.toPath()))
+    assertTrue("The .bak symlink must remain untouched", java.nio.file.Files.isSymbolicLink(backupLink.toPath()))
+
+    newLink.delete()
+    backupLink.delete()
+    outsideNew.delete()
+    outsideBackup.delete()
+    directory.deleteRecursively()
+  }
+
 }
