@@ -350,4 +350,94 @@ class WorkspaceSerializerTest {
         }
     }
 
+
+    @Test
+    fun `condition serialization round trip preserves delimiters percent sequences and acknowledgement state`() {
+        val session = ConsentSessionState(sessionId = "condition-escape-session")
+        val original = listOf(
+            ActivityCondition(
+                id = "condition::one;;%3A%3A",
+                type = ConditionType.CONDOM_REQUIRED,
+                description = "Text with :: separator ;; marker and literal %3A%3A",
+                proposedByLocal = true,
+                localAck = com.example.domain.model.ConditionAckStatus.ACKNOWLEDGED,
+                partnerAck = com.example.domain.model.ConditionAckStatus.DISPUTED,
+                updatedAtMillis = 987654321L
+            ),
+            ActivityCondition(
+                id = "second-condition",
+                type = ConditionType.PRIVACY_REQUIRED,
+                description = "Second condition",
+                proposedByLocal = false,
+                localAck = com.example.domain.model.ConditionAckStatus.PENDING,
+                partnerAck = com.example.domain.model.ConditionAckStatus.ACKNOWLEDGED,
+                updatedAtMillis = 0L
+            )
+        )
+        val parameter = ConsentParameter(
+            id = "condition-escape-param",
+            category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
+            title = "Conditions",
+            description = "Serialization test",
+            conditions = original
+        )
+        val encoded = WorkspaceSerializer.encode(
+            session = session,
+            parameters = listOf(parameter),
+            events = emptyList(),
+            versions = emptyList(),
+            localInstallId = "local",
+            partnerInstallId = "partner"
+        )
+
+        val restored = WorkspaceSerializer.decode(encoded).parameters.single().conditions
+        assertEquals(original, restored)
+    }
+
+    @Test
+    fun `malformed condition records and invalid acknowledgement enums are rejected`() {
+        val session = "SESSION|condition-invalid|READY|Partner|0|UNCOMMITTED||false|false|||false|IDLE||||0|local|partner"
+        val valid = ConsentParameter(
+            id = "condition-invalid-param",
+            category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
+            title = "Conditions",
+            description = "Test",
+            conditions = listOf(
+                ActivityCondition(
+                    id = "condition-valid",
+                    type = ConditionType.CONDOM_REQUIRED,
+                    description = "Valid description",
+                    proposedByLocal = true,
+                    updatedAtMillis = 1L
+                )
+            )
+        )
+        val encoded = WorkspaceSerializer.encode(
+            session = ConsentSessionState(sessionId = "condition-invalid"),
+            parameters = listOf(valid),
+            events = emptyList(),
+            versions = emptyList(),
+            localInstallId = "local",
+            partnerInstallId = "partner"
+        )
+        val paramRow = encoded.lineSequence().first { it.startsWith("PARAM|") }
+        val conditionsIndex = 13
+        val fields = paramRow.split("|").toMutableList()
+        val nested = fields[conditionsIndex]
+        val malformedNested = nested.substringBefore("::") + "::UNKNOWN_CONDITION::" +
+            nested.substringAfter("::").substringAfter("::")
+        fields[conditionsIndex] = malformedNested
+        val invalidEnum = encoded.replace(paramRow, fields.joinToString("|"))
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(invalidEnum)
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(encoded.replace("::true::PENDING::PENDING::", "::maybe::PENDING::PENDING::"))
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode(encoded.replace("::PENDING::PENDING::", "::UNKNOWN_ACK::PENDING::"))
+        }
+    }
+
+
 }
