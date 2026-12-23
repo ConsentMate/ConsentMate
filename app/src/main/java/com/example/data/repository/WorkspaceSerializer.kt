@@ -6,6 +6,7 @@ import com.example.domain.model.ConditionType
 import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ConsentParameterCategory
 import com.example.domain.model.ConsentSessionState
+import com.example.domain.model.ConsentValidationService
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ReconciliationStatus
 import com.example.domain.model.SessionLifecycleStatus
@@ -539,6 +540,33 @@ internal object WorkspaceSerializer {
             partnerSigningPublicKeyBase64 = partnerSigningPublicKeyBase64,
             partnerSigningKeyFingerprint = partnerSigningKeyFingerprint
         )
+    }
+
+
+    /**
+     * Recompute canonical digests from restored parameter material instead of trusting
+     * the digest strings stored beside it. Record-chain verification authenticates the
+     * snapshot bytes, but without this check a self-consistent record could still bind
+     * a digest that does not describe its parameter snapshot.
+     */
+    internal fun verifyCanonicalDigests(workspace: DecodedWorkspace): Boolean {
+        val session = workspace.session ?: return false
+        val currentDigest = ConsentValidationService.computeCanonicalDigest(
+            parameters = workspace.parameters,
+            localInstallationId = workspace.localInstallId,
+            partnerInstallationId = workspace.partnerInstallId
+        )
+        if (!currentDigest.equals(session.currentCanonicalParameterDigest, ignoreCase = true)) {
+            return false
+        }
+        return workspace.versions.all { version ->
+            val snapshotDigest = ConsentValidationService.computeCanonicalDigest(
+                parameters = version.parameterSnapshot,
+                localInstallationId = workspace.localInstallId,
+                partnerInstallationId = workspace.partnerInstallId
+            )
+            snapshotDigest.equals(version.canonicalParameterDigest, ignoreCase = true)
+        }
     }
 
     private fun encodeConditions(conditions: List<ActivityCondition>): String {
