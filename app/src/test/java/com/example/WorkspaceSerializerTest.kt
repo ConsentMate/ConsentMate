@@ -361,12 +361,12 @@ class WorkspaceSerializerTest {
                 description = "Text with :: separator ;; marker and literal %3A%3A",
                 proposedByLocal = true,
                 localAck = com.example.domain.model.ConditionAckStatus.ACKNOWLEDGED,
-                partnerAck = com.example.domain.model.ConditionAckStatus.DISPUTED,
+                partnerAck = com.example.domain.model.ConditionAckStatus.DECLINED,
                 updatedAtMillis = 987654321L
             ),
             ActivityCondition(
                 id = "second-condition",
-                type = ConditionType.PRIVACY_REQUIRED,
+                type = ConditionType.NO_PHOTOGRAPHY,
                 description = "Second condition",
                 proposedByLocal = false,
                 localAck = com.example.domain.model.ConditionAckStatus.PENDING,
@@ -432,10 +432,10 @@ class WorkspaceSerializerTest {
             WorkspaceSerializer.decode(invalidEnum)
         }
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
-            WorkspaceSerializer.decode(encoded.replace("::true::PENDING::PENDING::", "::maybe::PENDING::PENDING::"))
+            WorkspaceSerializer.decode(encoded.replace("::true::ACKNOWLEDGED::PENDING::", "::maybe::ACKNOWLEDGED::PENDING::"))
         }
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
-            WorkspaceSerializer.decode(encoded.replace("::PENDING::PENDING::", "::UNKNOWN_ACK::PENDING::"))
+            WorkspaceSerializer.decode(encoded.replace("::ACKNOWLEDGED::PENDING::", "::UNKNOWN_ACK::PENDING::"))
         }
     }
 
