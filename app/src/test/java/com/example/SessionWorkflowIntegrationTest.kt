@@ -477,6 +477,7 @@ class SessionWorkflowIntegrationTest {
         )
 
         transport.connectionState.value = replacement
+        transport.connectionState.value = replacement
         repo.syncParticipantContext(localProfile, replacement)
         assertTrue(repo.sessionState.value.requiresReconciliation)
         assertTrue(repo.timelineEvents.value.any {
