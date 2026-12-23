@@ -36,12 +36,23 @@ open class LocalEncryptedStorageManager(baseDir: File) {
     }
     private val keyAlias = "consentmate_master_aes_v1"
 
+    private companion object {
+        // Covers the largest supported local evidence payload with room for the
+        // AES-GCM IV and tag, while preventing unbounded storage allocations.
+        const val MAX_ENCRYPTED_FILE_BYTES = 32 * 1024 * 1024
+        const val ENCRYPTED_OVERHEAD_BYTES = 1 + 12 + 16
+        const val MAX_PLAINTEXT_BYTES = MAX_ENCRYPTED_FILE_BYTES - ENCRYPTED_OVERHEAD_BYTES
+    }
+
     open fun isKeystoreReady(): Boolean = runCatching {
         getOrCreateSecretKey()
         true
     }.getOrDefault(false)
 
     open fun writeEncryptedBytes(fileName: String, plainBytes: ByteArray): File {
+        require(plainBytes.size <= MAX_PLAINTEXT_BYTES) {
+            "Encrypted storage plaintext exceeds the supported size limit."
+        }
         val target = resolveConfinedFile(fileName)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
@@ -77,7 +88,23 @@ open class LocalEncryptedStorageManager(baseDir: File) {
         // AtomicFile restores a previous complete file when a process died mid-write.
         // Authentication/format failures deliberately propagate to the repository so
         // corruption is recorded as a restore failure, not mistaken for an empty workspace.
-        val payload = AtomicFile(target).openRead().use { it.readBytes() }
+        // Never trust a persisted file's reported length as an allocation size.
+        // Read incrementally and stop as soon as the encrypted-file budget is exceeded.
+        val payload = AtomicFile(target).openRead().use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8 * 1024)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                require(total <= MAX_ENCRYPTED_FILE_BYTES) {
+                    "Encrypted storage payload exceeds the supported size limit."
+                }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        }
         require(payload.size >= 1 + 12 + 16) {
             "Encrypted storage payload is truncated."
         }
