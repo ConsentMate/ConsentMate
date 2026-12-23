@@ -467,8 +467,6 @@ class EndToEndIntegrationQaTest {
                 it.verificationTag == "TERMINAL-SESSION-REACTIVATION-BLOCKED"
             }
         )
-    }
-
         // Preserve the valid encrypted payload so corruption cases start from the same
         // known-good terminal workspace and can be compared byte-for-byte after restore.
         val validWorkspacePayload = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
@@ -546,6 +544,7 @@ class EndToEndIntegrationQaTest {
                 h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
             )
         )
+
     }
 
     @Test
