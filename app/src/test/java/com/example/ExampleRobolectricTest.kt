@@ -70,10 +70,18 @@ class ExampleRobolectricTest {
     java.io.File(directory, "workspace.enc.bak").writeBytes(byteArrayOf(11, 12))
     java.io.File(directory, "recoverable.enc.bak").writeBytes(byteArrayOf(4, 5, 6, 7))
     java.io.File(directory, "unfinished.enc.new").writeBytes(byteArrayOf(8, 9))
+    val external = java.io.File(context.cacheDir, "storage-inventory-external-test.bin")
+    external.writeBytes(ByteArray(128) { 5 })
+    java.nio.file.Files.createSymbolicLink(
+      java.io.File(directory, "external-alias.enc").toPath(),
+      external.toPath()
+    )
 
     val inventory = LocalEncryptedStorageManager(directory).inspectEncryptedStorage()
-    assertEquals(4, inventory.first)
+    assertEquals("Inventory must not count or follow symbolic links", 4, inventory.first)
     assertEquals(11L, inventory.second)
+    assertEquals(128L, external.length())
+    external.delete()
     directory.deleteRecursively()
   }
 
@@ -220,6 +228,51 @@ class ExampleRobolectricTest {
     internalLink.delete()
     danglingLink.delete()
     realTarget.delete()
+    directory.deleteRecursively()
+  }
+
+  @Test
+  fun `encrypted storage rejects a symbolic link as its base directory`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val realDirectory = java.io.File(context.cacheDir, "storage-real-base-directory")
+    val linkedDirectory = java.io.File(context.cacheDir, "storage-linked-base-directory")
+    realDirectory.deleteRecursively()
+    linkedDirectory.delete()
+    assertTrue(realDirectory.mkdirs())
+    java.nio.file.Files.createSymbolicLink(linkedDirectory.toPath(), realDirectory.toPath())
+
+    val failure = runCatching { LocalEncryptedStorageManager(linkedDirectory) }.exceptionOrNull()
+
+    assertTrue("A symbolic link must not be accepted as the storage directory", failure is IllegalArgumentException)
+    assertTrue("The real storage directory must remain intact", realDirectory.isDirectory)
+    linkedDirectory.delete()
+    realDirectory.deleteRecursively()
+  }
+
+  @Test
+  fun `explicit full wipe removes symbolic links without touching their targets`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "atomic-full-wipe-symlink-test")
+    val external = java.io.File(context.cacheDir, "atomic-full-wipe-external-target.bin")
+    directory.deleteRecursively()
+    external.delete()
+    assertTrue(directory.mkdirs())
+    val protectedBytes = byteArrayOf(9, 8, 7, 6)
+    external.writeBytes(protectedBytes)
+    java.nio.file.Files.createSymbolicLink(
+      java.io.File(directory, "external.enc").toPath(),
+      external.toPath()
+    )
+    java.nio.file.Files.createSymbolicLink(
+      java.io.File(directory, "orphan.enc.bak").toPath(),
+      external.toPath()
+    )
+
+    LocalEncryptedStorageManager(directory).wipeAllEncryptedFiles()
+
+    assertTrue("Full wipe must remove links from the storage directory", directory.listFiles().isNullOrEmpty())
+    assertTrue("Full wipe must never delete or modify linked external data", external.readBytes().contentEquals(protectedBytes))
+    external.delete()
     directory.deleteRecursively()
   }
 
