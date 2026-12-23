@@ -198,7 +198,9 @@ class EndToEndIntegrationQaTest {
             ConsentValidationService.verifyRecordChain(versions)
     }
 
-    private class QaBluetoothTransport : BluetoothTransportService {
+    private class QaBluetoothTransport(
+        private val partnerSigningService: CryptographicSigningService
+    ) : BluetoothTransportService {
         override val connectionState = MutableStateFlow(PartnerConnectionState())
         override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
@@ -257,6 +259,10 @@ class EndToEndIntegrationQaTest {
             connectionState.value = PartnerConnectionState(phase = ConnectionPhase.IDLE)
         }
         override fun simulateDeveloperAuthenticatedSession() {
+            // The production identity-continuity gate requires a structurally valid
+            // EC P-256 signing identity even for synthetic peers. Reuse this fixture's
+            // dedicated partner key rather than bypassing that security boundary.
+            val partnerKey = partnerSigningService.inspectDeviceSigningKey()
             val summary = PartnerProfileSummary(
                 installationId = "dev_partner_inst_999",
                 displayName = "Alex (Synthetic Test)",
@@ -264,7 +270,9 @@ class EndToEndIntegrationQaTest {
                 genderLabel = "Female",
                 latitude = 12.9716,
                 longitude = 77.5946,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerKey.publicKeyBase64,
+                signingPublicKeySha256 = partnerKey.publicKeySha256Preview
             )
             connectionState.value = PartnerConnectionState(
                 phase = ConnectionPhase.AUTHENTICATED,
@@ -300,9 +308,9 @@ class EndToEndIntegrationQaTest {
             override suspend fun fetchCurrentLocation(): Result<LocationCaptureResult> =
                 Result.failure(UnsupportedOperationException("Not used in unit fixture"))
         }
-        val transport = QaBluetoothTransport()
         val localSigning = JvmEcdsaSigningService()
         val partnerSigning = JvmEcdsaSigningService()
+        val transport = QaBluetoothTransport(partnerSigning)
         val exporter = LocalReportDocumentExporter(context)
         val timeService = AndroidTimeAndIntegrityService(context)
         val selfieRepo = LocalSelfieConfirmationRepository(
