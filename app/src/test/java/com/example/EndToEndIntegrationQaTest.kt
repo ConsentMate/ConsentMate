@@ -500,7 +500,9 @@ class EndToEndIntegrationQaTest {
         })
         assertTrue(
             "Tampered latest-record pointer must not partially load the withdrawn session",
-            latestPointerRestore.sessionState.value.sessionId != withdrawnSession.sessionId
+            latestPointerRestore.sessionState.value.status != SessionLifecycleStatus.WITHDRAWN &&
+                latestPointerRestore.sessionState.value.currentVersionNumber == 0 &&
+                latestPointerRestore.sessionState.value.withdrawalReason == null
         )
         assertTrue(
             "Restore must leave the encrypted tampered source untouched",
@@ -536,7 +538,9 @@ class EndToEndIntegrationQaTest {
         })
         assertTrue(
             "Missing event reference must not partially load the withdrawn session",
-            missingReferenceRestore.sessionState.value.sessionId != withdrawnSession.sessionId
+            missingReferenceRestore.sessionState.value.status != SessionLifecycleStatus.WITHDRAWN &&
+                missingReferenceRestore.sessionState.value.currentVersionNumber == 0 &&
+                missingReferenceRestore.sessionState.value.withdrawalReason == null
         )
         assertTrue(
             "Restore must leave the encrypted missing-reference source untouched",
