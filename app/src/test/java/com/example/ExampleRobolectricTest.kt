@@ -111,4 +111,43 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+
+  @Test
+  fun `existing truncated encrypted workspace fails closed instead of appearing absent`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "truncated-encrypted-workspace-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val target = java.io.File(directory, "session_workspace_v1.enc")
+    val corruptPayload = byteArrayOf(12, 1, 2, 3)
+    target.writeBytes(corruptPayload)
+
+    val storage = LocalEncryptedStorageManager(directory)
+    val failure = runCatching { storage.readEncryptedBytes(target.name) }.exceptionOrNull()
+
+    assertTrue("Expected truncated encrypted payload to fail", failure is IllegalArgumentException)
+    assertTrue("Corrupt source must remain available for recovery/forensics", target.exists())
+    assertTrue(corruptPayload.contentEquals(target.readBytes()))
+    directory.deleteRecursively()
+  }
+
+  @Test
+  fun `encrypted workspace rejects invalid GCM IV length without deleting source`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val directory = java.io.File(context.cacheDir, "invalid-iv-encrypted-workspace-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val target = java.io.File(directory, "session_workspace_v1.enc")
+    val invalidPayload = byteArrayOf(11) + ByteArray(11 + 16) { it.toByte() }
+    target.writeBytes(invalidPayload)
+
+    val storage = LocalEncryptedStorageManager(directory)
+    val failure = runCatching { storage.readEncryptedBytes(target.name) }.exceptionOrNull()
+
+    assertTrue("Expected invalid IV length to fail", failure is IllegalArgumentException)
+    assertTrue("Invalid source must remain untouched", target.exists())
+    assertTrue(invalidPayload.contentEquals(target.readBytes()))
+    directory.deleteRecursively()
+  }
+
 }
