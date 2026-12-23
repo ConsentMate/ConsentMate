@@ -802,7 +802,9 @@ class ConsentMateViewModel(
     }
 
     fun generateReport(format: ReportFormat) {
-        generateReportInternal(format = format, isSimulated = false)
+        viewModelScope.launch {
+            generateReportInternal(format = format, isSimulated = false)
+        }
     }
 
     fun generateDeveloperSyntheticReport(format: ReportFormat) {
@@ -813,24 +815,28 @@ class ConsentMateViewModel(
         }
     }
 
-    private fun generateReportInternal(format: ReportFormat, isSimulated: Boolean) {
+    private suspend fun generateReportInternal(format: ReportFormat, isSimulated: Boolean) {
+        // Read the source repositories rather than relying on the combined UI
+        // projection. A sandbox/profile/connection/selfie transition may already be
+        // committed while uiState is still waiting for its next combine emission.
+        // Reports must use one coherent, current source snapshot and never let
+        // synthetic state escape without its watermark.
         val current = uiState.value
-        // Consult the authoritative ViewModel-owned sandbox flag as well as the
-        // rendered UI snapshot. Report generation can be invoked before a combined
-        // uiState collector has emitted the latest sandbox state; synthetic data must
-        // never escape without its watermark during that transient.
+        val profile = profileRepository.profile.first()
+        val connectionState = partnerConnectionRepository.connectionState.value
+        val selfieState = selfieConfirmationRepository.selfieState.value
         val effectiveSimulated = isSimulated ||
             developerSandboxActiveFlow.value ||
             current.isDeveloperSandboxActive ||
-            current.connectionState.partnerSummary?.installationId == "dev_partner_inst_999" ||
-            current.selfieState.imageSha256 == "dev_test_image_sha256_abcdef0123456789"
+            connectionState.partnerSummary?.installationId == "dev_partner_inst_999" ||
+            selfieState.imageSha256 == "dev_test_image_sha256_abcdef0123456789"
         val result = consentSessionRepository.generateReport(
             format = format,
-            profile = current.profile,
-            connectionState = current.connectionState,
-            selfieState = current.selfieState,
-            deviceKeyMetadata = current.deviceKeyMetadata,
-            publisherInfo = current.publisherInfo,
+            profile = profile,
+            connectionState = connectionState,
+            selfieState = selfieState,
+            deviceKeyMetadata = deviceKeyFlow.value,
+            publisherInfo = publisherInfoValue,
             isSimulated = effectiveSimulated
         )
         result.onSuccess { report ->
