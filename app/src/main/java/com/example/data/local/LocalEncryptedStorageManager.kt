@@ -135,6 +135,12 @@ open class LocalEncryptedStorageManager(baseDir: File) {
             "Encrypted storage file name uses a reserved AtomicFile suffix."
         }
         val candidate = File(secureDir, fileName)
+        // Canonical containment alone permits a symlink whose target is another file
+        // inside secureDir. Reject every symlink (including dangling links) so storage
+        // names cannot alias other records or redirect AtomicFile operations.
+        require(!java.nio.file.Files.isSymbolicLink(candidate.toPath())) {
+            "Symbolic links are not valid encrypted storage targets."
+        }
         val baseCanonical = secureDir.canonicalFile
         val targetCanonical = candidate.canonicalFile
         require(targetCanonical.parentFile == baseCanonical) {
