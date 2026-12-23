@@ -358,7 +358,10 @@ class EndToEndIntegrationQaTest {
             launcherAppearanceManager = LauncherAppearanceManager(context),
             elapsedRealtimeProvider = { 5_500L }
         )
-        return QaHarness(context, vm, profileRepo, sessionRepo, transport, partnerSigning, exporter, selfieRepo)
+        return QaHarness(
+            context, vm, profileRepo, sessionRepo, transport, partnerSigning, exporter, selfieRepo,
+            encryptedStorage, localSigning, timeService
+        )
     }
 
     private data class QaHarness(
@@ -369,8 +372,102 @@ class EndToEndIntegrationQaTest {
         val transport: QaBluetoothTransport,
         val partnerSigning: JvmEcdsaSigningService,
         val exporter: LocalReportDocumentExporter,
-        val selfieRepo: LocalSelfieConfirmationRepository
+        val selfieRepo: LocalSelfieConfirmationRepository,
+        val encryptedStorage: JvmAesEncryptedStorage,
+        val localSigning: JvmEcdsaSigningService,
+        val timeService: AndroidTimeAndIntegrityService
     )
+
+    @Test
+    fun scenarioD_terminalWithdrawalAndTrustedPartnerBindingSurviveWorkspaceRestore() = runTest {
+        val h = buildQaHarness()
+        val profile = ParticipantProfile(
+            firstName = "Restore",
+            lastName = "Tester",
+            dateOfBirthMillis = System.currentTimeMillis() - 25L * 365L * 24L * 60L * 60L * 1000L,
+            gender = ParticipantGender.FEMALE,
+            meetingLatitude = 19.0760,
+            meetingLongitude = 72.8777,
+            adultDeclarationConfirmed = true,
+            installationId = "CM-RESTORE-LOCAL"
+        )
+        val originalConnection = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:44", "Trusted Partner", isBonded = true),
+            partnerSummary = PartnerProfileSummary(
+                installationId = "CM-RESTORE-PARTNER",
+                displayName = "Trusted Partner",
+                calculatedAge = 29,
+                genderLabel = "Male",
+                latitude = 19.0760,
+                longitude = 72.8777,
+                adultDeclared = true,
+                signingPublicKeyBase64 = h.partnerSigning.inspectDeviceSigningKey().publicKeyBase64,
+                signingPublicKeySha256 = h.partnerSigning.inspectDeviceSigningKey().publicKeySha256Preview
+            ),
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
+        h.transport.connectionState.value = originalConnection
+        h.sessionRepo.syncParticipantContext(profile, originalConnection)
+        h.sessionRepo.startOrResumeSession(profile, originalConnection)
+        h.sessionRepo.withdrawConsentLocally(
+            "Restore regression: participant withdrew while offline",
+            profile,
+            originalConnection.copy(phase = ConnectionPhase.DISCONNECTED_RECOVERABLE),
+            h.selfieRepo.selfieState.value
+        )
+        val withdrawnSession = h.sessionRepo.sessionState.value
+        val withdrawnVersion = h.sessionRepo.recordVersions.value.first()
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, withdrawnSession.status)
+        assertEquals(withdrawnVersion.recordSha256, withdrawnSession.latestRecordSha256)
+
+        // Recreate the repository over the same encrypted storage to model process death.
+        val restoredRepository = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        val restored = restoredRepository.sessionState.value
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, restored.status)
+        assertEquals(withdrawnSession.sessionId, restored.sessionId)
+        assertEquals(withdrawnSession.withdrawalReason, restored.withdrawalReason)
+        assertEquals(withdrawnSession.currentVersionNumber, restored.currentVersionNumber)
+        assertEquals(withdrawnSession.latestRecordSha256, restored.latestRecordSha256)
+        assertTrue(
+            ConsentValidationService.verifyWorkspaceIntegrity(
+                restoredRepository.recordVersions.value,
+                restoredRepository.timelineEvents.value
+            )
+        )
+
+        // A different authenticated installation must not inherit the persisted peer binding.
+        val replacementConnection = originalConnection.copy(
+            partnerSummary = originalConnection.partnerSummary!!.copy(
+                installationId = "CM-UNTRUSTED-REPLACEMENT"
+            )
+        )
+        restoredRepository.syncParticipantContext(profile, replacementConnection)
+        assertTrue(restoredRepository.sessionState.value.requiresReconciliation)
+        assertTrue(
+            restoredRepository.timelineEvents.value.any {
+                it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+            }
+        )
+
+        // Even an authenticated replacement peer cannot reactivate a terminal session.
+        restoredRepository.startOrResumeSession(profile, replacementConnection)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, restoredRepository.sessionState.value.status)
+        assertTrue(
+            restoredRepository.timelineEvents.value.any {
+                it.verificationTag == "TERMINAL-SESSION-REACTIVATION-BLOCKED"
+            }
+        )
+    }
 
     @Test
     fun scenarioA_fullEndToEndOnboardingCatalogueFinalisationAndReports() = runTest {
