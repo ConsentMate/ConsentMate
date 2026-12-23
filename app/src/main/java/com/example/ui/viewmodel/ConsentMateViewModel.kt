@@ -815,7 +815,12 @@ class ConsentMateViewModel(
 
     private fun generateReportInternal(format: ReportFormat, isSimulated: Boolean) {
         val current = uiState.value
+        // Consult the authoritative ViewModel-owned sandbox flag as well as the
+        // rendered UI snapshot. Report generation can be invoked before a combined
+        // uiState collector has emitted the latest sandbox state; synthetic data must
+        // never escape without its watermark during that transient.
         val effectiveSimulated = isSimulated ||
+            developerSandboxActiveFlow.value ||
             current.isDeveloperSandboxActive ||
             current.connectionState.partnerSummary?.installationId == "dev_partner_inst_999" ||
             current.selfieState.imageSha256 == "dev_test_image_sha256_abcdef0123456789"
