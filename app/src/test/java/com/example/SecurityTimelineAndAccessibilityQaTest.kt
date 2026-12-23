@@ -748,7 +748,29 @@ class SecurityTimelineAndAccessibilityQaTest {
         val incomingResetFlow = MutableStateFlow<String?>(null)
 
         val transport = object : BluetoothTransportService {
-            override val connectionState = MutableStateFlow(PartnerConnectionState())
+            override val connectionState = MutableStateFlow(
+                run {
+                    val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
+                    PartnerConnectionState(
+                        phase = ConnectionPhase.AUTHENTICATED,
+                        connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:77", "Trusted Partner", isBonded = true),
+                        partnerSummary = PartnerProfileSummary(
+                            installationId = "SELFIE-PARTNER-1",
+                            displayName = "Trusted Partner",
+                            calculatedAge = 25,
+                            genderLabel = "Unspecified",
+                            latitude = 12.9,
+                            longitude = 77.5,
+                            adultDeclared = true,
+                            signingPublicKeyBase64 = partnerPublicKey,
+                            signingPublicKeySha256 = partnerFingerprint
+                        ),
+                        localSasConfirmed = true,
+                        remoteSasConfirmed = true,
+                        sessionLockedToTwoParticipants = true
+                    )
+                }
+            )
             override val incomingSelfieFrame = incomingFrameFlow
             override val incomingSelfieDecision = incomingDecisionFlow
             override val incomingSelfieReset = incomingResetFlow
