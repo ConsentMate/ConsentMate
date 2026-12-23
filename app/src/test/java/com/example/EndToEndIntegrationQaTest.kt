@@ -469,6 +469,85 @@ class EndToEndIntegrationQaTest {
         )
     }
 
+        // Preserve the valid encrypted payload so corruption cases start from the same
+        // known-good terminal workspace and can be compared byte-for-byte after restore.
+        val validWorkspacePayload = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            .toString(Charsets.UTF_8)
+
+        // Tamper only with the session's latest record pointer. The payload remains
+        // syntactically valid and AES-GCM authenticated, so restore must catch the
+        // cross-record inconsistency rather than relying on decryption failure.
+        val tamperedLatestPointer = validWorkspacePayload.lineSequence().map { line ->
+            if (line.startsWith("SESSION|")) {
+                val fields = line.split('|').toMutableList()
+                fields[5] = "A".repeat(64)
+                fields.joinToString("|")
+            } else line
+        }.joinToString("\n")
+        h.encryptedStorage.writeEncryptedBytes(
+            "session_workspace_v1.enc",
+            tamperedLatestPointer.toByteArray(Charsets.UTF_8)
+        )
+        val tamperedLatestCiphertext = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+        val latestPointerRestore = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(latestPointerRestore.timelineEvents.value.any {
+            it.verificationTag == "RESTORE-INTEGRITY-BLOCKED"
+        })
+        assertTrue(
+            "Tampered latest-record pointer must not partially load the withdrawn session",
+            latestPointerRestore.sessionState.value.sessionId != withdrawnSession.sessionId
+        )
+        assertTrue(
+            "Restore must leave the encrypted tampered source untouched",
+            tamperedLatestCiphertext.contentEquals(
+                h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            )
+        )
+
+        // Restore a second syntactically valid payload with a missing event reference.
+        // This exercises the version/event cross-link check independently.
+        val missingEventReference = validWorkspacePayload.lineSequence().map { line ->
+            if (line.startsWith("VERSION|")) {
+                val fields = line.split('|').toMutableList()
+                fields[18] = "missing-event-reference"
+                fields.joinToString("|")
+            } else line
+        }.joinToString("\n")
+        h.encryptedStorage.writeEncryptedBytes(
+            "session_workspace_v1.enc",
+            missingEventReference.toByteArray(Charsets.UTF_8)
+        )
+        val missingReferenceCiphertext = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+        val missingReferenceRestore = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(missingReferenceRestore.timelineEvents.value.any {
+            it.verificationTag == "RESTORE-INTEGRITY-BLOCKED"
+        })
+        assertTrue(
+            "Missing event reference must not partially load the withdrawn session",
+            missingReferenceRestore.sessionState.value.sessionId != withdrawnSession.sessionId
+        )
+        assertTrue(
+            "Restore must leave the encrypted missing-reference source untouched",
+            missingReferenceCiphertext.contentEquals(
+                h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            )
+        )
+    }
+
     @Test
     fun scenarioA_fullEndToEndOnboardingCatalogueFinalisationAndReports() = runTest {
         val h = buildQaHarness()
