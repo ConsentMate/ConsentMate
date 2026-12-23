@@ -383,7 +383,7 @@ class IntimacyCatalogueTest {
         )
         assertTrue(repo.confirmFinalParametersLocally(localProfile, conn, approvedSelfie).isSuccess)
         val digest = repo.sessionState.value.currentCanonicalParameterDigest
-        val partnerSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$digest".toByteArray())
+        val partnerSig = partnerSigning.signConfirmationPayload("${repo.sessionState.value.sessionId}|${repo.sessionState.value.currentVersionNumber}|$digest".toByteArray())
         transport.incomingParameterSyncEvents.value = IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
             confirmed = true,
             versionNumber = repo.sessionState.value.currentVersionNumber,
