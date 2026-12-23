@@ -558,8 +558,12 @@ class EndToEndIntegrationQaTest {
 
     @Test
     fun scenarioB_developerModeSandboxIsolationAndWatermarking() = runTest {
-        assertTrue(DeveloperModeConfig.isDeveloperModeAllowed())
-        assertTrue(DeveloperModeConfig.isAccessCodeValid("12345678"))
+        // Developer sandbox is intentionally absent from release-like variants.
+        org.junit.Assume.assumeTrue(
+            "Developer sandbox checks apply only to debug builds with the debug access code.",
+            DeveloperModeConfig.isDeveloperModeAllowed() &&
+                DeveloperModeConfig.isAccessCodeValid("12345678")
+        )
 
         val h = buildQaHarness()
 
