@@ -474,4 +474,21 @@ class ExampleRobolectricTest {
   }
 
 
+
+  @Test
+  fun `OpenXML escaping removes forbidden XML 1.0 characters and preserves valid Unicode`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+    val escape = exporter.javaClass
+      .getDeclaredMethod("xmlEscape", String::class.java)
+      .apply { isAccessible = true }
+    val invalidInput = String(charArrayOf('A', 1.toChar(), 'B', ' ', '&', ' ', '<', 't', '>', ' ', '\uD800'))
+    val escaped = escape.invoke(exporter, invalidInput) as String
+
+    assertEquals("AB &amp; &lt;t&gt; ", escaped)
+    assertEquals("ConsentMate 😀", escape.invoke(exporter, "ConsentMate 😀"))
+    assertEquals("line1\nline2\tend", escape.invoke(exporter, "line1\nline2\tend"))
+  }
+
+
 }
