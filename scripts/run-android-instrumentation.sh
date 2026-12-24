@@ -4,7 +4,7 @@
 set -uo pipefail
 
 api_level="${CONSENTMATE_EVIDENCE_API_LEVEL:?CONSENTMATE_EVIDENCE_API_LEVEL is required}"
-evidence_root="/sdcard/Android/data/com.consentmate.app/files/Pictures/consentmate-evidence"
+evidence_root="consentmate-evidence"
 output="app/build/outputs/consentmate-evidence-api-${api_level}"
 mkdir -p "$output"
 
@@ -12,9 +12,16 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Pull whatever was captured even if a later assertion failed.
+# Pull whatever was captured even if a later assertion failed. run-as reads the
+# debuggable target app's private files directory consistently on API 24/25.
 pull_status=0
-adb pull "$evidence_root" "$output/screenshots" || pull_status=$?
+if adb shell run-as com.consentmate.app test -d "files/$evidence_root"; then
+  mkdir -p "$output/screenshots"
+  adb exec-out run-as com.consentmate.app tar -C files -cf - "$evidence_root" | tar -xf - -C "$output/screenshots" || pull_status=$?
+else
+  echo "No evidence directory was created before instrumentation stopped."
+  pull_status=1
+fi
 
 {
   echo "repository=${GITHUB_REPOSITORY:-unknown}"
