@@ -476,7 +476,7 @@ class ExampleRobolectricTest {
 
 
   @Test
-  fun `OpenXML escaping removes forbidden XML 1.0 characters and preserves valid Unicode`() {
+  fun `OpenXML escaping removes forbidden XML 1_0 characters and preserves valid Unicode`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val exporter = com.example.data.service.LocalReportDocumentExporter(context)
     val escape = exporter.javaClass
