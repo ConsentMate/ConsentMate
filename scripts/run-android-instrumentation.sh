@@ -4,7 +4,7 @@
 set -uo pipefail
 
 api_level="${CONSENTMATE_EVIDENCE_API_LEVEL:?CONSENTMATE_EVIDENCE_API_LEVEL is required}"
-evidence_root="consentmate-evidence"
+evidence_root="/sdcard/Pictures/ConsentMateEvidence"
 output="app/build/outputs/consentmate-evidence-api-${api_level}"
 mkdir -p "$output"
 
