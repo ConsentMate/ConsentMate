@@ -317,7 +317,21 @@ jobs:
           target: default
           disable-animations: true
           emulator-boot-timeout: 1200
-          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
+          script: |
+            set -euo pipefail
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
+            evidence_root="/sdcard/Android/data/com.consentmate.app/files/Pictures/consentmate-evidence"
+            output="app/build/outputs/consentmate-evidence-api-${{ matrix.api-level }}"
+            mkdir -p "$output"
+            adb pull "$evidence_root" "$output/screenshots"
+            {
+              echo "repository=${GITHUB_REPOSITORY}"
+              echo "commit=${GITHUB_SHA}"
+              echo "workflow_run_id=${GITHUB_RUN_ID}"
+              echo "emulator_api=${{ matrix.api-level }}"
+              echo "evidence_classification=AUTOMATED_DEBUG_SANDBOX"
+              echo "physical_device_acceptance=separate owner-confirmed gate; not asserted by these screenshots"
+            } > "$output/ci-metadata.txt"
 
       - name: Upload legacy Android instrumentation reports
         if: always()
@@ -330,3 +344,4 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             app/build/outputs/apk/androidTest/
+            app/build/outputs/consentmate-evidence-api-*/
