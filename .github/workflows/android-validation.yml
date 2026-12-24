@@ -271,10 +271,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location \\
-            --header "Authorization: Bearer ${GITHUB_TOKEN}" \\
-            --header "Accept: application/vnd.github+json" \\
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \\
+          curl --fail --silent --show-error --location \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
             | tar -xz --strip-components=1
 
       - name: Set up JDK 17
@@ -296,14 +296,14 @@ jobs:
 
       - name: Create ephemeral debug keystore
         run: |
-          keytool -genkeypair \\
-            -keystore debug.keystore \\
-            -storepass android \\
-            -alias androiddebugkey \\
-            -keypass android \\
-            -dname "CN=Android Debug,O=Android,C=US" \\
-            -keyalg RSA \\
-            -keysize 2048 \\
+          keytool -genkeypair \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
             -validity 10000
 
       - name: Run instrumented tests on Android API ${{ matrix.api-level }}
