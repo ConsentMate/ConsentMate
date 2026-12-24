@@ -311,32 +311,17 @@ jobs:
           # New emulator releases reject -accel off unless TCG software emulation is explicitly enabled.
           ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          CONSENTMATE_EVIDENCE_API_LEVEL: ${{ matrix.api-level }}
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: default
           disable-animations: true
           emulator-boot-timeout: 1200
-          script: |
-            set -uo pipefail
-            evidence_root="/sdcard/Android/data/com.consentmate.app/files/Pictures/consentmate-evidence"
-            output="app/build/outputs/consentmate-evidence-api-${{ matrix.api-level }}"
-            mkdir -p "$output"
-            ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
-            test_status=$?
-            # Always preserve screenshots and diagnostics, including the capture made
-            # immediately after the first navigation click when a later assertion fails.
-            adb pull "$evidence_root" "$output/screenshots" || true
-            {
-              echo "repository=${GITHUB_REPOSITORY}"
-              echo "commit=${GITHUB_SHA}"
-              echo "workflow_run_id=${GITHUB_RUN_ID}"
-              echo "emulator_api=${{ matrix.api-level }}"
-              echo "evidence_classification=AUTOMATED_DEBUG_SANDBOX"
-              echo "physical_device_acceptance=separate owner-confirmed gate; not asserted by these screenshots"
-              echo "instrumentation_exit_code=${test_status}"
-            } > "$output/ci-metadata.txt"
-            exit "$test_status"
+          # The action executes script input line-by-line; keep this a single
+          # command so the checked-in Bash script owns one persistent shell.
+          script: bash scripts/run-android-instrumentation.sh
 
       - name: Upload legacy Android instrumentation reports
         if: always()
