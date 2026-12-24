@@ -111,4 +111,30 @@ class ExampleInstrumentedTest {
         }
     }
 
+
+    @Test
+    fun reportExportAtomicRenameWorksOnLegacyAndroidRuntimes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+        val directory = File(context.cacheDir, "atomic-export-${UUID.randomUUID()}")
+        assertTrue(directory.mkdirs())
+        val target = File(directory, "report.pdf")
+        target.writeText("previous-complete-report")
+        try {
+            val writer = exporter.javaClass
+                .getDeclaredMethod("writeBytesAtomically", File::class.java, ByteArray::class.java)
+                .apply { isAccessible = true }
+
+            writer.invoke(exporter, target, "new-complete-report".toByteArray(Charsets.UTF_8))
+
+            assertEquals("new-complete-report", target.readText())
+            assertTrue(
+                "No temporary export file may remain after atomic publication",
+                directory.listFiles().orEmpty().none { it.name.startsWith(".consentmate-export-") }
+            )
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
