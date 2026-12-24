@@ -28,7 +28,8 @@ Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementatio
 | Bluetooth authentication and session integrity | COMPLETE (owner-confirmed acceptance) | Project owner confirms two-device Bluetooth acceptance; protocol/security regression coverage remains in CI |
 | Android API 24/25 runtime compatibility | COMPLETE (baseline) | CI run #51613375155 passed both legacy runtime jobs; the newer screenshot-gallery instrumentation is separately IN PROGRESS and has not passed |
 | Physical-device acceptance | COMPLETE (owner-confirmed) | Project owner confirms physical-device acceptance reviewed |
-| PDF/DOCX/XLSX export verification | IN PROGRESS | Export-path symlink rejection, strict filenames, XML 1.0 sanitization, atomic publication and regression coverage implemented; continue targeted export/share verification |\n| Automated screenshot evidence gallery | IN PROGRESS | CI run #51642833904: API25 test timed out waiting for `accessibility_settings_screen`; API24 job was cancelled. Diagnostic capture retrieval and semantics logging have been improved in the latest branch commits; rerun still required |
+| PDF/DOCX/XLSX export verification | IN PROGRESS | Export-path symlink rejection, strict filenames, XML 1.0 sanitization, atomic publication and regression coverage implemented; continue targeted export/share verification |
+| Automated screenshot evidence gallery | IN PROGRESS | CI run #51642833904: API25 test timed out waiting for `accessibility_settings_screen`; API24 job was cancelled. Diagnostic capture retrieval and semantics logging have been improved in the latest branch commits; rerun still required |
 | Accessibility validation | COMPLETE (owner-confirmed acceptance) | Project owner confirms expert and personal accessibility review; WCAG label remains a design target, not certification |
 
 ## Release engineering
