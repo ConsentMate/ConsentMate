@@ -352,9 +352,9 @@ internal object WorkspaceSerializer {
                 "A withdrawn session must end with a withdrawal version."
             }
         } else {
-            require(withdrawalReason.isBlank()) {
-                "A non-withdrawn session cannot retain a withdrawal reason."
-            }
+            // Older serialized sessions may retain a reason field independently of
+            // lifecycle status. The immutable version marker, not that optional text,
+            // is authoritative for whether the latest record represents withdrawal.
             require(latestVersionRow?.get(5)?.toBooleanStrict() != true) {
                 "Only a withdrawn session may end with a withdrawal version."
             }
