@@ -2,7 +2,7 @@
 
 **Status: Draft for publisher and qualified legal review — not yet approved as the Google Play privacy-policy URL.**
 
-**Last updated:** 24 December 2026
+**Last updated:** 25 December 2026
 
 ## 1. App and publisher
 
@@ -18,27 +18,27 @@ Two participants may exchange selected session information directly between thei
 
 Depending on which features participants use, ConsentMate may process:
 
-- **Profile information:** names or aliases, self-declared date of birth, gender, and other participant-entered profile details.
-- **Camera and image information:** a joint selfie captured in the app. On-device face detection checks the number of faces in the frame; it does not identify a person or verify identity or age.
-- **Location information:** device-derived location coordinates and related location-integrity indicators when the relevant feature and permissions are used.
-- **Consent-session information:** participant selections, responses, notes, conditions, timestamps, session status, version history, confirmation state, and related integrity metadata.
-- **Device/time integrity information:** timestamps and device-derived clock or location indicators used to contextualise local records.
-- **Local preferences:** accessibility, theme, and language settings. These preferences are intended to remain on the individual device and are not sent to the paired participant.
+- **Profile information:** names or aliases, date of birth, gender, adult declaration, and other participant-entered profile details. The date of birth is used on-device to calculate age; the Bluetooth HELLO profile summary sends the calculated age in years, not the raw date of birth.
+- **Camera and image information:** the required joint selfie captured during the session workflow. On-device face detection checks that at least two faces are present; it does not identify either person or verify identity, age, capacity, or consent. The original selfie image is also transferred to the paired participant's device as part of the evidence workflow.
+- **Location information:** meeting latitude and longitude, plus available location-integrity/context fields. The profile workflow requires meeting coordinates. The Bluetooth HELLO message includes latitude and longitude values; when a coordinate is unavailable, the protocol can carry a default value of 0.0, which must not be interpreted as a verified location.
+- **Consent-session information:** participant selections, responses, notes, conditions, timestamps, session status, version history, confirmation state, and related integrity metadata. Relevant session state is synchronised directly with the paired participant.
+- **Device and cryptographic handshake information:** an installation identifier, calculated age, gender label, adult declaration, wall-clock timestamp, time-zone identifier, elapsed-realtime value, signing public key and its SHA-256 fingerprint preview, ephemeral ECDH public key, and a handshake nonce. These fields support peer authentication, session binding, and record context; they are not sent to a ConsentMate server.
+- **Local preferences:** accessibility, theme, and language settings. These preferences remain on the individual device and are not sent to the paired participant.
 - **Generated documents:** PDF reports and convenience DOCX/XLSX exports created from the local session record.
 
 ConsentMate does not independently verify government identity documents, actual legal age, mental capacity, freedom from coercion, or the truth of participant statements.
 
 ## 4. Why information is used
 
-Information is used on the device to create participant profiles, support the consent-discussion workflow, capture the optional or required in-workflow joint image where applicable, synchronise session information with the paired participant, maintain a tamper-evident version history, and generate local reports.
+Information is used on the device to create participant profiles, support the consent-discussion workflow, capture the required joint image, synchronise relevant session information and the original selfie with the paired participant, maintain a tamper-evident version history, authenticate the paired device, and generate local reports.
 
-Location and time-integrity information, where enabled, is used to add context to records. Face detection is a framing check only. Neither function is proof of identity, age, legal capacity, or consent.
+The Bluetooth HELLO exchange includes profile summary and handshake fields described above. The protocol sends calculated age rather than the raw date of birth. It includes meeting latitude/longitude values, including a 0.0 default if a coordinate is unavailable. Time and location fields provide context only. Face detection is a framing check only. None of these functions proves identity, age, legal capacity, freedom from coercion, or consent.
 
 ## 5. Sharing and disclosure
 
-ConsentMate does not send session information to a publisher-operated server. Selected session information is transmitted directly to the paired participant's device over Bluetooth as part of the session workflow.
+ConsentMate does not send session information to a publisher-operated server. During pairing and an active session, the app transmits the Bluetooth HELLO profile summary and cryptographic handshake fields described in Section 3 directly to the paired participant's device. Session changes, consent responses, notes, conditions, confirmation/signature material, and reconciliation data are also exchanged peer-to-peer as required by the workflow. The original joint-selfie image is transferred to the paired participant's device. This is direct device-to-device sharing, not cloud storage.
 
-Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report with another app, person, or storage destination, the recipient's handling and retention are outside ConsentMate's control.
+Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report or image with another app, person, device, or storage destination, the recipient's handling and retention are outside ConsentMate's control. Deleting local app data cannot remotely delete material already received by the paired participant or copied elsewhere.
 
 The app does not include advertising or analytics SDKs in the current implementation. Android system services and the operating system may process permission, Bluetooth, camera, location, and application-installation information under their own terms and privacy controls.
 
@@ -52,17 +52,17 @@ Bluetooth pairing uses a six-digit short authentication string and cryptographic
 
 ## 7. Retention and deletion
 
-Local profiles, session records, and encrypted evidence remain on the device until the user deletes or resets them using the in-app controls, or uninstalls the application. Cached report exports can be cleared through the app's available privacy/storage controls.
+Local profiles, session records, selfie evidence, and encrypted workspace data remain in app-private storage until the user deletes or resets them using the in-app controls, or uninstalls the application. Cached report exports can be cleared through the app's available privacy/storage controls. The app's local retention preference may govern eligible local records; the final policy must be checked against the exact release implementation and UI.
 
-Uninstalling ConsentMate removes its app-private data under normal Android application-storage behaviour. It cannot delete copies previously shared with another app, person, device, or external storage location. Participants must contact recipients directly about copies outside ConsentMate.
+Uninstalling ConsentMate removes its app-private data under normal Android application-storage behaviour. It cannot delete copies previously transmitted to the paired participant or shared with another app, person, device, or external storage location. Participants must contact recipients directly about copies outside ConsentMate.
 
 ## 8. Permissions
 
 ConsentMate requests permissions for features that require them:
 
-- **Camera:** joint-selfie capture and on-device face-count checking.
-- **Bluetooth:** discovery, connection, and direct exchange with the paired participant.
-- **Location:** device-derived location context where the user enables the relevant workflow; Android versions may require location permission for certain Bluetooth discovery operations.
+- **Camera:** required joint-selfie capture and on-device face-count checking.
+- **Bluetooth:** discovery, connection, peer authentication, and direct transfer of profile summaries, session data, cryptographic handshake fields, and the original joint-selfie image to the paired participant.
+- **Location:** meeting-coordinate capture for the participant profile and session context. Android versions may also require location permission for certain Bluetooth discovery operations.
 - **Notifications:** session-related status or interruption notifications where supported.
 
 Users can manage permissions through Android settings. Denying a permission may make the associated feature unavailable.
@@ -90,7 +90,8 @@ For privacy, data-handling, or support enquiries:
 ## Publisher review items before publication
 
 - Confirm every data field and data flow against the final release build, including all third-party SDK behaviour.
-- Confirm whether and how location coordinates, selfie data, notes, and report content are synchronised to the paired device.
-- Complete the Google Play Data safety form so that it accurately reflects device-to-device transfers, user-initiated exports, and any SDK/system processing.
+- Verify the Bluetooth wire format and every transmitted field against the final release build, including installation identifier, calculated age, gender label, meeting coordinates, adult declaration, time fields, signing public key/fingerprint, ephemeral ECDH public key, nonce, session updates, and selfie-image transfer.
+- Complete the Google Play Data safety form so that it accurately reflects device-to-device sharing, location, camera/image processing, user-initiated exports, and any SDK/system processing. Do not describe Bluetooth peer transfer as server/cloud collection, but do not omit it from the applicable sharing disclosures.
+- Confirm local-retention behaviour and clearly disclose that local deletion cannot revoke copies already transferred to the paired device or exported elsewhere.
 - Confirm the retention/deletion wording against the final UI and storage implementation.
 - Obtain qualified legal/privacy review and approve a public, globally accessible, non-editable HTTPS webpage. This Markdown draft in the source repository is not itself the final hosted privacy-policy URL.
