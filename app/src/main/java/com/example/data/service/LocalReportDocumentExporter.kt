@@ -133,9 +133,47 @@ class LocalReportDocumentExporter(
             require(!isSymbolicLink(temporary) && !isSymbolicLink(target)) {
                 "Symbolic links are not permitted in export storage"
             }
-            // POSIX rename within the same directory atomically replaces an
-            // existing regular file and never follows a destination symlink.
-            Os.rename(temporary.absolutePath, target.absolutePath)
+            // Prefer the NIO atomic move where available (JVM/Robolectric and
+            // Android API 26+). Android API 24/25 lack java.nio.file, so retain
+            // the platform Os.rename fallback for those supported runtimes.
+            if (!moveAtomicallyWithNio(temporary, target)) {
+                Os.rename(temporary.absolutePath, target.absolutePath)
+            }
+            check(target.isFile && target.length() > 0L) {
+                "Atomic report publication did not create the destination file"
+            }
+
+    /**
+     * Returns false only when java.nio.file is unavailable on this runtime.
+     * Invocation failures are surfaced rather than silently falling back to a
+     * potentially non-atomic copy.
+     */
+    private fun moveAtomicallyWithNio(source: File, target: File): Boolean {
+        val filesClass = try {
+            Class.forName("java.nio.file.Files")
+        } catch (_: ClassNotFoundException) {
+            return false
+        }
+        val pathClass = Class.forName("java.nio.file.Path")
+        val copyOptionClass = Class.forName("java.nio.file.CopyOption")
+        val atomicMove = Class.forName("java.nio.file.StandardCopyOption")
+            .getField("ATOMIC_MOVE").get(null)
+        val replaceExisting = Class.forName("java.nio.file.StandardCopyOption")
+            .getField("REPLACE_EXISTING").get(null)
+        val options = java.lang.reflect.Array.newInstance(copyOptionClass, 2).apply {
+            java.lang.reflect.Array.set(this, 0, atomicMove)
+            java.lang.reflect.Array.set(this, 1, replaceExisting)
+        }
+        try {
+            filesClass.getMethod("move", pathClass, pathClass, options.javaClass)
+                .invoke(null, source.toPath(), target.toPath(), options)
+        } catch (failure: java.lang.reflect.InvocationTargetException) {
+            throw IllegalStateException("Atomic report publication failed.", failure.targetException)
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Atomic report publication is unavailable.", failure)
+        }
+        return true
+    }
         } finally {
             if (temporary.exists() || isSymbolicLink(temporary)) temporary.delete()
         }
@@ -536,7 +574,7 @@ class LocalReportDocumentExporter(
                         Character.isLowSurrogate(value[index + 1]) ->
                         Character.toCodePoint(current, value[index + 1])
                     Character.isSurrogate(current) -> -1
-                    else -> current.toInt()
+                    else -> current.code
                 }
                 val allowed = codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD ||
                     codePoint in 0x20..0xD7FF ||
