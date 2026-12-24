@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Environment
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -56,7 +55,6 @@ class ConsentMateEvidenceCaptureTest {
         // Preserve the exact post-click UI even if route verification fails. CI pulls
         // this diagnostic capture on both success and failure for visual inspection.
         capture("diagnostic-002-after-accessibility-click", "Diagnostic UI immediately after accessibility settings click")
-        composeRule.onRoot().printToLog("ConsentMateEvidenceCapture")
         awaitTag("accessibility_settings_screen")
         capture("002-accessibility-settings", "Accessibility preferences")
 
