@@ -260,7 +260,7 @@ jobs:
   legacy-android-instrumentation:
     name: Instrumented tests (Android API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -307,16 +307,12 @@ jobs:
             -validity 10000
 
       - name: Run instrumented tests on Android API ${{ matrix.api-level }}
-        env:
-          # New emulator releases reject -accel off unless TCG software emulation is explicitly enabled.
-          ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: default
           disable-animations: true
-          emulator-boot-timeout: 1200
           script: ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 
       - name: Upload legacy Android instrumentation reports

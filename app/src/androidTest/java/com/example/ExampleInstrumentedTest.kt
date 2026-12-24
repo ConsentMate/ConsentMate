@@ -15,6 +15,19 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
     @Test
+    fun launcherAndWelcomeLogoResourcesLoadOnLegacyAndroid() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val launcher = context.getDrawable(R.mipmap.ic_launcher)
+        val welcomeLogo = context.getDrawable(R.drawable.consentmate_logo)
+        assertTrue("Launcher icon must resolve on API 24/25", launcher != null)
+        assertTrue("Launcher icon must have valid width", launcher!!.intrinsicWidth > 0)
+        assertTrue("Launcher icon must have valid height", launcher.intrinsicHeight > 0)
+        assertTrue("Welcome logo must resolve", welcomeLogo != null)
+        assertTrue("Welcome logo must have valid width", welcomeLogo!!.intrinsicWidth > 0)
+        assertTrue("Welcome logo must have valid height", welcomeLogo.intrinsicHeight > 0)
+    }
+
+    @Test
     fun useAppContext() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals(BuildConfig.APPLICATION_ID, appContext.packageName)

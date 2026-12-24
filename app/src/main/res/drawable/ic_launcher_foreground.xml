@@ -6,12 +6,6 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Keep all artwork inside the adaptive-icon circular safe zone. -->
-    <group
-        android:scaleX="0.68"
-        android:scaleY="0.68"
-        android:pivotX="54"
-        android:pivotY="54">
     <!-- Outer Shield Stroke -->
     <path
         android:pathData="M54,20 L80,29 L80,53 C80,70 67,82 54,88 C41,82 28,70 28,53 L28,29 Z"
@@ -97,5 +91,4 @@
         android:strokeWidth="2.0"
         android:strokeLineCap="round"
         android:strokeColor="#E6BA53" />
-    </group>
 </vector>

@@ -20,14 +20,14 @@ Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification u
 
 | Gate | Status | Evidence / exit criteria |
 |---|---|---|
-| Core Android build | COMPLETE (latest) | Latest run #51507120366: unit tests, debug APK, minified release APK, manifest and DEX checks passed |
-| Unit/Robolectric suite | IN PROGRESS | Latest lifecycle correction run must pass |
+| Core Android build | COMPLETE (latest) | Latest run #51509241685: unit tests, debug APK, minified release APK, manifest and DEX checks passed |
+| Unit/Robolectric suite | COMPLETE (latest) | Run #51509241685 passed; adaptive-icon resource assertions added for next run |
 | Localization resource integrity | COMPLETE (automated) | Validator covers en-IN and 12 additional Indian locale resource sets |
 | Native-language semantic review | OPEN | Qualified human review; automated parity is insufficient |
 | Encrypted local storage and restore integrity | IN PROGRESS | Continue regression coverage and Android runtime verification |
 | Bluetooth authentication and session integrity | IN PROGRESS | Complete static and device-level acceptance |
-| Android API 24/25 runtime compatibility | IN PROGRESS | Instrumentation jobs now explicitly enable Android Emulator TCG software acceleration on hosted runners; both API 24/25 test suites must complete successfully |
-| Current Android device validation | OPEN | Install and exercise final release candidate on physical device(s) |
+| Android API 24/25 runtime compatibility | COMPLETE (latest) | Run #51509241685 passed both emulator suites; launcher and welcome-logo resource-load assertions added for continued regression coverage |
+| Current Android device validation | OPEN | CI emulators are not a substitute for install and feature acceptance on physical device(s) |
 | PDF/DOCX/XLSX export verification | OPEN | Verify content, signatures/labels, file sharing, and report readability on device |
 | Accessibility validation | OPEN | Test TalkBack, large text, contrast, focus, reduced motion, and screen sizes; WCAG label remains a design target, not certification |
 

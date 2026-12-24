@@ -2,6 +2,8 @@ package com.example
 
 import android.content.Context
 import android.util.AtomicFile
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.VectorDrawable
 import com.example.data.local.LocalEncryptedStorageManager
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertTrue
@@ -14,6 +16,23 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ExampleRobolectricTest {
+
+  @Test
+  fun `adaptive launcher icon exposes complete foreground and background layers`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val appIcon = context.getDrawable(R.mipmap.ic_launcher)
+    assertTrue("API 26+ launcher resource must resolve as adaptive icon", appIcon is AdaptiveIconDrawable)
+    val adaptive = appIcon as AdaptiveIconDrawable
+    assertTrue("Adaptive icon foreground must be present", adaptive.foreground != null)
+    assertTrue("Adaptive icon background must be present", adaptive.background != null)
+    val artwork = context.getDrawable(R.drawable.ic_launcher_foreground)
+    assertTrue("Launcher foreground vector must inflate", artwork is VectorDrawable)
+    assertEquals(108, artwork!!.intrinsicWidth)
+    assertEquals(108, artwork.intrinsicHeight)
+    val welcomeLogo = context.getDrawable(R.drawable.consentmate_logo)
+    assertTrue("Branded splash logo must inflate", welcomeLogo != null)
+    assertTrue("Branded splash logo dimensions must be non-zero", welcomeLogo!!.intrinsicWidth > 0 && welcomeLogo.intrinsicHeight > 0)
+  }
 
   @Test
   fun `read string from context`() {
