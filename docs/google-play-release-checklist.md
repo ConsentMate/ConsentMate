@@ -24,11 +24,11 @@ Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification u
 | Unit/Robolectric suite | COMPLETE (latest) | Run #51514775103 passed, including adaptive-icon and branded splash-logo resource assertions |
 | Localization resource integrity | COMPLETE (automated) | Validator covers en-IN and 12 additional Indian locale resource sets |
 | Native-language semantic review | OPEN | Qualified human review; automated parity is insufficient |
-| Encrypted local storage and restore integrity | IN PROGRESS | Continue regression coverage and Android runtime verification |
+| Encrypted local storage and restore integrity | IN PROGRESS | Existing AtomicFile and symlink protections remain covered; report-export boundary now receives equivalent directory/file link checks and strict filename validation; continue Android runtime verification |
 | Bluetooth authentication and session integrity | IN PROGRESS | Complete static and device-level acceptance |
 | Android API 24/25 runtime compatibility | COMPLETE (latest) | Run #51514775103 passed both emulator suites; launcher and welcome-logo resource-load assertions passed on API 24/25 |
 | Current Android device validation | OPEN | CI emulators are not a substitute for install and feature acceptance on physical device(s) |
-| PDF/DOCX/XLSX export verification | OPEN | Verify content, signatures/labels, file sharing, and report readability on device |
+| PDF/DOCX/XLSX export verification | IN PROGRESS | Added export-directory/file symlink rejection, strict filename validation, and regression coverage for path redirection and inventory; validate in CI, then verify content, signatures/labels, sharing, and readability on device |
 | Accessibility validation | OPEN | Test TalkBack, large text, contrast, focus, reduced motion, and screen sizes; WCAG label remains a design target, not certification |
 
 ## Release engineering
