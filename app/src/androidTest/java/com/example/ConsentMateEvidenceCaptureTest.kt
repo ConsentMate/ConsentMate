@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -40,9 +41,9 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val pictures = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-            ?: error("App-specific external pictures directory is unavailable")
-        evidenceDirectory = File(pictures, "consentmate-evidence")
+        // Store captures in the debuggable app's private files directory. The runner
+        // retrieves them with run-as, avoiding API 24/25 external-storage path differences.
+        evidenceDirectory = File(context.filesDir, "consentmate-evidence")
         evidenceDirectory.deleteRecursively()
         assertTrue("Unable to create evidence output directory", evidenceDirectory.mkdirs())
 
@@ -56,6 +57,8 @@ class ConsentMateEvidenceCaptureTest {
         // Preserve the exact post-click UI even if route verification fails. CI pulls
         // this diagnostic capture on both success and failure for visual inspection.
         capture("diagnostic-002-after-accessibility-click", "Diagnostic UI immediately after accessibility settings click")
+        composeRule.onRoot(useUnmergedTree = true)
+            .printToLog("ConsentMateAfterAccessibilityClick")
         awaitTag("accessibility_settings_screen")
         capture("002-accessibility-settings", "Accessibility preferences")
 
