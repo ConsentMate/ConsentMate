@@ -136,7 +136,30 @@ class LocalReportDocumentExporter(
             // Prefer the NIO atomic move where available (JVM/Robolectric and
             // Android API 26+). Android API 24/25 lack java.nio.file, so retain
             // the platform Os.rename fallback for those supported runtimes.
-            if (!moveAtomicallyWithNio(temporary, target)) {
+            val nioMoveAvailable = try {
+                val filesClass = Class.forName("java.nio.file.Files")
+                val pathClass = Class.forName("java.nio.file.Path")
+                val copyOptionClass = Class.forName("java.nio.file.CopyOption")
+                val standardCopyOption = Class.forName("java.nio.file.StandardCopyOption")
+                val atomicMove = standardCopyOption.getField("ATOMIC_MOVE").get(null)
+                val replaceExisting = standardCopyOption.getField("REPLACE_EXISTING").get(null)
+                val options = java.lang.reflect.Array.newInstance(copyOptionClass, 2).apply {
+                    java.lang.reflect.Array.set(this, 0, atomicMove)
+                    java.lang.reflect.Array.set(this, 1, replaceExisting)
+                }
+                try {
+                    filesClass.getMethod("move", pathClass, pathClass, options.javaClass)
+                        .invoke(null, temporary.toPath(), target.toPath(), options)
+                } catch (failure: java.lang.reflect.InvocationTargetException) {
+                    throw IllegalStateException("Atomic report publication failed.", failure.targetException)
+                } catch (failure: ReflectiveOperationException) {
+                    throw IllegalStateException("Atomic report publication is unavailable.", failure)
+                }
+                true
+            } catch (_: ClassNotFoundException) {
+                false
+            }
+            if (!nioMoveAvailable) {
                 Os.rename(temporary.absolutePath, target.absolutePath)
             }
             check(target.isFile && target.length() > 0L) {
@@ -145,37 +168,6 @@ class LocalReportDocumentExporter(
         } finally {
             if (temporary.exists() || isSymbolicLink(temporary)) temporary.delete()
         }
-    }
-
-    /**
-     * Returns false only when java.nio.file is unavailable on this runtime.
-     * Invocation failures are surfaced rather than silently falling back to a
-     * potentially non-atomic copy.
-     */
-    private fun moveAtomicallyWithNio(source: File, target: File): Boolean {
-        val filesClass = try {
-            Class.forName("java.nio.file.Files")
-        } catch (_: ClassNotFoundException) {
-            return false
-        }
-        val pathClass = Class.forName("java.nio.file.Path")
-        val copyOptionClass = Class.forName("java.nio.file.CopyOption")
-        val standardCopyOption = Class.forName("java.nio.file.StandardCopyOption")
-        val atomicMove = standardCopyOption.getField("ATOMIC_MOVE").get(null)
-        val replaceExisting = standardCopyOption.getField("REPLACE_EXISTING").get(null)
-        val options = java.lang.reflect.Array.newInstance(copyOptionClass, 2).apply {
-            java.lang.reflect.Array.set(this, 0, atomicMove)
-            java.lang.reflect.Array.set(this, 1, replaceExisting)
-        }
-        try {
-            filesClass.getMethod("move", pathClass, pathClass, options.javaClass)
-                .invoke(null, source.toPath(), target.toPath(), options)
-        } catch (failure: java.lang.reflect.InvocationTargetException) {
-            throw IllegalStateException("Atomic report publication failed.", failure.targetException)
-        } catch (failure: ReflectiveOperationException) {
-            throw IllegalStateException("Atomic report publication is unavailable.", failure)
-        }
-        return true
     }
 
     private fun ensureSafeExportDirectory(directory: File) {
