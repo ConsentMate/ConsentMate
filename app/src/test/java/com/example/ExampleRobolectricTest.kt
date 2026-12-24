@@ -491,4 +491,43 @@ class ExampleRobolectricTest {
   }
 
 
+
+  @Test
+  fun `report exports atomically replace complete files and reject symlink targets`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+    val directory = java.io.File(context.cacheDir, "atomic-report-export-test")
+    directory.deleteRecursively()
+    assertTrue(directory.mkdirs())
+    val target = java.io.File(directory, "report.pdf")
+    target.writeText("previous-complete-report")
+    val writer = exporter.javaClass
+      .getDeclaredMethod("writeBytesAtomically", java.io.File::class.java, ByteArray::class.java)
+      .apply { isAccessible = true }
+
+    writer.invoke(exporter, target, "new-complete-report".toByteArray(Charsets.UTF_8))
+
+    assertEquals("new-complete-report", target.readText())
+    assertTrue(
+      "Temporary export files must be removed after publication",
+      directory.listFiles().orEmpty().none { it.name.startsWith(".consentmate-export-") }
+    )
+
+    val outside = java.io.File(context.cacheDir, "atomic-report-export-external")
+    outside.writeText("external sentinel")
+    val alias = java.io.File(directory, "linked-report.pdf")
+    java.nio.file.Files.createSymbolicLink(alias.toPath(), outside.toPath())
+    val failure = runCatching {
+      writer.invoke(exporter, alias, "must-not-overwrite".toByteArray(Charsets.UTF_8))
+    }.exceptionOrNull()
+
+    assertTrue("A symbolic-link target must block atomic export", failure != null)
+    assertEquals("external sentinel", outside.readText())
+    assertTrue(java.nio.file.Files.isSymbolicLink(alias.toPath()))
+    alias.delete()
+    outside.delete()
+    directory.deleteRecursively()
+  }
+
+
 }
