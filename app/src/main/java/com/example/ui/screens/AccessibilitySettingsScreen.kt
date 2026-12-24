@@ -102,6 +102,7 @@ fun AccessibilitySettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag("accessibility_settings_screen")
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {

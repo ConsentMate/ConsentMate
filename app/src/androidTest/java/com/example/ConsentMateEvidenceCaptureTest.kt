@@ -52,7 +52,7 @@ class ConsentMateEvidenceCaptureTest {
         // Accessibility settings are available before onboarding and do not require
         // any participant, Bluetooth, location, or camera permissions.
         composeRule.onNodeWithTag("welcome_a11y_settings_button").performClick()
-        awaitTag("a11y_current_scale_label")
+        awaitTag("accessibility_settings_screen")
         capture("002-accessibility-settings", "Accessibility preferences")
 
         // Return to the welcome route through the app's own top-level navigation.
