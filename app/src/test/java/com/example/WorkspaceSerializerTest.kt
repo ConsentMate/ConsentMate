@@ -149,6 +149,30 @@ class WorkspaceSerializerTest {
     }
 
     @Test
+    fun `restored lifecycle rejects stale withdrawal metadata and mismatched terminal version`() {
+        val activeWithStaleReason =
+            "SESSION|one|ACTIVE|Partner|1|record-hash|digest|false|false|||false|RECONCILED|Old withdrawal reason|||0|local|partner"
+        val activeVersion = listOf(
+            "VERSION", "1", "100", "utc", "Ordinary update", "false", "GENESIS",
+            "record-hash", "digest", "false", "false", "", "", "", "",
+            "", "", "", "", "utc", "timezone", "+05:30"
+        ).joinToString("|")
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$activeWithStaleReason\n$activeVersion")
+        }
+
+        val endedSession =
+            "SESSION|one|ENDED|Partner|1|record-hash|digest|false|false|||false|RECONCILED||||0|local|partner"
+        val withdrawalVersion = activeVersion.replace(
+            "|Ordinary update|false|",
+            "|Withdrawal|true|"
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            WorkspaceSerializer.decode("$endedSession\n$withdrawalVersion")
+        }
+    }
+
+    @Test
     fun `confirmed version without complete signature metadata is rejected`() {
         val session = "SESSION|one|READY|Partner|1|record-hash|digest|true|false|digest||false|IDLE||||0|local|partner"
         val version = listOf(
