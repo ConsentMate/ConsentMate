@@ -73,4 +73,42 @@ class ExampleInstrumentedTest {
             outsideTarget.delete()
         }
     }
+
+    /**
+     * Exercises the exporter's reflective Os.lstat fallback on API 24/25,
+     * where java.nio.file is unavailable.
+     */
+    @Test
+    fun reportExportSymlinkDetectionWorksOnLegacyAndroidRuntimes() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(context.cacheDir, "export-symlink-probe-${UUID.randomUUID()}")
+        assertTrue("Unable to create isolated test directory", root.mkdirs())
+        val outside = File(context.cacheDir, "export-symlink-target-${UUID.randomUUID()}")
+        val ordinary = File(root, "ordinary.pdf")
+        val liveLink = File(root, "linked.pdf")
+        val danglingLink = File(root, "dangling.pdf")
+        val missing = File(root, "missing.pdf")
+        try {
+            outside.writeText("external sentinel")
+            ordinary.writeText("ordinary")
+            Os.symlink(outside.absolutePath, liveLink.absolutePath)
+            Os.symlink(File(context.cacheDir, "absent-export-${UUID.randomUUID()}").absolutePath, danglingLink.absolutePath)
+
+            val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+            val detector = exporter.javaClass
+                .getDeclaredMethod("isSymbolicLink", File::class.java)
+                .apply { isAccessible = true }
+            fun detects(file: File): Boolean = detector.invoke(exporter, file) as Boolean
+
+            assertFalse("Regular file must not be treated as a link", detects(ordinary))
+            assertTrue("Live export symlink must be detected", detects(liveLink))
+            assertTrue("Dangling export symlink must be detected", detects(danglingLink))
+            assertFalse("Missing export path must not be treated as a link", detects(missing))
+            assertEquals("external sentinel", outside.readText())
+        } finally {
+            root.deleteRecursively()
+            outside.delete()
+        }
+    }
+
 }
