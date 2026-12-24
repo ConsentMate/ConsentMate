@@ -1351,7 +1351,7 @@ class LocalConsentSessionRepository(
                 val latestBeforeConfirmation = _recordVersions.value.firstOrNull()
                 val latestMatchesDigest = latestBeforeConfirmation?.canonicalParameterDigest == currentDigest
                 val expectedVersionNumber = if (latestMatchesDigest) {
-                    latestBeforeConfirmation!!.versionNumber
+                    latestBeforeConfirmation.versionNumber
                 } else {
                     (latestBeforeConfirmation?.versionNumber ?: _sessionState.value.currentVersionNumber) + 1
                 }
