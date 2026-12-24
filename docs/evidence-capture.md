@@ -8,6 +8,7 @@ This CI-only gallery captures the actual ConsentMate Android UI on Android emula
 - Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed or rendered from mockups.
 - The debug-only developer sandbox supplies synthetic test state. It is isolated from production records and is labelled `AUTOMATED_DEBUG_SANDBOX` in the capture manifest.
 - Each PNG is accompanied by a SHA-256 digest and capture metadata.
+- The API 24/25 instrumentation APK alone declares and receives the legacy write permission needed to place captures in shared Pictures storage. No broad storage permission is added to the ConsentMate app manifest; public captures survive the test runner's app cleanup.
 - GitHub Actions runs the capture on Android API 24 and 25 emulators and uploads the resulting directories as workflow artifacts.
 
 ## Initial automated coverage
