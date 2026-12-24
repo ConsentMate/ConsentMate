@@ -36,11 +36,15 @@ class LocalReportDocumentExporter(
     private var sandboxActive: Boolean = false
 
     private val activeExportDir: File
-        get() = if (sandboxActive) sandboxExportDir.apply { mkdirs() } else prodExportDir.apply { mkdirs() }
+        get() = (if (sandboxActive) sandboxExportDir else prodExportDir).also(::ensureSafeExportDirectory)
 
     override fun setSandboxMode(enabled: Boolean) {
         if (!enabled) {
-            sandboxExportDir.listFiles()?.forEach { it.delete() }
+            ensureSafeExportDirectory(sandboxExportDir)
+            sandboxExportDir.listFiles()?.forEach { entry ->
+                // File.delete() unlinks a symbolic link; it does not delete its target.
+                if (isSymbolicLink(entry) || entry.isFile) entry.delete()
+            }
         }
         sandboxActive = enabled
     }
@@ -80,20 +84,81 @@ class LocalReportDocumentExporter(
     }
 
     override fun inspectExportStorage(): Pair<Int, Long> {
-        val files = activeExportDir.listFiles()?.filter { it.isFile }.orEmpty()
+        val files = activeExportDir.listFiles()
+            ?.filter { !isSymbolicLink(it) && it.isFile }
+            .orEmpty()
         return files.size to files.sumOf { it.length() }
     }
 
     private fun resolveConfinedFile(fileName: String): File {
         val baseDir = activeExportDir
-        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val candidate = File(baseDir, safeName)
+        require(fileName.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9._-]{0,180}"))) {
+            "Invalid export filename"
+        }
+        require(fileName != "." && fileName != "..") { "Invalid export filename" }
+        val candidate = File(baseDir, fileName)
+        require(!isSymbolicLink(candidate)) { "Symbolic links are not permitted in export storage" }
         val baseCanonical = baseDir.canonicalPath
         val targetCanonical = candidate.canonicalPath
         require(targetCanonical.startsWith(baseCanonical + File.separator)) {
             "Invalid export path"
         }
         return candidate
+    }
+
+    private fun ensureSafeExportDirectory(directory: File) {
+        require(!isSymbolicLink(directory)) {
+            "Symbolic links are not permitted for the export directory"
+        }
+        if (!directory.exists()) {
+            require(directory.mkdirs() || directory.isDirectory) {
+                "Unable to create the private export directory"
+            }
+        }
+        require(directory.isDirectory && !isSymbolicLink(directory)) {
+            "Export storage must be a real directory"
+        }
+    }
+
+    /**
+     * Keep java.nio.file types out of the verifier path on Android 24/25.
+     * Android's lstat fallback also detects dangling symbolic links.
+     */
+    private fun isSymbolicLink(file: File): Boolean {
+        try {
+            val path = File::class.java.getMethod("toPath").invoke(file)
+            val pathClass = Class.forName("java.nio.file.Path")
+            return Class.forName("java.nio.file.Files")
+                .getMethod("isSymbolicLink", pathClass)
+                .invoke(null, path) as Boolean
+        } catch (_: ClassNotFoundException) {
+            // Android API 24/25 do not provide java.nio.file.
+        } catch (_: NoSuchMethodException) {
+            // Older Android runtimes may not expose the NIO bridge.
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Unable to inspect report export path.", failure)
+        }
+
+        try {
+            val osClass = Class.forName("android.system.Os")
+            val stat = osClass.getMethod("lstat", String::class.java)
+                .invoke(null, file.absolutePath)
+            val mode = stat.javaClass.getField("st_mode").getInt(stat)
+            val constants = Class.forName("android.system.OsConstants")
+            return constants.getMethod("S_ISLNK", Int::class.javaPrimitiveType)
+                .invoke(null, mode) as Boolean
+        } catch (failure: java.lang.reflect.InvocationTargetException) {
+            val cause = failure.targetException
+            if (cause.javaClass.name == "android.system.ErrnoException") {
+                val errno = cause.javaClass.getField("errno").getInt(cause)
+                val noEntry = Class.forName("android.system.OsConstants").getField("ENOENT").getInt(null)
+                if (errno == noEntry) return false
+                throw IllegalStateException("Unable to inspect report export path.", cause)
+            }
+            throw IllegalStateException("Unable to inspect report export path.", cause)
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Unable to inspect report export path.", failure)
+        }
     }
 
     private fun writePdf(file: File, report: ConsentReport) {
