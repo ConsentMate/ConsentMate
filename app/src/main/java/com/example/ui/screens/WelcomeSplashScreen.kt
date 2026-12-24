@@ -174,10 +174,11 @@ fun WelcomeSplashScreen(
                         Image(
                             painter = painterResource(id = R.drawable.consentmate_logo),
                             contentDescription = stringResource(R.string.cd_consentmate_logo),
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(30.dp))
+                                .padding(12.dp)
+                                .clip(RoundedCornerShape(18.dp))
                         )
                     }
 
