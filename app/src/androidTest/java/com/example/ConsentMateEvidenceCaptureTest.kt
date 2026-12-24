@@ -52,6 +52,11 @@ class ConsentMateEvidenceCaptureTest {
         // Accessibility settings are available before onboarding and do not require
         // any participant, Bluetooth, location, or camera permissions.
         composeRule.onNodeWithTag("welcome_a11y_settings_button").performClick()
+        composeRule.waitForIdle()
+        // Preserve the exact post-click UI even if route verification fails. CI pulls
+        // this diagnostic capture on both success and failure for visual inspection.
+        capture("diagnostic-002-after-accessibility-click", "Diagnostic UI immediately after accessibility settings click")
+        composeRule.onRoot().printToLog("ConsentMateEvidenceCapture")
         awaitTag("accessibility_settings_screen")
         capture("002-accessibility-settings", "Accessibility preferences")
 

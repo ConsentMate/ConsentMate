@@ -318,12 +318,15 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1200
           script: |
-            set -euo pipefail
-            ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
+            set -uo pipefail
             evidence_root="/sdcard/Android/data/com.consentmate.app/files/Pictures/consentmate-evidence"
             output="app/build/outputs/consentmate-evidence-api-${{ matrix.api-level }}"
             mkdir -p "$output"
-            adb pull "$evidence_root" "$output/screenshots"
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
+            test_status=$?
+            # Always preserve screenshots and diagnostics, including the capture made
+            # immediately after the first navigation click when a later assertion fails.
+            adb pull "$evidence_root" "$output/screenshots" || true
             {
               echo "repository=${GITHUB_REPOSITORY}"
               echo "commit=${GITHUB_SHA}"
@@ -331,7 +334,9 @@ jobs:
               echo "emulator_api=${{ matrix.api-level }}"
               echo "evidence_classification=AUTOMATED_DEBUG_SANDBOX"
               echo "physical_device_acceptance=separate owner-confirmed gate; not asserted by these screenshots"
+              echo "instrumentation_exit_code=${test_status}"
             } > "$output/ci-metadata.txt"
+            exit "$test_status"
 
       - name: Upload legacy Android instrumentation reports
         if: always()
