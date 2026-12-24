@@ -307,11 +307,10 @@ jobs:
             -validity 10000
 
       - name: Run instrumented tests on Android API ${{ matrix.api-level }}
+        uses: reactivecircus/android-emulator-runner@v2
         env:
           # New emulator releases reject -accel off unless TCG software emulation is explicitly enabled.
           ANDROID_I_WANT_MY_TCG: "yes"
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
           CONSENTMATE_EVIDENCE_API_LEVEL: ${{ matrix.api-level }}
         with:
           api-level: ${{ matrix.api-level }}
