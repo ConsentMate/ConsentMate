@@ -11,7 +11,7 @@ Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementatio
 | Product purpose and scope documented | COMPLETE | Repository README |
 | Google Play sexual-content policy suitability | BLOCKED | Resolve the high-risk catalogue assessment in google-play-policy-review.md |
 | Privacy policy content draft | IN PROGRESS | Publisher/legal review; final data-flow verification; publish a non-editable HTTPS webpage |
-| Google Play Data safety declaration | OPEN | Complete against final build and actual SDK/data flows |
+| Google Play Data safety declaration | IN PROGRESS | Engineering inventory created at `docs/google-play-data-safety-inventory.md`; publisher must validate Play classifications, peer-to-peer sharing, exports, retention and final SDK/manifest data flows |
 | Target audience and content rating | OPEN | Complete Play Console declarations after policy review |
 | Store listing text and screenshots | OPEN | Final, policy-compliant listing assets and metadata |
 | Publisher/support contact verification | OPEN | Confirm publisher contact details and response channel |
