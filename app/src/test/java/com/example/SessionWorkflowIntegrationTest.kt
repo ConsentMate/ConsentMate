@@ -1875,4 +1875,80 @@ class SessionWorkflowIntegrationTest {
         assertTrue(repo.recordVersions.value.first().changeSummary.contains("Partner chose to stop"))
         assertTrue(repo.timelineEvents.value.any { it.verificationTag == "PARTNER-WITHDREW" })
     }
+
+    @Test
+    fun `partner withdrawal received during reconciliation overrides stale active snapshot`() {
+        val (repo, transport, _) = fixture()
+        val connection = transport.connectionState.value
+        val sessionId = repo.sessionState.value.sessionId
+        val beforeVersionCount = repo.recordVersions.value.size
+
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, connection)
+        assertTrue(repo.sessionState.value.requiresReconciliation)
+
+        transport.incomingEnvelopeSessionId = sessionId
+        transport.incomingParameterSyncEvents.value =
+            IncomingParameterSyncEvent.VersionReconciliationReceived(
+                sessionId = sessionId,
+                partnerVersionNumber = 4,
+                partnerStatus = SessionLifecycleStatus.WITHDRAWN,
+                partnerWithdrawalReason = "Partner withdrew while offline",
+                partnerCanonicalDigest = "PARTNER-WITHDRAWN-SNAPSHOT",
+                partnerParameters = repo.parameters.value.map { parameter ->
+                    parameter.copy(partnerVote = ParameterParticipantVote.AGREE)
+                },
+                receivedAtMillis = System.currentTimeMillis()
+            )
+
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals("Partner withdrew while offline", repo.sessionState.value.withdrawalReason)
+        assertFalse(repo.sessionState.value.localParametersConfirmed)
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertFalse(repo.sessionState.value.requiresReconciliation)
+        assertEquals(ReconciliationStatus.RECONCILED, repo.sessionState.value.reconciliationStatus)
+        assertTrue(repo.recordVersions.value.size > beforeVersionCount)
+        assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertTrue(repo.parameters.value.none { it.partnerVote == ParameterParticipantVote.AGREE })
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "RECONCILE-WITHDRAW" })
+    }
+
+    @Test
+    fun `local withdrawal remains authoritative against stale active reconciliation snapshot`() {
+        val (repo, transport, _) = fixture()
+        val connection = transport.connectionState.value
+        val sessionId = repo.sessionState.value.sessionId
+
+        repo.withdrawConsentLocally(
+            "Local participant withdrew before reconnect",
+            localProfile,
+            connection,
+            approvedSelfie
+        )
+        val withdrawalVersionCount = repo.recordVersions.value.size
+        val withdrawalVersionNumber = repo.sessionState.value.currentVersionNumber
+
+        repo.onConnectionReauthenticatedNeedReconcile(localProfile, connection)
+        transport.incomingEnvelopeSessionId = sessionId
+        transport.incomingParameterSyncEvents.value =
+            IncomingParameterSyncEvent.VersionReconciliationReceived(
+                sessionId = sessionId,
+                partnerVersionNumber = 7,
+                partnerStatus = SessionLifecycleStatus.ACTIVE,
+                partnerWithdrawalReason = null,
+                partnerCanonicalDigest = "STALE-ACTIVE-PARTNER-SNAPSHOT",
+                partnerParameters = repo.parameters.value,
+                receivedAtMillis = System.currentTimeMillis()
+            )
+
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, repo.sessionState.value.status)
+        assertEquals("Local participant withdrew before reconnect", repo.sessionState.value.withdrawalReason)
+        assertEquals(withdrawalVersionNumber, repo.sessionState.value.currentVersionNumber)
+        assertEquals(withdrawalVersionCount, repo.recordVersions.value.size)
+        assertTrue(repo.recordVersions.value.first().isWithdrawalVersion)
+        assertFalse(repo.sessionState.value.localParametersConfirmed)
+        assertFalse(repo.sessionState.value.partnerParametersConfirmed)
+        assertFalse(repo.sessionState.value.requiresReconciliation)
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "RECONCILE-WITHDRAW" })
+    }
+
 }
