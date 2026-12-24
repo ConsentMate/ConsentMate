@@ -113,6 +113,10 @@ class LocalReportDocumentExporter(
      * report at the final filename.
      */
     private fun writeBytesAtomically(target: File, bytes: ByteArray) {
+        writeOutputAtomically(target) { output -> output.write(bytes) }
+    }
+
+    private fun writeOutputAtomically(target: File, write: (FileOutputStream) -> Unit) {
         val directory = target.parentFile
             ?: throw IllegalArgumentException("Export target has no parent directory")
         ensureSafeExportDirectory(directory)
@@ -122,7 +126,7 @@ class LocalReportDocumentExporter(
         val temporary = File.createTempFile(".consentmate-export-", ".tmp", directory)
         try {
             FileOutputStream(temporary).use { output ->
-                output.write(bytes)
+                write(output)
                 output.flush()
                 output.fd.sync()
             }
@@ -291,9 +295,9 @@ class LocalReportDocumentExporter(
             canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
             pdf.finishPage(page)
 
-            val output = ByteArrayOutputStream()
-            pdf.writeTo(output)
-            writeBytesAtomically(file, output.toByteArray())
+            writeOutputAtomically(file) { output ->
+                pdf.writeTo(output)
+            }
         } catch (_: IllegalStateException) {
             writeFallbackAsciiPdf(file, report)
         } finally {
