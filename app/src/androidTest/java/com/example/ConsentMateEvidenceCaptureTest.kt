@@ -109,7 +109,7 @@ class ConsentMateEvidenceCaptureTest {
 
     private fun awaitTag(tag: String) {
         composeRule.waitUntil(timeoutMillis = 30_000) {
-            composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
     }
