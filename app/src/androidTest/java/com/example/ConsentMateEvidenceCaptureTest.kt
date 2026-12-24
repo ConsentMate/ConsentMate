@@ -1,5 +1,6 @@
 package com.example
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -40,10 +42,16 @@ class ConsentMateEvidenceCaptureTest {
 
     @Test
     fun captureAutomatedEvidenceGallery() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        // Store captures in the debuggable app's private files directory. The runner
-        // retrieves them with run-as, avoiding API 24/25 external-storage path differences.
-        evidenceDirectory = File(context.filesDir, "consentmate-evidence")
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        // The instrumentation APK alone owns legacy external-storage permission.
+        // Public Pictures survives target-app cleanup after connectedDebugAndroidTest.
+        instrumentation.uiAutomation.grantRuntimePermission(
+            instrumentation.context.packageName,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        )
+        @Suppress("DEPRECATION")
+        val publicPictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+        evidenceDirectory = File(publicPictures, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue("Unable to create evidence output directory", evidenceDirectory.mkdirs())
 
@@ -52,13 +60,18 @@ class ConsentMateEvidenceCaptureTest {
 
         // Accessibility settings are available before onboarding and do not require
         // any participant, Bluetooth, location, or camera permissions.
-        composeRule.onNodeWithTag("welcome_a11y_settings_button").performClick()
+        val accessibilityButton = composeRule.onNodeWithTag(
+            "welcome_a11y_settings_button",
+            useUnmergedTree = true
+        )
+        // On the legacy 320x640 emulator the welcome screen is scrollable and this
+        // control is below the initial viewport. Scroll it into view before tapping.
+        accessibilityButton.performScrollTo()
+        accessibilityButton.performClick()
         composeRule.waitForIdle()
         // Preserve the exact post-click UI even if route verification fails. CI pulls
         // this diagnostic capture on both success and failure for visual inspection.
         capture("diagnostic-002-after-accessibility-click", "Diagnostic UI immediately after accessibility settings click")
-        composeRule.onRoot(useUnmergedTree = true)
-            .printToLog("ConsentMateAfterAccessibilityClick")
         awaitTag("accessibility_settings_screen")
         capture("002-accessibility-settings", "Accessibility preferences")
 
