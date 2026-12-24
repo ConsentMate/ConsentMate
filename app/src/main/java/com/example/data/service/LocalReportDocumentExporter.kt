@@ -484,10 +484,36 @@ class LocalReportDocumentExporter(
         return baos.toByteArray()
     }
 
-    private fun xmlEscape(value: String): String =
-        value.replace("&", "&amp;")
+    /**
+     * Escape user-controlled report text for OpenXML while removing code points
+     * forbidden by XML 1.0. Invalid control characters or unpaired surrogates
+     * must not make an otherwise valid DOCX/XLSX package unreadable.
+     */
+    private fun xmlEscape(value: String): String {
+        val xmlSafe = buildString(value.length) {
+            var index = 0
+            while (index < value.length) {
+                val current = value[index]
+                val codePoint = when {
+                    Character.isHighSurrogate(current) &&
+                        index + 1 < value.length &&
+                        Character.isLowSurrogate(value[index + 1]) ->
+                        Character.toCodePoint(current, value[index + 1])
+                    Character.isSurrogate(current) -> -1
+                    else -> current.toInt()
+                }
+                val allowed = codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD ||
+                    codePoint in 0x20..0xD7FF ||
+                    codePoint in 0xE000..0xFFFD ||
+                    codePoint in 0x10000..0x10FFFF
+                if (allowed) appendCodePoint(codePoint)
+                index += if (codePoint > 0xFFFF) 2 else 1
+            }
+        }
+        return xmlSafe.replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
             .replace("'", "&apos;")
+    }
 }
