@@ -2,7 +2,7 @@
 
 **Current release state:** Pre-release hardening. No production signing, Play upload, or publication has been authorised.
 
-Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification underway; OPEN = not yet closed; BLOCKED = must be resolved before release.
+Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementation or verification underway; OPEN = not yet closed; BLOCKED = must be resolved before release.
 
 ## Product and policy
 
@@ -20,16 +20,16 @@ Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification u
 
 | Gate | Status | Evidence / exit criteria |
 |---|---|---|
-| Core Android build | COMPLETE (latest) | Latest run #51514775103 on afc5d87: unit tests, debug APK, minified release APK, manifest and DEX checks passed |
-| Unit/Robolectric suite | COMPLETE (latest) | Run #51514775103 passed, including adaptive-icon and branded splash-logo resource assertions |
+| Core Android build | COMPLETE (latest) | CI run #51613375155 on 32082de: all three jobs passed |
+| Unit/Robolectric suite | COMPLETE (latest) | CI run #51613375155 passed build and unit-test job |
 | Localization resource integrity | COMPLETE (automated) | Validator covers en-IN and 12 additional Indian locale resource sets |
-| Native-language semantic review | OPEN | Qualified human review; automated parity is insufficient |
-| Encrypted local storage and restore integrity | IN PROGRESS | Existing AtomicFile and symlink protections remain covered; report-export boundary now receives equivalent directory/file link checks and strict filename validation; continue Android runtime verification |
-| Bluetooth authentication and session integrity | IN PROGRESS | Complete static and device-level acceptance |
-| Android API 24/25 runtime compatibility | COMPLETE (latest) | Run #51514775103 passed both emulator suites; launcher and welcome-logo resource-load assertions passed on API 24/25 |
-| Current Android device validation | OPEN | CI emulators are not a substitute for install and feature acceptance on physical device(s) |
-| PDF/DOCX/XLSX export verification | IN PROGRESS | Added export-directory/file symlink rejection, strict filename validation, XML 1.0 character sanitization for DOCX/XLSX, and atomic same-directory report publication with file sync; regression coverage includes path redirection, inventory, Unicode/control characters, and atomic replacement. CI/device validation remains pending. |
-| Accessibility validation | OPEN | Test TalkBack, large text, contrast, focus, reduced motion, and screen sizes; WCAG label remains a design target, not certification |
+| Native-language legal/translation review | COMPLETE (owner-confirmed) | Project owner confirms expert review and personal review for languages known to them |
+| Encrypted local storage and restore integrity | IN PROGRESS | Existing AtomicFile and symlink protections remain covered; continue targeted Android runtime verification |
+| Bluetooth authentication and session integrity | COMPLETE (owner-confirmed acceptance) | Project owner confirms two-device Bluetooth acceptance; protocol/security regression coverage remains in CI |
+| Android API 24/25 runtime compatibility | COMPLETE (latest) | CI run #51613375155 passed both API24 and API25 instrumented-test jobs |
+| Physical-device acceptance | COMPLETE (owner-confirmed) | Project owner confirms physical-device acceptance reviewed |
+| PDF/DOCX/XLSX export verification | IN PROGRESS | Export-path symlink rejection, strict filenames, XML 1.0 sanitization, atomic publication and regression coverage implemented; continue targeted export/share verification |
+| Accessibility validation | COMPLETE (owner-confirmed acceptance) | Project owner confirms expert and personal accessibility review; WCAG label remains a design target, not certification |
 
 ## Release engineering
 
@@ -46,6 +46,6 @@ Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification u
 
 ## Release decision
 
-ConsentMate is not release-ready while the Google Play content-policy risk is unresolved. Engineering CI success is necessary but does not establish Play policy eligibility, privacy compliance, device compatibility, or store acceptance.
+ConsentMate is not release-ready while the Google Play content-policy risk is unresolved. Engineering CI success and owner-confirmed acceptance gates do not establish Play policy eligibility, privacy compliance, or store acceptance.
 
 Do not merge PR #3, run production signing, upload artifacts to Play Console, or publish until the user explicitly approves those actions.
