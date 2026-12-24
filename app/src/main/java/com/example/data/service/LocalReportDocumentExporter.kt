@@ -1,6 +1,7 @@
 package com.example.data.service
 
 import android.content.Context
+import android.system.Os
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
@@ -63,8 +64,8 @@ class LocalReportDocumentExporter(
         val file = resolveConfinedFile("${safeBase}.${format.extension}")
         when (format) {
             ReportFormat.PDF -> writePdf(file, report)
-            ReportFormat.DOCX -> file.writeBytes(buildDocxBytes(report))
-            ReportFormat.XLSX -> file.writeBytes(buildXlsxBytes(report, version))
+            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report))
+            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version))
         }
         file
     }
@@ -104,6 +105,36 @@ class LocalReportDocumentExporter(
             "Invalid export path"
         }
         return candidate
+    }
+
+    /**
+     * Publish a completed export in one same-directory rename. A process crash
+     * during document generation therefore cannot leave a partially-written
+     * report at the final filename.
+     */
+    private fun writeBytesAtomically(target: File, bytes: ByteArray) {
+        val directory = target.parentFile
+            ?: throw IllegalArgumentException("Export target has no parent directory")
+        ensureSafeExportDirectory(directory)
+        require(!isSymbolicLink(target)) {
+            "Symbolic links are not permitted in export storage"
+        }
+        val temporary = File.createTempFile(".consentmate-export-", ".tmp", directory)
+        try {
+            FileOutputStream(temporary).use { output ->
+                output.write(bytes)
+                output.flush()
+                output.fd.sync()
+            }
+            require(!isSymbolicLink(temporary) && !isSymbolicLink(target)) {
+                "Symbolic links are not permitted in export storage"
+            }
+            // POSIX rename within the same directory atomically replaces an
+            // existing regular file and never follows a destination symlink.
+            Os.rename(temporary.absolutePath, target.absolutePath)
+        } finally {
+            if (temporary.exists() || isSymbolicLink(temporary)) temporary.delete()
+        }
     }
 
     private fun ensureSafeExportDirectory(directory: File) {
@@ -260,9 +291,9 @@ class LocalReportDocumentExporter(
             canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
             pdf.finishPage(page)
 
-            FileOutputStream(file).use { out ->
-                pdf.writeTo(out)
-            }
+            val output = ByteArrayOutputStream()
+            pdf.writeTo(output)
+            writeBytesAtomically(file, output.toByteArray())
             pdf.close()
         } catch (_: IllegalStateException) {
             writeFallbackAsciiPdf(file, report)
@@ -300,7 +331,7 @@ class LocalReportDocumentExporter(
             trailer << /Root 1 0 R >>
             %%EOF
         """.trimIndent().toByteArray(Charsets.UTF_8)
-        file.writeBytes(pdfBytes)
+        writeBytesAtomically(file, pdfBytes)
     }
 
     private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
