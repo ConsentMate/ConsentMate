@@ -1,6 +1,6 @@
 # Google Play Release Checklist
 
-**Current release state:** Pre-release hardening. No production signing, Play upload, or publication has been authorised.
+**Current release state:** Pre-release hardening. The owner has authorised continued implementation and CI work. Production signing, Play upload, and publication remain deferred pending closure of engineering and policy gates.
 
 Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementation or verification underway; OPEN = not yet closed; BLOCKED = must be resolved before release.
 
@@ -20,15 +20,15 @@ Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementatio
 
 | Gate | Status | Evidence / exit criteria |
 |---|---|---|
-| Core Android build | COMPLETE (latest) | CI run #51613375155 on 32082de: all three jobs passed |
-| Unit/Robolectric suite | COMPLETE (latest) | CI run #51613375155 passed build and unit-test job |
+| Core Android build | COMPLETE (latest) | CI run #51642833904 on 4522955: build/unit job passed; debug and minified release APKs assembled |
+| Unit/Robolectric suite | COMPLETE (latest) | CI run #51642833904 on 4522955: build/unit job passed, including unit tests and release APK checks |
 | Localization resource integrity | COMPLETE (automated) | Validator covers en-IN and 12 additional Indian locale resource sets |
 | Native-language legal/translation review | COMPLETE (owner-confirmed) | Project owner confirms expert review and personal review for languages known to them |
 | Encrypted local storage and restore integrity | IN PROGRESS | Existing AtomicFile and symlink protections remain covered; continue targeted Android runtime verification |
 | Bluetooth authentication and session integrity | COMPLETE (owner-confirmed acceptance) | Project owner confirms two-device Bluetooth acceptance; protocol/security regression coverage remains in CI |
-| Android API 24/25 runtime compatibility | COMPLETE (latest) | CI run #51613375155 passed both API24 and API25 instrumented-test jobs |
+| Android API 24/25 runtime compatibility | COMPLETE (baseline) | CI run #51613375155 passed both legacy runtime jobs; the newer screenshot-gallery instrumentation is separately IN PROGRESS and has not passed |
 | Physical-device acceptance | COMPLETE (owner-confirmed) | Project owner confirms physical-device acceptance reviewed |
-| PDF/DOCX/XLSX export verification | IN PROGRESS | Export-path symlink rejection, strict filenames, XML 1.0 sanitization, atomic publication and regression coverage implemented; continue targeted export/share verification |
+| PDF/DOCX/XLSX export verification | IN PROGRESS | Export-path symlink rejection, strict filenames, XML 1.0 sanitization, atomic publication and regression coverage implemented; continue targeted export/share verification |\n| Automated screenshot evidence gallery | IN PROGRESS | CI run #51642833904: API25 test timed out waiting for `accessibility_settings_screen`; API24 job was cancelled. Diagnostic capture retrieval and semantics logging have been improved in the latest branch commits; rerun still required |
 | Accessibility validation | COMPLETE (owner-confirmed acceptance) | Project owner confirms expert and personal accessibility review; WCAG label remains a design target, not certification |
 
 ## Release engineering
@@ -36,8 +36,8 @@ Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementatio
 | Gate | Status | Evidence / exit criteria |
 |---|---|---|
 | Application ID and version | COMPLETE (current config) | com.consentmate.app; versionCode 1; versionName 1.0.0 |
-| Debug APK CI artifact | COMPLETE (baseline) | Prior validation workflow |
-| Minified release APK CI build | COMPLETE (baseline) | Uses disposable CI-only signing key |
+| Debug APK CI artifact | COMPLETE (latest) | Installable 1.0.0 debug APK retrieved from run #51642833904 artifact #17792555517; SHA-256 `c812decad89cf1f3a21ca2291bd6aab619cfd6deb12145a33bd2fc923380ab24` |
+| Minified release APK CI build | COMPLETE (latest validation only) | Run #51642833904 assembled the minified release APK with a disposable CI-only key; not a production-signed candidate |
 | Production upload-key configuration | CONFIGURED (not executed) | GitHub Actions secrets and certificate fingerprint configured; never expose secrets |
 | Production-signed AAB | OPEN | Build only after explicit user approval; verify certificate fingerprint |
 | Production-signed installable APK | OPEN | Build only after explicit user approval; verify signature and install on device |
