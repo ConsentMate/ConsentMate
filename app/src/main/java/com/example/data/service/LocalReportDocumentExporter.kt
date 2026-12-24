@@ -193,8 +193,8 @@ class LocalReportDocumentExporter(
     }
 
     private fun writePdf(file: File, report: ConsentReport) {
+        val pdf = PdfDocument()
         try {
-            val pdf = PdfDocument()
             val pageWidth = 595
             val pageHeight = 842
             val margin = 40f
@@ -294,9 +294,10 @@ class LocalReportDocumentExporter(
             val output = ByteArrayOutputStream()
             pdf.writeTo(output)
             writeBytesAtomically(file, output.toByteArray())
-            pdf.close()
         } catch (_: IllegalStateException) {
             writeFallbackAsciiPdf(file, report)
+        } finally {
+            pdf.close()
         }
     }
 
