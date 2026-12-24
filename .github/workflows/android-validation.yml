@@ -253,3 +253,74 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/release/app-release.apk
+
+  # Real Android runtime coverage for API 24/25. These emulators exercise the
+  # Os.lstat symlink-detection fallback that host-JVM/Robolectric tests cannot prove.
+  legacy-android-instrumentation:
+    name: Instrumented tests (Android API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [24, 25]
+    steps:
+      - name: Retrieve repository source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location \\
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \\
+            --header "Accept: application/vnd.github+json" \\
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \\
+            | tar -xz --strip-components=1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install compile SDK
+        run: sdkmanager "platforms;android-37.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Create ephemeral debug keystore
+        run: |
+          keytool -genkeypair \\
+            -keystore debug.keystore \\
+            -storepass android \\
+            -alias androiddebugkey \\
+            -keypass android \\
+            -dname "CN=Android Debug,O=Android,C=US" \\
+            -keyalg RSA \\
+            -keysize 2048 \\
+            -validity 10000
+
+      - name: Run instrumented tests on Android API ${{ matrix.api-level }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
+
+      - name: Upload legacy Android instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: consentmate-android-api-${{ matrix.api-level }}-instrumentation
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+            app/build/outputs/apk/androidTest/
