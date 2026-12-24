@@ -396,4 +396,82 @@ class ExampleRobolectricTest {
     directory.deleteRecursively()
   }
 
+
+  @Test
+  fun `report export storage rejects a symbolic-link export directory`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+    exporter.setSandboxMode(true)
+    val exportDir = java.io.File(context.filesDir, "dev_sandbox_exports")
+    val outside = java.io.File(context.cacheDir, "report-export-outside-directory")
+    exportDir.deleteRecursively()
+    outside.deleteRecursively()
+    assertTrue(outside.mkdirs())
+    val sentinel = java.io.File(outside, "sentinel.txt")
+    sentinel.writeText("must remain untouched")
+    java.nio.file.Files.createSymbolicLink(exportDir.toPath(), outside.toPath())
+
+    val failure = runCatching { exporter.getExportedFile("report.pdf") }.exceptionOrNull()
+
+    assertTrue("A symlinked export directory must be rejected", failure is IllegalArgumentException || failure is IllegalStateException)
+    assertEquals("must remain untouched", sentinel.readText())
+    java.nio.file.Files.deleteIfExists(exportDir.toPath())
+    outside.deleteRecursively()
+  }
+
+  @Test
+  fun `report export storage rejects symlinked files and unsafe filenames`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+    exporter.setSandboxMode(true)
+    val exportDir = java.io.File(context.filesDir, "dev_sandbox_exports")
+    exportDir.deleteRecursively()
+    assertTrue(exportDir.mkdirs())
+    val outside = java.io.File(context.cacheDir, "report-export-external-file")
+    outside.writeText("external report data")
+    val alias = java.io.File(exportDir, "report.pdf")
+    java.nio.file.Files.createSymbolicLink(alias.toPath(), outside.toPath())
+
+    val linkFailure = runCatching { exporter.getExportedFile(alias.name) }.exceptionOrNull()
+    val traversalFailure = runCatching { exporter.getExportedFile("../report.pdf") }.exceptionOrNull()
+    val separatorFailure = runCatching { exporter.getExportedFile("nested/report.pdf") }.exceptionOrNull()
+
+    assertTrue("A symlinked export file must be rejected", linkFailure is IllegalArgumentException)
+    assertTrue("Traversal filenames must be rejected", traversalFailure is IllegalArgumentException)
+    assertTrue("Path separators must be rejected", separatorFailure is IllegalArgumentException)
+    assertEquals("external report data", outside.readText())
+    assertTrue("The alias must remain available for diagnosis", java.nio.file.Files.isSymbolicLink(alias.toPath()))
+    alias.delete()
+    outside.delete()
+    exportDir.deleteRecursively()
+  }
+
+  @Test
+  fun `report export inventory ignores symbolic links without following targets`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+    exporter.setSandboxMode(true)
+    val exportDir = java.io.File(context.filesDir, "dev_sandbox_exports")
+    exportDir.deleteRecursively()
+    assertTrue(exportDir.mkdirs())
+    java.io.File(exportDir, "valid.pdf").writeBytes(byteArrayOf(1, 2, 3))
+    val outside = java.io.File(context.cacheDir, "report-export-inventory-outside")
+    outside.writeBytes(ByteArray(64) { 9 })
+    java.nio.file.Files.createSymbolicLink(
+      java.io.File(exportDir, "external-alias.pdf").toPath(),
+      outside.toPath()
+    )
+
+    val inventory = exporter.inspectExportStorage()
+
+    assertEquals(1, inventory.first)
+    assertEquals(3L, inventory.second)
+    assertEquals(64L, outside.length())
+    exporter.wipeAllExportedFiles()
+    assertTrue("Wipe must unlink the alias without touching its target", outside.length() == 64L)
+    outside.delete()
+    exportDir.deleteRecursively()
+  }
+
+
 }
