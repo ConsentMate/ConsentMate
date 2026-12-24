@@ -28,7 +28,7 @@ Status key: COMPLETE = evidenced; IN PROGRESS = implementation or verification u
 | Bluetooth authentication and session integrity | IN PROGRESS | Complete static and device-level acceptance |
 | Android API 24/25 runtime compatibility | COMPLETE (latest) | Run #51514775103 passed both emulator suites; launcher and welcome-logo resource-load assertions passed on API 24/25 |
 | Current Android device validation | OPEN | CI emulators are not a substitute for install and feature acceptance on physical device(s) |
-| PDF/DOCX/XLSX export verification | IN PROGRESS | Added export-directory/file symlink rejection, strict filename validation, XML 1.0 character sanitization for DOCX/XLSX, and regression coverage for path redirection, inventory, and Unicode/control-character handling; validate in CI, then verify content, signatures/labels, sharing, and readability on device |
+| PDF/DOCX/XLSX export verification | IN PROGRESS | Added export-directory/file symlink rejection, strict filename validation, XML 1.0 character sanitization for DOCX/XLSX, and atomic same-directory report publication with file sync; regression coverage includes path redirection, inventory, Unicode/control characters, and atomic replacement. CI/device validation remains pending. |
 | Accessibility validation | OPEN | Test TalkBack, large text, contrast, focus, reduced motion, and screen sizes; WCAG label remains a design target, not certification |
 
 ## Release engineering
