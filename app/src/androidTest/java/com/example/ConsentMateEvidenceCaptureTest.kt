@@ -138,7 +138,7 @@ class ConsentMateEvidenceCaptureTest {
                 // Catalogue cards live in a LazyColumn. Off-screen lazy items are not
                 // composed into the semantics tree, so performScrollTo() on the absent
                 // child cannot work. Ask the LazyColumn to materialize the tagged item.
-                composeRule.onNodeWithTag("params_lazy_column")
+                composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
                     .performScrollToNode(hasTestTag(infoTag))
                 val infoButton = composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
                 infoButton.performClick()
