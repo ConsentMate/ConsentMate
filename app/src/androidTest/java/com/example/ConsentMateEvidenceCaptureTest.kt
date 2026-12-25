@@ -103,7 +103,9 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.onNodeWithTag("dev_sim_full_unlock").performClick()
         awaitTag("dev_open_dashboard")
         composeRule.onNodeWithTag("dev_open_dashboard").performClick()
-        awaitTag("nav_tab_parameters")
+        // The workspace opens on the Session tab; Parameters is a separate tab.
+        // Wait for the actual start destination before selecting the catalogue.
+        awaitTag("nav_tab_dashboard")
         capture("005-session-dashboard", "Session workspace after synthetic unlock")
 
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
