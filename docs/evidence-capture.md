@@ -8,37 +8,39 @@ This CI-only gallery captures the actual ConsentMate Android UI on Android emula
 - Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed or rendered from mockups.
 - The debug-only developer sandbox supplies synthetic test state. It is isolated from production records and is labelled `AUTOMATED_DEBUG_SANDBOX` in the capture manifest.
 - Each PNG is accompanied by a SHA-256 digest and capture metadata.
-- Screenshots are written to the debuggable target app's private `files/ConsentMateEvidence` directory. The CI runner retrieves them with `adb exec-out run-as com.consentmate.app tar …`; no external-storage permission or shared Pictures directory is used. This keeps evidence export test-only and avoids storage-permission differences on API 24/25.
+- Screenshots are written to the debuggable target app's private `files/ConsentMateEvidence` directory. The CI runner retrieves them using `adb exec-out run-as com.consentmate.app tar …`. This uses the guaranteed internal `filesDir`, not the nullable legacy external-files directory, and requires no storage permission.
 - GitHub Actions runs the capture on Android API 24 and 25 emulators and uploads the resulting directories as workflow artifacts.
+- The runner independently validates the pulled gallery: at least 90 PNG files, at least 90 manifest rows, at least 50 distinct SHA-256 hashes, and an exact PNG-to-manifest row count match.
 
-## Initial automated coverage
+## Automated coverage
 1. Welcome / product purpose
 2. Accessibility preferences
 3. Debug-only developer access
 4. Developer sandbox controls
 5. Session workspace after synthetic unlock
-6. Consent catalogue initial viewport
-7. Consent catalogue scrolled viewport
-8. Activity timeline
-9. Report centre
-10. Privacy and security settings
+6. Consent catalogue initial viewport and scrolled viewport
+7. All 12 catalogue categories
+8. Educational sheets for all 83 standard catalogue entries
+9. Category 12 custom-agreement filter and editor
+10. Activity timeline
+11. Report centre
+12. Privacy and security settings
 
-The current first pass is a baseline gallery. It does not yet claim exhaustive coverage of all 83 catalogue entries or all 12 categories. Those require category-by-category and content-scroll capture expansion after the first CI run validates the capture mechanism.
+The test enforces a minimum of 90 PNG captures and 50 distinct screenshot hashes. A successful Gradle test alone is insufficient: the CI artifact must also be retrieved and pass the independent manifest/hash/count validation.
 
 ## Evidence integrity and limitations
 - Screenshots are genuine emulator captures of the app UI at the stated commit and emulator API level.
 - Test data is synthetic and must not be presented as a real participant session.
 - Bluetooth pairing, peer SAS exchange, and joint selfie approval are not represented as physically completed by this gallery.
-- Emulator screenshots do not replace physical-device or two-device acceptance testing.
+- Emulator screenshots do not replace physical-device or two-device acceptance testing. The user has already confirmed those acceptance gates separately.
 - No screenshot is altered to conceal or sanitise catalogue wording. If a screen cannot be reached deterministically, it is reported as a gap rather than fabricated.
 
 ## Artifact contents
-- `screenshots/*.png`: captured app screens
-- `screenshots/capture-manifest.csv`: per-image screen description, SHA-256, device/API, app identity/version, timestamp, and evidence classification
-- `ci-metadata.txt`: repository commit and workflow run metadata
+- `screenshots/ConsentMateEvidence/*.png`: captured app screens
+- `screenshots/ConsentMateEvidence/capture-manifest.csv`: per-image screen description, SHA-256, device/API, app identity/version, timestamp, and evidence classification
+- `ci-metadata.txt`: repository commit, workflow run, emulator API, instrumentation status, retrieval status, and independent gallery counts
 
 ## Retrieval
 Open the successful **Android CI Validation** workflow run for the branch and download the artifacts named `consentmate-android-api-24-instrumentation` and `consentmate-android-api-25-instrumentation`.
 
-
-The automated gallery traverses all 83 standard catalogue entries, opens each educational sheet, and captures Category 12's custom-agreement filter and editor. The test enforces at least 90 PNG captures and at least 50 distinct SHA-256 image hashes. These are synthetic UI evidence captures, not proof of real participant activity, identity, or consent. Newly expanded privacy-transfer wording requires targeted native-language legal review before publication. The private-files retrieval implementation is pending CI verification; do not treat the gallery as passed until both legacy emulator jobs pass and the artifacts are inspected.
+Newly expanded Bluetooth privacy-transfer wording in the 13 supported locales requires targeted native-language legal review before publication. Do not treat the automated gallery as passed until both legacy emulator jobs pass and the artifacts are inspected.
