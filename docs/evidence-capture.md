@@ -8,7 +8,7 @@ This CI-only gallery captures the actual ConsentMate Android UI on Android emula
 - Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed or rendered from mockups.
 - The debug-only developer sandbox supplies synthetic test state. It is isolated from production records and is labelled `AUTOMATED_DEBUG_SANDBOX` in the capture manifest.
 - Each PNG is accompanied by a SHA-256 digest and capture metadata.
-- Screenshots are written to the debuggable target app's private `files/ConsentMateEvidence` directory. The CI runner retrieves them using `adb exec-out run-as com.consentmate.app tar …`. This uses the guaranteed internal `filesDir`, not the nullable legacy external-files directory, and requires no storage permission.
+- Screenshots are written to the debuggable target app's private `files/ConsentMateEvidence` directory using `InstrumentationRegistry.targetContext.filesDir`. The test logs the target application ID, and the CI runner retrieves the directory using `adb exec-out run-as <logged-target-package> tar …`. This avoids the instrumentation APK's short-lived package sandbox, the nullable legacy external-files directory, and storage permissions.
 - GitHub Actions runs the capture on Android API 24 and 25 emulators and uploads the resulting directories as workflow artifacts.
 - The runner independently validates the pulled gallery: at least 90 PNG files, at least 90 manifest rows, at least 50 distinct SHA-256 hashes, and an exact PNG-to-manifest row count match.
 
