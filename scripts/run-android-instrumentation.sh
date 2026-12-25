@@ -4,6 +4,15 @@ api_level="${CONSENTMATE_EVIDENCE_API_LEVEL:?CONSENTMATE_EVIDENCE_API_LEVEL is r
 output="app/build/outputs/consentmate-evidence-api-${api_level}"
 mkdir -p "$output"
 echo "Running ConsentMate instrumentation on emulator API ${api_level}"
+
+# Legacy API 24/25 emulator images may not create the public Pictures parent
+# directory until a media app does so. Create the standard parent as the adb
+# shell user before launching the app; the app still has to create its own
+# ConsentMateEvidence child and prove it can write there under its own UID.
+if ! adb shell 'mkdir -p /sdcard/Pictures && ls -ld /sdcard /sdcard/Pictures'; then
+  echo "::error::Could not prepare the emulator public Pictures directory."
+  exit 1
+fi
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
