@@ -124,7 +124,10 @@ class ConsentMateEvidenceCaptureTest {
         // A click returning from Compose does not prove the destination has rendered.
         // API 24/25 cold emulators can take longer on first composition; wait for the
         // destination LazyColumn before capturing or scrolling.
-        awaitTag("params_lazy_column")
+        // The catalogue filter chip is a stable marker for the active destination.
+        // Avoid depending on the LazyColumn container tag, which is not consistently
+        // exposed in merged/unmerged semantics trees on legacy API 24/25.
+        awaitTag("cat_chip_all")
         capture("006-consent-catalogue-top", "Consent catalogue, initial viewport")
         composeRule.onRoot().performTouchInput { swipeUp() }
         composeRule.waitForIdle()
@@ -138,12 +141,31 @@ class ConsentMateEvidenceCaptureTest {
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
             entries.forEach { entry ->
                 val infoTag = "param_info_${entry.id}"
-                // Catalogue cards live in a LazyColumn. Off-screen lazy items are not
-                // composed into the semantics tree, so performScrollTo() on the absent
-                // child cannot work. Ask the LazyColumn to materialize the tagged item.
-                composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
-                    .performScrollToNode(hasTestTag(infoTag))
-                val infoButton = composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
+                // LazyColumn children outside the viewport are not composed. Scroll the
+                // active screen until the requested card enters the semantics tree rather
+                // than depending on the container tag, which is inconsistent on API 24/25.
+                var scrollAttempts = 0
+                while (
+                    composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = true)
+                        .fetchSemanticsNodes().isEmpty() &&
+                    composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = false)
+                        .fetchSemanticsNodes().isEmpty() &&
+                    scrollAttempts < 30
+                ) {
+                    composeRule.onRoot().performTouchInput { swipeUp() }
+                    composeRule.waitForIdle()
+                    scrollAttempts++
+                }
+                val infoNodesUnmerged = composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                val infoNodesMerged = composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = false)
+                    .fetchSemanticsNodes()
+                assertTrue("Catalogue item $infoTag did not enter the UI after $scrollAttempts scrolls", infoNodesUnmerged.isNotEmpty() || infoNodesMerged.isNotEmpty())
+                val infoButton = if (infoNodesUnmerged.isNotEmpty()) {
+                    composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
+                } else {
+                    composeRule.onNodeWithTag(infoTag, useUnmergedTree = false)
+                }
                 infoButton.performClick()
                 awaitTag("education_sheet_container")
                 capture("catalogue-entry-${entry.id}", "Catalogue education: ${entry.standardName}")
