@@ -1,6 +1,5 @@
 package com.example
 
-import android.Manifest
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
@@ -44,30 +43,18 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // The instrumentation APK alone owns legacy external-storage permission.
-        // Public Pictures survives target-app cleanup after connectedDebugAndroidTest.
-        // UiAutomation.grantRuntimePermission is unavailable on API 24/25.
-        // Use the shell command exposed by UiAutomation, which is supported on
-        // these legacy API levels, and grant permission only to the test APK.
-        val targetPackage = instrumentation.targetContext.packageName
-        val permissionGrant = instrumentation.uiAutomation.executeShellCommand(
-            "pm grant $targetPackage ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
-        )
-        val permissionOutput = android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
-            .bufferedReader()
-            .use { it.readText() }
-        check(
-            instrumentation.targetContext.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            "Debug target APK did not receive legacy screenshot storage permission. " +
-                "pm grant output: $permissionOutput"
-        }
-        @Suppress("DEPRECATION")
-        val publicPictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-        evidenceDirectory = File(publicPictures, "ConsentMateEvidence")
+        // Keep evidence in the instrumentation APK's app-specific external files
+        // directory. This is writable on API 24+ without storage permissions and
+        // remains separate from the target app's data/cleanup lifecycle.
+        val instrumentationContext = instrumentation.context
+        val picturesDirectory = instrumentationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+            ?: error("Instrumentation app-specific external files directory is unavailable")
+        evidenceDirectory = File(picturesDirectory, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
-        assertTrue("Unable to create evidence output directory", evidenceDirectory.mkdirs())
+        assertTrue(
+            "Unable to create instrumentation evidence directory at ${evidenceDirectory.absolutePath}",
+            evidenceDirectory.mkdirs() || evidenceDirectory.isDirectory
+        )
 
         awaitTag("welcome_developer_mode_button")
         capture("001-welcome", "Welcome / product purpose")
