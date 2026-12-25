@@ -7,22 +7,22 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Evidence is written to the instrumentation APK's internal filesDir. The package
-# name is logged by the test so CI does not guess the test application ID.
-instrumentation_package="$(grep -Rho 'INSTRUMENTATION_PACKAGE=[^[:space:]]*' app/build/outputs/androidTest-results/connected/debug 2>/dev/null | tail -1 | cut -d= -f2 || true)"
-echo "Instrumentation package discovered: ${instrumentation_package:-<none>}"
+# Evidence is written to the debuggable target app's internal filesDir. The
+# application ID is logged by the test; never guess the test APK package name.
+target_package="$(grep -Rho 'TARGET_PACKAGE=[^[:space:]]*' app/build/outputs/androidTest-results/connected/debug 2>/dev/null | tail -1 | cut -d= -f2 || true)"
+echo "Target package discovered: ${target_package:-<none>}"
 pull_status=0
 evidence_root="files/ConsentMateEvidence"
-if [[ -n "$instrumentation_package" ]] && adb shell run-as "$instrumentation_package" test -d "$evidence_root"; then
+if [[ -n "$target_package" ]] && adb shell run-as "$target_package" test -d "$evidence_root"; then
   mkdir -p "$output/screenshots"
-  if ! adb exec-out run-as "$instrumentation_package" tar -C files -cf - ConsentMateEvidence | tar -xf - -C "$output/screenshots"; then
-    echo "Unable to retrieve instrumentation-private evidence with run-as."
+  if ! adb exec-out run-as "$target_package" tar -C files -cf - ConsentMateEvidence | tar -xf - -C "$output/screenshots"; then
+    echo "Unable to retrieve target-app private evidence with run-as."
     pull_status=1
   fi
 else
-  echo "Instrumentation evidence directory unavailable."
+  echo "Target-app evidence directory unavailable."
   adb shell pm list packages | grep -i consentmate || true
-  if [[ -n "$instrumentation_package" ]]; then adb shell run-as "$instrumentation_package" ls -la files || true; fi
+  if [[ -n "$target_package" ]]; then adb shell run-as "$target_package" ls -la files || true; fi
   pull_status=1
 fi
 
