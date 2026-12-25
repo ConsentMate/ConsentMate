@@ -2,7 +2,6 @@ package com.example
 
 import android.graphics.Bitmap
 import android.os.Build
-import android.os.Environment
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -43,25 +42,11 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // The test APK alone declares legacy external-storage permission in
-        // src/androidTest/AndroidManifest.xml. Grant it to the instrumentation
-        // package (not the target app) so screenshots survive target-app cleanup.
-        val instrumentationContext = instrumentation.context
-        val testPackage = instrumentationContext.packageName
-        val permissionGrant = instrumentation.uiAutomation.executeShellCommand(
-            "pm grant $testPackage android.permission.WRITE_EXTERNAL_STORAGE"
-        )
-        val permissionOutput = android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
-            .bufferedReader()
-            .use { it.readText() }
-        assertTrue(
-            "Instrumentation APK lacks screenshot storage permission. pm grant output: $permissionOutput",
-            instrumentationContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-        )
-        @Suppress("DEPRECATION")
-        val picturesDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-        evidenceDirectory = File(picturesDirectory, "ConsentMateEvidence")
+        // Keep evidence in the debuggable target app's private files directory.
+        // The CI runner retrieves it with adb run-as, avoiding legacy storage
+        // permissions and shared-storage behaviour on API 24/25.
+        val targetContext = instrumentation.targetContext
+        evidenceDirectory = File(targetContext.filesDir, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
             "Unable to create instrumentation evidence directory at ${evidenceDirectory.absolutePath}",
