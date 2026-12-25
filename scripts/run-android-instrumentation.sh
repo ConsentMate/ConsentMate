@@ -4,7 +4,7 @@
 set -uo pipefail
 
 api_level="${CONSENTMATE_EVIDENCE_API_LEVEL:?CONSENTMATE_EVIDENCE_API_LEVEL is required}"
-evidence_root="/sdcard/Pictures/ConsentMateEvidence"
+evidence_root="files/ConsentMateEvidence"
 output="app/build/outputs/consentmate-evidence-api-${api_level}"
 mkdir -p "$output"
 
@@ -12,15 +12,18 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Pull screenshots from shared Pictures storage. This survives the test runner's
-# cleanup of the target app and does not depend on run-as for the app package.
+# Screenshots live in the debuggable target app's private files directory.
+# Retrieve them via run-as; no storage permission or public storage is needed.
 pull_status=0
-if adb shell test -d "$evidence_root"; then
+if adb shell run-as com.consentmate.app test -d "$evidence_root"; then
   mkdir -p "$output/screenshots"
-  adb pull "$evidence_root/." "$output/screenshots/" || pull_status=$?
+  if ! adb exec-out run-as com.consentmate.app tar -C files -cf - ConsentMateEvidence | tar -xf - -C "$output/screenshots"; then
+    echo "Unable to retrieve private instrumentation evidence with run-as."
+    pull_status=1
+  fi
 else
-  echo "No evidence directory was created before instrumentation stopped."
-  adb shell ls -la /sdcard/Pictures || true
+  echo "No private evidence directory was created before instrumentation stopped."
+  adb shell run-as com.consentmate.app ls -la files || true
   pull_status=1
 fi
 
