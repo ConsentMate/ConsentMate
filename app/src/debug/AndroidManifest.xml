@@ -3,6 +3,5 @@
     <!-- Test-only legacy storage permission for Android API 24/25 evidence capture.
          The release variant does not merge this debug manifest. -->
     <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 </manifest>
