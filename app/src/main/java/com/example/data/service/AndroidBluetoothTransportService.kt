@@ -100,10 +100,47 @@ internal object BluetoothSessionCipher {
     }
 
     fun publicKeySha256(publicKeyBase64: String): String? = runCatching {
-        val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+        // This helper is also exercised by local JVM tests and runs on minSdk 24.
+        // Avoid android.util.Base64 (which is a mockable Android stub in JVM tests)
+        // and java.util.Base64 (not available on every supported Android API level).
+        val encoded = decodeFingerprintPublicKeyBase64(publicKeyBase64)
         MessageDigest.getInstance("SHA-256").digest(encoded)
             .joinToString("") { "%02X".format(it) }
     }.getOrNull()
+
+    private fun decodeFingerprintPublicKeyBase64(value: String): ByteArray {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        require(value.isNotEmpty() && value.none { it.isWhitespace() })
+        val firstPadding = value.indexOf('=')
+        val data = if (firstPadding >= 0) {
+            require(value.substring(firstPadding).all { it == '=' })
+            require(value.length - firstPadding <= 2)
+            value.substring(0, firstPadding)
+        } else value
+        require(data.length % 4 != 1)
+        if (firstPadding >= 0) {
+            require(value.length % 4 == 0)
+            require((value.length - firstPadding == 1 && data.length % 4 == 3) ||
+                (value.length - firstPadding == 2 && data.length % 4 == 2))
+        }
+
+        val output = ByteArray(data.length * 3 / 4 + 2)
+        var accumulator = 0
+        var bits = 0
+        var outputSize = 0
+        data.forEach { character ->
+            val digit = alphabet.indexOf(character)
+            require(digit >= 0)
+            accumulator = (accumulator shl 6) or digit
+            bits += 6
+            if (bits >= 8) {
+                bits -= 8
+                output[outputSize++] = ((accumulator shr bits) and 0xff).toByte()
+            }
+        }
+        if (bits > 0) require((accumulator and ((1 shl bits) - 1)) == 0)
+        return output.copyOf(outputSize)
+    }
 
     fun generateEphemeralEcKeyPair(): KeyPair {
         val generator = KeyPairGenerator.getInstance("EC")
