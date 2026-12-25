@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -101,6 +102,15 @@ class ConsentMateEvidenceCaptureTest {
         // This is explicitly synthetic, isolated test data. The app's own developer
         // controls watermark synthetic reports and do not touch production records.
         composeRule.onNodeWithTag("dev_sim_full_unlock").performClick()
+        // The simulator commits profile, authenticated-peer and selfie state asynchronously.
+        // Wait for the ViewModel's completion feedback before navigating, otherwise the
+        // workspace access guard can correctly redirect an early tap to Permissions & Readiness.
+        composeRule.waitUntil(timeoutMillis = 30_000) {
+            composeRule.onAllNodesWithText(
+                "Developer Mode: Full 1-to-1 session unlocked successfully in isolated sandbox.",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
         awaitTag("dev_open_dashboard")
         composeRule.onNodeWithTag("dev_open_dashboard").performClick()
         // The workspace opens on the Session tab; Parameters is a separate tab.
