@@ -83,7 +83,12 @@ class ConsentMateEvidenceCaptureTest {
         }
         awaitTag("welcome_developer_mode_button")
 
-        composeRule.onNodeWithTag("welcome_developer_mode_button").performClick()
+        val developerModeButton = composeRule.onNodeWithTag("welcome_developer_mode_button")
+        // The developer entry point follows the primary CTA on the scrollable welcome screen.
+        // Compose can locate an off-screen semantics node without bringing it into the viewport;
+        // explicitly reveal it before clicking so the emulator performs the real UI interaction.
+        developerModeButton.performScrollTo()
+        developerModeButton.performClick()
         composeRule.waitForIdle()
         capture("diagnostic-003-after-developer-click", "Diagnostic UI immediately after developer mode click")
         awaitTag("dev_mode_code_input")
