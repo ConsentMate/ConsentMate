@@ -48,16 +48,20 @@ class ConsentMateEvidenceCaptureTest {
         // UiAutomation.grantRuntimePermission is unavailable on API 24/25.
         // Use the shell command exposed by UiAutomation, which is supported on
         // these legacy API levels, and grant permission only to the test APK.
+        val targetPackage = instrumentation.targetContext.packageName
         val permissionGrant = instrumentation.uiAutomation.executeShellCommand(
-            "pm grant ${instrumentation.context.packageName} ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
+            "pm grant $targetPackage ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
         )
-        android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
+        val permissionOutput = android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
             .bufferedReader()
             .use { it.readText() }
         check(
-            instrumentation.context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+            instrumentation.targetContext.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) { "Instrumentation APK did not receive legacy screenshot storage permission" }
+        ) {
+            "Debug target APK did not receive legacy screenshot storage permission. " +
+                "pm grant output: $permissionOutput"
+        }
         @Suppress("DEPRECATION")
         val publicPictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
         evidenceDirectory = File(publicPictures, "ConsentMateEvidence")
