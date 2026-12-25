@@ -183,13 +183,20 @@ class LocalConsentSessionRepository(
         val incomingId = installationId?.takeIf { it.isNotBlank() } ?: return false
         val incomingKey = signingPublicKeyBase64?.takeIf { it.isNotBlank() } ?: return false
         val incomingFingerprint = signingKeyFingerprint?.takeIf { it.isNotBlank() } ?: return false
+        val computedFingerprint = BluetoothSessionCipher.publicKeySha256(incomingKey) ?: return false
+        fun matchesComputedFingerprint(candidate: String): Boolean = when (candidate.length) {
+            64 -> candidate.equals(computedFingerprint, ignoreCase = true)
+            24 -> computedFingerprint.startsWith(candidate, ignoreCase = true)
+            else -> false
+        }
         return incomingId == lastKnownPartnerInstallId &&
             incomingKey == lastKnownPartnerSigningPublicKeyBase64 &&
-            incomingFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true) &&
+            matchesComputedFingerprint(incomingFingerprint) &&
+            matchesComputedFingerprint(lastKnownPartnerSigningKeyFingerprint) &&
             summary.installationId == incomingId &&
             summary.signingPublicKeyBase64 == incomingKey &&
-            summary.signingPublicKeySha256.equals(incomingFingerprint, ignoreCase = true) &&
-            WorkspaceSerializer.isValidTrustedPartnerSigningKey(incomingKey, incomingFingerprint)
+            matchesComputedFingerprint(summary.signingPublicKeySha256) &&
+            WorkspaceSerializer.isValidTrustedPartnerSigningKey(incomingKey, lastKnownPartnerSigningKeyFingerprint)
     }
 
     override fun syncParticipantContext(
@@ -1342,10 +1349,20 @@ class LocalConsentSessionRepository(
                     24 -> computedSuppliedFingerprint?.startsWith(trustedPartnerFingerprint, ignoreCase = true) == true
                     else -> false
                 }
-                val suppliedFingerprintMatchesTrusted = suppliedFingerprint.equals(
-                    trustedPartnerFingerprint,
-                    ignoreCase = true
-                )
+                // The peer's authenticated summary may be a legacy 24-hex preview,
+                // while a protocol-v5 final-confirmation frame carries the full 64-hex
+                // digest. Compare both forms through the digest recomputed from the
+                // exact pinned public key; never trust a supplied preview by itself.
+                val suppliedFingerprintMatchesTrusted = when (trustedPartnerFingerprint.length) {
+                    64 -> suppliedFingerprint.length == 64 &&
+                        suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                    24 -> when (suppliedFingerprint.length) {
+                        64 -> suppliedFingerprint.startsWith(trustedPartnerFingerprint, ignoreCase = true)
+                        24 -> suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                        else -> false
+                    }
+                    else -> false
+                }
                 val suppliedFingerprintMatchesComputed = when (suppliedFingerprint.length) {
                     64 -> computedSuppliedFingerprint.equals(suppliedFingerprint, ignoreCase = true)
                     24 -> computedSuppliedFingerprint?.startsWith(suppliedFingerprint, ignoreCase = true) == true
