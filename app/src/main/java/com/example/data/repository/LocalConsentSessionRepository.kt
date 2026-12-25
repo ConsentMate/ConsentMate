@@ -1333,11 +1333,29 @@ class LocalConsentSessionRepository(
                     return
                 }
                 val computedSuppliedFingerprint = BluetoothSessionCipher.publicKeySha256(suppliedPartnerKey)
+                // New protocol-v5 pairings persist the complete 64-hex SHA-256 fingerprint.
+                // Existing locally stored workspaces may contain the former 24-hex preview;
+                // accept that legacy form only when it is an exact prefix of the digest
+                // recomputed from the exact authenticated public key (never as a new pairing).
+                val trustedFingerprintMatchesComputed = when (trustedPartnerFingerprint.length) {
+                    64 -> computedSuppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                    24 -> computedSuppliedFingerprint?.startsWith(trustedPartnerFingerprint, ignoreCase = true) == true
+                    else -> false
+                }
+                val suppliedFingerprintMatchesTrusted = suppliedFingerprint.equals(
+                    trustedPartnerFingerprint,
+                    ignoreCase = true
+                )
+                val suppliedFingerprintMatchesComputed = when (suppliedFingerprint.length) {
+                    64 -> computedSuppliedFingerprint.equals(suppliedFingerprint, ignoreCase = true)
+                    24 -> computedSuppliedFingerprint?.startsWith(suppliedFingerprint, ignoreCase = true) == true
+                    else -> false
+                }
                 if (
                     suppliedPartnerKey != trustedPartnerKey ||
-                    !suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true) ||
-                    computedSuppliedFingerprint.isNullOrBlank() ||
-                    !computedSuppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                    !suppliedFingerprintMatchesTrusted ||
+                    !trustedFingerprintMatchesComputed ||
+                    !suppliedFingerprintMatchesComputed
                 ) {
                     recordTimelineEvent(
                         type = TimelineEventType.INTEGRITY,
