@@ -80,6 +80,31 @@ import javax.crypto.spec.SecretKeySpec
 internal object BluetoothSessionCipher {
     const val ENVELOPE_FORMAT = "AES-GCM-V2"
 
+    fun handshakeSignaturePayload(
+        protocolVersion: Int,
+        installationId: String,
+        nonce: String,
+        ecdhPublicKeyBase64: String
+    ): ByteArray {
+        require(protocolVersion > 0)
+        require(installationId.isNotBlank())
+        require(nonce.matches(Regex("[0-9a-f]{32}")))
+        require(ecdhPublicKeyBase64.isNotBlank())
+        return listOf(
+            "ConsentMate-BT-HANDSHAKE-SIGNATURE-v1",
+            protocolVersion.toString(),
+            installationId,
+            nonce,
+            ecdhPublicKeyBase64
+        ).joinToString("\n").toByteArray(Charsets.UTF_8)
+    }
+
+    fun publicKeySha256(publicKeyBase64: String): String? = runCatching {
+        val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+        MessageDigest.getInstance("SHA-256").digest(encoded)
+            .joinToString("") { "%02X".format(it) }
+    }.getOrNull()
+
     fun generateEphemeralEcKeyPair(): KeyPair {
         val generator = KeyPairGenerator.getInstance("EC")
         generator.initialize(ECGenParameterSpec("secp256r1"))
@@ -286,7 +311,7 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
-        private const val HANDSHAKE_PROTOCOL_VERSION = 4
+        private const val HANDSHAKE_PROTOCOL_VERSION = 5
         private const val HANDSHAKE_TIMEOUT_MILLIS = 120_000L
         private const val MAX_FRAME_CHARS = 12 * 1024 * 1024
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
@@ -998,7 +1023,35 @@ class AndroidBluetoothTransportService(
             return
         }
 
-        // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
+        // Bind the persistent Android Keystore identity to this exact ephemeral ECDH
+        // exchange. An unsigned HELLO must never establish a trusted partner identity.
+        val localEcdhPublicKeyBase64 = Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP)
+        val handshakePayload = BluetoothSessionCipher.handshakeSignaturePayload(
+            HANDSHAKE_PROTOCOL_VERSION,
+            localProfile.installationId,
+            localNonce,
+            localEcdhPublicKeyBase64
+        )
+        val handshakeSignature = signingService?.signConfirmationPayload(handshakePayload)
+        val localSigningFingerprint = handshakeSignature?.let {
+            BluetoothSessionCipher.publicKeySha256(it.publicKeyBase64)
+        }
+        if (
+            handshakeSignature == null ||
+            handshakeSignature.publicKeyBase64 != keyMeta.publicKeyBase64 ||
+            localSigningFingerprint.isNullOrBlank() ||
+            !localSigningFingerprint.equals(handshakeSignature.publicKeySha256, ignoreCase = true)
+        ) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "This device could not sign its Bluetooth handshake identity. Secure pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly(socket)
+            return
+        }
         val hello = JSONObject().apply {
             put("type", "HELLO")
             put("protocolVersion", HANDSHAKE_PROTOCOL_VERSION)
@@ -1012,11 +1065,10 @@ class AndroidBluetoothTransportService(
             put("wallClockMillis", System.currentTimeMillis())
             put("timezoneId", java.util.TimeZone.getDefault().id)
             put("elapsedRealtimeMillis", SystemClock.elapsedRealtime())
-            put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
-            put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
-            if (ecdhPair != null) {
-                put("ecdhPubKeyBase64", Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP))
-            }
+            put("signingPublicKeyBase64", handshakeSignature.publicKeyBase64)
+            put("signingPublicKeySha256", localSigningFingerprint)
+            put("handshakeSignatureBase64", handshakeSignature.signatureBase64)
+            put("ecdhPubKeyBase64", localEcdhPublicKeyBase64)
             put("nonce", localNonce)
         }
         if (!sendJsonFrame(hello)) {
@@ -1199,9 +1251,30 @@ class AndroidBluetoothTransportService(
                 val peerEcdhPub = strictBluetoothText(json.opt("ecdhPubKeyBase64")).orEmpty()
                 val peerSigningPub = strictBluetoothText(json.opt("signingPublicKeyBase64")).orEmpty()
                 val peerSigningFingerprint = strictBluetoothText(json.opt("signingPublicKeySha256")).orEmpty()
+                val peerHandshakeSignature = strictBluetoothText(json.opt("handshakeSignatureBase64")).orEmpty()
+                val computedPeerFingerprint = BluetoothSessionCipher.publicKeySha256(peerSigningPub)
+                val peerHandshakePayload = runCatching {
+                    BluetoothSessionCipher.handshakeSignaturePayload(
+                        HANDSHAKE_PROTOCOL_VERSION,
+                        peerInstallId,
+                        peerNonce,
+                        peerEcdhPub
+                    )
+                }.getOrNull()
+                val peerIdentityAuthenticated =
+                    computedPeerFingerprint != null &&
+                    computedPeerFingerprint.equals(peerSigningFingerprint, ignoreCase = true) &&
+                    peerHandshakePayload != null &&
+                    !peerHandshakeSignature.isBlank() &&
+                    signingService?.verifyConfirmationSignature(
+                        peerHandshakePayload,
+                        peerHandshakeSignature,
+                        peerSigningPub
+                    ) == true
                 val localSigningKey = signingService?.inspectDeviceSigningKey()
                 if (localSigningKey == null || !localSigningKey.keyGenerated ||
                     !isValidSigningIdentity(peerSigningPub, peerSigningFingerprint) ||
+                    !peerIdentityAuthenticated ||
                     localSigningKey.publicKeyBase64.isBlank()
                 ) {
                     _connectionState.update {
@@ -1304,8 +1377,8 @@ class AndroidBluetoothTransportService(
                     partnerWallClockMillis = partnerClock,
                     partnerTimezoneId = timezoneId.ifBlank { null },
                     partnerElapsedRealtimeMillis = elapsedRealtime,
-                    signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
-                    signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
+                    signingPublicKeyBase64 = peerSigningPub,
+                    signingPublicKeySha256 = computedPeerFingerprint
                 )
                 val localEcdhPub = Base64.encodeToString(localPair.public.encoded, Base64.NO_WRAP)
                 sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
@@ -1820,18 +1893,17 @@ class AndroidBluetoothTransportService(
         return (value % 1_000_000).toString().padStart(6, '0')
     }
 
-    private fun isValidSigningIdentity(publicKeyBase64: String, fingerprintPreview: String): Boolean =
+    private fun isValidSigningIdentity(publicKeyBase64: String, fingerprint: String): Boolean =
         runCatching {
-            require(publicKeyBase64.isNotBlank() && fingerprintPreview.length == 24)
+            require(publicKeyBase64.isNotBlank() && fingerprint.matches(Regex("[A-Fa-f0-9]{64}")))
             val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
             val publicKey = KeyFactory.getInstance("EC")
                 .generatePublic(X509EncodedKeySpec(encoded))
             require(publicKey.algorithm.equals("EC", ignoreCase = true))
-            val expectedPreview = MessageDigest.getInstance("SHA-256")
+            val expectedFingerprint = MessageDigest.getInstance("SHA-256")
                 .digest(encoded)
-                .take(12)
                 .joinToString("") { "%02X".format(it) }
-            expectedPreview.equals(fingerprintPreview, ignoreCase = true)
+            expectedFingerprint.equals(fingerprint, ignoreCase = true)
         }.getOrDefault(false)
 
     private fun generateNonceHex(): String {
