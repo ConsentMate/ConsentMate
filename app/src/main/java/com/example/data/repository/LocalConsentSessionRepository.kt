@@ -195,7 +195,7 @@ class LocalConsentSessionRepository(
             matchesComputedFingerprint(lastKnownPartnerSigningKeyFingerprint) &&
             summary.installationId == incomingId &&
             summary.signingPublicKeyBase64 == incomingKey &&
-            matchesComputedFingerprint(summary.signingPublicKeySha256) &&
+            summary.signingPublicKeySha256?.let(::matchesComputedFingerprint) == true &&
             WorkspaceSerializer.isValidTrustedPartnerSigningKey(incomingKey, lastKnownPartnerSigningKeyFingerprint)
     }
 
