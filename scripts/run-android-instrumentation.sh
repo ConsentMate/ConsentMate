@@ -7,22 +7,13 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Evidence is written to the debuggable target app's internal filesDir. The
-# application ID is logged by the test; never guess the test APK package name.
-target_package="$(grep -Rho 'TARGET_PACKAGE=[^[:space:]]*' app/build/outputs/androidTest-results/connected/debug 2>/dev/null | tail -1 | cut -d= -f2 || true)"
-echo "Target package discovered: ${target_package:-<none>}"
+# Evidence is written to shared Pictures storage by the debug-only test.
+# This intentionally survives Gradle uninstalling the target and instrumentation APKs.
 pull_status=0
-evidence_root="files/ConsentMateEvidence"
-if [[ -n "$target_package" ]] && adb shell run-as "$target_package" test -d "$evidence_root"; then
-  mkdir -p "$output/screenshots"
-  if ! adb exec-out run-as "$target_package" tar -C files -cf - ConsentMateEvidence | tar -xf - -C "$output/screenshots"; then
-    echo "Unable to retrieve target-app private evidence with run-as."
-    pull_status=1
-  fi
-else
-  echo "Target-app evidence directory unavailable."
-  adb shell pm list packages | grep -i consentmate || true
-  if [[ -n "$target_package" ]]; then adb shell run-as "$target_package" ls -la files || true; fi
+mkdir -p "$output/screenshots"
+if ! adb pull /sdcard/Pictures/ConsentMateEvidence "$output/screenshots/"; then
+  echo "Unable to retrieve shared debug evidence directory."
+  adb shell ls -la /sdcard/Pictures || true
   pull_status=1
 fi
 
@@ -49,7 +40,7 @@ fi
   echo "commit=${GITHUB_SHA:-unknown}"
   echo "workflow_run_id=${GITHUB_RUN_ID:-unknown}"
   echo "emulator_api=${api_level}"
-  echo "instrumentation_package=${instrumentation_package:-unknown}"
+  echo "target_package=com.consentmate.app"
   echo "evidence_classification=AUTOMATED_DEBUG_SANDBOX"
   echo "physical_device_acceptance=separate owner-confirmed gate; not asserted by these screenshots"
   echo "instrumentation_exit_code=${test_status}"
