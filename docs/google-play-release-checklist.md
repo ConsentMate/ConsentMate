@@ -12,6 +12,7 @@ Status key: COMPLETE = evidenced or owner-confirmed; IN PROGRESS = implementatio
 | Google Play sexual-content policy suitability | BLOCKED | Resolve the high-risk catalogue assessment in google-play-policy-review.md |
 | Privacy policy content draft | IN PROGRESS | Publisher/legal review; final data-flow verification; publish a non-editable HTTPS webpage |
 | Google Play Data safety declaration | IN PROGRESS | Engineering inventory created at `docs/google-play-data-safety-inventory.md`; publisher must validate Play classifications, peer-to-peer sharing, exports, retention and final SDK/manifest data flows |
+| Expanded Bluetooth transfer disclosures (13 locales) | IN PROGRESS | New installation identifier, profile, meeting-coordinate, cryptographic handshake, session-data and original-selfie transfer details were added on 25 Dec 2026; targeted native-language legal review of these additions is required. Earlier catalogue wording review remains owner-confirmed COMPLETE |
 | Target audience and content rating | OPEN | Complete Play Console declarations after policy review |
 | Store listing text and screenshots | OPEN | Final, policy-compliant listing assets and metadata |
 | Publisher/support contact verification | OPEN | Confirm publisher contact details and response channel |
