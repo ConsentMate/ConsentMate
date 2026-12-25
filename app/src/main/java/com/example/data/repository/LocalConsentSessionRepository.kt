@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import com.example.data.local.LocalEncryptedStorageManager
+import com.example.data.service.BluetoothSessionCipher
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ConditionAckStatus
@@ -1331,9 +1332,12 @@ class LocalConsentSessionRepository(
                     persistWorkspaceState()
                     return
                 }
+                val computedSuppliedFingerprint = BluetoothSessionCipher.publicKeySha256(suppliedPartnerKey)
                 if (
                     suppliedPartnerKey != trustedPartnerKey ||
-                    !suppliedFingerprint.startsWith(trustedPartnerFingerprint, ignoreCase = true)
+                    !suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true) ||
+                    computedSuppliedFingerprint.isNullOrBlank() ||
+                    !computedSuppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
                 ) {
                     recordTimelineEvent(
                         type = TimelineEventType.INTEGRITY,
