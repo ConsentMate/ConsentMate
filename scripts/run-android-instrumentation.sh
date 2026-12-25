@@ -39,14 +39,22 @@ mkdir -p "$evidence_dir"
 # Private app data is exported through run-as while the debug target remains installed.
 # No storage permission or production manifest change is involved.
 manifest="$evidence_dir/capture-manifest.csv"
+adb logcat -d -v time > "$output/logcat.txt" || true
 if adb exec-out run-as com.consentmate.app cat files/ConsentMateEvidence/capture-manifest.csv > "$manifest"; then
-  while IFS=, read -r filename screen sha api device app version captured classification; do
-    [[ "$filename" == "filename" || -z "$filename" ]] && continue
-    if ! adb exec-out run-as com.consentmate.app cat "files/ConsentMateEvidence/$filename" > "$evidence_dir/$filename"; then
-      echo "::error::Unable to export evidence image $filename"
-      test_status=1
-    fi
-  done < "$manifest"
+  expected_header="filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,classification"
+  actual_header="$(head -n 1 "$manifest" 2>/dev/null || true)"
+  if [[ "$actual_header" == "$expected_header" ]]; then
+    while IFS=, read -r filename screen sha api device app version captured classification; do
+      [[ "$filename" == "filename" || -z "$filename" ]] && continue
+      if ! adb exec-out run-as com.consentmate.app cat "files/ConsentMateEvidence/$filename" > "$evidence_dir/$filename"; then
+        echo "::error::Unable to export evidence image $filename"
+        test_status=1
+      fi
+    done < "$manifest"
+  else
+    echo "::error::run-as did not return a valid evidence manifest; preserving diagnostic output."
+    test_status=1
+  fi
 else
   echo "::error::Could not export private evidence manifest using run-as."
   test_status=1
