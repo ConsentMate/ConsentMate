@@ -44,46 +44,16 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // Evidence must survive Gradle's post-instrumentation uninstall cleanup.
-        // Use the public Pictures directory only in the debug/test variant; the
-        // release manifest never declares legacy shared-storage permission.
+        // Keep automated screenshots in the debuggable app's private files directory.
+        // The CI runner installs/runs instrumentation manually and exports these files
+        // with run-as before uninstalling either APK. This avoids legacy shared-storage
+        // permissions and the API 24/25 emulated-storage mkdir failure entirely.
         val targetContext = instrumentation.targetContext
         android.util.Log.i("ConsentMateEvidence", "TARGET_PACKAGE=" + targetContext.packageName)
-        val uiAutomationGrant = runCatching {
-            instrumentation.uiAutomation.grantRuntimePermission(
-                targetContext.packageName,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            )
-        }
-        // Always verify through the shell package manager as well. On some API 24/25
-        // emulator images the UiAutomation call returns without changing target state.
-        val shellGrantOutput = runCatching {
-            val command = listOf(
-                "pm", "grant", targetContext.packageName, Manifest.permission.WRITE_EXTERNAL_STORAGE
-            ).joinToString(" ")
-            val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
-            try {
-                java.io.FileInputStream(descriptor.fileDescriptor).bufferedReader().use { it.readText() }
-            } finally {
-                descriptor.close()
-            }
-        }.getOrElse { "shell permission grant failed: ${it.message}" }
-        if (uiAutomationGrant.isFailure || shellGrantOutput.isNotBlank()) {
-            android.util.Log.w(
-                "ConsentMateEvidence",
-                "Legacy storage grant diagnostics: uiAutomation=${uiAutomationGrant.exceptionOrNull()?.message}; shell=$shellGrantOutput"
-            )
-        }
-        assertTrue(
-            "Debug instrumentation requires WRITE_EXTERNAL_STORAGE on API 24/25; package=${targetContext.packageName}; requested=${targetContext.packageManager.getPackageInfo(targetContext.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions?.joinToString()}",
-            targetContext.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-        )
-        val picturesDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-        evidenceDirectory = File(picturesDirectory, "ConsentMateEvidence")
+        evidenceDirectory = File(targetContext.filesDir, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
-            "Unable to create shared evidence directory at ${evidenceDirectory.absolutePath}; state=${Environment.getExternalStorageState()}",
+            "Unable to create private evidence directory at ${evidenceDirectory.absolutePath}; filesDir=${targetContext.filesDir.absolutePath}; writable=${targetContext.filesDir.canWrite()}",
             evidenceDirectory.mkdirs() || evidenceDirectory.isDirectory
         )
 
