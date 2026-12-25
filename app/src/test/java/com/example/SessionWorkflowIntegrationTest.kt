@@ -761,7 +761,7 @@ class SessionWorkflowIntegrationTest {
             receivedAtMillis = 1_700_000_001_875L
         )
         assertFalse(repo.sessionState.value.partnerParametersConfirmed)
-        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "STALE-VERSION-CONFIRM-BLOCKED" })
+        assertTrue(repo.timelineEvents.value.any { it.verificationTag == "STALE-CONFIRM-BLOCKED" })
 
         // Partner sends a valid digest signed by wrong payload -> ECDSA signature check blocks it
         val tamperedSig = partnerSigning.signConfirmationPayload("SES-LOCAL-101|$versionBeforeChange|WRONG".toByteArray())
