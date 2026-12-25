@@ -43,12 +43,24 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // Keep evidence in the instrumentation APK's app-specific external files
-        // directory. This is writable on API 24+ without storage permissions and
-        // remains separate from the target app's data/cleanup lifecycle.
+        // The test APK alone declares legacy external-storage permission in
+        // src/androidTest/AndroidManifest.xml. Grant it to the instrumentation
+        // package (not the target app) so screenshots survive target-app cleanup.
         val instrumentationContext = instrumentation.context
-        val picturesDirectory = instrumentationContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-            ?: error("Instrumentation app-specific external files directory is unavailable")
+        val testPackage = instrumentationContext.packageName
+        val permissionGrant = instrumentation.uiAutomation.executeShellCommand(
+            "pm grant $testPackage android.permission.WRITE_EXTERNAL_STORAGE"
+        )
+        val permissionOutput = android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
+            .bufferedReader()
+            .use { it.readText() }
+        assertTrue(
+            "Instrumentation APK lacks screenshot storage permission. pm grant output: $permissionOutput",
+            instrumentationContext.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        )
+        @Suppress("DEPRECATION")
+        val picturesDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
         evidenceDirectory = File(picturesDirectory, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
