@@ -126,6 +126,8 @@ class ConsentMateEvidenceCaptureTest {
         // Avoid depending on the LazyColumn container tag, which is not consistently
         // exposed in merged/unmerged semantics trees on legacy API 24/25.
         awaitTag("cat_chip_all")
+        // Preserve the active destination semantics tree in CI logs before the long catalogue sweep.
+        composeRule.onRoot(useUnmergedTree = true).printToLog("ConsentMateParametersScreenTree")
         capture("006-consent-catalogue-top", "Consent catalogue, initial viewport")
         composeRule.onRoot().performTouchInput { swipeUp() }
         composeRule.waitForIdle()
