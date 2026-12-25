@@ -15,14 +15,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      pull-requests: read
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-        with:
-          # Use the actual PR head commit; the synthetic merge ref can be absent
-          # while GitHub is refreshing a draft PR after rapid branch updates.
-          ref: ${{ github.event.pull_request.head.ref }}
-
       - name: Dependency Review
         uses: actions/dependency-review-action@v4
         with:
