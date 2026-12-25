@@ -25,6 +25,14 @@ test -f "$target_apk" && test -f "$test_apk" || {
 
 # Install and invoke instrumentation directly rather than using Gradle's connected
 # task, which uninstalls the target app before the evidence can be exported.
+# API 24/25 images can cold-start Android launcher and SDK provisioning after boot.
+# Warm the home process so first-boot Launcher3 work cannot surface an ANR dialog
+# over the app and swallow navigation taps.
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
+sleep 30
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+sleep 5
+
 adb install -r "$target_apk" || exit 1
 adb install -r "$test_apk" || exit 1
 adb shell pm grant com.consentmate.app android.permission.CAMERA >/dev/null 2>&1 || true
