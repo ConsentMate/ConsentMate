@@ -84,6 +84,8 @@ class ConsentMateEvidenceCaptureTest {
         awaitTag("welcome_developer_mode_button")
 
         composeRule.onNodeWithTag("welcome_developer_mode_button").performClick()
+        composeRule.waitForIdle()
+        capture("diagnostic-003-after-developer-click", "Diagnostic UI immediately after developer mode click")
         awaitTag("dev_mode_code_input")
         capture("003-developer-login", "Debug-only developer access screen")
         composeRule.onNodeWithTag("dev_mode_code_input").performTextInput("12345678")
@@ -149,13 +151,7 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.waitForIdle()
         capture("010-privacy-security", "Privacy and security settings")
 
-        val manifest = File(evidenceDirectory, "capture-manifest.csv")
-        manifest.writeText(
-            buildString {
-                appendLine("filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,classification")
-                manifestRows.forEach { appendLine(it) }
-            }
-        )
+        writeManifest()
         assertTrue("Evidence gallery should contain at least 90 PNG captures", manifestRows.size >= 90)
         val uniqueScreenshotHashes = manifestRows.map { it.split(",")[2] }.distinct().size
         assertTrue("Evidence gallery should contain at least 50 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 50)
@@ -210,5 +206,18 @@ class ConsentMateEvidenceCaptureTest {
             timestamp,
             "AUTOMATED_DEBUG_SANDBOX"
         ).joinToString(",")
+        // Persist the manifest after every capture so CI can export useful diagnostics
+        // even when a later UI assertion times out.
+        writeManifest()
+    }
+
+    private fun writeManifest() {
+        val manifest = File(evidenceDirectory, "capture-manifest.csv")
+        manifest.writeText(
+            buildString {
+                appendLine("filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,classification")
+                manifestRows.forEach { appendLine(it) }
+            }
+        )
     }
 }
