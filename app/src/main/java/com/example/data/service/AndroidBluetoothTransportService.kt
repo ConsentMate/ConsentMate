@@ -1040,7 +1040,7 @@ class AndroidBluetoothTransportService(
             handshakeSignature == null ||
             handshakeSignature.publicKeyBase64 != keyMeta.publicKeyBase64 ||
             localSigningFingerprint.isNullOrBlank() ||
-            !localSigningFingerprint.equals(handshakeSignature.publicKeySha256, ignoreCase = true)
+            localSigningFingerprint?.equals(handshakeSignature.publicKeySha256, ignoreCase = true) != true
         ) {
             _connectionState.update {
                 it.copy(
