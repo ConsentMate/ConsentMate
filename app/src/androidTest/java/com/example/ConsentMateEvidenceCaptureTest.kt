@@ -45,8 +45,9 @@ class ConsentMateEvidenceCaptureTest {
         // Keep evidence in the debuggable target app's private files directory.
         // The CI runner retrieves it with adb run-as, avoiding legacy storage
         // permissions and shared-storage behaviour on API 24/25.
-        val targetContext = instrumentation.targetContext
-        evidenceDirectory = File(targetContext.filesDir, "ConsentMateEvidence")
+        val instrumentationContext = instrumentation.context
+        android.util.Log.i("ConsentMateEvidence", "INSTRUMENTATION_PACKAGE=" + instrumentationContext.packageName)
+        evidenceDirectory = File(instrumentationContext.filesDir, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
             "Unable to create instrumentation evidence directory at ${evidenceDirectory.absolutePath}",
@@ -159,10 +160,20 @@ class ConsentMateEvidenceCaptureTest {
     }
 
     private fun awaitTag(tag: String) {
-        composeRule.waitUntil(timeoutMillis = 30_000) {
-            composeRule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        try {
+            composeRule.waitUntil(timeoutMillis = 30_000) {
+                composeRule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() ||
+                    composeRule.onAllNodesWithTag(tag, useUnmergedTree = false).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitForIdle()
+        } catch (failure: Throwable) {
+            android.util.Log.e("ConsentMateEvidence", "TIMED_OUT_WAITING_FOR_TAG=" + tag + "; dumping semantics trees", failure)
+            runCatching {
+                composeRule.onRoot(useUnmergedTree = true).printToLog("ConsentMateEvidenceTreeUnmerged")
+                composeRule.onRoot(useUnmergedTree = false).printToLog("ConsentMateEvidenceTreeMerged")
+            }
+            throw failure
         }
-        composeRule.waitForIdle()
     }
 
     private fun capture(id: String, description: String) {
