@@ -49,22 +49,29 @@ class ConsentMateEvidenceCaptureTest {
         // release manifest never declares legacy shared-storage permission.
         val targetContext = instrumentation.targetContext
         android.util.Log.i("ConsentMateEvidence", "TARGET_PACKAGE=" + targetContext.packageName)
-        runCatching {
+        val uiAutomationGrant = runCatching {
             instrumentation.uiAutomation.grantRuntimePermission(
                 targetContext.packageName,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE
             )
-        }.recoverCatching {
-            // Some legacy emulator images expose the shell package-manager grant
-            // path more reliably than UiAutomation.grantRuntimePermission.
-            instrumentation.uiAutomation.executeShellCommand(
-                "pm grant ${targetContext.packageName} ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
-            ).close()
-        }.onFailure {
-            android.util.Log.e(
+        }
+        // Always verify through the shell package manager as well. On some API 24/25
+        // emulator images the UiAutomation call returns without changing target state.
+        val shellGrantOutput = runCatching {
+            val command = listOf(
+                "pm", "grant", targetContext.packageName, Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ).joinToString(" ")
+            val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
+            try {
+                java.io.FileInputStream(descriptor.fileDescriptor).bufferedReader().use { it.readText() }
+            } finally {
+                descriptor.close()
+            }
+        }.getOrElse { "shell permission grant failed: ${it.message}" }
+        if (uiAutomationGrant.isFailure || shellGrantOutput.isNotBlank()) {
+            android.util.Log.w(
                 "ConsentMateEvidence",
-                "Legacy storage permission grant failed for ${targetContext.packageName}",
-                it
+                "Legacy storage grant diagnostics: uiAutomation=${uiAutomationGrant.exceptionOrNull()?.message}; shell=$shellGrantOutput"
             )
         }
         assertTrue(
