@@ -155,7 +155,7 @@ class ConsentMateEvidenceCaptureTest {
         assertTrue("Evidence gallery should contain at least 90 PNG captures", manifestRows.size >= 90)
         val uniqueScreenshotHashes = manifestRows.map { it.split(",")[2] }.distinct().size
         assertTrue("Evidence gallery should contain at least 50 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 50)
-        assertTrue("Capture manifest must exist", manifest.isFile && manifest.length() > 0)
+        assertTrue("Capture manifest must exist", File(evidenceDirectory, "capture-manifest.csv").let { it.isFile && it.length() > 0 })
     }
 
     private fun awaitTag(tag: String) {
