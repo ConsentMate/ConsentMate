@@ -4,9 +4,11 @@ import android.Manifest
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -132,8 +134,13 @@ class ConsentMateEvidenceCaptureTest {
             composeRule.waitForIdle()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
             entries.forEach { entry ->
-                val infoButton = composeRule.onNodeWithTag("param_info_${entry.id}", useUnmergedTree = true)
-                infoButton.performScrollTo()
+                val infoTag = "param_info_${entry.id}"
+                // Catalogue cards live in a LazyColumn. Off-screen lazy items are not
+                // composed into the semantics tree, so performScrollTo() on the absent
+                // child cannot work. Ask the LazyColumn to materialize the tagged item.
+                composeRule.onNodeWithTag("params_lazy_column")
+                    .performScrollToNode(hasTestTag(infoTag))
+                val infoButton = composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
                 infoButton.performClick()
                 awaitTag("education_sheet_container")
                 capture("catalogue-entry-${entry.id}", "Catalogue education: ${entry.standardName}")
