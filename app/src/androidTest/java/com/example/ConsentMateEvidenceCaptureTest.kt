@@ -45,10 +45,19 @@ class ConsentMateEvidenceCaptureTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         // The instrumentation APK alone owns legacy external-storage permission.
         // Public Pictures survives target-app cleanup after connectedDebugAndroidTest.
-        instrumentation.uiAutomation.grantRuntimePermission(
-            instrumentation.context.packageName,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        // UiAutomation.grantRuntimePermission is unavailable on API 24/25.
+        // Use the shell command exposed by UiAutomation, which is supported on
+        // these legacy API levels, and grant permission only to the test APK.
+        val permissionGrant = instrumentation.uiAutomation.executeShellCommand(
+            "pm grant ${instrumentation.context.packageName} ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
         )
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(permissionGrant)
+            .bufferedReader()
+            .use { it.readText() }
+        check(
+            instrumentation.context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) { "Instrumentation APK did not receive legacy screenshot storage permission" }
         @Suppress("DEPRECATION")
         val publicPictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
         evidenceDirectory = File(publicPictures, "ConsentMateEvidence")
