@@ -12,14 +12,15 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Pull whatever was captured even if a later assertion failed. run-as reads the
-# debuggable target app's private files directory consistently on API 24/25.
+# Pull screenshots from shared Pictures storage. This survives the test runner's
+# cleanup of the target app and does not depend on run-as for the app package.
 pull_status=0
-if adb shell run-as com.consentmate.app test -d "files/$evidence_root"; then
+if adb shell test -d "$evidence_root"; then
   mkdir -p "$output/screenshots"
-  adb exec-out run-as com.consentmate.app tar -C files -cf - "$evidence_root" | tar -xf - -C "$output/screenshots" || pull_status=$?
+  adb pull "$evidence_root/." "$output/screenshots/" || pull_status=$?
 else
   echo "No evidence directory was created before instrumentation stopped."
+  adb shell ls -la /sdcard/Pictures || true
   pull_status=1
 fi
 
