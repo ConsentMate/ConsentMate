@@ -631,19 +631,21 @@ internal object WorkspaceSerializer {
         return conditions
     }
 
-    internal fun isValidTrustedPartnerSigningKey(publicKeyBase64: String, fingerprintPreview: String): Boolean =
+    internal fun isValidTrustedPartnerSigningKey(publicKeyBase64: String, fingerprint: String): Boolean =
         runCatching {
             require(publicKeyBase64.isNotBlank())
-            require(fingerprintPreview.matches(Regex("[A-Fa-f0-9]{24}")))
+            require(fingerprint.matches(Regex("([A-Fa-f0-9]{24}|[A-Fa-f0-9]{64})")))
             val encoded = decodeBase64Strict(publicKeyBase64)
             val publicKey = java.security.KeyFactory.getInstance("EC")
                 .generatePublic(java.security.spec.X509EncodedKeySpec(encoded))
             require(publicKey.algorithm.equals("EC", ignoreCase = true))
-            val expectedPreview = java.security.MessageDigest.getInstance("SHA-256")
-                .digest(encoded)
-                .take(12)
-                .joinToString("") { "%02X".format(it) }
-            expectedPreview.equals(fingerprintPreview, ignoreCase = true)
+            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(encoded)
+            val expected = if (fingerprint.length == 64) {
+                digest.joinToString("") { "%02X".format(it) }
+            } else {
+                digest.take(12).joinToString("") { "%02X".format(it) }
+            }
+            expected.equals(fingerprint, ignoreCase = true)
         }.getOrDefault(false)
 
     // Strict RFC 4648 decoding avoids Android API-level dependencies in persistence validation.
