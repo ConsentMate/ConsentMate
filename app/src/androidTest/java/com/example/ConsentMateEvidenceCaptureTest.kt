@@ -42,12 +42,13 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // Keep evidence in the debuggable target app's private files directory.
-        // The CI runner retrieves it with adb run-as, avoiding legacy storage
-        // permissions and shared-storage behaviour on API 24/25.
-        val instrumentationContext = instrumentation.context
-        android.util.Log.i("ConsentMateEvidence", "INSTRUMENTATION_PACKAGE=" + instrumentationContext.packageName)
-        evidenceDirectory = File(instrumentationContext.filesDir, "ConsentMateEvidence")
+        // Store evidence in the debuggable target app's internal files directory.
+        // Android's test APK package may be uninstalled by the Gradle test runner
+        // immediately after instrumentation; the target app remains installed and
+        // can be read safely with adb run-as before the emulator is shut down.
+        val targetContext = instrumentation.targetContext
+        android.util.Log.i("ConsentMateEvidence", "TARGET_PACKAGE=" + targetContext.packageName)
+        evidenceDirectory = File(targetContext.filesDir, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
             "Unable to create instrumentation evidence directory at ${evidenceDirectory.absolutePath}",
