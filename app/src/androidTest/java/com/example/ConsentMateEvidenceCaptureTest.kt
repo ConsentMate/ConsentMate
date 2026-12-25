@@ -1,7 +1,9 @@
 package com.example
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.Environment
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -42,16 +44,29 @@ class ConsentMateEvidenceCaptureTest {
     @Test
     fun captureAutomatedEvidenceGallery() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        // Store evidence in the debuggable target app's internal files directory.
-        // Android's test APK package may be uninstalled by the Gradle test runner
-        // immediately after instrumentation; the target app remains installed and
-        // can be read safely with adb run-as before the emulator is shut down.
+        // Evidence must survive Gradle's post-instrumentation uninstall cleanup.
+        // Use the public Pictures directory only in the debug/test variant; the
+        // release manifest never declares legacy shared-storage permission.
         val targetContext = instrumentation.targetContext
         android.util.Log.i("ConsentMateEvidence", "TARGET_PACKAGE=" + targetContext.packageName)
-        evidenceDirectory = File(targetContext.filesDir, "ConsentMateEvidence")
+        runCatching {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                targetContext.packageName,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }.onFailure {
+            android.util.Log.w("ConsentMateEvidence", "Legacy storage permission grant was unavailable", it)
+        }
+        assertTrue(
+            "Debug instrumentation requires WRITE_EXTERNAL_STORAGE on API 24/25",
+            targetContext.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        )
+        val picturesDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+        evidenceDirectory = File(picturesDirectory, "ConsentMateEvidence")
         evidenceDirectory.deleteRecursively()
         assertTrue(
-            "Unable to create instrumentation evidence directory at ${evidenceDirectory.absolutePath}",
+            "Unable to create shared evidence directory at ${evidenceDirectory.absolutePath}; state=${Environment.getExternalStorageState()}",
             evidenceDirectory.mkdirs() || evidenceDirectory.isDirectory
         )
 
