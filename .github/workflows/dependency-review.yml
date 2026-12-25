@@ -17,6 +17,10 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          # Use the actual PR head commit; the synthetic merge ref can be absent
+          # while GitHub is refreshing a draft PR after rapid branch updates.
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Dependency Review
         uses: actions/dependency-review-action@v4
