@@ -16,6 +16,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.domain.model.StandardIntimacyCatalogue
 import java.io.File
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
@@ -117,6 +118,37 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.waitForIdle()
         capture("007-consent-catalogue-scroll", "Consent catalogue, scrolled viewport")
 
+        StandardIntimacyCatalogue.allEntries.groupBy { it.category }.forEach { (category, entries) ->
+            val categoryChip = composeRule.onNodeWithTag("cat_chip_${category.name.lowercase()}", useUnmergedTree = true)
+            categoryChip.performScrollTo()
+            categoryChip.performClick()
+            composeRule.waitForIdle()
+            capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
+            entries.forEach { entry ->
+                val infoButton = composeRule.onNodeWithTag("param_info_${entry.id}", useUnmergedTree = true)
+                infoButton.performScrollTo()
+                infoButton.performClick()
+                awaitTag("education_sheet_container")
+                capture("catalogue-entry-${entry.id}", "Catalogue education: ${entry.standardName}")
+                composeRule.activityRule.scenario.onActivity { activity ->
+                    activity.onBackPressedDispatcher.onBackPressed()
+                }
+                composeRule.waitUntil(timeoutMillis = 15_000) {
+                    composeRule.onAllNodesWithTag("education_sheet_container", useUnmergedTree = true)
+                        .fetchSemanticsNodes().isEmpty()
+                }
+            }
+        }
+
+        val customCategoryChip = composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true)
+        customCategoryChip.performScrollTo()
+        customCategoryChip.performClick()
+        composeRule.waitForIdle()
+        capture("catalogue-category-12", "Category 12: custom agreements")
+        composeRule.onNodeWithTag("params_add_fab").performClick()
+        awaitTag("add_param_title_input")
+        capture("catalogue-category-12-editor", "Category 12 custom agreement editor")
+
         composeRule.onNodeWithTag("nav_tab_timeline").performClick()
         composeRule.waitForIdle()
         capture("008-activity-timeline", "Activity timeline")
@@ -136,7 +168,9 @@ class ConsentMateEvidenceCaptureTest {
                 manifestRows.forEach { appendLine(it) }
             }
         )
-        assertTrue("Evidence gallery should contain at least 10 PNG captures", manifestRows.size >= 10)
+        assertTrue("Evidence gallery should contain at least 90 PNG captures", manifestRows.size >= 90)
+        val uniqueScreenshotHashes = manifestRows.map { it.split(",")[2] }.distinct().size
+        assertTrue("Evidence gallery should contain at least 50 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 50)
         assertTrue("Capture manifest must exist", manifest.isFile && manifest.length() > 0)
     }
 

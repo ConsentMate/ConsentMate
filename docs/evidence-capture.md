@@ -39,3 +39,6 @@ The current first pass is a baseline gallery. It does not yet claim exhaustive c
 
 ## Retrieval
 Open the successful **Android CI Validation** workflow run for the branch and download the artifacts named `consentmate-android-api-24-instrumentation` and `consentmate-android-api-25-instrumentation`.
+
+
+The automated gallery now traverses all 83 standard catalogue entries, opens each educational sheet, and captures Category 12's custom-agreement filter and editor. The test enforces at least 90 PNG captures and at least 50 distinct SHA-256 image hashes. These are synthetic UI evidence captures, not proof of real participant activity, identity, or consent. Newly expanded privacy-transfer wording requires targeted native-language legal review before publication.
