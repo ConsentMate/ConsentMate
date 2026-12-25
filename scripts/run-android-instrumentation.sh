@@ -12,8 +12,9 @@ echo "Running ConsentMate instrumentation on emulator API ${api_level}"
 ./gradlew :app:connectedDebugAndroidTest --no-daemon --stacktrace
 test_status=$?
 
-# Screenshots live in the debuggable target app's private files directory.
-# Retrieve them via run-as; no storage permission or public storage is needed.
+# Capture files in the target app's private filesDir. Unlike getExternalFilesDir,
+# filesDir is guaranteed for an installed app on API 24/25 and requires no storage
+# permission. Retrieve it with run-as after instrumentation completes.
 pull_status=0
 if adb shell run-as com.consentmate.app test -d "$evidence_root"; then
   mkdir -p "$output/screenshots"
@@ -27,6 +28,27 @@ else
   pull_status=1
 fi
 
+# Validate the gallery independently of the instrumentation assertions. Keep this
+# check active on failure too, so partial captures remain useful diagnostics.
+manifest="$output/screenshots/ConsentMateEvidence/capture-manifest.csv"
+png_count=0
+manifest_rows=0
+unique_hashes=0
+if [[ -f "$manifest" ]]; then
+  png_count="$(find "$output/screenshots/ConsentMateEvidence" -type f -name '*.png' | wc -l | tr -d ' ')"
+  manifest_rows="$(awk 'END { if (NR > 1) print NR - 1; else print 0 }' "$manifest")"
+  unique_hashes="$(awk -F, 'NR > 1 && $3 != "" { print $3 }' "$manifest" | sort -u | wc -l | tr -d ' ')"
+  if [[ "$png_count" -lt 90 || "$manifest_rows" -lt 90 || "$unique_hashes" -lt 50 || "$png_count" -ne "$manifest_rows" ]]; then
+    echo "::error::Evidence gallery integrity check failed: PNGs=$png_count manifest_rows=$manifest_rows unique_hashes=$unique_hashes (required PNGs/rows >=90, unique hashes >=50, PNG count equals manifest rows)."
+    pull_status=1
+  else
+    echo "Evidence gallery integrity passed: PNGs=$png_count manifest_rows=$manifest_rows unique_hashes=$unique_hashes."
+  fi
+else
+  echo "::error::Evidence capture manifest is missing: $manifest"
+  pull_status=1
+fi
+
 {
   echo "repository=${GITHUB_REPOSITORY:-unknown}"
   echo "commit=${GITHUB_SHA:-unknown}"
@@ -36,6 +58,9 @@ fi
   echo "physical_device_acceptance=separate owner-confirmed gate; not asserted by these screenshots"
   echo "instrumentation_exit_code=${test_status}"
   echo "screenshot_pull_exit_code=${pull_status}"
+  echo "screenshot_png_count=${png_count}"
+  echo "manifest_row_count=${manifest_rows}"
+  echo "unique_sha256_count=${unique_hashes}"
 } > "$output/ci-metadata.txt"
 
 if [[ "$test_status" -ne 0 ]]; then
