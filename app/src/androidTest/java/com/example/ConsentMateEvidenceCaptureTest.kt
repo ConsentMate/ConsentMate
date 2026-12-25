@@ -54,11 +54,21 @@ class ConsentMateEvidenceCaptureTest {
                 targetContext.packageName,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE
             )
+        }.recoverCatching {
+            // Some legacy emulator images expose the shell package-manager grant
+            // path more reliably than UiAutomation.grantRuntimePermission.
+            instrumentation.uiAutomation.executeShellCommand(
+                "pm grant ${targetContext.packageName} ${Manifest.permission.WRITE_EXTERNAL_STORAGE}"
+            ).close()
         }.onFailure {
-            android.util.Log.w("ConsentMateEvidence", "Legacy storage permission grant was unavailable", it)
+            android.util.Log.e(
+                "ConsentMateEvidence",
+                "Legacy storage permission grant failed for ${targetContext.packageName}",
+                it
+            )
         }
         assertTrue(
-            "Debug instrumentation requires WRITE_EXTERNAL_STORAGE on API 24/25",
+            "Debug instrumentation requires WRITE_EXTERNAL_STORAGE on API 24/25; package=${targetContext.packageName}; requested=${targetContext.packageManager.getPackageInfo(targetContext.packageName, android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions?.joinToString()}",
             targetContext.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
         )
