@@ -121,7 +121,10 @@ class ConsentMateEvidenceCaptureTest {
         capture("005-session-dashboard", "Session workspace after synthetic unlock")
 
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
-        composeRule.waitForIdle()
+        // A click returning from Compose does not prove the destination has rendered.
+        // API 24/25 cold emulators can take longer on first composition; wait for the
+        // destination LazyColumn before capturing or scrolling.
+        awaitTag("params_lazy_column")
         capture("006-consent-catalogue-top", "Consent catalogue, initial viewport")
         composeRule.onRoot().performTouchInput { swipeUp() }
         composeRule.waitForIdle()
