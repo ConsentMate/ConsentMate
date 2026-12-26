@@ -61,6 +61,8 @@ jobs:
 
       - name: Run capture on API 35 emulator at 85% font scale
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis
