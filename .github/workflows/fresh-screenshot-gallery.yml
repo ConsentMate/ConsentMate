@@ -153,3 +153,5 @@ jobs:
             gallery-output/
           if-no-files-found: warn
           retention-days: 14
+
+# Archive-download strategy avoids SHA-1/SHA-256 Git protocol negotiation on hosted runners.
