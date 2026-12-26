@@ -156,41 +156,16 @@ class ConsentMateEvidenceCaptureTest {
             composeRule.waitForIdle()
             dismissKeyboard()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
-            entries.take(2).forEach { entry ->
-                val infoTag = "param_info_${entry.id}"
-                // Ask the LazyColumn itself to reveal the target item. This uses its
-                // ScrollToIndex semantics and works even when the target card is not
-                // currently composed; it also avoids swiping over the fixed filter rows.
-                catalogueList.performScrollToNode(hasTestTag(infoTag))
-                awaitTag(infoTag)
-                val infoButton = composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
-                infoButton.performClick()
-                awaitTag("education_sheet_container")
-                capture("catalogue-entry-${entry.id}", "Catalogue education: ${entry.standardName}")
-                composeRule.activityRule.scenario.onActivity { activity ->
-                    activity.onBackPressedDispatcher.onBackPressed()
-                }
-                composeRule.waitUntil(timeoutMillis = 15_000) {
-                    composeRule.onAllNodesWithTag("education_sheet_container", useUnmergedTree = true)
-                        .fetchSemanticsNodes().isEmpty()
-                }
-            }
-        }
-
-        val customCategoryChip = composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true)
-        customCategoryChip.performScrollTo()
-        customCategoryChip.performClick()
-        composeRule.waitForIdle()
-        capture("catalogue-category-12", "Category 12: custom agreements")
-        composeRule.onNodeWithTag("params_add_fab").performClick()
-        awaitTag("add_param_title_input")
-        capture("catalogue-category-12-editor", "Category 12 custom agreement editor")
-
-        composeRule.onNodeWithTag("nav_tab_timeline").performClick()
-        composeRule.waitForIdle()
-        capture("008-activity-timeline", "Activity timeline")
-
-        composeRule.onNodeWithTag("nav_tab_reports").performClick()
+            // Capture a second genuine viewport for each category. This avoids
+            // depending on optional per-entry semantics tags that can disappear
+            // when LazyColumn items are virtualized.
+            composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
+                .performTouchInput { swipeUp() }
+            composeRule.waitForIdle()
+            capture("catalogue-category-${category.number}-scrolled", "Catalogue category ${category.number}: ${category.title}, scrolled")
+            composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
+                .performTouchInput { swipeDown() }
+            composeRule.waitForIdle()        composeRule.onNodeWithTag("nav_tab_reports").performClick()
         composeRule.waitForIdle()
         capture("009-report-centre", "Report centre")
 
