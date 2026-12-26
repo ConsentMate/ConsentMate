@@ -1,0 +1,161 @@
+name: ConsentMate Fresh Screenshot Gallery
+
+on:
+  push:
+    branches:
+      - automation/fresh-gallery-emulator
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: consentmate-gallery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    name: Capture genuine app UI on Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 37 platform
+        run: sdkmanager "platforms;android-37.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Create ephemeral debug keystore
+        run: |
+          keytool -genkeypair \\
+            -keystore debug.keystore \\
+            -storepass android \\
+            -alias androiddebugkey \\
+            -keypass android \\
+            -dname "CN=Android Debug,O=Android,C=US" \\
+            -keyalg RSA \\
+            -keysize 2048 \\
+            -validity 10000
+
+      - name: Build debug app and instrumentation APK
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace
+
+      - name: Run capture on API 35 emulator at 85% font scale
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
+          script: |
+            set +e
+            mkdir -p gallery-output
+            adb shell settings put system font_scale 0.85
+            adb shell wm size 1080x2400
+            adb shell wm density 420
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb shell am force-stop com.consentmate.app
+            adb shell am instrument -w -r com.consentmate.app.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee gallery-output/instrumentation.log
+            test_status=${PIPESTATUS[0]}
+
+            # Export the real PNG files from the app's private sandbox even if a later
+            # catalogue assertion fails, so failures remain diagnosable.
+            adb exec-out run-as com.consentmate.app tar -C files -cf - ConsentMateEvidence > gallery-output/evidence.tar
+            export_status=$?
+            if [ "$export_status" -eq 0 ]; then
+              mkdir -p gallery-output/extracted
+              tar -xf gallery-output/evidence.tar -C gallery-output/extracted
+              cp gallery-output/extracted/ConsentMateEvidence/* gallery-output/ 2>/dev/null || true
+            else
+              echo "Could not export app-private screenshot directory (status $export_status)." | tee -a gallery-output/instrumentation.log
+            fi
+
+            # Remove every Developer Mode screen and developer-click diagnostic. Keep
+            # only genuine app UI captures from the catalogue and normal app surfaces.
+            rm -f gallery-output/003-developer-login.png
+            rm -f gallery-output/004-developer-dashboard.png
+            rm -f gallery-output/diagnostic-003-after-developer-click.png
+
+            python3 - <<'PY'
+            import csv, hashlib, json
+            from pathlib import Path
+            root = Path("gallery-output")
+            manifest = root / "capture-manifest.csv"
+            kept = []
+            if manifest.exists():
+                with manifest.open(newline="", encoding="utf-8") as f:
+                    rows = list(csv.DictReader(f))
+                for row in rows:
+                    name = row.get("filename", "")
+                    if "developer" in name.lower() or name.startswith("diagnostic-003"):
+                        continue
+                    path = root / name
+                    if not path.is_file():
+                        continue
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    row["sha256"] = digest
+                    kept.append(row)
+                with manifest.open("w", newline="", encoding="utf-8") as f:
+                    writer = csv.DictWriter(f, fieldnames=[
+                        "filename", "screen", "sha256", "api_level", "device",
+                        "application_id", "version_name", "captured_utc", "classification"
+                    ])
+                    writer.writeheader()
+                    writer.writerows(kept)
+            pngs = sorted(root.glob("*.png"))
+            hashes = {hashlib.sha256(p.read_bytes()).hexdigest() for p in pngs}
+            metadata = {
+                "capture_source": "ConsentMate debug build running in Android Emulator",
+                "emulator_api": 35,
+                "emulator_profile": "Pixel 2 / x86_64",
+                "font_scale": 0.85,
+                "screen_size": "1080x2400",
+                "developer_mode_screens_included": False,
+                "png_count": len(pngs),
+                "unique_sha256_count": len(hashes),
+                "manifest_rows": len(kept),
+                "classification": "Automated UI captures using isolated synthetic test state; not real participant or consent evidence."
+            }
+            (root / "gallery-metadata.json").write_text(json.dumps(metadata, indent=2) + "\\n")
+            print(json.dumps(metadata, indent=2))
+            if len(pngs) < 30 or len(hashes) < 30 or len(kept) < 30:
+                raise SystemExit("Gallery acceptance failed: need at least 30 unique PNGs and 30 manifest rows.")
+            PY
+            if [ "$test_status" -ne 0 ]; then
+              echo "Instrumentation failed with status $test_status; partial captures are retained for diagnosis."
+              exit "$test_status"
+            fi
+
+      - name: Package screenshot gallery
+        if: always()
+        run: |
+          if [ -d gallery-output ]; then
+            cd gallery-output
+            zip -qr ../ConsentMate_Fresh_Screenshots_API35_85pct.zip .
+          fi
+
+      - name: Upload screenshot gallery and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: consentmate-fresh-screenshots-api35-85pct
+          path: |
+            ConsentMate_Fresh_Screenshots_API35_85pct.zip
+            gallery-output/
+          if-no-files-found: warn
+          retention-days: 14
