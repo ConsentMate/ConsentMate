@@ -150,10 +150,13 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.waitForIdle()
         capture("007-consent-catalogue-scroll", "Consent catalogue, scrolled viewport")
 
+        val categoryFilterRow = composeRule.onNodeWithTag("category_filter_row", useUnmergedTree = true)
         StandardIntimacyCatalogue.allEntries.groupBy { it.category }.forEach { (category, _) ->
-            val categoryChip = composeRule.onNodeWithTag("cat_chip_${category.name.lowercase()}", useUnmergedTree = true)
-            categoryChip.performScrollTo()
-            categoryChip.performClick()
+            val categoryTag = "cat_chip_${category.name.lowercase()}"
+            // Filter chips live in a LazyRow; off-screen items do not exist in the
+            // semantics tree until the row scrolls them into composition.
+            categoryFilterRow.performScrollToNode(hasTestTag(categoryTag))
+            composeRule.onNodeWithTag(categoryTag, useUnmergedTree = true).performClick()
             composeRule.waitForIdle()
             dismissKeyboard()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
@@ -167,9 +170,8 @@ class ConsentMateEvidenceCaptureTest {
             composeRule.waitForIdle()
         }
 
-        val customCategoryChip = composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true)
-        customCategoryChip.performScrollTo()
-        customCategoryChip.performClick()
+        categoryFilterRow.performScrollToNode(hasTestTag("cat_chip_custom_agreements"))
+        composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
         capture("catalogue-category-12", "Category 12: custom agreements")
         composeRule.onNodeWithTag("params_add_fab").performClick()
