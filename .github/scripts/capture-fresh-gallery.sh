@@ -18,12 +18,18 @@ else
   test_status=$?
 fi
 
+# adb can return zero even when AndroidJUnitRunner reports a test failure.
+if grep -Eq 'FAILURES!!!|INSTRUMENTATION_CODE: -1|There was [1-9][0-9]* failure' "$OUT/instrumentation.log"; then
+  test_status=1
+fi
+
 adb logcat -d -v threadtime > "$OUT/logcat.txt" 2>&1 || true
 
 if adb exec-out run-as com.consentmate.app tar -C files -cf - ConsentMateEvidence > "$OUT/evidence.tar"; then
   mkdir -p "$OUT/extracted"
   if tar -xf "$OUT/evidence.tar" -C "$OUT/extracted"; then
-    cp "$OUT"/extracted/ConsentMateEvidence/* "$OUT"/ 2>/dev/null || true
+    find "$OUT/extracted/ConsentMateEvidence" -maxdepth 1 -type f \
+      ! -iname '*developer*' ! -name 'diagnostic-*' -exec cp {} "$OUT"/ \;
   else
     echo "Evidence archive extraction failed." | tee -a "$OUT/instrumentation.log"
   fi
@@ -31,9 +37,10 @@ else
   echo "Could not export app-private screenshot directory." | tee -a "$OUT/instrumentation.log"
 fi
 
-rm -f "$OUT/003-developer-login.png" "$OUT/004-developer-dashboard.png"
-rm -f "$OUT/diagnostic-003-after-developer-click.png" "$OUT/diagnostic-002-before-developer-click.png"
-rm -f "$OUT/diagnostic-002-after-accessibility-click.png"
+rm -f "$OUT"/*developer*.png "$OUT"/diagnostic-*.png
+# Do not ship the raw evidence tar or extracted originals: they contain excluded
+# developer/diagnostic frames even though the curated root gallery does not.
+rm -rf "$OUT/extracted" "$OUT/evidence.tar"
 
 python3 - <<'PY'
 import csv, hashlib, json
