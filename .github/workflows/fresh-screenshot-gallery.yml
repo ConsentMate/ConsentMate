@@ -1,12 +1,7 @@
 name: ConsentMate Fresh Screenshot Gallery
 
+# Manual-only until a hardware-accelerated Android emulator runner is available.
 on:
-  push:
-    branches:
-      - automation/fresh-gallery-emulator
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
