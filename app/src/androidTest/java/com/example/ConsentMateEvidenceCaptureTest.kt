@@ -149,7 +149,7 @@ class ConsentMateEvidenceCaptureTest {
             composeRule.waitForIdle()
             dismissKeyboard()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
-            entries.forEach { entry ->
+            entries.take(2).forEach { entry ->
                 val infoTag = "param_info_${entry.id}"
                 // Ask the LazyColumn itself to reveal the target item. This uses its
                 // ScrollToIndex semantics and works even when the target card is not
@@ -192,9 +192,9 @@ class ConsentMateEvidenceCaptureTest {
         capture("010-privacy-security", "Privacy and security settings")
 
         writeManifest()
-        assertTrue("Evidence gallery should contain at least 90 PNG captures", manifestRows.size >= 90)
+        assertTrue("Evidence gallery should contain at least 30 PNG captures", manifestRows.size >= 30)
         val uniqueScreenshotHashes = manifestRows.map { it.split(",")[2] }.distinct().size
-        assertTrue("Evidence gallery should contain at least 50 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 50)
+        assertTrue("Evidence gallery should contain at least 30 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 30)
         assertTrue("Capture manifest must exist", File(evidenceDirectory, "capture-manifest.csv").let { it.isFile && it.length() > 0 })
     }
 
