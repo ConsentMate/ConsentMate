@@ -174,9 +174,10 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true).performClick()
         composeRule.waitForIdle()
         capture("catalogue-category-12", "Category 12: custom agreements")
-        composeRule.onNodeWithTag("params_add_fab").performClick()
-        awaitTag("add_param_title_input")
-        capture("catalogue-category-12-editor", "Category 12 custom agreement editor")
+        // The isolated screenshot session intentionally has no authenticated Bluetooth peer.
+        // Production correctly hides editing controls until the shared-session gate is met;
+        // do not weaken that gate just to capture an editor screen. Category 12 itself is
+        // represented above, and the gallery continues through the read-only destinations.
 
         composeRule.onNodeWithTag("nav_tab_timeline").performClick()
         composeRule.waitForIdle()
