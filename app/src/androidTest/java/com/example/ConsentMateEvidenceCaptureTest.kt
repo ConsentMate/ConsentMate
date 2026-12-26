@@ -18,6 +18,7 @@ import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -149,23 +150,37 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.waitForIdle()
         capture("007-consent-catalogue-scroll", "Consent catalogue, scrolled viewport")
 
-        StandardIntimacyCatalogue.allEntries.groupBy { it.category }.forEach { (category, entries) ->
+        StandardIntimacyCatalogue.allEntries.groupBy { it.category }.forEach { (category, _) ->
             val categoryChip = composeRule.onNodeWithTag("cat_chip_${category.name.lowercase()}", useUnmergedTree = true)
             categoryChip.performScrollTo()
             categoryChip.performClick()
             composeRule.waitForIdle()
             dismissKeyboard()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
-            // Capture a second genuine viewport for each category. This avoids
-            // depending on optional per-entry semantics tags that can disappear
-            // when LazyColumn items are virtualized.
+            // Capture another real viewport after scrolling the active category.
             composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
                 .performTouchInput { swipeUp() }
             composeRule.waitForIdle()
             capture("catalogue-category-${category.number}-scrolled", "Catalogue category ${category.number}: ${category.title}, scrolled")
             composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
                 .performTouchInput { swipeDown() }
-            composeRule.waitForIdle()        composeRule.onNodeWithTag("nav_tab_reports").performClick()
+            composeRule.waitForIdle()
+        }
+
+        val customCategoryChip = composeRule.onNodeWithTag("cat_chip_custom_agreements", useUnmergedTree = true)
+        customCategoryChip.performScrollTo()
+        customCategoryChip.performClick()
+        composeRule.waitForIdle()
+        capture("catalogue-category-12", "Category 12: custom agreements")
+        composeRule.onNodeWithTag("params_add_fab").performClick()
+        awaitTag("add_param_title_input")
+        capture("catalogue-category-12-editor", "Category 12 custom agreement editor")
+
+        composeRule.onNodeWithTag("nav_tab_timeline").performClick()
+        composeRule.waitForIdle()
+        capture("008-activity-timeline", "Activity timeline")
+
+        composeRule.onNodeWithTag("nav_tab_reports").performClick()
         composeRule.waitForIdle()
         capture("009-report-centre", "Report centre")
 
