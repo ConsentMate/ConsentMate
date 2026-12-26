@@ -1,6 +1,8 @@
 package com.example
 
 import android.Manifest
+import android.content.Context
+import android.view.inputmethod.InputMethodManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
@@ -126,6 +128,7 @@ class ConsentMateEvidenceCaptureTest {
         // Avoid depending on the LazyColumn container tag, which is not consistently
         // exposed in merged/unmerged semantics trees on legacy API 24/25.
         awaitTag("cat_chip_all")
+        dismissKeyboard()
         // Preserve the active destination semantics tree in CI logs before the long catalogue sweep.
         composeRule.onRoot(useUnmergedTree = true).printToLog("ConsentMateParametersScreenTree")
         capture("006-consent-catalogue-top", "Consent catalogue, initial viewport")
@@ -138,6 +141,7 @@ class ConsentMateEvidenceCaptureTest {
             categoryChip.performScrollTo()
             categoryChip.performClick()
             composeRule.waitForIdle()
+            dismissKeyboard()
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
             entries.forEach { entry ->
                 val infoTag = "param_info_${entry.id}"
@@ -205,6 +209,16 @@ class ConsentMateEvidenceCaptureTest {
         val uniqueScreenshotHashes = manifestRows.map { it.split(",")[2] }.distinct().size
         assertTrue("Evidence gallery should contain at least 50 unique screenshots; found $uniqueScreenshotHashes", uniqueScreenshotHashes >= 50)
         assertTrue("Capture manifest must exist", File(evidenceDirectory, "capture-manifest.csv").let { it.isFile && it.length() > 0 })
+    }
+
+    private fun dismissKeyboard() {
+        // Legacy emulator IME can cover the LazyColumn and intercept root swipes.
+        composeRule.activityRule.scenario.onActivity { activity ->
+            val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+            activity.currentFocus?.clearFocus()
+        }
+        composeRule.waitForIdle()
     }
 
     private fun awaitTag(tag: String) {
