@@ -98,7 +98,6 @@ jobs:
                 2>&1 | tee -a "$output" || true
             done
           done
-          ./gradlew buildEnvironment --scan --no-daemon --console=plain >/dev/null 2>&1 || true
 
       - name: Create ephemeral debug keystore
         run: |
