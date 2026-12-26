@@ -483,7 +483,11 @@ fun ConsentParametersScreen(
 
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
+                    // The screen places the catalogue below a fixed top bar and filter rows.
+                    // Give the list only the remaining viewport; fillMaxSize() here lets it
+                    // overflow its Column parent and hides the catalogue on compact devices.
+                    .weight(1f)
+                    .fillMaxWidth()
                     .testTag("params_lazy_column"),
                 contentPadding = PaddingValues(
                     start = 20.dp,
