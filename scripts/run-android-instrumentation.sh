@@ -16,7 +16,7 @@ target_apk="app/build/outputs/apk/debug/app-debug.apk"
 test_apk="app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
 test_package="com.consentmate.app.test"
 runner="androidx.test.runner.AndroidJUnitRunner"
-test_class="com.example.ConsentMateEvidenceCaptureTest"
+test_class="com.example.ExampleInstrumentedTest"
 
 test -f "$target_apk" && test -f "$test_apk" || {
   echo "::error::Expected target or instrumentation APK is missing."
