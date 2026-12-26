@@ -44,6 +44,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android API 37 platform
         run: sdkmanager "platforms;android-37"
@@ -57,6 +59,7 @@ jobs:
       - name: Run capture on API 35 emulator at 85% font scale
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          packages: platform-tools
           api-level: 35
           target: google_apis
           arch: x86_64
