@@ -129,6 +129,13 @@ secrets {
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in in the future if needed.
+// Guava 28.1-android arrives only through the Compose UI test dependency
+// chain. Force a patched JRE release for test/build configurations; no Guava
+// implementation is added to the production runtime by this constraint.
+configurations.configureEach {
+  resolutionStrategy.force("com.google.guava:guava:33.4.8-jre")
+}
+
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))
