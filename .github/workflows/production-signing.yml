@@ -152,7 +152,7 @@ jobs:
           echo "APK signature verified; upload certificate SHA-256 fingerprint matches the independently verified replacement certificate."
 
       - name: Upload signed AAB for Google Play
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ConsentMate-production-signed-AAB
           path: app/build/outputs/bundle/release/app-release.aab
@@ -160,7 +160,7 @@ jobs:
           retention-days: 7
 
       - name: Upload installable production APK for device testing
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ConsentMate-production-signed-universal-APK
           path: app/build/outputs/apk/release/app-release.apk
