@@ -69,36 +69,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Capture Gradle dependency graph for security triage
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p dependency-audit
-          ./gradlew buildEnvironment --no-daemon --console=plain \
-            | tee dependency-audit/root-build-environment.txt
-          ./gradlew :app:buildEnvironment --no-daemon --console=plain \
-            | tee dependency-audit/app-build-environment.txt
-          for configuration in releaseRuntimeClasspath debugRuntimeClasspath; do
-            ./gradlew ":app:dependencies" --configuration "$configuration" \
-              --no-daemon --console=plain \
-              | tee "dependency-audit/app-$configuration.txt"
-          done
-          for module in \
-            "com.google.guava:guava" \
-            "io.netty:netty-codec-http" \
-            "io.netty:netty-handler-proxy" \
-            "io.netty:netty-codec-http2" \
-            "io.netty:netty-codec"; do
-            safe_name="${module//[:.]/_}"
-            for configuration in releaseRuntimeClasspath debugRuntimeClasspath; do
-              output="dependency-audit/insight-${safe_name}-${configuration}.txt"
-              echo "=== ${module} in ${configuration} ===" | tee "$output"
-              ./gradlew ":app:dependencyInsight" --dependency "$module" \
-                --configuration "$configuration" --no-daemon --console=plain \
-                2>&1 | tee -a "$output" || true
-            done
-          done
-
       - name: Create ephemeral debug keystore
         run: |
           keytool -genkeypair \
@@ -284,7 +254,6 @@ jobs:
             app/build/test-results/testDebugUnitTest/
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/release/app-release.apk
-            dependency-audit/
 
   # Real Android runtime coverage for API 24/25. These emulators exercise the
   # Os.lstat symlink-detection fallback that host-JVM/Robolectric tests cannot prove.
