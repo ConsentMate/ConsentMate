@@ -97,6 +97,18 @@ import com.example.domain.model.ConsentFinalisationEvaluator
 @Config(sdk = [34])
 class SecurityTimelineAndAccessibilityQaTest {
 
+    private fun trustedPartnerSigningIdentity(): Pair<String, String> {
+        val keyPair = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp256r1"))
+        }.generateKeyPair()
+        val publicKey = Base64.getEncoder().encodeToString(keyPair.public.encoded)
+        val fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(keyPair.public.encoded)
+            .take(12)
+            .joinToString("") { "%02X".format(it) }
+        return publicKey to fingerprint
+    }
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -184,8 +196,28 @@ class SecurityTimelineAndAccessibilityQaTest {
             override suspend fun setLauncherPreset(preset: LauncherAppearancePreset) { settings.value = settings.value.copy(launcherPreset = preset) }
             override suspend fun resetDefaults() { settings.value = com.example.domain.model.PrivacySettings() }
         }
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val transport = object : BluetoothTransportService {
-            override val connectionState = MutableStateFlow(PartnerConnectionState())
+            override val connectionState = MutableStateFlow(
+                PartnerConnectionState(
+                    phase = ConnectionPhase.AUTHENTICATED,
+                    connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:71", "Trusted Partner", isBonded = true),
+                    partnerSummary = PartnerProfileSummary(
+                        installationId = "SELFIE-TRUSTED-PARTNER",
+                        displayName = "Trusted Partner",
+                        calculatedAge = 25,
+                        genderLabel = "Not specified",
+                        latitude = 12.97,
+                        longitude = 77.59,
+                        adultDeclared = true,
+                        signingPublicKeyBase64 = partnerPublicKey,
+                        signingPublicKeySha256 = partnerFingerprint
+                    ),
+                    localSasConfirmed = true,
+                    remoteSasConfirmed = true,
+                    sessionLockedToTwoParticipants = true
+                )
+            )
             override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
             override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
             override val incomingSelfieReset = MutableStateFlow<String?>(null)
@@ -308,7 +340,7 @@ class SecurityTimelineAndAccessibilityQaTest {
         assertEquals(keyA!!.encoded.toList(), keyB!!.encoded.toList())
 
         val payload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val envelope = BluetoothSessionCipher.encryptFrame(payload, keyA, seq = 1L, msgId = "msg-1")
+        val envelope = BluetoothSessionCipher.encryptFrame(payload, keyA, seq = 1L, msgId = "00000000-0000-4000-8000-000000000001")
         assertEquals(BluetoothSessionCipher.ENVELOPE_FORMAT, envelope.getString("enc"))
 
         val seen = mutableSetOf<String>()
@@ -342,6 +374,11 @@ class SecurityTimelineAndAccessibilityQaTest {
             adultDeclarationConfirmed = true,
             installationId = "LOCAL-1"
         )
+        // createVmHarness seeds its transport with a separate ephemeral test identity.
+        // Reset the empty test workspace so this test's authenticated peer becomes the
+        // deliberate first binding rather than looking like an unexpected key rotation.
+        sessionRepo.resetSessionData()
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val conn = PartnerConnectionState(
             phase = ConnectionPhase.AUTHENTICATED,
             connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:FF", "P", isBonded = true),
@@ -352,7 +389,9 @@ class SecurityTimelineAndAccessibilityQaTest {
                 genderLabel = "Female",
                 latitude = 12.9,
                 longitude = 77.5,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerPublicKey,
+                signingPublicKeySha256 = partnerFingerprint
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,
@@ -529,6 +568,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
     @Test
     fun consentIntegrity_recreationAndWithdrawalGuarantees() = runTest {
+        val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
         val testConn = PartnerConnectionState(
             phase = ConnectionPhase.AUTHENTICATED,
             connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:01", "Partner Device", isBonded = true),
@@ -539,7 +579,9 @@ class SecurityTimelineAndAccessibilityQaTest {
                 genderLabel = "Non-binary",
                 latitude = 37.77,
                 longitude = -122.41,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerPublicKey,
+                signingPublicKeySha256 = partnerFingerprint
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,
@@ -651,7 +693,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
         // 1. Rogue session key frame rejected
         val roguePayload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val rogueEnvelope = BluetoothSessionCipher.encryptFrame(roguePayload, keyCB!!, seq = 1L, msgId = "rogue-1")
+        val rogueEnvelope = BluetoothSessionCipher.encryptFrame(roguePayload, keyCB!!, seq = 1L, msgId = "00000000-0000-4000-8000-000000000002")
 
         val seen = mutableSetOf<String>()
         val rejectedDecryption = BluetoothSessionCipher.decryptFrame(rogueEnvelope, keyAB!!, lastAcceptedSeq = 0L, seenMsgIds = seen)
@@ -659,7 +701,7 @@ class SecurityTimelineAndAccessibilityQaTest {
 
         // 2. Corrupted envelope components
         val validPayload = JSONObject().put("type", "PARAM_VOTE").put("vote", "AGREE")
-        val validEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "msg-5")
+        val validEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "00000000-0000-4000-8000-000000000005")
 
         // Corrupted IV
         val badIv = JSONObject(validEnvelope.toString()).apply {
@@ -685,15 +727,15 @@ class SecurityTimelineAndAccessibilityQaTest {
         assertEquals(5L, validDecrypted!!.first)
 
         // Attempt seq <= 5
-        val oldSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 3L, msgId = "msg-3")
+        val oldSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 3L, msgId = "00000000-0000-4000-8000-000000000003")
         assertNull(BluetoothSessionCipher.decryptFrame(oldSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen))
 
         // Duplicate seq = 5
-        val dupSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "msg-5-dup")
+        val dupSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 5L, msgId = "00000000-0000-4000-8000-000000000006")
         assertNull(BluetoothSessionCipher.decryptFrame(dupSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen))
 
         // Higher sequence succeeds
-        val higherSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 6L, msgId = "msg-6")
+        val higherSeqEnvelope = BluetoothSessionCipher.encryptFrame(validPayload, keyAB, seq = 6L, msgId = "00000000-0000-4000-8000-000000000007")
         val higherDecrypted = BluetoothSessionCipher.decryptFrame(higherSeqEnvelope, keyAB, lastAcceptedSeq = 5L, seenMsgIds = seen)
         assertNotNull(higherDecrypted)
         assertEquals(6L, higherDecrypted!!.first)
@@ -710,7 +752,29 @@ class SecurityTimelineAndAccessibilityQaTest {
         val incomingResetFlow = MutableStateFlow<String?>(null)
 
         val transport = object : BluetoothTransportService {
-            override val connectionState = MutableStateFlow(PartnerConnectionState())
+            override val connectionState = MutableStateFlow(
+                run {
+                    val (partnerPublicKey, partnerFingerprint) = trustedPartnerSigningIdentity()
+                    PartnerConnectionState(
+                        phase = ConnectionPhase.AUTHENTICATED,
+                        connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:77", "Trusted Partner", isBonded = true),
+                        partnerSummary = PartnerProfileSummary(
+                            installationId = "SELFIE-PARTNER-1",
+                            displayName = "Trusted Partner",
+                            calculatedAge = 25,
+                            genderLabel = "Unspecified",
+                            latitude = 12.9,
+                            longitude = 77.5,
+                            adultDeclared = true,
+                            signingPublicKeyBase64 = partnerPublicKey,
+                            signingPublicKeySha256 = partnerFingerprint
+                        ),
+                        localSasConfirmed = true,
+                        remoteSasConfirmed = true,
+                        sessionLockedToTwoParticipants = true
+                    )
+                }
+            )
             override val incomingSelfieFrame = incomingFrameFlow
             override val incomingSelfieDecision = incomingDecisionFlow
             override val incomingSelfieReset = incomingResetFlow
@@ -750,6 +814,7 @@ class SecurityTimelineAndAccessibilityQaTest {
             },
             encryptedStorage = enc,
             bluetoothTransport = transport,
+            activeSessionIdProvider = { "SESSION-123" },
             scope = testScope
         )
 

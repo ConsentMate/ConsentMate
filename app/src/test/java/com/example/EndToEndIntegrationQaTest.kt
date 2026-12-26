@@ -47,6 +47,7 @@ import com.example.domain.repository.DeviceLocationService
 import com.example.domain.repository.DeviceReadinessRepository
 import com.example.domain.repository.FaceDetectionService
 import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.PartnerConnectionRepository
@@ -55,8 +56,8 @@ import com.example.ui.viewmodel.ConsentMateViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -156,7 +157,7 @@ class EndToEndIntegrationQaTest {
         override fun inspectDeviceSigningKey() = DeviceKeyMetadata(
             keyGenerated = true,
             publicKeyBase64 = pubB64,
-            publicKeySha256Preview = pubSha.take(16)
+            publicKeySha256Preview = pubSha.take(24)
         )
 
         override fun generateDeviceSigningKeyIfNeeded() = inspectDeviceSigningKey()
@@ -197,19 +198,31 @@ class EndToEndIntegrationQaTest {
             ConsentValidationService.verifyRecordChain(versions)
     }
 
-    private class QaBluetoothTransport : BluetoothTransportService {
+    private class QaBluetoothTransport(
+        private val partnerSigningService: CryptographicSigningService
+    ) : BluetoothTransportService {
         override val connectionState = MutableStateFlow(PartnerConnectionState())
         override val incomingSelfieFrame = MutableStateFlow<IncomingSelfiePayload?>(null)
         override val incomingSelfieDecision = MutableStateFlow<IncomingSelfieDecision?>(null)
         override val incomingSelfieReset = MutableStateFlow<String?>(null)
         override val incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
-        private val _syncStream = MutableSharedFlow<IncomingParameterSyncEvent>(extraBufferCapacity = 256)
-        override val incomingParameterSyncStream: SharedFlow<IncomingParameterSyncEvent> = _syncStream.asSharedFlow()
+        private val _syncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
+        var sessionIdProvider: () -> String = { "" }
+        override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope> = _syncStream.asSharedFlow()
         override val thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
 
         fun emitSync(event: IncomingParameterSyncEvent) {
             incomingParameterSyncEvents.value = event
-            _syncStream.tryEmit(event)
+            val peer = connectionState.value.partnerSummary
+            _syncStream.tryEmit(
+                IncomingParameterSyncEnvelope(
+                    event = event,
+                    sessionId = sessionIdProvider(),
+                    authenticatedPartnerInstallationId = peer?.installationId,
+                    authenticatedPartnerSigningPublicKeyBase64 = peer?.signingPublicKeyBase64,
+                    authenticatedPartnerSigningKeyFingerprint = peer?.signingPublicKeySha256
+                )
+            )
         }
 
         override fun refreshAdapterAndBondedDevices() {}
@@ -246,6 +259,10 @@ class EndToEndIntegrationQaTest {
             connectionState.value = PartnerConnectionState(phase = ConnectionPhase.IDLE)
         }
         override fun simulateDeveloperAuthenticatedSession() {
+            // The production identity-continuity gate requires a structurally valid
+            // EC P-256 signing identity even for synthetic peers. Reuse this fixture's
+            // dedicated partner key rather than bypassing that security boundary.
+            val partnerKey = partnerSigningService.inspectDeviceSigningKey()
             val summary = PartnerProfileSummary(
                 installationId = "dev_partner_inst_999",
                 displayName = "Alex (Synthetic Test)",
@@ -253,7 +270,9 @@ class EndToEndIntegrationQaTest {
                 genderLabel = "Female",
                 latitude = 12.9716,
                 longitude = 77.5946,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = partnerKey.publicKeyBase64,
+                signingPublicKeySha256 = partnerKey.publicKeySha256Preview
             )
             connectionState.value = PartnerConnectionState(
                 phase = ConnectionPhase.AUTHENTICATED,
@@ -289,9 +308,9 @@ class EndToEndIntegrationQaTest {
             override suspend fun fetchCurrentLocation(): Result<LocationCaptureResult> =
                 Result.failure(UnsupportedOperationException("Not used in unit fixture"))
         }
-        val transport = QaBluetoothTransport()
         val localSigning = JvmEcdsaSigningService()
         val partnerSigning = JvmEcdsaSigningService()
+        val transport = QaBluetoothTransport(partnerSigning)
         val exporter = LocalReportDocumentExporter(context)
         val timeService = AndroidTimeAndIntegrityService(context)
         val selfieRepo = LocalSelfieConfirmationRepository(
@@ -311,6 +330,7 @@ class EndToEndIntegrationQaTest {
             reportExporter = exporter,
             scope = scope
         )
+        transport.sessionIdProvider = { sessionRepo.sessionState.value.sessionId }
         val partnerRepo = object : PartnerConnectionRepository {
             override val connectionState = transport.connectionState
             override fun refreshDevices() = transport.refreshAdapterAndBondedDevices()
@@ -338,7 +358,10 @@ class EndToEndIntegrationQaTest {
             launcherAppearanceManager = LauncherAppearanceManager(context),
             elapsedRealtimeProvider = { 5_500L }
         )
-        return QaHarness(context, vm, profileRepo, sessionRepo, transport, partnerSigning, exporter, selfieRepo)
+        return QaHarness(
+            context, vm, profileRepo, sessionRepo, transport, partnerSigning, exporter, selfieRepo,
+            encryptedStorage, localSigning, timeService
+        )
     }
 
     private data class QaHarness(
@@ -349,8 +372,184 @@ class EndToEndIntegrationQaTest {
         val transport: QaBluetoothTransport,
         val partnerSigning: JvmEcdsaSigningService,
         val exporter: LocalReportDocumentExporter,
-        val selfieRepo: LocalSelfieConfirmationRepository
+        val selfieRepo: LocalSelfieConfirmationRepository,
+        val encryptedStorage: JvmAesEncryptedStorage,
+        val localSigning: JvmEcdsaSigningService,
+        val timeService: AndroidTimeAndIntegrityService
     )
+
+    @Test
+    fun scenarioD_terminalWithdrawalAndTrustedPartnerBindingSurviveWorkspaceRestore() = runTest {
+        val h = buildQaHarness()
+        val profile = ParticipantProfile(
+            firstName = "Restore",
+            lastName = "Tester",
+            dateOfBirthMillis = System.currentTimeMillis() - 25L * 365L * 24L * 60L * 60L * 1000L,
+            gender = ParticipantGender.FEMALE,
+            meetingLatitude = 19.0760,
+            meetingLongitude = 72.8777,
+            adultDeclarationConfirmed = true,
+            installationId = "CM-RESTORE-LOCAL"
+        )
+        val originalConnection = PartnerConnectionState(
+            phase = ConnectionPhase.AUTHENTICATED,
+            connectedPeer = BluetoothPeer("AA:BB:CC:DD:EE:44", "Trusted Partner", isBonded = true),
+            partnerSummary = PartnerProfileSummary(
+                installationId = "CM-RESTORE-PARTNER",
+                displayName = "Trusted Partner",
+                calculatedAge = 29,
+                genderLabel = "Male",
+                latitude = 19.0760,
+                longitude = 72.8777,
+                adultDeclared = true,
+                signingPublicKeyBase64 = h.partnerSigning.inspectDeviceSigningKey().publicKeyBase64,
+                signingPublicKeySha256 = h.partnerSigning.inspectDeviceSigningKey().publicKeySha256Preview
+            ),
+            localSasConfirmed = true,
+            remoteSasConfirmed = true,
+            sessionLockedToTwoParticipants = true
+        )
+        h.transport.connectionState.value = originalConnection
+        h.sessionRepo.syncParticipantContext(profile, originalConnection)
+        h.sessionRepo.startOrResumeSession(profile, originalConnection)
+        h.sessionRepo.withdrawConsentLocally(
+            "Restore regression: participant withdrew while offline",
+            profile,
+            originalConnection.copy(phase = ConnectionPhase.DISCONNECTED_RECOVERABLE),
+            h.selfieRepo.selfieState.value
+        )
+        val withdrawnSession = h.sessionRepo.sessionState.value
+        val withdrawnVersion = h.sessionRepo.recordVersions.value.first()
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, withdrawnSession.status)
+        assertEquals(withdrawnVersion.recordSha256, withdrawnSession.latestRecordSha256)
+
+        // Recreate the repository over the same encrypted storage to model process death.
+        val restoredRepository = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        val restored = restoredRepository.sessionState.value
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, restored.status)
+        assertEquals(withdrawnSession.sessionId, restored.sessionId)
+        assertEquals(withdrawnSession.withdrawalReason, restored.withdrawalReason)
+        assertEquals(withdrawnSession.currentVersionNumber, restored.currentVersionNumber)
+        assertEquals(withdrawnSession.latestRecordSha256, restored.latestRecordSha256)
+        assertTrue(
+            ConsentValidationService.verifyWorkspaceIntegrity(
+                restoredRepository.recordVersions.value,
+                restoredRepository.timelineEvents.value
+            )
+        )
+
+        // A different authenticated installation must not inherit the persisted peer binding.
+        val replacementConnection = originalConnection.copy(
+            partnerSummary = originalConnection.partnerSummary!!.copy(
+                installationId = "CM-UNTRUSTED-REPLACEMENT"
+            )
+        )
+        restoredRepository.syncParticipantContext(profile, replacementConnection)
+        assertTrue(restoredRepository.sessionState.value.requiresReconciliation)
+        assertTrue(
+            restoredRepository.timelineEvents.value.any {
+                it.verificationTag == "PARTNER-IDENTITY-MISMATCH"
+            }
+        )
+
+        // Even an authenticated replacement peer cannot reactivate a terminal session.
+        restoredRepository.startOrResumeSession(profile, replacementConnection)
+        assertEquals(SessionLifecycleStatus.WITHDRAWN, restoredRepository.sessionState.value.status)
+        assertTrue(
+            restoredRepository.timelineEvents.value.any {
+                it.verificationTag == "TERMINAL-SESSION-REACTIVATION-BLOCKED"
+            }
+        )
+        // Preserve the valid encrypted payload so corruption cases start from the same
+        // known-good terminal workspace and can be compared byte-for-byte after restore.
+        val validWorkspacePayload = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            .toString(Charsets.UTF_8)
+
+        // Tamper only with the session's latest record pointer. The payload remains
+        // syntactically valid and AES-GCM authenticated, so restore must catch the
+        // cross-record inconsistency rather than relying on decryption failure.
+        val tamperedLatestPointer = validWorkspacePayload.lineSequence().map { line ->
+            if (line.startsWith("SESSION|")) {
+                val fields = line.split('|').toMutableList()
+                fields[5] = "A".repeat(64)
+                fields.joinToString("|")
+            } else line
+        }.joinToString("\n")
+        h.encryptedStorage.writeEncryptedBytes(
+            "session_workspace_v1.enc",
+            tamperedLatestPointer.toByteArray(Charsets.UTF_8)
+        )
+        val tamperedLatestCiphertext = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+        val latestPointerRestore = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(latestPointerRestore.timelineEvents.value.any {
+            it.verificationTag == "RESTORE-INTEGRITY-BLOCKED"
+        })
+        assertTrue(
+            "Tampered latest-record pointer must not partially load the withdrawn session",
+            latestPointerRestore.sessionState.value.status != SessionLifecycleStatus.WITHDRAWN &&
+                latestPointerRestore.sessionState.value.currentVersionNumber == 0 &&
+                latestPointerRestore.sessionState.value.withdrawalReason == null
+        )
+        assertTrue(
+            "Restore must leave the encrypted tampered source untouched",
+            tamperedLatestCiphertext.contentEquals(
+                h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            )
+        )
+
+        // Restore a second syntactically valid payload with a missing event reference.
+        // This exercises the version/event cross-link check independently.
+        val missingEventReference = validWorkspacePayload.lineSequence().map { line ->
+            if (line.startsWith("VERSION|")) {
+                val fields = line.split('|').toMutableList()
+                fields[18] = "missing-event-reference"
+                fields.joinToString("|")
+            } else line
+        }.joinToString("\n")
+        h.encryptedStorage.writeEncryptedBytes(
+            "session_workspace_v1.enc",
+            missingEventReference.toByteArray(Charsets.UTF_8)
+        )
+        val missingReferenceCiphertext = h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+        val missingReferenceRestore = LocalConsentSessionRepository(
+            timeAndIntegrityService = h.timeService,
+            bluetoothTransport = h.transport,
+            encryptedStorage = h.encryptedStorage,
+            signingService = h.localSigning,
+            reportExporter = h.exporter,
+            scope = TestScope(UnconfinedTestDispatcher())
+        )
+        assertTrue(missingReferenceRestore.timelineEvents.value.any {
+            it.verificationTag == "RESTORE-INTEGRITY-BLOCKED"
+        })
+        assertTrue(
+            "Missing event reference must not partially load the withdrawn session",
+            missingReferenceRestore.sessionState.value.status != SessionLifecycleStatus.WITHDRAWN &&
+                missingReferenceRestore.sessionState.value.currentVersionNumber == 0 &&
+                missingReferenceRestore.sessionState.value.withdrawalReason == null
+        )
+        assertTrue(
+            "Restore must leave the encrypted missing-reference source untouched",
+            missingReferenceCiphertext.contentEquals(
+                h.encryptedStorage.readEncryptedBytes("session_workspace_v1.enc")!!
+            )
+        )
+
+    }
 
     @Test
     fun scenarioA_fullEndToEndOnboardingCatalogueFinalisationAndReports() = runTest {
@@ -484,7 +683,7 @@ class EndToEndIntegrationQaTest {
         // Both confirm exact same version & digest
         val localConfirmed = h.sessionRepo.confirmFinalParametersLocally(adultProfile, conn, selfie).getOrThrow()
         val digest = h.sessionRepo.sessionState.value.currentCanonicalParameterDigest
-        val signingPayload = "${h.sessionRepo.sessionState.value.sessionId}|$digest".toByteArray(Charsets.UTF_8)
+        val signingPayload = "${h.sessionRepo.sessionState.value.sessionId}|${localConfirmed.versionNumber}|$digest".toByteArray(Charsets.UTF_8)
         val partnerSig = h.partnerSigning.signConfirmationPayload(signingPayload)
         h.transport.emitSync(
             IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
@@ -546,8 +745,12 @@ class EndToEndIntegrationQaTest {
 
     @Test
     fun scenarioB_developerModeSandboxIsolationAndWatermarking() = runTest {
-        assertTrue(DeveloperModeConfig.isDeveloperModeAllowed())
-        assertTrue(DeveloperModeConfig.isAccessCodeValid("12345678"))
+        // Developer sandbox is intentionally absent from release-like variants.
+        org.junit.Assume.assumeTrue(
+            "Developer sandbox checks apply only to debug builds with the debug access code.",
+            DeveloperModeConfig.isDeveloperModeAllowed() &&
+                DeveloperModeConfig.isAccessCodeValid("12345678")
+        )
 
         val h = buildQaHarness()
 
@@ -583,7 +786,7 @@ class EndToEndIntegrationQaTest {
         h.vm.generateReport(ReportFormat.DOCX)
         testScheduler.advanceUntilIdle()
         val devReports = h.sessionRepo.reports.value
-        assertEquals(1, devReports.size)
+        assertEquals("Report generation feedback: ${h.vm.uiState.value.latestFeedbackMessage}", 1, devReports.size)
         val devReport = devReports.first()
         assertTrue(devReport.isSimulated)
         val devDocx = h.exporter.getExportedFile(devReport.exportedFileName!!)
@@ -628,7 +831,9 @@ class EndToEndIntegrationQaTest {
                 genderLabel = "Female",
                 latitude = 12.97,
                 longitude = 77.59,
-                adultDeclared = true
+                adultDeclared = true,
+                signingPublicKeyBase64 = h.partnerSigning.inspectDeviceSigningKey().publicKeyBase64,
+                signingPublicKeySha256 = h.partnerSigning.inspectDeviceSigningKey().publicKeySha256Preview
             ),
             localSasConfirmed = true,
             remoteSasConfirmed = true,

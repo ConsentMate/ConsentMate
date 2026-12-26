@@ -36,6 +36,7 @@ import com.example.domain.model.TimelineEventType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import java.io.File
 
 interface ProfileRepository {
@@ -128,9 +129,22 @@ interface BluetoothTransportService {
     val incomingSelfieFrame: StateFlow<IncomingSelfiePayload?>
     val incomingSelfieDecision: StateFlow<IncomingSelfieDecision?>
     val incomingSelfieReset: StateFlow<String?>
+    // Event streams preserve every accepted protocol event; StateFlow remains for legacy observers.
+    val incomingSelfieFrameStream: Flow<IncomingSelfieFrameEnvelope>
+        get() = incomingSelfieFrame.filterNotNull().map {
+            IncomingSelfieFrameEnvelope(it, null, null, null)
+        }
+    val incomingSelfieDecisionStream: Flow<IncomingSelfieDecisionEnvelope>
+        get() = incomingSelfieDecision.filterNotNull().map {
+            IncomingSelfieDecisionEnvelope(it, null, null, null)
+        }
+    val incomingSelfieResetStream: Flow<IncomingSelfieResetEnvelope>
+        get() = incomingSelfieReset.filterNotNull().map {
+            IncomingSelfieResetEnvelope(it, null, null, null)
+        }
     val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?>
-    val incomingParameterSyncStream: Flow<IncomingParameterSyncEvent>
-        get() = incomingParameterSyncEvents.filterNotNull()
+    val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope>
+        get() = incomingParameterSyncEvents.filterNotNull().map { IncomingParameterSyncEnvelope(it) }
     val thirdPartyRejectionEvents: StateFlow<String?>
 
     fun refreshAdapterAndBondedDevices()
@@ -142,10 +156,16 @@ interface BluetoothTransportService {
     fun sendSelfieImage(sessionId: String, jpegBytes: ByteArray, sha256: String, faceCount: Int): Boolean
     fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean
     fun sendSelfieReset(sessionId: String): Boolean
-    fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String): Boolean
-    fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean
+    fun sendParameterVote(parameterId: String, vote: ParameterParticipantVote, note: String): Boolean = false
+    // Session-scoped methods must never fall back to legacy unscoped transports.
+    // An implementation that has not adopted session binding fails closed.
+    fun sendParameterVote(sessionId: String, parameterId: String, vote: ParameterParticipantVote, note: String): Boolean = false
+    fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean = false
+    fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean = false
     fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean = false
+    fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean = false
     fun sendActivityConditionAck(parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
+    fun sendActivityConditionAck(sessionId: String, parameterId: String, conditionId: String, ack: ConditionAckStatus): Boolean = false
     fun sendParameterFinalConfirmation(
         confirmed: Boolean,
         versionNumber: Int,
@@ -153,8 +173,18 @@ interface BluetoothTransportService {
         signatureBase64: String?,
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
-    ): Boolean
-    fun sendConsentWithdrawal(reason: String): Boolean
+    ): Boolean = false
+    fun sendParameterFinalConfirmation(
+        sessionId: String,
+        confirmed: Boolean,
+        versionNumber: Int,
+        canonicalDigest: String,
+        signatureBase64: String?,
+        signerPublicKeyBase64: String?,
+        signerKeySha256: String?
+    ): Boolean = false
+    fun sendConsentWithdrawal(reason: String): Boolean = false
+    fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean = false
     fun sendVersionSyncSnapshot(
         sessionId: String,
         versionNumber: Int,
@@ -182,6 +212,35 @@ data class IncomingSelfieDecision(
     val imageSha256: String,
     val approved: Boolean,
     val decidedAtMillis: Long
+)
+
+data class IncomingSelfieFrameEnvelope(
+    val payload: IncomingSelfiePayload,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
+)
+
+data class IncomingSelfieDecisionEnvelope(
+    val decision: IncomingSelfieDecision,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
+)
+
+data class IncomingSelfieResetEnvelope(
+    val sessionId: String,
+    val authenticatedPartnerInstallationId: String?,
+    val authenticatedPartnerSigningPublicKeyBase64: String?,
+    val authenticatedPartnerSigningKeyFingerprint: String?
+)
+
+data class IncomingParameterSyncEnvelope(
+    val event: IncomingParameterSyncEvent,
+    val sessionId: String? = null,
+    val authenticatedPartnerInstallationId: String? = null,
+    val authenticatedPartnerSigningPublicKeyBase64: String? = null,
+    val authenticatedPartnerSigningKeyFingerprint: String? = null
 )
 
 sealed interface IncomingParameterSyncEvent {
@@ -272,6 +331,11 @@ interface ConsentSessionRepository {
 
     fun linkPartnerName(name: String)
     fun syncParticipantContext(profile: ParticipantProfile, connectionState: PartnerConnectionState)
+    fun isTrustedIncomingPartnerIdentity(
+        installationId: String?,
+        signingPublicKeyBase64: String?,
+        signingKeyFingerprint: String?
+    ): Boolean = false
     fun onConnectionLostDuringSession(profile: ParticipantProfile, connectionState: PartnerConnectionState)
     fun onConnectionReauthenticatedNeedReconcile(profile: ParticipantProfile, connectionState: PartnerConnectionState)
     fun requestManualVersionReconciliation(profile: ParticipantProfile, connectionState: PartnerConnectionState)

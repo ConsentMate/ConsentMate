@@ -5,6 +5,51 @@ plugins {
   alias(libs.plugins.secrets)
 }
 
+// AI Studio may supply the repository-root debug.keystore. GitHub's hosted
+// CodeQL autobuild runners do not have that local file, so create a disposable
+// debug-only key under build/ when it is absent. Never generate or substitute
+// a production upload key here.
+val repositoryDebugKeystore = file("${rootDir}/debug.keystore")
+val generatedDebugKeystore = layout.buildDirectory
+  .file("generated/debug-signing/debug.keystore")
+  .get()
+  .asFile
+val debugKeystoreForBuild = if (repositoryDebugKeystore.isFile) {
+  repositoryDebugKeystore
+} else {
+  if (!generatedDebugKeystore.isFile) {
+    generatedDebugKeystore.parentFile.mkdirs()
+    val keytoolName = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+      "keytool.exe"
+    } else {
+      "keytool"
+    }
+    val keytool = File(System.getProperty("java.home"), "bin/$keytoolName")
+    check(keytool.isFile) {
+      "JDK keytool was not found at ${keytool.absolutePath}; cannot create disposable debug signing key"
+    }
+    val process = ProcessBuilder(
+      keytool.absolutePath,
+      "-genkeypair",
+      "-keystore", generatedDebugKeystore.absolutePath,
+      "-storepass", "android",
+      "-alias", "androiddebugkey",
+      "-keypass", "android",
+      "-dname", "CN=Android Debug,O=Android,C=US",
+      "-keyalg", "RSA",
+      "-keysize", "2048",
+      "-validity", "10000",
+      "-noprompt"
+    ).redirectErrorStream(true).start()
+    val keytoolOutput = process.inputStream.bufferedReader().use { it.readText() }
+    val exitCode = process.waitFor()
+    check(exitCode == 0 && generatedDebugKeystore.isFile) {
+      "Unable to create disposable debug signing key (exit=$exitCode): $keytoolOutput"
+    }
+  }
+  generatedDebugKeystore
+}
+
 android {
   namespace = "com.example"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
@@ -36,7 +81,7 @@ android {
         ?: System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
+      storeFile = debugKeystoreForBuild
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
@@ -83,7 +128,7 @@ secrets {
 }
 
 // Some unused dependencies are commented out below instead of being removed.
-// This makes it easy to add them back in the future if needed.
+// This makes it easy to add them back in in the future if needed.
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))
@@ -144,4 +189,22 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   // "ksp"(libs.androidx.room.compiler)
   // "ksp"(libs.moshi.kotlin.codegen)
+}
+
+
+tasks.withType<Test>().configureEach {
+  // Robolectric downloads large instrumented Android SDK jars at test runtime.
+  // Maven Central can rate-limit these downloads (HTTP 429); use Google's
+  // read-only Maven Central mirror for the runtime artifacts instead.
+  systemProperty(
+    "robolectric.dependency.repo.url",
+    "https://maven-central.storage-download.googleapis.com/maven2"
+  )
+  testLogging {
+    events("failed")
+    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    showExceptions = true
+    showCauses = true
+    showStackTraces = true
+  }
 }

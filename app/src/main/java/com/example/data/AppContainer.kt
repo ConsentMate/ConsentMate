@@ -16,6 +16,7 @@ import com.example.data.service.AndroidTimeAndIntegrityService
 import com.example.data.service.LauncherAppearanceManager
 import com.example.data.service.LocalReportDocumentExporter
 import com.example.data.service.MlKitFaceDetectionService
+import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.ConsentSessionRepository
 import com.example.domain.repository.CryptographicSigningService
@@ -50,12 +51,6 @@ class AppContainer(context: Context) {
         AndroidDeviceReadinessRepository(appContext, encryptedStorageManager)
     val partnerConnectionRepository: PartnerConnectionRepository =
         AndroidBluetoothPartnerRepository(bluetoothTransportService)
-    val selfieConfirmationRepository: SelfieConfirmationRepository =
-        LocalSelfieConfirmationRepository(
-            faceDetectionService = faceDetectionService,
-            encryptedStorage = encryptedStorageManager,
-            bluetoothTransport = bluetoothTransportService
-        )
     val consentSessionRepository: ConsentSessionRepository =
         LocalConsentSessionRepository(
             timeAndIntegrityService = timeAndIntegrityService,
@@ -63,5 +58,25 @@ class AppContainer(context: Context) {
             encryptedStorage = encryptedStorageManager,
             signingService = cryptographicSigningService,
             reportExporter = reportDocumentExporter
+        )
+    val selfieConfirmationRepository: SelfieConfirmationRepository =
+        LocalSelfieConfirmationRepository(
+            faceDetectionService = faceDetectionService,
+            encryptedStorage = encryptedStorageManager,
+            bluetoothTransport = bluetoothTransportService,
+            activeSessionIdProvider = {
+                consentSessionRepository.sessionState.value.let { session ->
+                    if (session.status == SessionLifecycleStatus.WITHDRAWN ||
+                        session.status == SessionLifecycleStatus.ENDED
+                    ) "" else session.sessionId
+                }
+            },
+            partnerIdentityValidator = { installationId, signingKey, fingerprint ->
+                consentSessionRepository.isTrustedIncomingPartnerIdentity(
+                    installationId,
+                    signingKey,
+                    fingerprint
+                )
+            }
         )
 }

@@ -52,15 +52,15 @@
     <string name="legal_subtitle">पारदर्शिता परिधिश्च</string>
     <string name="legal_step_label">विधिकपारदर्शिता</string>
     <string name="legal_clause1_title">सहभागि-विवरणानि स्वघोषितानि</string>
-    <string name="legal_clause1_body">सहभागिभिः दत्तानि नामानि, जन्मतिथिः, लिङ्गं, यन्त्रस्थाननिर्देशाङ्काश्च केनापि राजकीयपरिचयपत्रेण बाह्यकोशेन वा स्वतन्त्रतया न सत्यापितानि।</string>
+    <string name="legal_clause1_body">सहभागिभिः प्रदत्तानि नामानि, जन्मतिथयः, लिङ्गं, यन्त्रात् प्राप्ताः स्थाननिर्देशाङ्काश्च केनापि राजकीयपरिचयपत्रेण, पञ्जिकया, बाह्यदत्तांशकोशेन वा स्वतन्त्रतया प्रमाणीकृतानि न सन्ति।</string>
     <string name="legal_clause2_title">आत्मचित्र-मुखपरिज्ञान-सीमाः</string>
-    <string name="legal_clause2_body">युगलात्मचित्रं न विधिकपरिचयं न वयः न च कामप्रवृत्तौ सहमतिं प्रमाणयति। यन्त्रस्थमुखपरिज्ञानं केवलं चित्रे मुखानां संख्यां गणयति।</string>
+    <string name="legal_clause2_body">युगलात्मचित्रं न विधिकपरिचयं न वयः न च लैङ्गिकक्रियायै सम्मतिं स्थापयति। यन्त्रस्थं मुखपरिज्ञानं केवलं चित्रचौकटीमध्ये मुखानि दृश्यन्ते वा इति परीक्षते; तत् परिचयस्य सत्यापनं नास्ति।</string>
     <string name="legal_clause3_title">सहमतिः सतता प्रत्याहरणीया च</string>
-    <string name="legal_clause3_body">अङ्कीय-अभिलेखाः कदापि वर्तमानभावनाभ्यः अधिकाः न भवन्ति। कश्चिदपि सहभागी कस्मिन्नपि क्षणे ऑफ़लाइन-अवस्थायामपि सहमतिं स्थगयितुं प्रत्याहर्तुं वा शक्नोति।</string>
+    <string name="legal_clause3_body">अङ्कीय-अभिलेखाः कदापि वर्तमानभावनाभ्यः अधिकाः न भवन्ति। कश्चिदपि सहभागी कस्मिन्नपि क्षणे — ऑफ़लाइन-अवस्थायामपि — सहमतिं सद्यः स्थगयितुं पुनः चर्चयितुं वा प्रत्याहर्तुं शक्नोति।</string>
     <string name="legal_clause4_title">गूढस्थानीयसङ्ग्रहः — न विधिकपरामर्शः</string>
     <string name="legal_clause4_body">ConsentMate क्लाउड-प्रक्षेपं विना Android Keystore AES-256-GCM गूढ-अनुप्रयोगनिजीसङ्ग्रहे रूपरेखाः आत्मचित्राणि च रक्षति। एतत् विधिकपरामर्शं न ददाति न्यायालयग्राह्यतां च न प्रतिजानाति।</string>
     <string name="legal_ack1_label">अहम् अवगच्छामि यत् ConsentMate स्थानीयसंवाद-अभिलेखसाधनं वर्तते, न तु विधिकपरामर्शः।</string>
-    <string name="legal_ack2_label">अहम् अवगच्छामि यत् नाम-जन्मतिथि-लिङ्ग-स्थानानि स्वतन्त्रतया न सत्यापितानि, आत्मचित्रं च परिचयं वयः सहमतिं वा न साधयति।</string>
+    <string name="legal_ack2_label">अहं जानामि यत् नामानि, जन्मतिथिः (DOB), लिङ्गं स्थानं च स्वतन्त्रतया न सत्यापितानि, आत्मचित्रं च परिचयं वयः अथवा कामक्रियायै सहमतिं न प्रमाणयति।</string>
     <string name="legal_ack3_label">अहम् अवगच्छामि यत् परस्परसहमतिः सतता अस्ति तथा कदापि स्थगयितुं प्रत्याहर्तुं वा शक्यते।</string>
     <string name="legal_validation_required">अग्रे गमनात् पूर्वं कृपया उपरि स्थितानि त्रीणि स्वीकृतिवाक्यानि पश्यतु चिनोतु च।</string>
     <string name="legal_continue_button">स्वीकृत्य अग्रे गच्छतु</string>
@@ -106,17 +106,17 @@
     <string name="privacy_policy_title">ConsentMate भवतः दत्तांशं कथं रक्षति, संसाधयति, प्रेषयति च?</string>
     <string name="privacy_policy_subtitle">ऑफ़लाइन-प्रथम-दत्तांशप्रकटीकरणम्</string>
     <string name="privacy_collected_title">1. भवता प्रदत्तदत्तांशः यन्त्रमापनं च</string>
-    <string name="privacy_collected_body">ConsentMate केवलं स्वघोषित-रूपरेखाविवरणानि (नाम, उपनाम, स्वघोषितजन्मतिथिः, लिङ्गम्), यन्त्र-GPS-निर्देशाङ्कान्, CameraX युगलात्मचित्रं, परस्परसहमतिमानदण्डान्, काल-स्थान-अखण्डता-मापनं च सङ्गृह्णाति।</string>
+    <string name="privacy_collected_body">ConsentMate केवलं स्वघोषित-प्रोफाइल-विवरणानि (नाम, ऐच्छिकं उपनाम, स्वघोषिता जन्मतिथिः, लिङ्गम्), यन्त्रात् प्राप्तान् GPS निर्देशाङ्कान्, CameraX द्वारा यन्त्रे गृहीतं संयुक्तम् आत्मचित्रम्, परस्पर-सम्मति-परिमाण-चयनानि, तथा अवलोकनात्मकं काल-स्थान-अखण्डता-टेलीमेट्री (UTC, monotonic uptime, boot count, GNSS/जालचिह्नानि) सङ्गृह्णाति।</string>
     <string name="privacy_on_device_title">2. गूढस्थानीयसङ्ग्रहः सर्वराभावश्च</string>
-    <string name="privacy_on_device_body">सर्वाणि विवरणानि सत्रस्थितयः आवृत्तयः आत्मचित्राणि च केवलं भवतः यन्त्रे Android Keystore गूढ AES-256-GCM निजीसङ्ग्रहे रक्ष्यन्ते। अत्र न कोऽपि सर्वर्, न क्लाउड, न विज्ञापनं, न च INTERNET अनुमतिः। Android क्लाउड-बैकअप् अपि निषिद्धम्।</string>
+    <string name="privacy_on_device_body">सर्वे सहभागिनां परिचयविवरणानि, सत्रस्थितिः, संस्करणानि, संयुक्तानि आत्मचित्राणि च केवलं भवतः यन्त्रे एव Android Keystore गूढकुञ्चिकाभिः संरक्षिते निजीय-अनुप्रयोग-सञ्चये AES-256-GCM विधिना गूढीकृत्य स्थाप्यन्ते। ConsentMate इत्यस्य पृष्ठभाग-सर्वराः, मेघ-सञ्चयः, विश्लेषण-SDK, विज्ञापनानि वा न सन्ति; INTERNET अनुमतिरपि नास्ति। एतेषां सञ्चिकानां कृते Android मेघ-प्रतिसञ्चयः निष्क्रियः अस्ति।</string>
     <string name="privacy_bluetooth_title">3. साक्षात् दूरभाष-दूरभाष Bluetooth प्रेषणम्</string>
-    <string name="privacy_bluetooth_body">षडङ्क-SAS-पुष्टेः अनन्तरं सत्रदत्तांशः Bluetooth RFCOMM द्वारा केवलं द्वयोः योजितयोः ConsentMate यन्त्रयोः मध्ये प्रेष्यते। सुगम्यता-वर्णविन्यास-भाषाविकल्पाः स्थानीयतया एव तिष्ठन्ति।</string>
+    <string name="privacy_bluetooth_body">उभयपक्षयोः परस्परं षडङ्कीय-SAS-सङ्केतं निश्चित्य अनुमोदिते सति एव Bluetooth RFCOMM द्वारा केवलं योजितयोः द्वयोः ConsentMate दूरभाषयोः मध्ये सत्रदत्तांशः प्रत्यक्षं पीयर्-टु-पीयर् प्रेष्यते। सुलभता, विषय-विन्यासः, भाषाविकल्पाः च भवतः दूरभाषे एव तिष्ठन्ति; सहचरस्य यन्त्रं प्रति कदापि न प्रेष्यन्ते। योजितं दूरभाषयन्त्रं संस्थापन-परिचयचिह्नम्, प्रदर्शितं नाम अथवा उपनाम, गणितं वयः (जन्मतिथिः न), लिङ्ग-सूचकं, मिलनस्य अक्षांश-रेखांशौ, प्रौढत्व-घोषणाम्, घटीसमयम्, समयक्षेत्र-परिचयचिह्नम् तथा elapsed-realtime मूल्यं, हस्ताक्षर-सार्वजनिक-कुञ्चिकां तथा फिंगरप्रिन्ट-पूर्वदृश्यं, अस्थायी ECDH सार्वजनिक-कुञ्चिकां तथा हॅण्डशेक् nonce, सम्बन्धित-सत्र-अद्यतनानि, प्रतिक्रियाः, टिप्पण्यः, शर्ताः, पुष्टिकरण/हस्ताक्षर-सामग्रीं तथा मूलं संयुक्त-आत्मचित्रं प्राप्नोति। निर्देशाङ्कः अनुपलब्धः चेत् प्रोटोकॉलः 0.0 प्रेषयितुं शक्नोति; तत् सत्यापितं स्थानं न मन्यताम्।</string>
     <string name="privacy_exports_title">4. गूढलेखहस्ताक्षरः प्रतिवेदननिर्यातश्च</string>
-    <string name="privacy_exports_body">प्रत्येकं यन्त्रं स्वकीया Android Keystore EC P-256 कुञ्जिकया पुष्टीः हस्ताक्षरयति, SHA-256 शृङ्खलां च निर्माति। PDF, DOCX, XLSX निर्याताः भवतः स्वेच्छया प्रेषणपर्यन्तं निजीकोशे तिष्ठन्ति।</string>
+    <string name="privacy_exports_body">प्रत्येकं दूरभाषयन्त्रं स्वकीयां Android Keystore EC P-256 हस्ताक्षर-कुञ्जिकां जनयति, तया च मापदण्ड-पुष्टीकरणेषु स्थानीयतया हस्ताक्षरं करोति; SHA-256 हैश-शृङ्खलायुक्तानि स्नैपशॉट्-चित्राणि अपि निर्माति। PDF, DOCX तथा XLSX निर्याताः अनुप्रयोगस्य निज-सञ्चयस्थाने लिख्यन्ते, तथा Android साझा-पट्टिकया भवता स्पष्टतया प्रेषिताः सन्ति चेत् एव यन्त्रात् बहिर्गच्छन्ति।</string>
     <string name="privacy_retention_title">5. धारणावधिः विलोपनम् अनइंस्टॉलसीमाश्च</string>
-    <string name="privacy_retention_body">भवान् गोपनीयता-विकल्पेभ्यः निर्यातान् ममार्जयितुं सत्रं पुनः स्थापयितुं सर्वं स्थानीयदत्तांशं विलोपयितुं च शक्नोति। अनुप्रयोग-अपसारणेन स्थानीयकोशः लुप्प्यते, किन्तु पूर्वं बाह्य-अनुप्रयोगेभ्यः प्रेषिताः प्रतयः न लुप्प्यन्ते।</string>
+    <string name="privacy_retention_body">भवान् Privacy &amp; Settings इत्यस्मात् कदापि सञ्चित-निर्यातान् मार्जयितुं, वर्तमान-सत्रं पुनः स्थापयितुं, अथवा सर्वान् स्थानीय-गूढीकृत-दत्तांशान् विलोपयितुं शक्नोति। ConsentMate अपसारयितुं क्रियते चेत् अनुप्रयोगस्य निज-गूढीकृत-सञ्चिकाः अपसार्यन्ते; किन्तु सन्देश-प्रेषण-अनुप्रयोगेषु, ईमेल् मध्ये, अथवा बाह्य-सञ्चये पूर्वं प्रेषिताः प्रतिलिपयः ConsentMate द्वारा न विलोपयितुं शक्यन्ते।</string>
     <string name="privacy_limits_title">6. सत्यापन-विधिकपरिधि-सीमाः</string>
-    <string name="privacy_limits_body">ConsentMate राजकीयपरिचयपत्रं, वास्तविकं वयः, मानसिकसामर्थ्यं, निर्भयतां वा न सत्यापयति। प्रतिवेदननिर्माणं न विधिकपरामर्शः, न च BSA 2023 धारा 57, 61, 63 अन्तर्गतं ग्राह्यतां प्रतिजानाति।</string>
+    <string name="privacy_limits_body">ConsentMate शासकीय-परिचयपत्रं, वास्तविकं विधिसम्मतं वयः, मानसिकसामर्थ्यं वा बलप्रयोगरहितां स्थितिं न परीक्षते। प्रतिवेदननिर्माणं विधिसल्लाहः नास्ति। प्रतिवेदनानि अनुप्रयोगे अभिलिखितां सूचनां सुव्यवस्थितरूपेण प्रस्तुवन्ति तथा Bharatiya Sakshya Adhiniyam (BSA), 2023 इत्यस्य 57, 61, 63 धाराः निर्दिशितुं शक्नुवन्ति; एतादृशः निर्देशः तासां व्यवस्थाणाम् अनुपालनं न स्थापयति। अभिलिखितानि कथनानि घटनाश्च सत्यानि वा प्रामाणिकानि वा इति प्रतिवेदनानि स्वतन्त्रतया न प्रमाणयन्ति; सहभागिनः परिचयं, वयः, मानसिकसामर्थ्यं, बलप्रयोगरहितां स्थितिं वा न स्थापयन्ति। प्रतिवेदनं साक्ष्यरूपेण स्वीकरिष्यते, विशिष्टं साक्ष्यमूल्यं प्राप्स्यति, अथवा विधिप्रवर्तनसंस्था न्यायालयो वा तदाधारं करिष्यति इति ConsentMate न प्रत्याभिनन्दति। प्रवर्तमानविधेः अधीनं सम्बद्धाः प्राधिकारिणः एतान् निर्णयान् कुर्वन्ति।</string>
     <string name="publisher_contact_heading">प्रकाशकः तथा साइबर-परामर्शदाता सम्पर्कः</string>
     <string name="publisher_email_subject_privacy">ConsentMate गोपनीयता-नीति-पृच्छा</string>
     <string name="publisher_email_subject_a11y">ConsentMate सुगम्यता-प्रतिक्रिया</string>
@@ -192,10 +192,10 @@
     <string name="settings_reset_session_btn">वर्तमानसत्रम् आवृत्तीः निर्यातांश्च पुनः स्थापयतु</string>
     <string name="settings_wipe_all_btn">सर्वं गूढस्थानीयदत्तांशं विलोपयतु</string>
     <string name="settings_reset_dialog_title">सत्रं निर्यातांश्च पुनः स्थापयतु?</string>
-    <string name="settings_reset_dialog_body">एतेन 1-प्रति-1 Bluetooth सम्बन्धः विच्छिद्यते, वर्तमान-आत्मचित्रं नश्यति, सत्रकालक्रम-आवृत्त्यादीनि शुध्यन्ति। रूपरेखा तु सुरक्षिता।</string>
+    <string name="settings_reset_dialog_body">एतेन 1-प्रति-1 Bluetooth सम्बन्धः विच्छिद्यते, वर्तमानं गूढलेखितं संयुक्तात्मचित्रं विलोप्यते, सत्रकालरेखा आवृत्तयः निर्याताश्च शुध्यन्ते। भवतः गूढलेखिता सहभागिरूपरेखा तु रक्षिता तिष्ठति।</string>
     <string name="settings_reset_dialog_confirm">सत्रं पुनः स्थापयतु</string>
     <string name="settings_wipe_dialog_title">सर्वं गूढस्थानीयदत्तांशं विलोपयतु?</string>
-    <string name="settings_wipe_dialog_body">स्थायिविलोपनम्: सर्वाः रूपरेखाः आत्मचित्राणि आवृत्तयः प्रतिवेदनानि च नश्यन्ति। बाह्य-अनुप्रयोगेषु स्थिताः प्रतयः स्वतः न नश्यन्ति।</string>
+    <string name="settings_wipe_dialog_body">पूर्णं स्थानीयविलोपनम्: ConsentMate सर्वाः कूटलेखिताः रूपरेखाः, संयुक्तानि आत्मचित्राणि, अभिलिखितसत्रसंस्करणानि, अनुप्रयोगस्य निजप्रतिवेदनानि च अपसारयति। पूर्वं बाह्यअनुप्रयोगेषु विभक्ताः प्रतयः स्वतः न लुप्यन्ते।</string>
     <string name="settings_wipe_dialog_confirm">स्थायिरूपेण विलोपयतु</string>
     <string name="app_info_title">अनुप्रयोगसूचना</string>
     <string name="app_info_subtitle">संस्करणं प्रकाशकः रचना च</string>
@@ -203,7 +203,7 @@
     <string name="app_info_offline_body">ConsentMate सर्वर्, क्लाउड, बाह्य-API, शुल्कम् INTERNET अनुमतिं वा विना प्रचलति। दत्तांशः AES-256-GCM निजीकोशे तिष्ठति।</string>
     <string name="app_info_build_id_title">प्रकाशक-निर्माण-परिचयः (केवलं तन्त्रांशः)</string>
     <string name="app_info_capabilities_title">यन्त्रस्थ-क्षमताः</string>
-    <string name="app_info_capabilities_body">• गूढ 18+ रूपरेखाः Android GPS स्थानग्रहणं च\n• षडङ्क-SAS प्रमाणितः 1-प्रति-1 Bluetooth RFCOMM बन्धः\n• CameraX + ML Kit द्विमुखपरीक्षणं तथा द्वि-स्वीकृतिद्वारम्\n• परस्परमानदण्डचयनम्, आवृत्तिबद्धपुष्टिः सद्यः ऑफ़लाइन-प्रत्याहरणम्\n• UTC/मोनोटोनिक/GNSS/नेटवर्क/बूट/GPS अखण्डता-कालक्रमः\n• Android Keystore EC P-256 हस्ताक्षराणि, SHA-256 शृङ्खला स्थानीय-PDF/DOCX/XLSX निर्याताः\n• WCAG 2.2 AA लक्ष्यनियन्त्रणानि, 10 विन्यासाः 13 भारतीयभाषाश्च</string>
+    <string name="app_info_capabilities_body">• कूटबद्ध 18+ रूपरेखाः Android GPS स्थानग्रहणं च\n• षडङ्क-SAS प्रमाणितः 1-प्रति-1 Bluetooth RFCOMM बन्धः\n• CameraX + ML Kit द्विमुखपरीक्षणं तथा द्वि-स्वीकृतिद्वारम्\n• परस्परमानदण्डचयनम्, आवृत्तिबद्धपुष्टिः सद्यः ऑफ़लाइन-प्रत्याहरणम्\n• UTC/मोनोटोनिक/GNSS/नेटवर्क/बूट/GPS अखण्डता-कालक्रमः\n• Android Keystore EC P-256 हस्ताक्षराणि, SHA-256 शृङ्खला स्थानीय-PDF/DOCX/XLSX निर्याताः\n• WCAG 2.2 AA लक्ष्यनियन्त्रणानि, 10 विन्यासाः 13 भारतीयभाषाश्च</string>
     <string name="app_info_copyright">© 2026 ConsentMate. सर्वाधिकारः सुरक्षितः।</string>
 
     <string name="perm_title">अनुमतयः सज्जता च</string>
@@ -252,7 +252,7 @@
     <string name="profile_location_acquiring">निर्देशाङ्काः प्राप्यन्ते...</string>
     <string name="profile_location_err">यन्त्रजनितस्थाननिर्देशाङ्काः अनिवार्याः।</string>
     <string name="profile_adult_heading">स्वतन्त्रवयस्कघोषणा *</string>
-    <string name="profile_adult_desc">अहं स्वतन्त्रतया घोषयामि यत् मम वयः 18 वर्षेभ्यः अधिकम्, अहं निरुपाधिकं प्रवर्ते तथा मम जन्मतिथिः स्वघोषिता अस्ति।</string>
+    <string name="profile_adult_desc">अहं स्वतन्त्रतया घोषयामि यत् मम वयः अष्टादशवर्षाणि वा ततोऽधिकम् अस्ति, अहं बलप्रयोगं विना स्वेच्छया प्रवर्ते, मम च उपरि लिखिता जन्मतिथिः स्वघोषिता अस्ति।</string>
     <string name="profile_adult_err">कृपया स्वतन्त्रवयस्क-घोषणां (18+) पुष्टयतु।</string>
     <string name="profile_continue_btn">गूढरूपरेखां रक्षित्वा अग्रे गच्छतु</string>
 
@@ -278,7 +278,7 @@
     <string name="selfie_subtitle">द्वि-सहभागि-प्रवेश-नियन्त्रणम्</string>
     <string name="selfie_step_label">अनिवार्यप्रवेशद्वारम्</string>
     <string name="selfie_cd_flip">अग्रं पृष्ठं वा कॅमेरां परिवर्तयतु</string>
-    <string name="selfie_notice">उभयोः सहभागिनोः मुखे यन्त्रे परिज्ञाते, सहभागिनः दूरभाषे प्रेषिते, उभयोः यन्त्रयोः स्वतन्त्रतया स्वीकृते च भवेताम्। मुखपरिज्ञानं परिचयं वयः सहमतिं वा न साधयति।</string>
+    <string name="selfie_notice">उभयोः सहभागिनोः मुखानि यन्त्रे परिज्ञातव्यानि, सहभागिनः दूरभाषे प्रेषितव्यानि, उभयोः दूरभाषयोः स्वतन्त्रतया अनुमोदितव्यानि च। यन्त्रस्थं मुखपरिज्ञानं परिचयं, वयः अथवा कामक्रियायै सहमतिं न सत्यापयति।</string>
     <string name="selfie_rejected_title">युगलात्मचित्रं निराकृतम्</string>
     <string name="selfie_retake_btn">नूतनम् आत्मचित्रं गृह्णातु</string>
     <string name="selfie_close_btn">सत्रं पिदधातु</string>
@@ -305,7 +305,7 @@
     <string name="dash_verification_heading">सजीवसत्यापनम् अखण्डतास्थितिश्च</string>
     <string name="dash_modules_heading">कार्यक्षेत्रं साक्ष्यविभागाश्च</string>
     <string name="dash_end_dialog_title">सत्रं समापयतु?</string>
-    <string name="dash_end_dialog_body">सत्रसमापनेन 1-प्रति-1 Bluetooth सम्बन्धः पिधीयते सक्रिय-आत्मचित्र-मुद्रा च लुप्प्यते। रक्षिताः आवृत्तयः निर्याताश्च विलोपनपर्यन्तं तिष्ठन्ति।</string>
+    <string name="dash_end_dialog_body">अनेन सत्रस्य समाप्त्या 1-प्रति-1 Bluetooth सम्बन्धः पिधीयते, सक्रिय-आत्मचित्र-प्रवेश-मुद्रा च निष्कास्यते। अपरिवर्तनीयाः आवृत्तयः निर्यातितानि प्रारूपाणि च विलोपनपर्यन्तं दूरभाषे स्थानीयतया रक्षितानि तिष्ठन्ति।</string>
 
     <string name="params_title">सहमतिमानदण्डाः</string>
     <string name="params_subtitle">1-प्रति-1 समन्वयः · स्वतन्त्रद्विचयनम्</string>
@@ -315,7 +315,7 @@
     <string name="params_withdraw_btn">प्रत्याहरतु</string>
     <string name="params_withdraw_offline_btn">ऑफ़लाइन प्रत्याहरतु</string>
     <string name="params_withdraw_dialog_title">सद्यः सहमतिं प्रत्याहरतु?</string>
-    <string name="params_withdraw_dialog_body">सहमतिप्रत्याहरणं तक्षणं प्रवर्तते, Bluetooth द्वारा सहभागियन्त्रे समन्वयते, स्थायिप्रत्याहरणावृत्तिं निर्माति पूर्वपुष्टीश्च निरस्यति।</string>
+    <string name="params_withdraw_dialog_body">अस्मिन् उपकरणे सम्मतिप्रत्याहरणं तत्क्षणमेव प्रभावि भवति। यदि Bluetooth-संपर्कः सक्रियः अस्ति, तर्हि प्रत्याहरणसूचना भवतः सहभागिनः दूरभाषे प्रेष्यते; अन्यथा सा स्थानीयतया अत्र अभिलिख्यते, संपर्कः पुनः स्थापितः सति च प्रेष्यते। घटना-शृङ्खलायां प्रत्याहरणस्य नवीनं संस्करणं योज्यते, तत् च पूर्वाणि सर्वाणि प्राचल-पुष्टीकरणानि प्रतिस्थापयति।</string>
     <string name="params_withdraw_confirm_btn">प्रत्याहरणं पुष्टयतु</string>
     <string name="params_add_cd">नूतनं सहमतिमानदण्डं योजयतु</string>
 
@@ -326,13 +326,13 @@
     <string name="timeline_consistent_pill">सुसङ्गतम्</string>
     <string name="timeline_discrepancy_pill">विरोधः</string>
     <string name="timeline_observational_note">यन्त्रकालचिह्नानि GNSS/नेटवर्क-सङ्केताः GPS-निर्देशाङ्काश्च केवलं प्रेक्षणदत्तांशः, न स्वतन्त्रप्रमाणिततथ्यानि।</string>
-    <string name="timeline_versions_btn">अपरिवर्तनीय-आवृत्ति-इतिहासं पश्यतु</string>
+    <string name="timeline_versions_btn">परिवर्तनं जातमिति ज्ञातुं शक्यस्य आवृत्तेः इतिहासं परीक्षताम्</string>
 
-    <string name="versions_title">अपरिवर्तनीय-आवृत्ति-इतिहासः</string>
+    <string name="versions_title">परिवर्तनपरिचययोग्यः आवृत्तेः इतिहासः</string>
     <string name="versions_subtitle">हॅश-शृङ्खलाबद्ध-सत्र-अभिलेखाः</string>
     <string name="versions_chain_intact">SHA-256 आवृत्तिशृङ्खला अक्षता</string>
     <string name="versions_chain_broken">हॅशशृङ्खलायां भेदः दृष्टः</string>
-    <string name="versions_chain_desc">प्रत्येकं प्रमुखं परिवर्तनं पूर्वेण SHA-256 मूलेन युक्तां नवीनाम् अपरिवर्तनीयाम् आवृत्तिं निर्माति।</string>
+    <string name="versions_chain_desc">प्रत्येकं प्रमुखं परिवर्तनं पूर्वस्य आवृत्तेः SHA-256 डाइजेस्ट् निर्दिशन्तीं नवीनाम् आवृत्तिं निर्माति, येन पश्चात् कृतानि परिवर्तनानि ज्ञातुं शक्यन्ते। पूर्ववृत्तान्ताः संरक्ष्यन्ते।</string>
     <string name="versions_compare_title">आवृत्तीः तोलयतु</string>
     <string name="versions_empty_title">अद्यापि पुष्टा आवृत्तिः नास्ति</string>
     <string name="versions_empty_desc">आवृत्ति 1 निर्मातुं SHA-256 शृङ्खलाम् आरब्धुं च मानदण्डान् अद्यतनीकरोतु वा पुष्टयतु।</string>
@@ -340,21 +340,21 @@
     <string name="reports_title">प्रतिवेदनकेन्द्रम्</string>
     <string name="reports_subtitle">PDF साक्ष्यं सम्पादनीयनिर्याताश्च</string>
     <string name="reports_bsa_title">साक्ष्यपरिधिः BSA 2023 सूचना च</string>
-    <string name="reports_bsa_body">PDF मुख्यं साक्ष्योन्मुखरूपम्; DOCX तथा XLSX सौकर्याय सम्पादनीयरूपे। प्रतिवेदननिर्माणं BSA 2023 धारा 57, 61, 63 अन्तर्गतं ग्राह्यतां न प्रतिजानाति।</string>
+    <string name="reports_bsa_body">PDF प्राथमिकं साक्ष्य-केन्द्रितं प्रारूपम् अस्ति; DOCX तथा XLSX सौकर्यार्थं सम्पादनीयानि प्रारूपाणि सन्ति। कस्यापि प्रतिवेदनस्य निर्माणं भारतीय-साक्ष्य-अधिनियमस्य (BSA) 2023-वर्षस्य 57, 61 अथवा 63-धाराणाम् अधीनं अनुपालनं, न्यायालये ग्राह्यतां वा स्वीकृतेः प्रत्याभूतिं न प्रतिजानाति।</string>
     <string name="reports_generate_heading">सत्रप्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_gen_pdf">PDF प्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_gen_docx">DOCX प्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_gen_xlsx">XLSX प्रतिवेदनं निर्मिमीताम्</string>
     <string name="reports_versions_btn">अपरिवर्तनीय-आवृत्ति-इतिहासं पश्यतु (%1$s)</string>
     <string name="reports_sig_heading">अङ्कीय-हस्ताक्षर-संरचना</string>
-    <string name="reports_sig_body">प्रत्येकं यन्त्रं स्वकीया Android Keystore EC P-256 कुञ्जिकया पुष्टीः हस्ताक्षरयति। प्रतिवेदनानि परिचयं वयः मानसिकसामर्थ्यं सत्यां सहमतिं वा न साधयन्ति।</string>
+    <string name="reports_sig_body">प्रत्येकं यन्त्रं स्वकीयया Android Keystore EC P-256 कुञ्जिकया पुष्टीकरणेषु हस्ताक्षरं करोति। विकासकस्य निजा कुञ्जिका अनुप्रयोगे निहिता नास्ति। प्रतिवेदनानि परिचयं, वयः, मानसिकसामर्थ्यं वा वास्तविकसम्मतिं न प्रमाणयन्ति; न्यायालये ग्राह्यतायाः आश्वासनमपि न ददति।</string>
     <string name="reports_gen_key_btn">Keystore मध्ये यन्त्र EC P-256 कुञ्जिकां पञ्जीकरोतु</string>
     <string name="reports_empty_title">अद्यापि किमपि प्रतिवेदनं न निर्मितम्</string>
     <string name="reports_empty_desc">सहभागिना अन्तिमान् मानदण्डान् पुष्टयित्वा उपरि PDF, DOCX वा XLSX प्रतिवेदनं निर्मिमीताम्।</string>
     <string name="reports_preview_btn">पूर्वावलोकनम्</string>
     <string name="reports_share_btn">%1$s प्रेषयतु</string>
     <string name="reports_delete_dialog_title">निर्यातितप्रतिवेदनं विलोपयतु?</string>
-    <string name="reports_delete_dialog_body">स्थानीयप्रतिवेदनम् अनुप्रयोगनिजी-PDF/DOCX/XLSX सञ्चिकां च विलोपयति। अन्यत्र प्रेषिताः प्रतयः न प्रभाविताः।</string>
+    <string name="reports_delete_dialog_body">एतत् स्थानीयं प्रतिवेदन-अभिलेखं तथा अनुप्रयोगस्य निजां PDF/DOCX/XLSX सञ्चिकां निरस्यति। अन्येषु अनुप्रयोगेषु पूर्वं प्रेषिताः प्रतिलिपयः अप्रभाविताः तिष्ठन्ति।</string>
     <string name="reports_delete_confirm_btn">विलोपयतु</string>
     <string name="profile_location_accuracy_note">*यन्त्रेण सूचिता स्थानस्य शुद्धता परिवर्तितुं शक्नोति; अनुमानितं अधिकतमं त्रिज्यं २० मीटर् यावत् भवितुम् अर्हति।*</string>
     <string name="accessibility_local_only_notice">सुगम्यता-विन्यासाः:

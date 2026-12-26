@@ -10,6 +10,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.security.KeyPairGenerator
+import java.security.spec.ECGenParameterSpec
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -39,6 +41,30 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun ecdhRejectsPeerKeysOnAnotherCurve() {
+        val local = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val otherCurveGenerator = KeyPairGenerator.getInstance("EC").apply {
+            initialize(ECGenParameterSpec("secp384r1"))
+        }
+        val peer = otherCurveGenerator.generateKeyPair()
+        val localPublic = Base64.encodeToString(local.public.encoded, Base64.NO_WRAP)
+        val peerPublic = Base64.encodeToString(peer.public.encoded, Base64.NO_WRAP)
+
+        val derived = BluetoothSessionCipher.deriveSessionAesKey(
+            local.private,
+            peerPublic,
+            localPublic,
+            "installation-a",
+            "installation-b",
+            "0123456789abcdef0123456789abcdef",
+            "fedcba9876543210fedcba9876543210"
+        )
+
+        assertNull(derived)
+        assertEquals(false, isValidBluetoothEcdhPublicKey(peerPublic))
+    }
+
+    @Test
     fun sessionKeyIsBoundToTheCompleteHandshakeTranscript() {
         val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
         val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
@@ -63,6 +89,42 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun handshakeSignaturePayloadBindsProtocolInstallationNonceAndEphemeralKey() {
+        val base = BluetoothSessionCipher.handshakeSignaturePayload(
+            5, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedId = BluetoothSessionCipher.handshakeSignaturePayload(
+            5, "installation-b", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedNonce = BluetoothSessionCipher.handshakeSignaturePayload(
+            5, "installation-a", "1123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        val changedKey = BluetoothSessionCipher.handshakeSignaturePayload(
+            5, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-b"
+        )
+        val changedProtocol = BluetoothSessionCipher.handshakeSignaturePayload(
+            6, "installation-a", "0123456789abcdef0123456789abcdef", "ecdh-public-a"
+        )
+        assertEquals(false, base.contentEquals(changedId))
+        assertEquals(false, base.contentEquals(changedNonce))
+        assertEquals(false, base.contentEquals(changedKey))
+        assertEquals(false, base.contentEquals(changedProtocol))
+    }
+
+    @Test
+    fun publicKeyFingerprintIsFullSha256OfEncodedKey() {
+        val signingPair = java.security.KeyPairGenerator.getInstance("EC").apply {
+            initialize(java.security.spec.ECGenParameterSpec("secp256r1"))
+        }.generateKeyPair()
+        val encoded = Base64.encodeToString(signingPair.public.encoded, Base64.NO_WRAP)
+        val expected = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(signingPair.public.encoded)
+            .joinToString("") { "%02X".format(it) }
+        assertEquals(expected, BluetoothSessionCipher.publicKeySha256(encoded))
+        assertEquals(64, BluetoothSessionCipher.publicKeySha256(encoded)?.length)
+    }
+
+    @Test
     fun encryptedFramesRejectReplay() {
         val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
         val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
@@ -78,7 +140,7 @@ class BluetoothSessionCipherTest {
             JSONObject().put("type", "TEST"),
             key,
             1L,
-            "message-1"
+            "00000000-0000-4000-8000-000000000001"
         )
         val seen = mutableSetOf<String>()
 
@@ -88,4 +150,111 @@ class BluetoothSessionCipherTest {
         assertNotNull(firstRead)
         assertNull(replay)
     }
+
+    @Test
+    fun encryptedFramesRejectRepeatedMessageIdsAndSequenceRollback() {
+        val (key, firstFrame) = createTestFrame("00000000-0000-4000-8000-000000000005")
+        val seen = mutableSetOf<String>()
+        assertNotNull(BluetoothSessionCipher.decryptFrame(firstFrame, key, 0L, seen))
+
+        val sameIdAtNewSequence = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"),
+            key,
+            2L,
+            "00000000-0000-4000-8000-000000000005"
+        )
+        val lowerSequence = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"),
+            key,
+            1L,
+            "00000000-0000-4000-8000-000000000006"
+        )
+
+        assertNull(BluetoothSessionCipher.decryptFrame(sameIdAtNewSequence, key, 1L, seen))
+        assertNull(BluetoothSessionCipher.decryptFrame(lowerSequence, key, 1L, mutableSetOf()))
+    }
+
+    @Test
+    fun encryptedFramesRejectMalformedSequenceAndMessageIdentifiers() {
+        val (key, valid) = createTestFrame("00000000-0000-4000-8000-000000000002")
+        val stringSequence = JSONObject(valid.toString()).put("seq", "1")
+        val fractionalSequence = JSONObject(valid.toString()).put("seq", 1.5)
+        val malformedMessageId = JSONObject(valid.toString()).put("msgId", "not-a-uuid")
+        val numericFormat = JSONObject(valid.toString()).put("enc", 123)
+
+        assertNull(BluetoothSessionCipher.decryptFrame(stringSequence, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(fractionalSequence, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(malformedMessageId, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(numericFormat, key, 0L, mutableSetOf()))
+    }
+
+    @Test
+    fun encryptedFramesRejectTamperedCiphertext() {
+        val (key, frame) = createTestFrame("00000000-0000-4000-8000-000000000003")
+        val ciphertext = Base64.decode(frame.getString("ct"), Base64.NO_WRAP)
+        ciphertext[0] = (ciphertext[0].toInt() xor 0x01).toByte()
+        frame.put("ct", Base64.encodeToString(ciphertext, Base64.NO_WRAP))
+        assertNull(BluetoothSessionCipher.decryptFrame(frame, key, 0L, mutableSetOf()))
+    }
+
+    @Test
+    fun encryptedFramesRejectInvalidIvLengthAndMissingAuthenticationTag() {
+        val (key, valid) = createTestFrame("00000000-0000-4000-8000-000000000004")
+        val invalidIv = JSONObject(valid.toString()).put(
+            "iv", Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+        )
+        val missingTag = JSONObject(valid.toString()).put(
+            "ct", Base64.encodeToString(byteArrayOf(1, 2, 3), Base64.NO_WRAP)
+        )
+        assertNull(BluetoothSessionCipher.decryptFrame(invalidIv, key, 0L, mutableSetOf()))
+        assertNull(BluetoothSessionCipher.decryptFrame(missingTag, key, 0L, mutableSetOf()))
+    }
+
+    @Test
+    fun replayIdentifierTrackingRemainsBoundedAndKeepsNewestIds() {
+        val seen = java.util.Collections.synchronizedSet(linkedSetOf<String>())
+        repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS + 1) { index ->
+            BluetoothSessionCipher.rememberAuthenticatedMessageId(
+                seen,
+                "00000000-0000-4000-8000-${index.toString().padStart(12, '0')}"
+            )
+        }
+
+        assertEquals(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS, seen.size)
+        assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000000"))
+        assertEquals(true, seen.contains("00000000-0000-4000-8000-000000004096"))
+    }
+
+    @Test
+    fun sequenceMonotonicityRejectsReplayAfterMessageIdWindowEviction() {
+        val (key, originalFrame) = createTestFrame("00000000-0000-4000-8000-000000000007")
+        val seen = java.util.Collections.synchronizedSet(linkedSetOf<String>())
+        BluetoothSessionCipher.rememberAuthenticatedMessageId(seen, "00000000-0000-4000-8000-000000000007")
+        repeat(BluetoothSessionCipher.MAX_TRACKED_MESSAGE_IDS) { index ->
+            BluetoothSessionCipher.rememberAuthenticatedMessageId(
+                seen,
+                "00000000-0000-4000-8000-${(index + 100).toString().padStart(12, '0')}"
+            )
+        }
+        assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000007"))
+        assertNull(BluetoothSessionCipher.decryptFrame(originalFrame, key, 1L, seen))
+    }
+
+    private fun createTestFrame(messageId: String): Pair<javax.crypto.SecretKey, JSONObject> {
+        val participantA = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val participantB = BluetoothSessionCipher.generateEphemeralEcKeyPair()
+        val publicA = Base64.encodeToString(participantA.public.encoded, Base64.NO_WRAP)
+        val publicB = Base64.encodeToString(participantB.public.encoded, Base64.NO_WRAP)
+        val key = BluetoothSessionCipher.deriveSessionAesKey(
+            participantA.private, publicB, publicA,
+            "installation-a", "installation-b",
+            "0123456789abcdef0123456789abcdef",
+            "fedcba9876543210fedcba9876543210"
+        )!!
+        val frame = BluetoothSessionCipher.encryptFrame(
+            JSONObject().put("type", "TEST"), key, 1L, messageId
+        )
+        return key to frame
+    }
+
 }

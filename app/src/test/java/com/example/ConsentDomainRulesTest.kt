@@ -108,6 +108,7 @@ class ConsentDomainRulesTest {
         assertFalse(approved.copy(partnerDecision = ApprovalDecision.PENDING).isAccessUnlocked)
         assertFalse(approved.copy(partnerDecision = ApprovalDecision.REJECTED, phase = JointSelfiePhase.REJECTED).isAccessUnlocked)
         assertFalse(approved.copy(detectedFaceCount = 1).isAccessUnlocked)
+        assertFalse(approved.copy(detectedFaceCount = 3).isAccessUnlocked)
         assertFalse(approved.copy(encryptedFilePath = null).isAccessUnlocked)
         assertFalse(approved.copy(imageSha256 = null).isAccessUnlocked)
         assertFalse(approved.copy(imageSha256 = "").isAccessUnlocked)
@@ -399,9 +400,6 @@ class ConsentDomainRulesTest {
 
     @Test
     fun `record version hash chain verification detects broken previousVersionSha256 links`() {
-        val service = com.example.data.service.AndroidCryptographicSigningService(
-            android.app.Application()
-        )
         val snap = com.example.domain.model.TimeIntegritySnapshot(
             capturedAtWallClockMillis = 1_700_000_000_000L,
             utcIsoTimestamp = "2023-11-14T22:13:20Z",
@@ -434,8 +432,25 @@ class ConsentDomainRulesTest {
             recordSha256 = "HASH_V2"
         )
 
-        assertTrue(service.verifyRecordChain(listOf(v1, v2)))
-        assertFalse(service.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
-        assertFalse(service.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
+        assertTrue(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1, v2)))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1, v2.copy(previousVersionSha256 = "BROKEN_LINK"))))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyRecordChain(listOf(v1.copy(previousVersionSha256 = "NOT_GENESIS"), v2)))
+
+        val referencedEvent = com.example.domain.model.TimelineEvent(
+            id = "evt1",
+            timestampMillis = 1_700_000_000_000L,
+            type = com.example.domain.model.TimelineEventType.VERSION,
+            title = "Version created",
+            detail = "Test event",
+            verificationTag = "TEST"
+        )
+        assertTrue(com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(listOf(v1, v2), listOf(referencedEvent)))
+        assertFalse(com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(listOf(v1, v2), emptyList()))
+        assertFalse(
+            com.example.domain.model.ConsentValidationService.verifyWorkspaceIntegrity(
+                listOf(v1, v2),
+                listOf(referencedEvent, referencedEvent.copy(title = "Duplicate ID"))
+            )
+        )
     }
 }

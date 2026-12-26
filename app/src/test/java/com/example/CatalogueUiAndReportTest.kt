@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import com.example.data.service.LocalReportDocumentExporter
+import com.example.data.repository.ConsentReportBuilder
 import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.BluetoothPeer
 import com.example.domain.model.ConnectionPhase
@@ -30,6 +31,7 @@ import com.example.domain.model.PublisherAttestationInfo
 import com.example.domain.model.ReportFormat
 import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.model.SessionRecordVersion
+import com.example.domain.model.SignatureArchitectureStatus
 import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.domain.model.TimeIntegritySnapshot
 import com.example.ui.screens.ConsentParametersScreen
@@ -79,6 +81,70 @@ class CatalogueUiAndReportTest {
         localDecision = ApprovalDecision.APPROVED,
         partnerDecision = ApprovalDecision.APPROVED
     )
+
+    @Test
+    fun reportSignatureStatus_requiresCompleteRecordedConfirmationMetadata() {
+        val base = SessionRecordVersion(
+            versionNumber = 1,
+            createdAtMillis = 100L,
+            utcIsoTimestamp = "2026-12-23T00:00:00Z",
+            changeSummary = "Test",
+            previousVersionSha256 = "GENESIS",
+            recordSha256 = "RECORD",
+            confirmedByLocal = true,
+            confirmedByPartner = true,
+            selfieSha256 = null,
+            parameterSnapshot = emptyList(),
+            eventSequenceIds = emptyList(),
+            integritySnapshot = TimeIntegritySnapshot(
+                capturedAtWallClockMillis = 100L,
+                utcIsoTimestamp = "2026-12-23T00:00:00Z",
+                timezoneId = "Asia/Kolkata",
+                timezoneOffsetLabel = "+05:30"
+            )
+        )
+        val key = DeviceKeyMetadata(keyGenerated = true)
+        assertEquals(
+            SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE,
+            ConsentReportBuilder.signatureArchitectureStatus(base, key)
+        )
+
+        val localOnly = base.copy(
+            confirmedByPartner = false,
+            localConfirmTimestampMillis = 101L,
+            localSignatureBase64 = "local-signature",
+            localSignerKeySha256 = "LOCAL-FINGERPRINT"
+        )
+        assertEquals(
+            SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED,
+            ConsentReportBuilder.signatureArchitectureStatus(localOnly, key)
+        )
+
+        val both = localOnly.copy(
+            confirmedByPartner = true,
+            partnerConfirmTimestampMillis = 102L,
+            partnerSignatureBase64 = "partner-signature",
+            partnerSignerKeySha256 = "PARTNER-FINGERPRINT"
+        )
+        assertEquals(
+            SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES,
+            ConsentReportBuilder.signatureArchitectureStatus(both, key)
+        )
+
+        val partnerOnly = base.copy(
+            confirmedByLocal = false,
+            localConfirmTimestampMillis = null,
+            partnerConfirmTimestampMillis = 102L,
+            localSignatureBase64 = null,
+            localSignerKeySha256 = null,
+            partnerSignatureBase64 = "partner-signature",
+            partnerSignerKeySha256 = "PARTNER-FINGERPRINT"
+        )
+        assertEquals(
+            SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED,
+            ConsentReportBuilder.signatureArchitectureStatus(partnerOnly, key)
+        )
+    }
 
     @Test
     fun catalogueUi_supportsKeywordSearchEducationDiagramPrivateModeAndCustomValidation() {

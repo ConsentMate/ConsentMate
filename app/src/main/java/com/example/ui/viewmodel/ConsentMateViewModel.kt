@@ -5,9 +5,11 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.AppContainer
 import com.example.data.service.LauncherAppearanceManager
 import com.example.domain.model.AccessibilityScaleSpec
+import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppThemeId
@@ -96,18 +98,27 @@ data class ConsentMateUiState(
     val isDeveloperSandboxActive: Boolean = false,
     val isAppLockedOnResume: Boolean = false
 ) {
+    // The developer simulator creates synthetic Bluetooth/selfie state so UI and report
+    // workflows can be exercised on emulators that have no Bluetooth radio. This exception
+    // is strictly debug-build + active-sandbox scoped; it never changes the real permission
+    // readiness state and cannot be present in a minified release build.
+    private val developerSandboxMayBypassDeviceReadiness: Boolean
+        get() = BuildConfig.DEBUG && isDeveloperSandboxActive
+
     val isSessionAccessUnlocked: Boolean
         get() = legalConsent.isAccepted &&
-            essentialPermissionsGranted &&
+            (essentialPermissionsGranted || developerSandboxMayBypassDeviceReadiness) &&
             profile.isComplete &&
             connectionState.isAuthenticated &&
             selfieState.isAccessUnlocked
 
     // Allows staying in workspace after unlock during temporary Bluetooth drops or withdrawal
     // so participants can withdraw offline, inspect earlier reports, or trigger reconnect & reconciliation.
+    // A debug-only synthetic sandbox may open the workspace without claiming that real device
+    // permissions or Bluetooth hardware are available.
     val isWorkspaceAccessible: Boolean
         get() = legalConsent.isAccepted &&
-            essentialPermissionsGranted &&
+            (essentialPermissionsGranted || developerSandboxMayBypassDeviceReadiness) &&
             profile.isComplete &&
             (
                 (selfieState.isAccessUnlocked && (connectionState.isAuthenticated || connectionState.sessionLockedToTwoParticipants)) ||
@@ -249,6 +260,25 @@ class ConsentMateViewModel(
                         connectionState = uiState.value.connectionState
                     )
                     feedbackFlow.value = alert
+                }
+            }
+        }
+
+        // A withdrawal can arrive from the partner or from reconnect reconciliation,
+        // without passing through this ViewModel's local withdraw action. Observe the
+        // authoritative session state so either path revokes cached selfie access.
+        viewModelScope.launch {
+            consentSessionRepository.sessionState.collect { session ->
+                if (session.status == SessionLifecycleStatus.WITHDRAWN ||
+                    session.status == SessionLifecycleStatus.ENDED
+                ) {
+                    val selfie = selfieConfirmationRepository.selfieState.value
+                    if (selfie.sessionId == session.sessionId &&
+                        selfie.phase != JointSelfiePhase.CAMERA_READY
+                    ) {
+                        selfieConfirmationRepository.clearSessionSelfie()
+                        storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
+                    }
                 }
             }
         }
@@ -548,10 +578,17 @@ class ConsentMateViewModel(
 
     fun approveLocalSelfie() {
         selfieConfirmationRepository.approveLocalSelfie()
+        val result = selfieConfirmationRepository.selfieState.value
+        if (result.localDecision != ApprovalDecision.APPROVED) {
+            feedbackFlow.value = result.transferStatusMessage.ifBlank {
+                "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry."
+            }
+            return
+        }
         consentSessionRepository.recordTimelineEvent(
             type = TimelineEventType.CONFIRMATION,
-            title = "Joint Selfie Approved Locally",
-            detail = "Participant independently approved the session joint selfie.",
+            title = "Joint Selfie Approval Sent",
+            detail = "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed.",
             verificationTag = "SELFIE-OK",
             profile = uiState.value.profile,
             connectionState = uiState.value.connectionState
@@ -560,10 +597,18 @@ class ConsentMateViewModel(
 
     fun rejectLocalSelfie() {
         selfieConfirmationRepository.rejectLocalSelfie()
+        val result = selfieConfirmationRepository.selfieState.value
+        if (result.phase != JointSelfiePhase.REJECTED ||
+            result.localDecision != ApprovalDecision.REJECTED
+        ) return
         consentSessionRepository.recordTimelineEvent(
             type = TimelineEventType.CONFIRMATION,
-            title = "Joint Selfie Rejected",
-            detail = "Session access remains locked until a new selfie is captured and approved by both, or session is closed.",
+            title = "Joint Selfie Rejected Locally",
+            detail = if (result.transferStatusMessage.contains("could not be delivered", ignoreCase = true)) {
+                "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation."
+            } else {
+                "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed."
+            },
             verificationTag = "SELFIE-REJECT",
             profile = uiState.value.profile,
             connectionState = uiState.value.connectionState
@@ -745,7 +790,11 @@ class ConsentMateViewModel(
             connectionState = current.connectionState,
             selfieState = current.selfieState
         )
-        feedbackFlow.value = "Consent withdrawn immediately. Previous confirmations are no longer valid."
+        // Withdrawal is effective locally immediately: remove the cached joint image and
+        // its approval state so a previously unlocked selfie cannot remain viewable.
+        selfieConfirmationRepository.clearSessionSelfie()
+        storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
+        feedbackFlow.value = "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared."
     }
 
     fun generateDeviceSigningKey() {
@@ -763,7 +812,9 @@ class ConsentMateViewModel(
     }
 
     fun generateReport(format: ReportFormat) {
-        generateReportInternal(format = format, isSimulated = false)
+        viewModelScope.launch {
+            generateReportInternal(format = format, isSimulated = false)
+        }
     }
 
     fun generateDeveloperSyntheticReport(format: ReportFormat) {
@@ -774,19 +825,28 @@ class ConsentMateViewModel(
         }
     }
 
-    private fun generateReportInternal(format: ReportFormat, isSimulated: Boolean) {
+    private suspend fun generateReportInternal(format: ReportFormat, isSimulated: Boolean) {
+        // Read the source repositories rather than relying on the combined UI
+        // projection. A sandbox/profile/connection/selfie transition may already be
+        // committed while uiState is still waiting for its next combine emission.
+        // Reports must use one coherent, current source snapshot and never let
+        // synthetic state escape without its watermark.
         val current = uiState.value
+        val profile = profileRepository.profile.first()
+        val connectionState = partnerConnectionRepository.connectionState.value
+        val selfieState = selfieConfirmationRepository.selfieState.value
         val effectiveSimulated = isSimulated ||
+            developerSandboxActiveFlow.value ||
             current.isDeveloperSandboxActive ||
-            current.connectionState.partnerSummary?.installationId == "dev_partner_inst_999" ||
-            current.selfieState.imageSha256 == "dev_test_image_sha256_abcdef0123456789"
+            connectionState.partnerSummary?.installationId == "dev_partner_inst_999" ||
+            selfieState.imageSha256 == "dev_test_image_sha256_abcdef0123456789"
         val result = consentSessionRepository.generateReport(
             format = format,
-            profile = current.profile,
-            connectionState = current.connectionState,
-            selfieState = current.selfieState,
-            deviceKeyMetadata = current.deviceKeyMetadata,
-            publisherInfo = current.publisherInfo,
+            profile = profile,
+            connectionState = connectionState,
+            selfieState = selfieState,
+            deviceKeyMetadata = deviceKeyFlow.value,
+            publisherInfo = publisherInfoValue,
             isSimulated = effectiveSimulated
         )
         result.onSuccess { report ->

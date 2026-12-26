@@ -1,6 +1,7 @@
 package com.example.data.service
 
 import android.content.Context
+import android.system.Os
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
@@ -36,11 +37,15 @@ class LocalReportDocumentExporter(
     private var sandboxActive: Boolean = false
 
     private val activeExportDir: File
-        get() = if (sandboxActive) sandboxExportDir.apply { mkdirs() } else prodExportDir.apply { mkdirs() }
+        get() = (if (sandboxActive) sandboxExportDir else prodExportDir).also(::ensureSafeExportDirectory)
 
     override fun setSandboxMode(enabled: Boolean) {
         if (!enabled) {
-            sandboxExportDir.listFiles()?.forEach { it.delete() }
+            ensureSafeExportDirectory(sandboxExportDir)
+            sandboxExportDir.listFiles()?.forEach { entry ->
+                // File.delete() unlinks a symbolic link; it does not delete its target.
+                if (isSymbolicLink(entry) || entry.isFile) entry.delete()
+            }
         }
         sandboxActive = enabled
     }
@@ -59,8 +64,8 @@ class LocalReportDocumentExporter(
         val file = resolveConfinedFile("${safeBase}.${format.extension}")
         when (format) {
             ReportFormat.PDF -> writePdf(file, report)
-            ReportFormat.DOCX -> file.writeBytes(buildDocxBytes(report))
-            ReportFormat.XLSX -> file.writeBytes(buildXlsxBytes(report, version))
+            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report))
+            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version))
         }
         file
     }
@@ -80,14 +85,20 @@ class LocalReportDocumentExporter(
     }
 
     override fun inspectExportStorage(): Pair<Int, Long> {
-        val files = activeExportDir.listFiles()?.filter { it.isFile }.orEmpty()
+        val files = activeExportDir.listFiles()
+            ?.filter { !isSymbolicLink(it) && it.isFile }
+            .orEmpty()
         return files.size to files.sumOf { it.length() }
     }
 
     private fun resolveConfinedFile(fileName: String): File {
         val baseDir = activeExportDir
-        val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-        val candidate = File(baseDir, safeName)
+        require(fileName.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9._-]{0,180}"))) {
+            "Invalid export filename"
+        }
+        require(fileName != "." && fileName != "..") { "Invalid export filename" }
+        val candidate = File(baseDir, fileName)
+        require(!isSymbolicLink(candidate)) { "Symbolic links are not permitted in export storage" }
         val baseCanonical = baseDir.canonicalPath
         val targetCanonical = candidate.canonicalPath
         require(targetCanonical.startsWith(baseCanonical + File.separator)) {
@@ -96,9 +107,127 @@ class LocalReportDocumentExporter(
         return candidate
     }
 
-    private fun writePdf(file: File, report: ConsentReport) {
+    /**
+     * Publish a completed export in one same-directory rename. A process crash
+     * during document generation therefore cannot leave a partially-written
+     * report at the final filename.
+     */
+    private fun writeBytesAtomically(target: File, bytes: ByteArray) {
+        writeOutputAtomically(target) { output -> output.write(bytes) }
+    }
+
+    private fun writeOutputAtomically(target: File, write: (FileOutputStream) -> Unit) {
+        val directory = target.parentFile
+            ?: throw IllegalArgumentException("Export target has no parent directory")
+        ensureSafeExportDirectory(directory)
+        require(!isSymbolicLink(target)) {
+            "Symbolic links are not permitted in export storage"
+        }
+        val temporary = File.createTempFile(".consentmate-export-", ".tmp", directory)
         try {
-            val pdf = PdfDocument()
+            FileOutputStream(temporary).use { output ->
+                write(output)
+                output.flush()
+                output.fd.sync()
+            }
+            require(!isSymbolicLink(temporary) && !isSymbolicLink(target)) {
+                "Symbolic links are not permitted in export storage"
+            }
+            // Prefer the NIO atomic move where available (JVM/Robolectric and
+            // Android API 26+). Android API 24/25 lack java.nio.file, so retain
+            // the platform Os.rename fallback for those supported runtimes.
+            val nioMoveAvailable = try {
+                val filesClass = Class.forName("java.nio.file.Files")
+                val pathClass = Class.forName("java.nio.file.Path")
+                val copyOptionClass = Class.forName("java.nio.file.CopyOption")
+                val standardCopyOption = Class.forName("java.nio.file.StandardCopyOption")
+                val atomicMove = standardCopyOption.getField("ATOMIC_MOVE").get(null)
+                val replaceExisting = standardCopyOption.getField("REPLACE_EXISTING").get(null)
+                val options = java.lang.reflect.Array.newInstance(copyOptionClass, 2).apply {
+                    java.lang.reflect.Array.set(this, 0, atomicMove)
+                    java.lang.reflect.Array.set(this, 1, replaceExisting)
+                }
+                try {
+                    filesClass.getMethod("move", pathClass, pathClass, options.javaClass)
+                        .invoke(null, temporary.toPath(), target.toPath(), options)
+                } catch (failure: java.lang.reflect.InvocationTargetException) {
+                    throw IllegalStateException("Atomic report publication failed.", failure.targetException)
+                } catch (failure: ReflectiveOperationException) {
+                    throw IllegalStateException("Atomic report publication is unavailable.", failure)
+                }
+                true
+            } catch (_: ClassNotFoundException) {
+                false
+            }
+            if (!nioMoveAvailable) {
+                Os.rename(temporary.absolutePath, target.absolutePath)
+            }
+            check(target.isFile && target.length() > 0L) {
+                "Atomic report publication did not create the destination file"
+            }
+        } finally {
+            if (temporary.exists() || isSymbolicLink(temporary)) temporary.delete()
+        }
+    }
+
+    private fun ensureSafeExportDirectory(directory: File) {
+        require(!isSymbolicLink(directory)) {
+            "Symbolic links are not permitted for the export directory"
+        }
+        if (!directory.exists()) {
+            require(directory.mkdirs() || directory.isDirectory) {
+                "Unable to create the private export directory"
+            }
+        }
+        require(directory.isDirectory && !isSymbolicLink(directory)) {
+            "Export storage must be a real directory"
+        }
+    }
+
+    /**
+     * Keep java.nio.file types out of the verifier path on Android 24/25.
+     * Android's lstat fallback also detects dangling symbolic links.
+     */
+    private fun isSymbolicLink(file: File): Boolean {
+        try {
+            val path = File::class.java.getMethod("toPath").invoke(file)
+            val pathClass = Class.forName("java.nio.file.Path")
+            return Class.forName("java.nio.file.Files")
+                .getMethod("isSymbolicLink", pathClass)
+                .invoke(null, path) as Boolean
+        } catch (_: ClassNotFoundException) {
+            // Android API 24/25 do not provide java.nio.file.
+        } catch (_: NoSuchMethodException) {
+            // Older Android runtimes may not expose the NIO bridge.
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Unable to inspect report export path.", failure)
+        }
+
+        try {
+            val osClass = Class.forName("android.system.Os")
+            val stat = osClass.getMethod("lstat", String::class.java)
+                .invoke(null, file.absolutePath)
+            val mode = stat.javaClass.getField("st_mode").getInt(stat)
+            val constants = Class.forName("android.system.OsConstants")
+            return constants.getMethod("S_ISLNK", Int::class.javaPrimitiveType)
+                .invoke(null, mode) as Boolean
+        } catch (failure: java.lang.reflect.InvocationTargetException) {
+            val cause = failure.targetException
+            if (cause.javaClass.name == "android.system.ErrnoException") {
+                val errno = cause.javaClass.getField("errno").getInt(cause)
+                val noEntry = Class.forName("android.system.OsConstants").getField("ENOENT").getInt(null)
+                if (errno == noEntry) return false
+                throw IllegalStateException("Unable to inspect report export path.", cause)
+            }
+            throw IllegalStateException("Unable to inspect report export path.", cause)
+        } catch (failure: ReflectiveOperationException) {
+            throw IllegalStateException("Unable to inspect report export path.", failure)
+        }
+    }
+
+    private fun writePdf(file: File, report: ConsentReport) {
+        val pdf = PdfDocument()
+        try {
             val pageWidth = 595
             val pageHeight = 842
             val margin = 40f
@@ -195,12 +324,13 @@ class LocalReportDocumentExporter(
             canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
             pdf.finishPage(page)
 
-            FileOutputStream(file).use { out ->
-                pdf.writeTo(out)
+            writeOutputAtomically(file) { output ->
+                pdf.writeTo(output)
             }
-            pdf.close()
         } catch (_: IllegalStateException) {
             writeFallbackAsciiPdf(file, report)
+        } finally {
+            pdf.close()
         }
     }
 
@@ -235,7 +365,7 @@ class LocalReportDocumentExporter(
             trailer << /Root 1 0 R >>
             %%EOF
         """.trimIndent().toByteArray(Charsets.UTF_8)
-        file.writeBytes(pdfBytes)
+        writeBytesAtomically(file, pdfBytes)
     }
 
     private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
@@ -419,10 +549,36 @@ class LocalReportDocumentExporter(
         return baos.toByteArray()
     }
 
-    private fun xmlEscape(value: String): String =
-        value.replace("&", "&amp;")
+    /**
+     * Escape user-controlled report text for OpenXML while removing code points
+     * forbidden by XML 1.0. Invalid control characters or unpaired surrogates
+     * must not make an otherwise valid DOCX/XLSX package unreadable.
+     */
+    private fun xmlEscape(value: String): String {
+        val xmlSafe = buildString(value.length) {
+            var index = 0
+            while (index < value.length) {
+                val current = value[index]
+                val codePoint = when {
+                    Character.isHighSurrogate(current) &&
+                        index + 1 < value.length &&
+                        Character.isLowSurrogate(value[index + 1]) ->
+                        Character.toCodePoint(current, value[index + 1])
+                    Character.isSurrogate(current) -> -1
+                    else -> current.code
+                }
+                val allowed = codePoint == 0x9 || codePoint == 0xA || codePoint == 0xD ||
+                    codePoint in 0x20..0xD7FF ||
+                    codePoint in 0xE000..0xFFFD ||
+                    codePoint in 0x10000..0x10FFFF
+                if (allowed) appendCodePoint(codePoint)
+                index += if (codePoint > 0xFFFF) 2 else 1
+            }
+        }
+        return xmlSafe.replace("&", "&amp;")
             .replace("<", "&lt;")
             .replace(">", "&gt;")
             .replace("\"", "&quot;")
             .replace("'", "&apos;")
+    }
 }

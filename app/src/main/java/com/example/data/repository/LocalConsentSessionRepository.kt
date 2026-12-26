@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import com.example.data.local.LocalEncryptedStorageManager
+import com.example.data.service.BluetoothSessionCipher
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ConditionAckStatus
@@ -11,6 +12,7 @@ import com.example.domain.model.ConsentParameterCategory
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.ConsentSessionState
 import com.example.domain.model.ConsentValidationService
+import com.example.domain.model.ConnectionPhase
 import com.example.domain.model.CustomActivityValidator
 import com.example.domain.model.DeveloperCatalogueScenario
 import com.example.domain.model.DeviceKeyMetadata
@@ -32,6 +34,7 @@ import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.ConsentSessionRepository
 import com.example.domain.repository.CryptographicSigningService
 import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.TimeAndIntegrityService
 import com.example.ui.developer.DeveloperModeConfig
@@ -115,6 +118,12 @@ class LocalConsentSessionRepository(
     private var lastKnownPartnerInstallId: String = ""
 
     @Volatile
+    private var lastKnownPartnerSigningPublicKeyBase64: String = ""
+
+    @Volatile
+    private var lastKnownPartnerSigningKeyFingerprint: String = ""
+
+    @Volatile
     private var sandboxActive: Boolean = false
 
     private val lastPartnerVoteTimestampMs = mutableMapOf<String, Long>()
@@ -125,8 +134,8 @@ class LocalConsentSessionRepository(
     init {
         restoreWorkspaceState()
         scope.launch {
-            bluetoothTransport.incomingParameterSyncStream.collect { event ->
-                handleIncomingPartnerSync(event)
+            bluetoothTransport.incomingParameterSyncStream.collect { envelope ->
+                handleIncomingPartnerSync(envelope)
             }
         }
     }
@@ -138,6 +147,11 @@ class LocalConsentSessionRepository(
             sandboxActive = true
             reportExporter.setSandboxMode(true)
             lastPartnerVoteTimestampMs.clear()
+            // Sandbox has its own workspace identity and must not inherit production pairing.
+            lastKnownLocalInstallId = ""
+            lastKnownPartnerInstallId = ""
+            lastKnownPartnerSigningPublicKeyBase64 = ""
+            lastKnownPartnerSigningKeyFingerprint = ""
             resetInMemoryWorkspaceState(title = "Developer Sandbox Workspace", detail = "Isolated sandbox workspace active; production data preserved separately.")
         } else {
             reportExporter.setSandboxMode(false)
@@ -146,6 +160,8 @@ class LocalConsentSessionRepository(
             lastPartnerVoteTimestampMs.clear()
             lastKnownLocalInstallId = ""
             lastKnownPartnerInstallId = ""
+            lastKnownPartnerSigningPublicKeyBase64 = ""
+            lastKnownPartnerSigningKeyFingerprint = ""
             resetInMemoryWorkspaceState(title = "Local Workspace Initialized", detail = "Prepared offline session workspace with monotonic and UTC time tracking.")
             restoreWorkspaceState()
         }
@@ -156,10 +172,38 @@ class LocalConsentSessionRepository(
         _sessionState.update { it.copy(partnerDisplayName = cleanName) }
     }
 
+    override fun isTrustedIncomingPartnerIdentity(
+        installationId: String?,
+        signingPublicKeyBase64: String?,
+        signingKeyFingerprint: String?
+    ): Boolean {
+        val current = bluetoothTransport.connectionState.value
+        if (!current.isAuthenticated) return false
+        val summary = current.partnerSummary ?: return false
+        val incomingId = installationId?.takeIf { it.isNotBlank() } ?: return false
+        val incomingKey = signingPublicKeyBase64?.takeIf { it.isNotBlank() } ?: return false
+        val incomingFingerprint = signingKeyFingerprint?.takeIf { it.isNotBlank() } ?: return false
+        val computedFingerprint = BluetoothSessionCipher.publicKeySha256(incomingKey) ?: return false
+        fun matchesComputedFingerprint(candidate: String): Boolean = when (candidate.length) {
+            64 -> candidate.equals(computedFingerprint, ignoreCase = true)
+            24 -> computedFingerprint.startsWith(candidate, ignoreCase = true)
+            else -> false
+        }
+        return incomingId == lastKnownPartnerInstallId &&
+            incomingKey == lastKnownPartnerSigningPublicKeyBase64 &&
+            matchesComputedFingerprint(incomingFingerprint) &&
+            matchesComputedFingerprint(lastKnownPartnerSigningKeyFingerprint) &&
+            summary.installationId == incomingId &&
+            summary.signingPublicKeyBase64 == incomingKey &&
+            summary.signingPublicKeySha256?.let(::matchesComputedFingerprint) == true &&
+            WorkspaceSerializer.isValidTrustedPartnerSigningKey(incomingKey, lastKnownPartnerSigningKeyFingerprint)
+    }
+
     override fun syncParticipantContext(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        if (rejectUnexpectedPartnerInstallation(profile, connectionState)) return
         updateKnownIds(profile, connectionState)
         val partnerName = connectionState.partnerSummary?.displayName
         if (connectionState.isAuthenticated && !partnerName.isNullOrBlank()) {
@@ -168,6 +212,9 @@ class LocalConsentSessionRepository(
             _sessionState.update { it.copy(partnerDisplayName = "No Partner Linked") }
         }
         refreshCanonicalDigest()
+        // Persist the authenticated partner key binding immediately, before any
+        // parameter edit or confirmation can happen to trigger a later save.
+        persistWorkspaceState()
     }
 
     override fun onConnectionLostDuringSession(
@@ -176,7 +223,22 @@ class LocalConsentSessionRepository(
     ) {
         if (_sessionState.value.requiresReconciliation &&
             _sessionState.value.reconciliationStatus == ReconciliationStatus.AWAITING_PARTNER_SYNC
-        ) return
+        ) {
+            // A prior save may have failed. Repeated disconnect notifications are a
+            // safe opportunity to retry the durable lock rather than returning silently.
+            if (!persistWorkspaceState()) {
+                recordTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Reconciliation Lock Persistence Still Failing",
+                    detail = "The workspace remains locked in memory, but encrypted storage has not confirmed a durable reconciliation lock. Avoid force-closing the app until storage recovery succeeds.",
+                    hasDiscrepancy = true,
+                    verificationTag = "BT-DROP-PERSISTENCE-FAILED",
+                    profile = profile,
+                    connectionState = connectionState
+                )
+            }
+            return
+        }
         _sessionState.update {
             it.copy(
                 requiresReconciliation = true,
@@ -192,12 +254,25 @@ class LocalConsentSessionRepository(
             profile = profile,
             connectionState = connectionState
         )
+        // Persist the lock before any process death can erase the reconciliation requirement.
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation Lock Persistence Failed",
+                detail = "The session is paused in memory, but encrypted storage did not confirm a durable reconciliation lock. Avoid force-closing the app until storage recovery succeeds.",
+                hasDiscrepancy = true,
+                verificationTag = "BT-DROP-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
     }
 
     override fun onConnectionReauthenticatedNeedReconcile(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        if (rejectUnexpectedPartnerInstallation(profile, connectionState)) return
         lastKnownLocalInstallId = profile.installationId
         lastKnownPartnerInstallId = connectionState.partnerSummary?.installationId ?: lastKnownPartnerInstallId
         val currentDigest = refreshCanonicalDigest()
@@ -207,7 +282,21 @@ class LocalConsentSessionRepository(
                 reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
             )
         }
-        bluetoothTransport.sendVersionSyncSnapshot(
+        // Commit the pending state before network I/O. A crash or failed write after this
+        // point must not make a reconnect appear reconciled on the next launch.
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation State Persistence Failed",
+                detail = "The pending reconciliation lock could not be confirmed in encrypted storage. Version snapshot delivery was withheld until durable local state can be saved.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
+        val snapshotSent = bluetoothTransport.sendVersionSyncSnapshot(
             sessionId = _sessionState.value.sessionId,
             versionNumber = _sessionState.value.currentVersionNumber,
             status = _sessionState.value.status,
@@ -215,6 +304,18 @@ class LocalConsentSessionRepository(
             canonicalDigest = currentDigest,
             parameters = _parameters.value
         )
+        if (!snapshotSent) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Reconciliation Snapshot Delivery Pending",
+                detail = "The authenticated reconnect did not accept the current version snapshot. Shared edits remain paused; retry reconciliation before resuming.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SNAPSHOT-DELIVERY-PENDING",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
+        persistWorkspaceState()
     }
 
     override fun requestManualVersionReconciliation(
@@ -240,24 +341,34 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        val currentStatus = _sessionState.value.status
+        if (currentStatus == SessionLifecycleStatus.WITHDRAWN ||
+            currentStatus == SessionLifecycleStatus.ENDED
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session Cannot Be Reactivated",
+                detail = "A withdrawn or ended session cannot be resumed. Start a separate session after the existing session has been closed.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-REACTIVATION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         val now = System.currentTimeMillis()
-        val wasPaused = _sessionState.value.status == SessionLifecycleStatus.PAUSED
-        val wasWithdrawn = _sessionState.value.status == SessionLifecycleStatus.WITHDRAWN
+        val wasPaused = currentStatus == SessionLifecycleStatus.PAUSED
         _sessionState.update {
             it.copy(
                 status = SessionLifecycleStatus.ACTIVE,
-                withdrawalReason = if (wasWithdrawn) null else it.withdrawalReason,
                 startedAtMillis = it.startedAtMillis ?: now,
                 lastCheckInMillis = now
             )
         }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
-            title = when {
-                wasWithdrawn -> "New Active Session Phase Started"
-                wasPaused -> "Session Resumed"
-                else -> "Session Started"
-            },
+            title = if (wasPaused) "Session Resumed" else "Session Started",
             detail = "Mutual session marked active on device. Prior confirmations remain unverified until re-confirmed.",
             isSimulated = false,
             verificationTag = if (wasPaused) "RESUMED" else "STARTED",
@@ -272,6 +383,20 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
+        val status = _sessionState.value.status
+        if (status == SessionLifecycleStatus.WITHDRAWN || status == SessionLifecycleStatus.ENDED) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session Pause Ignored",
+                detail = "A withdrawn or ended session cannot transition back to a paused state.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-TRANSITION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         _sessionState.update { it.copy(status = SessionLifecycleStatus.PAUSED) }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
@@ -288,12 +413,47 @@ class LocalConsentSessionRepository(
         profile: ParticipantProfile,
         connectionState: PartnerConnectionState
     ) {
-        _sessionState.update { it.copy(status = SessionLifecycleStatus.ENDED) }
+        val status = _sessionState.value.status
+        if (status == SessionLifecycleStatus.WITHDRAWN || status == SessionLifecycleStatus.ENDED) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Terminal Session End Transition Ignored",
+                detail = if (status == SessionLifecycleStatus.WITHDRAWN) {
+                    "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record."
+                } else {
+                    "The session is already ended. Repeated end actions do not create another lifecycle transition."
+                },
+                hasDiscrepancy = false,
+                verificationTag = "TERMINAL-SESSION-TRANSITION-BLOCKED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
+        _sessionState.update {
+            it.copy(
+                status = SessionLifecycleStatus.ENDED,
+                localParametersConfirmed = false,
+                partnerParametersConfirmed = false,
+                localConfirmedDigest = null,
+                partnerConfirmedDigest = null
+            )
+        }
         recordTimelineEvent(
             type = TimelineEventType.SESSION,
             title = "Session Concluded",
-            detail = "Session closed. Immutable versions and exported drafts remain available locally.",
+            detail = "Session closed. Retained version history is tamper-evident, not immutable; exported drafts remain available locally.",
             verificationTag = "ENDED",
+            profile = profile,
+            connectionState = connectionState
+        )
+        appendImmutableVersion(
+            changeSummary = "Session ended locally. Final parameter confirmations invalidated.",
+            isWithdrawal = false,
+            confirmedByLocal = false,
+            confirmedByPartner = false,
+            selfieSha256 = null,
             profile = profile,
             connectionState = connectionState
         )
@@ -352,7 +512,7 @@ class LocalConsentSessionRepository(
         targetParam?.let { changed ->
             invalidateFinalConfirmations()
             refreshCanonicalDigest()
-            bluetoothTransport.sendParameterVote(changed.id, vote, changed.note)
+            bluetoothTransport.sendParameterVote(_sessionState.value.sessionId, changed.id, vote, changed.note)
             recordTimelineEvent(
                 type = TimelineEventType.PARAMETER,
                 title = "Local Response: ${changed.title}",
@@ -399,7 +559,7 @@ class LocalConsentSessionRepository(
         changedParam?.let { changed ->
             invalidateFinalConfirmations()
             refreshCanonicalDigest()
-            bluetoothTransport.sendParameterVote(changed.id, changed.localVote, changed.note)
+            bluetoothTransport.sendParameterVote(_sessionState.value.sessionId, changed.id, changed.localVote, changed.note)
             appendImmutableVersion(
                 changeSummary = "Updated clarifying note on '${changed.title}'",
                 isWithdrawal = false,
@@ -470,7 +630,7 @@ class LocalConsentSessionRepository(
         _parameters.update { it + newParam }
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendCustomParameterAdded(newParam)
+        bluetoothTransport.sendCustomParameterAdded(_sessionState.value.sessionId, newParam)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -535,7 +695,7 @@ class LocalConsentSessionRepository(
 
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendActivityConditionAdded(parameterId, cond)
+        bluetoothTransport.sendActivityConditionAdded(_sessionState.value.sessionId, parameterId, cond)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -591,7 +751,7 @@ class LocalConsentSessionRepository(
 
         invalidateFinalConfirmations()
         refreshCanonicalDigest()
-        bluetoothTransport.sendActivityConditionAck(parameterId, conditionId, ack)
+        bluetoothTransport.sendActivityConditionAck(_sessionState.value.sessionId, parameterId, conditionId, ack)
 
         recordTimelineEvent(
             type = TimelineEventType.PARAMETER,
@@ -658,14 +818,17 @@ class LocalConsentSessionRepository(
         }
 
         val sessionId = _sessionState.value.sessionId
-        val signingPayload = "$sessionId|$canonicalDigest".toByteArray(Charsets.UTF_8)
+        val signingPayload = "$sessionId|${targetVersion.versionNumber}|$canonicalDigest".toByteArray(Charsets.UTF_8)
         val localSig = signingService.signConfirmationPayload(signingPayload)
+            ?: return Result.failure(
+                IllegalStateException("Android Keystore signing is unavailable. The confirmation was not recorded.")
+            )
 
         val updatedVersion = targetVersion.copy(
             confirmedByLocal = true,
             localConfirmTimestampMillis = now,
-            localSignatureBase64 = localSig?.signatureBase64,
-            localSignerKeySha256 = localSig?.publicKeySha256
+            localSignatureBase64 = localSig.signatureBase64,
+            localSignerKeySha256 = localSig.publicKeySha256
         )
         _recordVersions.update { list ->
             list.map { if (it.versionNumber == updatedVersion.versionNumber) updatedVersion else it }
@@ -681,22 +844,19 @@ class LocalConsentSessionRepository(
         }
 
         bluetoothTransport.sendParameterFinalConfirmation(
+            sessionId = sessionId,
             confirmed = true,
             versionNumber = updatedVersion.versionNumber,
             canonicalDigest = canonicalDigest,
-            signatureBase64 = localSig?.signatureBase64,
-            signerPublicKeyBase64 = localSig?.publicKeyBase64,
-            signerKeySha256 = localSig?.publicKeySha256
+            signatureBase64 = localSig.signatureBase64,
+            signerPublicKeyBase64 = localSig.publicKeyBase64,
+            signerKeySha256 = localSig.publicKeySha256
         )
 
         recordTimelineEvent(
             type = TimelineEventType.VERSION,
             title = "Local Participant Confirmed Parameter Version v${updatedVersion.versionNumber}",
-            detail = if (localSig != null) {
-                "Signed digest ${canonicalDigest.take(16)} with Android Keystore ECDSA (${localSig.publicKeySha256.take(16)})."
-            } else {
-                "Confirmed digest ${canonicalDigest.take(16)} (Keystore signature unavailable)."
-            },
+            detail = "Signed digest ${canonicalDigest.take(16)} with Android Keystore ECDSA (${localSig.publicKeySha256.take(16)}).",
             verificationTag = "CONFIRM-V${updatedVersion.versionNumber}",
             profile = profile,
             connectionState = connectionState
@@ -711,6 +871,19 @@ class LocalConsentSessionRepository(
         connectionState: PartnerConnectionState,
         selfieState: JointSelfieState
     ) {
+        if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Duplicate Local Withdrawal Ignored",
+                detail = "This session is already withdrawn. The existing withdrawal record was preserved without creating a duplicate version.",
+                hasDiscrepancy = false,
+                verificationTag = "DUPLICATE-WITHDRAWAL-IGNORED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            persistWorkspaceState()
+            return
+        }
         updateKnownIds(profile, connectionState)
         val cleanReason = reason.trim().ifBlank { "Participant exercised right to withdraw consent." }
         val now = System.currentTimeMillis()
@@ -740,14 +913,12 @@ class LocalConsentSessionRepository(
             )
         }
 
-        // Best-effort Bluetooth delivery if connected; if offline, withdrawal persists locally
-        // and propagates unconditionally on reconnect via VERSION_SYNC.
-        bluetoothTransport.sendConsentWithdrawal(cleanReason)
-
+        // Commit the withdrawal and its evidence record before attempting network delivery.
+        // A Bluetooth send failure must never delay or roll back the local withdrawal.
         recordTimelineEvent(
             type = TimelineEventType.WITHDRAWAL,
             title = "Consent Withdrawn Immediately",
-            detail = "$cleanReason — Effective immediately (even offline). All prior parameter confirmations invalidated.",
+            detail = "$cleanReason — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.",
             hasDiscrepancy = false,
             verificationTag = "WITHDRAWN",
             profile = profile,
@@ -763,12 +934,120 @@ class LocalConsentSessionRepository(
             profile = profile,
             connectionState = connectionState
         )
-        persistWorkspaceState()
+        if (!persistWorkspaceState()) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Withdrawal Persistence Could Not Be Confirmed",
+                detail = "Withdrawal is applied in the current process, but encrypted workspace storage did not confirm a durable write. Partner notification was withheld; preserve the app state and retry storage recovery before closing the app.",
+                hasDiscrepancy = true,
+                verificationTag = "WITHDRAWAL-PERSISTENCE-FAILED",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
+
+        // Direct delivery is only an attempt; a successful transport write is not proof
+        // of partner receipt. Reconciliation remains necessary after any interruption.
+        val withdrawalSent = bluetoothTransport.sendConsentWithdrawal(
+            _sessionState.value.sessionId,
+            cleanReason
+        )
+        if (!withdrawalSent) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Partner Withdrawal Notification Not Confirmed",
+                detail = "The local withdrawal is committed and effective on this device. Bluetooth did not confirm transmission; partner state must be reconciled after an authenticated reconnection.",
+                hasDiscrepancy = true,
+                verificationTag = "WITHDRAWAL-DELIVERY-PENDING",
+                profile = profile,
+                connectionState = bluetoothTransport.connectionState.value
+            )
+            persistWorkspaceState()
+        }
     }
 
-    private fun handleIncomingPartnerSync(event: IncomingParameterSyncEvent) {
+    private fun handleIncomingPartnerSync(envelope: IncomingParameterSyncEnvelope) {
+        val event = envelope.event
+        val activeSessionId = _sessionState.value.sessionId
+        if (envelope.sessionId.isNullOrBlank() || envelope.sessionId != activeSessionId) {
+            val rejectedProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
+            val rejectedConnection = bluetoothTransport.connectionState.value
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Stale Bluetooth Session Update",
+                detail = "Discarded a queued partner update because its authenticated consent-session ID did not match the active local session.",
+                hasDiscrepancy = true,
+                verificationTag = "QUEUED-EVENT-SESSION-MISMATCH",
+                profile = rejectedProfile,
+                connectionState = rejectedConnection
+            )
+            persistWorkspaceState()
+            return
+        }
         val emptyProfile = ParticipantProfile(installationId = lastKnownLocalInstallId)
         val conn = bluetoothTransport.connectionState.value
+        val receiptPartnerId = envelope.authenticatedPartnerInstallationId
+        val receiptPartnerKey = envelope.authenticatedPartnerSigningPublicKeyBase64
+        val receiptFingerprint = envelope.authenticatedPartnerSigningKeyFingerprint
+        // Receipt identity is captured at authenticated socket dispatch, not read later
+        // from mutable connection state after a disconnect/reconnect.
+        if (receiptPartnerId != null) {
+            val receiptIdentityValid = receiptPartnerId.isNotBlank() &&
+                !receiptPartnerKey.isNullOrBlank() &&
+                !receiptFingerprint.isNullOrBlank() &&
+                WorkspaceSerializer.isValidTrustedPartnerSigningKey(receiptPartnerKey, receiptFingerprint)
+            val noPartnerBoundYet = lastKnownPartnerInstallId.isBlank() &&
+                lastKnownPartnerSigningPublicKeyBase64.isBlank() &&
+                lastKnownPartnerSigningKeyFingerprint.isBlank()
+            if (noPartnerBoundYet && receiptIdentityValid && conn.isAuthenticated &&
+                conn.partnerSummary?.installationId == receiptPartnerId &&
+                conn.partnerSummary?.signingPublicKeyBase64 == receiptPartnerKey &&
+                conn.partnerSummary?.signingPublicKeySha256.equals(receiptFingerprint, ignoreCase = true)
+            ) {
+                // First authenticated receipt may establish the initial trusted binding,
+                // but only while the same authenticated peer is still the active connection.
+                updateKnownIds(emptyProfile, conn)
+                persistWorkspaceState()
+            }
+            val receiptBindingMismatch = !receiptIdentityValid ||
+                receiptPartnerId != lastKnownPartnerInstallId ||
+                receiptPartnerKey != lastKnownPartnerSigningPublicKeyBase64 ||
+                !receiptFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true)
+            if (receiptBindingMismatch) {
+                recordTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Rejected Queued Bluetooth Event Identity",
+                    detail = "Discarded a queued partner event because its authenticated receipt identity did not match the persisted trusted partner binding.",
+                    hasDiscrepancy = true,
+                    verificationTag = "QUEUED-EVENT-IDENTITY-MISMATCH",
+                    profile = emptyProfile,
+                    connectionState = conn
+                )
+                persistWorkspaceState()
+                return
+            }
+        }
+        if (rejectUnexpectedPartnerInstallation(emptyProfile, conn)) return
+        val terminalStatus = _sessionState.value.status
+        val withdrawalOrReconciliation = event is IncomingParameterSyncEvent.PartnerWithdrewConsent ||
+            event is IncomingParameterSyncEvent.VersionReconciliationReceived
+        if ((terminalStatus == SessionLifecycleStatus.WITHDRAWN ||
+                terminalStatus == SessionLifecycleStatus.ENDED) &&
+            !withdrawalOrReconciliation
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Blocked Partner Update for Terminal Session",
+                detail = "Ignored a partner parameter or confirmation update because this consent session is already ${terminalStatus.name.lowercase(Locale.ROOT)}.",
+                hasDiscrepancy = true,
+                verificationTag = "TERMINAL-SESSION-UPDATE-BLOCKED",
+                profile = emptyProfile,
+                connectionState = conn
+            )
+            persistWorkspaceState()
+            return
+        }
         when (event) {
             is IncomingParameterSyncEvent.PartnerVoteUpdated -> {
                 if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN) return
@@ -1035,31 +1314,122 @@ class LocalConsentSessionRepository(
                     return
                 }
 
-                // Verify partner's ECDSA signature if cryptographic payload/public key are present
-                val partnerPub = event.signerPublicKeyBase64 ?: conn.partnerSummary?.signingPublicKeyBase64
-                if (!event.signatureBase64.isNullOrBlank() && !partnerPub.isNullOrBlank()) {
-                    val payload = "${_sessionState.value.sessionId}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
-                    val sigValid = signingService.verifyConfirmationSignature(
-                        payload = payload,
-                        signatureBase64 = event.signatureBase64,
-                        publicKeyBase64 = partnerPub
+                // A partner confirmation is valid only when signed by the key established
+                // during authenticated pairing. Never accept an unsigned or unbound key.
+                val trustedPartnerKey = conn.partnerSummary?.signingPublicKeyBase64
+                val trustedPartnerFingerprint = conn.partnerSummary?.signingPublicKeySha256
+                val suppliedPartnerKey = event.signerPublicKeyBase64
+                val suppliedFingerprint = event.signerKeySha256
+                if (
+                    event.signatureBase64.isNullOrBlank() ||
+                    trustedPartnerKey.isNullOrBlank() ||
+                    trustedPartnerFingerprint.isNullOrBlank() ||
+                    suppliedPartnerKey.isNullOrBlank() ||
+                    suppliedFingerprint.isNullOrBlank()
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner Signature Missing or Untrusted",
+                        detail = "Rejected partner confirmation because its signature or authenticated signing-key metadata was missing.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-VERIFY-MISSING",
+                        profile = emptyProfile,
+                        connectionState = conn
                     )
-                    if (!sigValid) {
-                        recordTimelineEvent(
-                            type = TimelineEventType.INTEGRITY,
-                            title = "Partner ECDSA Signature Verification Failed",
-                            detail = "Rejected partner confirmation because detached ECDSA signature failed verification.",
-                            hasDiscrepancy = true,
-                            verificationTag = "SIG-VERIFY-FAILED",
-                            profile = emptyProfile,
-                            connectionState = conn
-                        )
-                        persistWorkspaceState()
-                        return
+                    persistWorkspaceState()
+                    return
+                }
+                val computedSuppliedFingerprint = BluetoothSessionCipher.publicKeySha256(suppliedPartnerKey)
+                // New protocol-v5 pairings persist the complete 64-hex SHA-256 fingerprint.
+                // Existing locally stored workspaces may contain the former 24-hex preview;
+                // accept that legacy form only when it is an exact prefix of the digest
+                // recomputed from the exact authenticated public key (never as a new pairing).
+                val trustedFingerprintMatchesComputed = when (trustedPartnerFingerprint.length) {
+                    64 -> computedSuppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                    24 -> computedSuppliedFingerprint?.startsWith(trustedPartnerFingerprint, ignoreCase = true) == true
+                    else -> false
+                }
+                // The peer's authenticated summary may be a legacy 24-hex preview,
+                // while a protocol-v5 final-confirmation frame carries the full 64-hex
+                // digest. Compare both forms through the digest recomputed from the
+                // exact pinned public key; never trust a supplied preview by itself.
+                val suppliedFingerprintMatchesTrusted = when (trustedPartnerFingerprint.length) {
+                    64 -> suppliedFingerprint.length == 64 &&
+                        suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                    24 -> when (suppliedFingerprint.length) {
+                        64 -> suppliedFingerprint.startsWith(trustedPartnerFingerprint, ignoreCase = true)
+                        24 -> suppliedFingerprint.equals(trustedPartnerFingerprint, ignoreCase = true)
+                        else -> false
                     }
+                    else -> false
+                }
+                val suppliedFingerprintMatchesComputed = when (suppliedFingerprint.length) {
+                    64 -> computedSuppliedFingerprint.equals(suppliedFingerprint, ignoreCase = true)
+                    24 -> computedSuppliedFingerprint?.startsWith(suppliedFingerprint, ignoreCase = true) == true
+                    else -> false
+                }
+                if (
+                    suppliedPartnerKey != trustedPartnerKey ||
+                    !suppliedFingerprintMatchesTrusted ||
+                    !trustedFingerprintMatchesComputed ||
+                    !suppliedFingerprintMatchesComputed
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner Signing Key Mismatch",
+                        detail = "Rejected partner confirmation because the supplied signing key does not match the key established during authenticated pairing.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-KEY-MISMATCH",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
+
+                val latestBeforeConfirmation = _recordVersions.value.firstOrNull()
+                val latestMatchesDigest = latestBeforeConfirmation?.canonicalParameterDigest == currentDigest
+                val expectedVersionNumber = if (latestMatchesDigest) {
+                    latestBeforeConfirmation.versionNumber
+                } else {
+                    (latestBeforeConfirmation?.versionNumber ?: _sessionState.value.currentVersionNumber) + 1
+                }
+                if (event.versionNumber != expectedVersionNumber) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Rejected Partner Confirmation for Stale Version",
+                        detail = "Partner confirmation targeted v${event.versionNumber}; current expected version is v$expectedVersionNumber. Fresh confirmation required.",
+                        hasDiscrepancy = true,
+                        verificationTag = "STALE-VERSION-CONFIRM-BLOCKED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
+
+                val payload = "${_sessionState.value.sessionId}|${expectedVersionNumber}|${event.canonicalDigest}".toByteArray(Charsets.UTF_8)
+                val sigValid = signingService.verifyConfirmationSignature(
+                    payload = payload,
+                    signatureBase64 = event.signatureBase64,
+                    publicKeyBase64 = trustedPartnerKey
+                )
+                if (!sigValid) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Partner ECDSA Signature Verification Failed",
+                        detail = "Rejected partner confirmation because detached ECDSA signature failed verification.",
+                        hasDiscrepancy = true,
+                        verificationTag = "SIG-VERIFY-FAILED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
                 }
 
                 val latest = _recordVersions.value.firstOrNull()
+                    ?.takeIf { it.canonicalParameterDigest == currentDigest }
                     ?: appendImmutableVersion(
                         changeSummary = "Committed parameter snapshot for mutual confirmation",
                         isWithdrawal = false,
@@ -1098,6 +1468,21 @@ class LocalConsentSessionRepository(
             }
 
             is IncomingParameterSyncEvent.PartnerWithdrewConsent -> {
+                if (_sessionState.value.status == SessionLifecycleStatus.WITHDRAWN &&
+                    _sessionState.value.withdrawalReason == event.reason
+                ) {
+                    recordTimelineEvent(
+                        type = TimelineEventType.INTEGRITY,
+                        title = "Duplicate Partner Withdrawal Ignored",
+                        detail = "The same partner withdrawal was already recorded for this session. No duplicate version was created.",
+                        hasDiscrepancy = false,
+                        verificationTag = "DUPLICATE-WITHDRAWAL-IGNORED",
+                        profile = emptyProfile,
+                        connectionState = conn
+                    )
+                    persistWorkspaceState()
+                    return
+                }
                 val now = event.receivedAtMillis
                 _parameters.update { list ->
                     list.map { item ->
@@ -1153,6 +1538,35 @@ class LocalConsentSessionRepository(
         connectionState: PartnerConnectionState
     ) {
         val localState = _sessionState.value
+        if (event.sessionId.isBlank() || event.sessionId != localState.sessionId) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Reconciliation for Different Session",
+                detail = "Ignored partner version snapshot because its session identifier did not match this local session.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SESSION-MISMATCH",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
+        if (event.partnerVersionNumber <= 0 ||
+            event.partnerCanonicalDigest.isBlank() ||
+            event.partnerParameters.isEmpty() ||
+            event.partnerParameters.any { it.id.isBlank() } ||
+            event.partnerParameters.map { it.id }.distinct().size != event.partnerParameters.size
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Rejected Incomplete Partner Snapshot",
+                detail = "Ignored reconciliation because the partner snapshot lacked a valid version, digest, or complete unique parameter set.",
+                hasDiscrepancy = true,
+                verificationTag = "RECONCILE-SNAPSHOT-INVALID",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
         val localDigest = refreshCanonicalDigest()
 
         // 1. Offline withdrawal always wins over any active/confirmed state
@@ -1200,6 +1614,58 @@ class LocalConsentSessionRepository(
                 title = "Reconciled Withdrawal After Reconnection",
                 detail = "Withdrawal state ($combinedReason) preserved across reconnect.",
                 verificationTag = "RECONCILE-WITHDRAW",
+                profile = profile,
+                connectionState = connectionState
+            )
+            return
+        }
+
+        // An ended session is terminal too. A stale active snapshot must never reopen it.
+        if (localState.status == SessionLifecycleStatus.ENDED ||
+            event.partnerStatus == SessionLifecycleStatus.ENDED
+        ) {
+            if (localState.status != SessionLifecycleStatus.ENDED) {
+                val endedVersion = appendImmutableVersion(
+                    changeSummary = "Reconciled session end from authenticated partner snapshot — no further edits permitted",
+                    isWithdrawal = false,
+                    confirmedByLocal = false,
+                    confirmedByPartner = false,
+                    selfieSha256 = null,
+                    profile = profile,
+                    connectionState = connectionState
+                )
+                _sessionState.update {
+                    it.copy(
+                        status = SessionLifecycleStatus.ENDED,
+                        currentVersionNumber = endedVersion.versionNumber,
+                        latestRecordSha256 = endedVersion.recordSha256,
+                        localParametersConfirmed = false,
+                        partnerParametersConfirmed = false,
+                        localConfirmedDigest = null,
+                        partnerConfirmedDigest = null,
+                        requiresReconciliation = false,
+                        reconciliationStatus = ReconciliationStatus.RECONCILED
+                    )
+                }
+            } else {
+                _sessionState.update {
+                    it.copy(
+                        status = SessionLifecycleStatus.ENDED,
+                        localParametersConfirmed = false,
+                        partnerParametersConfirmed = false,
+                        localConfirmedDigest = null,
+                        partnerConfirmedDigest = null,
+                        requiresReconciliation = false,
+                        reconciliationStatus = ReconciliationStatus.RECONCILED
+                    )
+                }
+            }
+            recordTimelineEvent(
+                type = TimelineEventType.SESSION,
+                title = "Reconciled Terminal Session End",
+                detail = "An authenticated participant's session-end state was preserved. Stale active snapshots cannot reactivate this session.",
+                hasDiscrepancy = false,
+                verificationTag = "RECONCILE-ENDED",
                 profile = profile,
                 connectionState = connectionState
             )
@@ -1371,7 +1837,23 @@ class LocalConsentSessionRepository(
         isSimulated: Boolean
     ): Result<ConsentReport> {
         val currentSession = _sessionState.value
-        val snapshotVersion = _recordVersions.value.firstOrNull()
+        val versionsSnapshot = _recordVersions.value
+        val eventsSnapshot = _timelineEvents.value
+        if (!ConsentValidationService.verifyWorkspaceIntegrity(versionsSnapshot, eventsSnapshot)) {
+            return Result.failure(
+                IllegalStateException("Report export blocked: the local version chain or its event references failed integrity verification.")
+            )
+        }
+        val snapshotVersion = versionsSnapshot.firstOrNull()
+        if (
+            snapshotVersion == null ||
+            snapshotVersion.versionNumber != currentSession.currentVersionNumber ||
+            snapshotVersion.canonicalParameterDigest != currentSession.currentCanonicalParameterDigest
+        ) {
+            return Result.failure(
+                IllegalStateException("Report export blocked: the latest committed version does not match the current session state.")
+            )
+        }
         val gate = ConsentFinalisationEvaluator.evaluate(
             parameters = _parameters.value,
             sessionState = currentSession,
@@ -1394,8 +1876,8 @@ class LocalConsentSessionRepository(
             format = format,
             committedVersion = committedVersion,
             currentSession = currentSession,
-            allVersions = _recordVersions.value,
-            allEvents = _timelineEvents.value,
+            allVersions = versionsSnapshot,
+            allEvents = eventsSnapshot,
             profile = profile,
             connectionState = connectionState,
             selfieState = selfieState,
@@ -1615,7 +2097,7 @@ class LocalConsentSessionRepository(
             scenario == DeveloperCatalogueScenario.MIXED_DISAGREEMENTS_AND_DECLINES
         ) {
             val sessionId = _sessionState.value.sessionId
-            val payload = "$sessionId|$digest".toByteArray(Charsets.UTF_8)
+            val payload = "$sessionId|${committed.versionNumber}|$digest".toByteArray(Charsets.UTF_8)
             val localSig = signingService.signConfirmationPayload(payload)
             val finalVer = committed.copy(
                 confirmedByLocal = true,
@@ -1665,6 +2147,10 @@ class LocalConsentSessionRepository(
         reportExporter.wipeAllExportedFiles()
         runCatching { encryptedStorage.deleteFile(activeStorageFile()) }
         lastPartnerVoteTimestampMs.clear()
+        // A deliberate full local wipe also clears the previously paired partner identity.
+        lastKnownPartnerInstallId = ""
+        lastKnownPartnerSigningPublicKeyBase64 = ""
+        lastKnownPartnerSigningKeyFingerprint = ""
         resetInMemoryWorkspaceState(
             title = "Local Session Reset",
             detail = "Previous session history, version records, and exported drafts cleared on device.",
@@ -1730,13 +2216,87 @@ class LocalConsentSessionRepository(
             session.status != SessionLifecycleStatus.ENDED
     }
 
+    /**
+     * The workspace persists the previously paired partner installation ID. A newly
+     * authenticated but different installation must not silently inherit that workspace.
+     * Explicit local reset is required before establishing a different partner identity.
+     */
+    private fun rejectUnexpectedPartnerInstallation(
+        profile: ParticipantProfile,
+        connectionState: PartnerConnectionState
+    ): Boolean {
+        // Treat an authenticated-phase socket with a missing partner summary as an
+        // identity failure, not as an unauthenticated idle connection. The derived
+        // isAuthenticated property intentionally becomes false when summary metadata
+        // is absent, so the phase + connected peer are the evidence for this rejection.
+        if (connectionState.phase != ConnectionPhase.AUTHENTICATED ||
+            connectionState.connectedPeer == null
+        ) return false
+        val summary = connectionState.partnerSummary
+        val incomingPartnerId = summary?.installationId.orEmpty()
+        val incomingSigningKey = summary?.signingPublicKeyBase64.orEmpty()
+        val incomingKeyFingerprint = summary?.signingPublicKeySha256.orEmpty()
+        val knownPartnerId = lastKnownPartnerInstallId
+        val installationIdMissing = incomingPartnerId.isBlank()
+        val identityMissing = summary == null || installationIdMissing ||
+            !WorkspaceSerializer.isValidTrustedPartnerSigningKey(
+                incomingSigningKey,
+                incomingKeyFingerprint
+            )
+        val installationMismatch = knownPartnerId.isNotBlank() && knownPartnerId != incomingPartnerId
+        val signingKeyMismatch = lastKnownPartnerSigningPublicKeyBase64.isNotBlank() &&
+            (incomingSigningKey != lastKnownPartnerSigningPublicKeyBase64 ||
+                !incomingKeyFingerprint.equals(lastKnownPartnerSigningKeyFingerprint, ignoreCase = true))
+        val missingPreviouslyBoundKey = knownPartnerId.isNotBlank() &&
+            (lastKnownPartnerSigningPublicKeyBase64.isBlank() || identityMissing)
+        if (!identityMissing && !installationMismatch && !signingKeyMismatch && !missingPreviouslyBoundKey) return false
+        val rejectionReasons = buildList {
+            if (installationIdMissing) add("installation ID missing")
+            if (identityMissing) add("missing or malformed signing-key identity")
+            if (installationMismatch) add("installation ID changed")
+            if (signingKeyMismatch) add("signing key changed")
+            if (missingPreviouslyBoundKey) add("previously trusted signing-key binding is unavailable")
+        }.joinToString(", ")
+
+        _sessionState.update {
+            it.copy(
+                requiresReconciliation = true,
+                reconciliationStatus = ReconciliationStatus.AWAITING_PARTNER_SYNC
+            )
+        }
+        if (_timelineEvents.value.none {
+                it.verificationTag == "PARTNER-IDENTITY-MISMATCH" &&
+                    it.detail.contains("Presented installation '$incomingPartnerId'")
+            }
+        ) {
+            recordTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Partner Identity Rejected",
+                detail = "A Bluetooth-authenticated device failed partner identity continuity checks: $rejectionReasons. Presented installation '$incomingPartnerId'; previously trusted installation '$knownPartnerId'. The stored partner identity was not replaced; shared edits and confirmations remain blocked. Reset the local session deliberately before pairing a different partner.",
+                hasDiscrepancy = true,
+                verificationTag = "PARTNER-IDENTITY-MISMATCH",
+                profile = profile,
+                connectionState = connectionState
+            )
+        }
+        persistWorkspaceState()
+        return true
+    }
+
     private fun updateKnownIds(profile: ParticipantProfile, connectionState: PartnerConnectionState) {
         if (profile.installationId.isNotBlank()) {
             lastKnownLocalInstallId = profile.installationId
         }
-        val partnerId = connectionState.partnerSummary?.installationId
-        if (!partnerId.isNullOrBlank()) {
+        val summary = connectionState.partnerSummary
+        val partnerId = summary?.installationId
+        val publicKey = summary?.signingPublicKeyBase64.orEmpty()
+        val fingerprint = summary?.signingPublicKeySha256.orEmpty()
+        if (connectionState.isAuthenticated && !partnerId.isNullOrBlank() &&
+            WorkspaceSerializer.isValidTrustedPartnerSigningKey(publicKey, fingerprint)
+        ) {
             lastKnownPartnerInstallId = partnerId
+            lastKnownPartnerSigningPublicKeyBase64 = publicKey
+            lastKnownPartnerSigningKeyFingerprint = fingerprint
         }
     }
 
@@ -1795,10 +2355,13 @@ class LocalConsentSessionRepository(
 
         val paramsCopy = _parameters.value.map { it.copy() }
         val eventIds = _timelineEvents.value.map { it.id }
+        // Use the same persisted, authenticated participant identities as
+        // refreshCanonicalDigest(). A merely advertised partner summary must not
+        // change the digest namespace before its signing key has been trusted.
         val canonicalDigest = computeCanonicalDigest(
             parameters = paramsCopy,
-            localInstallationId = profile.installationId.ifBlank { lastKnownLocalInstallId },
-            partnerInstallationId = connectionState.partnerSummary?.installationId ?: lastKnownPartnerInstallId
+            localInstallationId = lastKnownLocalInstallId,
+            partnerInstallationId = lastKnownPartnerInstallId
         )
 
         val recordHash = ConsentValidationService.computeVersionRecordSha256(
@@ -1880,7 +2443,7 @@ class LocalConsentSessionRepository(
     private fun defaultParameters(timestamp: Long): List<ConsentParameter> =
         StandardIntimacyCatalogue.createInitialParameters(timestamp)
 
-    private fun persistWorkspaceState() {
+    private fun persistWorkspaceState(): Boolean =
         runCatching {
             val payload = WorkspaceSerializer.encode(
                 session = _sessionState.value,
@@ -1888,22 +2451,66 @@ class LocalConsentSessionRepository(
                 events = _timelineEvents.value,
                 versions = _recordVersions.value,
                 localInstallId = lastKnownLocalInstallId,
-                partnerInstallId = lastKnownPartnerInstallId
+                partnerInstallId = lastKnownPartnerInstallId,
+                partnerSigningPublicKeyBase64 = lastKnownPartnerSigningPublicKeyBase64,
+                partnerSigningKeyFingerprint = lastKnownPartnerSigningKeyFingerprint
             )
             encryptedStorage.writeEncryptedText(activeStorageFile(), payload)
-        }
-    }
+            true
+        }.getOrDefault(false)
 
     private fun restoreWorkspaceState() {
         runCatching {
             val raw = encryptedStorage.readEncryptedText(activeStorageFile()) ?: return
             val decoded = WorkspaceSerializer.decode(raw)
+            val restoredSession = decoded.session
+            val latestVersion = decoded.versions.maxByOrNull { it.versionNumber }
+            val hasVersionHistory = decoded.versions.isNotEmpty()
+            val integrityValid = restoredSession != null &&
+                WorkspaceSerializer.verifyCanonicalDigests(decoded) &&
+                ConsentValidationService.verifyWorkspaceIntegrity(decoded.versions, decoded.events) &&
+                if (hasVersionHistory) {
+                    latestVersion != null &&
+                        latestVersion.versionNumber == restoredSession.currentVersionNumber &&
+                        latestVersion.canonicalParameterDigest == restoredSession.currentCanonicalParameterDigest &&
+                        latestVersion.recordSha256 == restoredSession.latestRecordSha256
+                } else {
+                    restoredSession.currentVersionNumber == 0
+                }
+            if (!integrityValid) {
+                val event = createTimelineEvent(
+                    type = TimelineEventType.INTEGRITY,
+                    title = "Workspace Restore Blocked — Integrity Check Failed",
+                    detail = "Stored session data was not loaded because its version chain, event references, or latest-session linkage failed validation. The encrypted source file was left untouched for investigation.",
+                    isSimulated = false,
+                    hasDiscrepancy = true,
+                    verificationTag = "RESTORE-INTEGRITY-BLOCKED",
+                    snapshot = _latestIntegritySnapshot.value,
+                    profile = ParticipantProfile()
+                )
+                _timelineEvents.value = listOf(event) + _timelineEvents.value
+                return
+            }
             if (decoded.localInstallId.isNotBlank()) lastKnownLocalInstallId = decoded.localInstallId
             if (decoded.partnerInstallId.isNotBlank()) lastKnownPartnerInstallId = decoded.partnerInstallId
-            decoded.session?.let { _sessionState.value = it }
+            lastKnownPartnerSigningPublicKeyBase64 = decoded.partnerSigningPublicKeyBase64
+            lastKnownPartnerSigningKeyFingerprint = decoded.partnerSigningKeyFingerprint
+            restoredSession?.let { _sessionState.value = it }
             if (decoded.parameters.isNotEmpty()) _parameters.value = decoded.parameters
             if (decoded.events.isNotEmpty()) _timelineEvents.value = decoded.events
             if (decoded.versions.isNotEmpty()) _recordVersions.value = decoded.versions
+        }.onFailure {
+            val event = createTimelineEvent(
+                type = TimelineEventType.INTEGRITY,
+                title = "Workspace Restore Failed",
+                detail = "Stored workspace could not be decoded. No partial stored state was applied; the encrypted source file was left untouched.",
+                isSimulated = false,
+                hasDiscrepancy = true,
+                verificationTag = "RESTORE-DECODE-FAILED",
+                snapshot = _latestIntegritySnapshot.value,
+                profile = ParticipantProfile()
+            )
+            _timelineEvents.value = listOf(event) + _timelineEvents.value
         }
     }
 

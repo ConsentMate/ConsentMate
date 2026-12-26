@@ -26,6 +26,38 @@ import java.util.UUID
 internal object ConsentReportBuilder {
     const val SYNTHETIC_WATERMARK = "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
 
+    internal fun signatureArchitectureStatus(
+        version: SessionRecordVersion,
+        deviceKeyMetadata: DeviceKeyMetadata
+    ): SignatureArchitectureStatus {
+        val localMetadataPresent = !version.localSignatureBase64.isNullOrBlank() ||
+            !version.localSignerKeySha256.isNullOrBlank() || version.localConfirmTimestampMillis != null
+        val partnerMetadataPresent = !version.partnerSignatureBase64.isNullOrBlank() ||
+            !version.partnerSignerKeySha256.isNullOrBlank() || version.partnerConfirmTimestampMillis != null
+        val localComplete = version.confirmedByLocal &&
+            !version.localSignatureBase64.isNullOrBlank() &&
+            !version.localSignerKeySha256.isNullOrBlank() &&
+            version.localConfirmTimestampMillis != null
+        val partnerComplete = version.confirmedByPartner &&
+            !version.partnerSignatureBase64.isNullOrBlank() &&
+            !version.partnerSignerKeySha256.isNullOrBlank() &&
+            version.partnerConfirmTimestampMillis != null
+
+        if ((localMetadataPresent && !localComplete) ||
+            (partnerMetadataPresent && !partnerComplete) ||
+            (version.confirmedByLocal && !localComplete) ||
+            (version.confirmedByPartner && !partnerComplete)
+        ) return SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE
+
+        return when {
+            localComplete && partnerComplete -> SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES
+            partnerComplete -> SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED
+            localComplete -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
+            deviceKeyMetadata.keyGenerated -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
+            else -> SignatureArchitectureStatus.NOT_YET_SIGNED
+        }
+    }
+
     fun buildReport(
         format: ReportFormat,
         committedVersion: SessionRecordVersion,
@@ -74,13 +106,7 @@ internal object ConsentReportBuilder {
         val integrity = committedVersion.integritySnapshot
         val reportId = "RPT-V${committedVersion.versionNumber}-${UUID.randomUUID().toString().take(5).uppercase()}"
 
-        val reportSignatureStatus = when {
-            !committedVersion.localSignatureBase64.isNullOrBlank() &&
-                !committedVersion.partnerSignatureBase64.isNullOrBlank() -> SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES
-            !committedVersion.localSignatureBase64.isNullOrBlank() ||
-                deviceKeyMetadata.keyGenerated -> SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
-            else -> SignatureArchitectureStatus.NOT_YET_SIGNED
-        }
+        val reportSignatureStatus = signatureArchitectureStatus(committedVersion, deviceKeyMetadata)
 
         val mutuallyAgreedItems = currentParams.filter { it.status == AgreementStatus.AGREED }
         val mutuallyDeclinedItems = currentParams.filter { it.status == AgreementStatus.MUTUALLY_DECLINED }
@@ -159,6 +185,8 @@ internal object ConsentReportBuilder {
             appendLine("Canonical Parameter Digest: ${committedVersion.canonicalParameterDigest}")
             appendLine("Local Keystore ECDSA Signature: ${committedVersion.localSignatureBase64?.take(24) ?: "Unavailable"} (Key: ${committedVersion.localSignerKeySha256?.take(16) ?: deviceKeyMetadata.publicKeySha256Preview})")
             appendLine("Partner ECDSA Signature: ${committedVersion.partnerSignatureBase64?.take(24) ?: "Pending/None"} (Key: ${committedVersion.partnerSignerKeySha256?.take(16) ?: "N/A"})")
+            appendLine("Signature Scope: Device signatures apply to the version-bound participant confirmation payloads only; they are NOT digital signatures of this exported PDF/DOCX/XLSX file.")
+            appendLine("Verification Scope: Partner signatures are checked when received; this export records the stored signature state and does not independently re-verify either signature.")
             append("Software Publisher APK Cert SHA-256: ${publisherInfo.apkSigningCertSha256} (${publisherInfo.attestationNote})")
         }
         sections["10. Legal Scope, Medical & Non-Irrevocability Notice"] = buildString {

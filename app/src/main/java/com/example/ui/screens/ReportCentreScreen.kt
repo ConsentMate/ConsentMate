@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.example.R
 import com.example.domain.model.ConsentFinalisationEvaluator
+import com.example.data.repository.ConsentReportBuilder
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.ReportFormat
 import com.example.domain.model.SessionLifecycleStatus
@@ -101,15 +102,12 @@ fun ReportCentreScreen(
     val gate = uiState.finalisationGate
     val canGenerateReport = gate.isMutuallyFinalised
     val latestVersion = uiState.recordVersions.firstOrNull()
-    val liveSignatureStatus = when {
-        latestVersion != null &&
-            !latestVersion.localSignatureBase64.isNullOrBlank() &&
-            !latestVersion.partnerSignatureBase64.isNullOrBlank() ->
-            SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES
-        (latestVersion != null && !latestVersion.localSignatureBase64.isNullOrBlank()) ||
-            uiState.deviceKeyMetadata.keyGenerated ->
-            SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
-        else -> SignatureArchitectureStatus.NOT_YET_SIGNED
+    val liveSignatureStatus = latestVersion?.let {
+        ConsentReportBuilder.signatureArchitectureStatus(it, uiState.deviceKeyMetadata)
+    } ?: if (uiState.deviceKeyMetadata.keyGenerated) {
+        SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED
+    } else {
+        SignatureArchitectureStatus.NOT_YET_SIGNED
     }
 
     pendingDeleteId?.let { idToDelete ->
@@ -396,8 +394,10 @@ fun ReportCentreScreen(
                             }
                             StatusPill(
                                 label = when (liveSignatureStatus) {
-                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "Both EC Keys Signed"
-                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "Local EC Key Active"
+                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "Both Device Confirmations Recorded"
+                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "Local Device Key / Signature Unverified"
+                                    SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "Partner Signature Recorded / Unverified"
+                                    SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "Signature Metadata Incomplete"
                                     SignatureArchitectureStatus.NOT_YET_SIGNED -> "Keystore Pending"
                                 },
                                 containerColor = if (liveSignatureStatus == SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES) {

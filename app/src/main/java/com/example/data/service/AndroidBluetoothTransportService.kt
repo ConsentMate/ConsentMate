@@ -32,7 +32,11 @@ import com.example.domain.model.SessionLifecycleStatus
 import com.example.domain.repository.BluetoothTransportService
 import com.example.domain.repository.CryptographicSigningService
 import com.example.domain.repository.IncomingParameterSyncEvent
+import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
+import com.example.domain.repository.IncomingSelfieFrameEnvelope
+import com.example.domain.repository.IncomingSelfieDecisionEnvelope
+import com.example.domain.repository.IncomingSelfieResetEnvelope
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.ui.developer.DeveloperModeConfig
 import kotlinx.coroutines.CoroutineScope
@@ -46,11 +50,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
+import java.io.IOException
 import java.io.OutputStreamWriter
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -74,6 +80,68 @@ import javax.crypto.spec.SecretKeySpec
 internal object BluetoothSessionCipher {
     const val ENVELOPE_FORMAT = "AES-GCM-V2"
 
+    fun handshakeSignaturePayload(
+        protocolVersion: Int,
+        installationId: String,
+        nonce: String,
+        ecdhPublicKeyBase64: String
+    ): ByteArray {
+        require(protocolVersion > 0)
+        require(installationId.isNotBlank())
+        require(nonce.matches(Regex("[0-9a-f]{32}")))
+        require(ecdhPublicKeyBase64.isNotBlank())
+        return listOf(
+            "ConsentMate-BT-HANDSHAKE-SIGNATURE-v1",
+            protocolVersion.toString(),
+            installationId,
+            nonce,
+            ecdhPublicKeyBase64
+        ).joinToString("\n").toByteArray(Charsets.UTF_8)
+    }
+
+    fun publicKeySha256(publicKeyBase64: String): String? = runCatching {
+        // This helper is also exercised by local JVM tests and runs on minSdk 24.
+        // Avoid android.util.Base64 (which is a mockable Android stub in JVM tests)
+        // and java.util.Base64 (not available on every supported Android API level).
+        val encoded = decodeFingerprintPublicKeyBase64(publicKeyBase64)
+        MessageDigest.getInstance("SHA-256").digest(encoded)
+            .joinToString("") { "%02X".format(it) }
+    }.getOrNull()
+
+    private fun decodeFingerprintPublicKeyBase64(value: String): ByteArray {
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+        require(value.isNotEmpty() && value.none { it.isWhitespace() })
+        val firstPadding = value.indexOf('=')
+        val data = if (firstPadding >= 0) {
+            require(value.substring(firstPadding).all { it == '=' })
+            require(value.length - firstPadding <= 2)
+            value.substring(0, firstPadding)
+        } else value
+        require(data.length % 4 != 1)
+        if (firstPadding >= 0) {
+            require(value.length % 4 == 0)
+            require((value.length - firstPadding == 1 && data.length % 4 == 3) ||
+                (value.length - firstPadding == 2 && data.length % 4 == 2))
+        }
+
+        val output = ByteArray(data.length * 3 / 4 + 2)
+        var accumulator = 0
+        var bits = 0
+        var outputSize = 0
+        data.forEach { character ->
+            val digit = alphabet.indexOf(character)
+            require(digit >= 0)
+            accumulator = (accumulator shl 6) or digit
+            bits += 6
+            if (bits >= 8) {
+                bits -= 8
+                output[outputSize++] = ((accumulator shr bits) and 0xff).toByte()
+            }
+        }
+        if (bits > 0) require((accumulator and ((1 shl bits) - 1)) == 0)
+        return output.copyOf(outputSize)
+    }
+
     fun generateEphemeralEcKeyPair(): KeyPair {
         val generator = KeyPairGenerator.getInstance("EC")
         generator.initialize(ECGenParameterSpec("secp256r1"))
@@ -91,7 +159,17 @@ internal object BluetoothSessionCipher {
     ): SecretKey? = runCatching {
         val peerPubBytes = Base64.decode(peerPublicKeyBase64, Base64.NO_WRAP)
         val peerPubKey = KeyFactory.getInstance("EC")
-            .generatePublic(X509EncodedKeySpec(peerPubBytes))
+            .generatePublic(X509EncodedKeySpec(peerPubBytes)) as? java.security.interfaces.ECPublicKey
+            ?: error("Peer ECDH key is not an EC public key.")
+        val localEcPrivateKey = localPrivateKey as? java.security.interfaces.ECPrivateKey
+            ?: error("Local ECDH key is not an EC private key.")
+        val localParams = localEcPrivateKey.params
+        val peerParams = peerPubKey.params
+        require(peerParams.curve == localParams.curve &&
+            peerParams.generator == localParams.generator &&
+            peerParams.order == localParams.order &&
+            peerParams.cofactor == localParams.cofactor
+        ) { "Peer ECDH key must use the negotiated P-256 curve." }
         val ka = KeyAgreement.getInstance("ECDH")
         ka.init(localPrivateKey)
         ka.doPhase(peerPubKey, true)
@@ -131,26 +209,47 @@ internal object BluetoothSessionCipher {
         }
     }
 
+    const val MAX_TRACKED_MESSAGE_IDS = 4096
+
+    internal fun rememberAuthenticatedMessageId(seenMsgIds: MutableSet<String>, msgId: String) {
+        synchronized(seenMsgIds) {
+            seenMsgIds.add(msgId)
+            while (seenMsgIds.size > MAX_TRACKED_MESSAGE_IDS) {
+                val oldest = seenMsgIds.iterator()
+                if (!oldest.hasNext()) break
+                oldest.next()
+                oldest.remove()
+            }
+        }
+    }
+
     fun decryptFrame(
         envelope: JSONObject,
         sessionKey: SecretKey,
         lastAcceptedSeq: Long,
         seenMsgIds: MutableSet<String>
     ): Pair<Long, JSONObject>? = runCatching {
-        if (envelope.optString("enc") != ENVELOPE_FORMAT) return null
-        val seq = envelope.optLong("seq", -1L)
-        val msgId = envelope.optString("msgId", "")
-        if (seq <= lastAcceptedSeq || msgId.isBlank() || seenMsgIds.contains(msgId)) {
-            return null
+        if (envelope.opt("enc") !is String || envelope.opt("enc") != ENVELOPE_FORMAT) return null
+        val seqValue = envelope.opt("seq") as? Number ?: return null
+        val seq = seqValue.toLong()
+        if (seq <= 0L || seqValue.toDouble() != seq.toDouble() || seq <= lastAcceptedSeq) return null
+        val msgId = envelope.opt("msgId") as? String ?: return null
+        if (!msgId.matches(Regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"))) return null
+        synchronized(seenMsgIds) {
+            if (seenMsgIds.contains(msgId)) return null
         }
-        val iv = Base64.decode(envelope.getString("iv"), Base64.NO_WRAP)
-        val ct = Base64.decode(envelope.getString("ct"), Base64.NO_WRAP)
+        val ivEncoded = envelope.opt("iv") as? String ?: return null
+        val ctEncoded = envelope.opt("ct") as? String ?: return null
+        val iv = Base64.decode(ivEncoded, Base64.NO_WRAP)
+        val ct = Base64.decode(ctEncoded, Base64.NO_WRAP)
+        require(iv.size == 12) { "AES-GCM frame IV must be 96 bits." }
+        require(ct.size >= 16) { "AES-GCM frame is missing its authentication tag." }
         val aad = "ConsentMate-BT-AEAD-v1|seq=$seq|msgId=$msgId".toByteArray(Charsets.UTF_8)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, sessionKey, GCMParameterSpec(128, iv))
         cipher.updateAAD(aad)
         val plainBytes = cipher.doFinal(ct)
-        seenMsgIds.add(msgId)
+        rememberAuthenticatedMessageId(seenMsgIds, msgId)
         seq to JSONObject(String(plainBytes, Charsets.UTF_8))
     }.getOrNull()
 }
@@ -162,6 +261,86 @@ internal object BluetoothSessionCipher {
  * - Performs mutual HELLO profile, ephemeral ECDH + ECDSA public-key exchange + 6-digit SAS verification.
  * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
  */
+internal fun strictBluetoothSessionId(value: Any?): String? =
+    (value as? String)?.takeIf { candidate ->
+        candidate.isNotBlank() &&
+            candidate.length <= 128 &&
+            candidate.none { it.isISOControl() }
+    }
+
+internal fun isValidBluetoothSha256(value: Any?): String? =
+    (value as? String)?.takeIf { it.matches(Regex("(?i)^[a-f0-9]{64}$")) }
+
+internal fun strictBluetoothPositiveInt(value: Any?): Int? {
+    val number = value as? Number ?: return null
+    val longValue = number.toLong()
+    if (longValue <= 0L || longValue > Int.MAX_VALUE ||
+        number.toDouble() != longValue.toDouble()
+    ) return null
+    return longValue.toInt()
+}
+
+internal fun strictBluetoothNonNegativeLong(value: Any?): Long? {
+    val number = value as? Number ?: return null
+    val longValue = number.toLong()
+    if (longValue < 0L || number.toDouble() != longValue.toDouble()) return null
+    return longValue
+}
+
+internal fun strictBluetoothFiniteDouble(value: Any?, min: Double, max: Double): Double? {
+    val number = value as? Number ?: return null
+    val result = number.toDouble()
+    if (!result.isFinite() || result < min || result > max) return null
+    return result
+}
+
+internal fun strictBluetoothText(value: Any?): String? =
+    (value as? String)?.takeIf { it.isNotBlank() }
+
+internal fun strictBluetoothBoundedText(
+    value: Any?,
+    maxChars: Int,
+    allowEmpty: Boolean = false,
+    allowLineBreaks: Boolean = false
+): String? = (value as? String)?.takeIf { candidate ->
+    (allowEmpty || candidate.isNotBlank()) &&
+        candidate.length <= maxChars &&
+        candidate.none { ch ->
+            ch.isISOControl() && !(allowLineBreaks && (ch == '\n' || ch == '\t'))
+        }
+}
+
+internal const val MAX_BLUETOOTH_SELFIE_IMAGE_BYTES = 8 * 1024 * 1024
+internal const val MAX_BLUETOOTH_SELFIE_BASE64_CHARS =
+    ((MAX_BLUETOOTH_SELFIE_IMAGE_BYTES + 2) / 3) * 4
+
+internal fun isValidBluetoothSelfiePayload(
+    jpegBytes: ByteArray,
+    sha256: String,
+    faceCount: Int
+): Boolean = runCatching {
+    if (jpegBytes.size < 5 || jpegBytes.size > MAX_BLUETOOTH_SELFIE_IMAGE_BYTES ||
+        jpegBytes[0] != 0xFF.toByte() || jpegBytes[1] != 0xD8.toByte() ||
+        jpegBytes[2] != 0xFF.toByte() ||
+        jpegBytes[jpegBytes.lastIndex - 1] != 0xFF.toByte() ||
+        jpegBytes[jpegBytes.lastIndex] != 0xD9.toByte() ||
+        faceCount != 2 || !sha256.matches(Regex("(?i)^[a-f0-9]{64}$"))
+    ) return false
+    val actualSha256 = MessageDigest.getInstance("SHA-256").digest(jpegBytes)
+        .joinToString("") { "%02x".format(it) }
+    actualSha256.equals(sha256, ignoreCase = true)
+}.getOrDefault(false)
+
+internal fun isValidBluetoothEcdhPublicKey(publicKeyBase64: String): Boolean =
+    runCatching {
+        require(publicKeyBase64.isNotBlank())
+        val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+        val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(encoded))
+        val ecKey = key as? java.security.interfaces.ECPublicKey ?: return false
+        require(ecKey.params.curve.field.fieldSize == 256)
+        true
+    }.getOrDefault(false)
+
 class AndroidBluetoothTransportService(
     private val context: Context,
     private val signingService: CryptographicSigningService? = null
@@ -169,7 +348,9 @@ class AndroidBluetoothTransportService(
 
     companion object {
         private const val SERVICE_NAME = "ConsentMateOneToOneSession"
-        private const val HANDSHAKE_PROTOCOL_VERSION = 2
+        private const val HANDSHAKE_PROTOCOL_VERSION = 5
+        private const val HANDSHAKE_TIMEOUT_MILLIS = 120_000L
+        private const val MAX_FRAME_CHARS = 12 * 1024 * 1024
         private val SERVICE_UUID: UUID = UUID.fromString("8a3b649c-7f20-4c9a-9e81-2a5b6f1940c2")
     }
 
@@ -189,11 +370,20 @@ class AndroidBluetoothTransportService(
     private val _incomingSelfieReset = MutableStateFlow<String?>(null)
     override val incomingSelfieReset: StateFlow<String?> = _incomingSelfieReset.asStateFlow()
 
+    // Bounded event queues avoid StateFlow conflation. Overflow is treated as a protocol
+    // failure and disconnects the peer rather than silently losing a consent decision.
+    private val _incomingSelfieFrameStream = MutableSharedFlow<IncomingSelfieFrameEnvelope>(extraBufferCapacity = 4)
+    override val incomingSelfieFrameStream: Flow<IncomingSelfieFrameEnvelope> = _incomingSelfieFrameStream.asSharedFlow()
+    private val _incomingSelfieDecisionStream = MutableSharedFlow<IncomingSelfieDecisionEnvelope>(extraBufferCapacity = 16)
+    override val incomingSelfieDecisionStream: Flow<IncomingSelfieDecisionEnvelope> = _incomingSelfieDecisionStream.asSharedFlow()
+    private val _incomingSelfieResetStream = MutableSharedFlow<IncomingSelfieResetEnvelope>(extraBufferCapacity = 16)
+    override val incomingSelfieResetStream: Flow<IncomingSelfieResetEnvelope> = _incomingSelfieResetStream.asSharedFlow()
+
     private val _incomingParameterSyncEvents = MutableStateFlow<IncomingParameterSyncEvent?>(null)
     override val incomingParameterSyncEvents: StateFlow<IncomingParameterSyncEvent?> = _incomingParameterSyncEvents.asStateFlow()
 
-    private val _incomingParameterSyncStream = MutableSharedFlow<IncomingParameterSyncEvent>(extraBufferCapacity = 256)
-    override val incomingParameterSyncStream: Flow<IncomingParameterSyncEvent> = _incomingParameterSyncStream.asSharedFlow()
+    private val _incomingParameterSyncStream = MutableSharedFlow<IncomingParameterSyncEnvelope>(extraBufferCapacity = 256)
+    override val incomingParameterSyncStream: Flow<IncomingParameterSyncEnvelope> = _incomingParameterSyncStream.asSharedFlow()
 
     private val _thirdPartyRejectionEvents = MutableStateFlow<String?>(null)
     override val thirdPartyRejectionEvents: StateFlow<String?> = _thirdPartyRejectionEvents.asStateFlow()
@@ -209,7 +399,7 @@ class AndroidBluetoothTransportService(
     @Volatile private var sessionCipherKey: SecretKey? = null
     private val outboundSeq = AtomicLong(0L)
     @Volatile private var lastInboundSeq: Long = 0L
-    private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
+    private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(linkedSetOf())
     @Volatile private var isClosingIntentionally = false
     @Volatile private var receiverRegistered = false
 
@@ -525,9 +715,22 @@ class AndroidBluetoothTransportService(
             return
         }
 
-        sendJsonFrame(JSONObject().apply {
+        val acknowledgementSent = sendJsonFrame(JSONObject().apply {
             put("type", "SAS_ACK")
         })
+        if (!acknowledgementSent) {
+            closeActiveSocketOnly()
+            _connectionState.update {
+                it.copy(
+                    phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                    localSasConfirmed = false,
+                    remoteSasConfirmed = false,
+                    sasVerificationCode = null,
+                    errorMessage = "Your SAS confirmation could not be transmitted. Pairing remains incomplete."
+                )
+            }
+            return
+        }
 
         _connectionState.update { state ->
             val bothConfirmed = true && state.remoteSasConfirmed
@@ -549,29 +752,33 @@ class AndroidBluetoothTransportService(
         sha256: String,
         faceCount: Int
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            !isValidBluetoothSelfiePayload(jpegBytes, sha256, faceCount)
+        ) return false
         val encoded = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        if (encoded.length > MAX_BLUETOOTH_SELFIE_BASE64_CHARS) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_IMAGE")
             put("sessionId", sessionId)
-            put("sha256", sha256)
+            put("sha256", sha256.lowercase())
             put("faceCount", faceCount)
             put("jpegBase64", encoded)
         })
     }
 
     override fun sendSelfieDecision(sessionId: String, imageSha256: String, approved: Boolean): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        val digest = isValidBluetoothSha256(imageSha256) ?: return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_DECISION")
             put("sessionId", sessionId)
-            put("imageSha256", imageSha256)
+            put("imageSha256", digest.lowercase())
             put("approved", approved)
         })
     }
 
     override fun sendSelfieReset(sessionId: String): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "SELFIE_RESET")
             put("sessionId", sessionId)
@@ -579,23 +786,34 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendParameterVote(
+        sessionId: String,
         parameterId: String,
         vote: ParameterParticipantVote,
         note: String
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null || note.length > 500 ||
+            note.any { it.isISOControl() && it != '\n' && it != '\t' }
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_VOTE")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("vote", vote.name)
             put("note", note)
         })
     }
 
-    override fun sendCustomParameterAdded(parameter: ConsentParameter): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+    override fun sendCustomParameterAdded(sessionId: String, parameter: ConsentParameter): Boolean {
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameter.id, 128) == null ||
+            strictBluetoothBoundedText(parameter.title, 200) == null ||
+            strictBluetoothBoundedText(parameter.description, 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
+            parameter.updatedAtMillis < 0L || parameter.versionIntroduced <= 0
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_ADD")
+            put("sessionId", sessionId)
             put("id", parameter.id)
             put("category", parameter.category.name)
             put("title", parameter.title)
@@ -606,10 +824,16 @@ class AndroidBluetoothTransportService(
         })
     }
 
-    override fun sendActivityConditionAdded(parameterId: String, condition: ActivityCondition): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+    override fun sendActivityConditionAdded(sessionId: String, parameterId: String, condition: ActivityCondition): Boolean {
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null ||
+            strictBluetoothBoundedText(condition.id, 128) == null ||
+            strictBluetoothBoundedText(condition.description, 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
+            condition.updatedAtMillis < 0L
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ADD")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("conditionId", condition.id)
             put("conditionType", condition.type.name)
@@ -620,13 +844,18 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendActivityConditionAck(
+        sessionId: String,
         parameterId: String,
         conditionId: String,
         ack: ConditionAckStatus
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            strictBluetoothBoundedText(parameterId, 128) == null ||
+            strictBluetoothBoundedText(conditionId, 128) == null
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_COND_ACK")
+            put("sessionId", sessionId)
             put("parameterId", parameterId)
             put("conditionId", conditionId)
             put("ack", ack.name)
@@ -634,6 +863,7 @@ class AndroidBluetoothTransportService(
     }
 
     override fun sendParameterFinalConfirmation(
+        sessionId: String,
         confirmed: Boolean,
         versionNumber: Int,
         canonicalDigest: String,
@@ -641,9 +871,15 @@ class AndroidBluetoothTransportService(
         signerPublicKeyBase64: String?,
         signerKeySha256: String?
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            versionNumber <= 0 || isValidBluetoothSha256(canonicalDigest) == null ||
+            (confirmed && (signatureBase64.isNullOrBlank() || signatureBase64.length > 16_384 ||
+                signerPublicKeyBase64.isNullOrBlank() || signerPublicKeyBase64.length > 4_096 ||
+                signerKeySha256.isNullOrBlank() || signerKeySha256.length > 64))
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "PARAM_FINAL_CONFIRM")
+            put("sessionId", sessionId)
             put("confirmed", confirmed)
             put("versionNumber", versionNumber)
             put("canonicalDigest", canonicalDigest)
@@ -653,10 +889,13 @@ class AndroidBluetoothTransportService(
         })
     }
 
-    override fun sendConsentWithdrawal(reason: String): Boolean {
-        if (!_connectionState.value.sessionLockedToTwoParticipants) return false
+    override fun sendConsentWithdrawal(sessionId: String, reason: String): Boolean {
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            reason.length > 500 || reason.any { it.isISOControl() && it != '\n' && it != '\t' }
+        ) return false
         return sendJsonFrame(JSONObject().apply {
             put("type", "CONSENT_WITHDRAW")
+            put("sessionId", sessionId)
             put("reason", reason)
         })
     }
@@ -669,7 +908,22 @@ class AndroidBluetoothTransportService(
         canonicalDigest: String,
         parameters: List<ConsentParameter>
     ): Boolean {
-        if (!_connectionState.value.isAuthenticated) return false
+        if (!_connectionState.value.isAuthenticated || strictBluetoothSessionId(sessionId) == null ||
+            versionNumber <= 0 || isValidBluetoothSha256(canonicalDigest) == null ||
+            parameters.isEmpty() || parameters.size > 256 ||
+            parameters.any { p ->
+                strictBluetoothBoundedText(p.id, 128) == null ||
+                    strictBluetoothBoundedText(p.title, 200) == null ||
+                    strictBluetoothBoundedText(p.description, 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                    p.updatedAtMillis < 0L || p.versionIntroduced <= 0 || p.note.length > 500 ||
+                    p.note.any { ch -> ch.isISOControl() && ch != '\n' && ch != '\t' } ||
+                    p.conditions.size > 64 || p.conditions.any { c ->
+                        strictBluetoothBoundedText(c.id, 128) == null ||
+                            strictBluetoothBoundedText(c.description, 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                            c.updatedAtMillis < 0L
+                    }
+            }
+        ) return false
         val paramsArray = JSONArray().apply {
             parameters.forEach { p ->
                 val condArray = JSONArray().apply {
@@ -714,8 +968,13 @@ class AndroidBluetoothTransportService(
     }
 
     override fun closePartnerSession() {
+        closePartnerSession(notifyPeer = true)
+    }
+
+    @Synchronized
+    private fun closePartnerSession(notifyPeer: Boolean) {
         isClosingIntentionally = true
-        runCatching {
+        if (notifyPeer && _connectionState.value.isAuthenticated) {
             sendJsonFrame(JSONObject().apply { put("type", "SESSION_CLOSED") })
         }
         closeActiveSocketOnly()
@@ -742,11 +1001,15 @@ class AndroidBluetoothTransportService(
         }
     }
 
+    @Synchronized
     private fun handleConnectedSocket(
         socket: BluetoothSocket,
         peer: BluetoothPeer,
         localProfile: ParticipantProfile
     ) {
+        // A new socket always starts a fresh, unauthenticated transport generation.
+        // Never carry SAS acknowledgements, partner metadata, or ephemeral keys across sockets.
+        closeActiveSocketOnly()
         activeSocket = socket
         socketWriter = BufferedWriter(OutputStreamWriter(socket.outputStream, Charsets.UTF_8))
         localNonce = generateNonceHex()
@@ -772,6 +1035,8 @@ class AndroidBluetoothTransportService(
             it.copy(
                 phase = ConnectionPhase.HANDSHAKING,
                 connectedPeer = peer,
+                partnerSummary = null,
+                sasVerificationCode = null,
                 localSasConfirmed = false,
                 remoteSasConfirmed = false,
                 statusMessage = "Exchanging participant handshake with ${peer.deviceName}...",
@@ -780,8 +1045,50 @@ class AndroidBluetoothTransportService(
         }
 
         val keyMeta = signingService?.generateDeviceSigningKeyIfNeeded()
+        if (keyMeta == null || !keyMeta.keyGenerated ||
+            keyMeta.publicKeyBase64.isBlank() ||
+            keyMeta.publicKeySha256Preview.isBlank()
+        ) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "A valid Android Keystore participant signing key is unavailable. Secure pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly()
+            return
+        }
 
-        // Send HELLO frame with local clock, timezone, ECDSA signing key, & ephemeral ECDH key
+        // Bind the persistent Android Keystore identity to this exact ephemeral ECDH
+        // exchange. An unsigned HELLO must never establish a trusted partner identity.
+        val localEcdhPublicKeyBase64 = Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP)
+        val handshakePayload = BluetoothSessionCipher.handshakeSignaturePayload(
+            HANDSHAKE_PROTOCOL_VERSION,
+            localProfile.installationId,
+            localNonce,
+            localEcdhPublicKeyBase64
+        )
+        val handshakeSignature = signingService?.signConfirmationPayload(handshakePayload)
+        val localSigningFingerprint = handshakeSignature?.let {
+            BluetoothSessionCipher.publicKeySha256(it.publicKeyBase64)
+        }
+        if (
+            handshakeSignature == null ||
+            handshakeSignature.publicKeyBase64 != keyMeta.publicKeyBase64 ||
+            localSigningFingerprint.isNullOrBlank() ||
+            localSigningFingerprint?.equals(handshakeSignature.publicKeySha256, ignoreCase = true) != true
+        ) {
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "This device could not sign its Bluetooth handshake identity. Secure pairing was stopped."
+                )
+            }
+            closeActiveSocketOnly(socket)
+            return
+        }
         val hello = JSONObject().apply {
             put("type", "HELLO")
             put("protocolVersion", HANDSHAKE_PROTOCOL_VERSION)
@@ -795,33 +1102,72 @@ class AndroidBluetoothTransportService(
             put("wallClockMillis", System.currentTimeMillis())
             put("timezoneId", java.util.TimeZone.getDefault().id)
             put("elapsedRealtimeMillis", SystemClock.elapsedRealtime())
-            if (keyMeta != null && keyMeta.keyGenerated) {
-                put("signingPublicKeyBase64", keyMeta.publicKeyBase64)
-                put("signingPublicKeySha256", keyMeta.publicKeySha256Preview)
-            }
-            if (ecdhPair != null) {
-                put("ecdhPubKeyBase64", Base64.encodeToString(ecdhPair.public.encoded, Base64.NO_WRAP))
-            }
+            put("signingPublicKeyBase64", handshakeSignature.publicKeyBase64)
+            put("signingPublicKeySha256", localSigningFingerprint)
+            put("handshakeSignatureBase64", handshakeSignature.signatureBase64)
+            put("ecdhPubKeyBase64", localEcdhPublicKeyBase64)
             put("nonce", localNonce)
         }
-        sendJsonFrame(hello)
+        if (!sendJsonFrame(hello)) {
+            closeActiveSocketOnly(socket)
+            _connectionState.update {
+                it.copy(
+                    phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                    localSasConfirmed = false,
+                    remoteSasConfirmed = false,
+                    sasVerificationCode = null,
+                    errorMessage = "The secure Bluetooth handshake could not be sent."
+                )
+            }
+            return
+        }
 
-        // Read loop on dedicated thread/coroutine
+        // Bound the unauthenticated handshake lifetime.
+        scope.launch {
+            delay(HANDSHAKE_TIMEOUT_MILLIS)
+            // Serialize timeout cleanup with socket replacement so stale timeouts
+            // cannot overwrite the state of a newly connected socket.
+            synchronized(this@AndroidBluetoothTransportService) {
+                val state = _connectionState.value
+                if (activeSocket === socket &&
+                    (state.phase == ConnectionPhase.HANDSHAKING ||
+                        state.phase == ConnectionPhase.AWAITING_SAS_CONFIRMATION)
+                ) {
+                    closeActiveSocketOnly(socket)
+                    _connectionState.update {
+                        it.copy(
+                            phase = if (lockedPeerInstallationId != null) ConnectionPhase.DISCONNECTED_RECOVERABLE else ConnectionPhase.ERROR,
+                            partnerSummary = null,
+                            sasVerificationCode = null,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
+                            statusMessage = "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
+                            errorMessage = "Secure pairing did not complete within the allowed time."
+                        )
+                    }
+                }
+            }
+        }
+
+        // A late EOF from an old socket must never close or downgrade a newer reconnect.
         scope.launch {
             runCatching {
                 val reader = BufferedReader(InputStreamReader(socket.inputStream, Charsets.UTF_8))
-                while (!isClosingIntentionally) {
-                    val line = reader.readLine() ?: break
-                    handleIncomingJsonLine(line, peer, localProfile)
+                while (!isClosingIntentionally && activeSocket === socket) {
+                    val line = readBoundedLine(reader, MAX_FRAME_CHARS) ?: break
+                    if (activeSocket !== socket) break
+                    handleIncomingJsonLine(line, peer, localProfile, socket)
                 }
             }
-            // Socket ended
-            if (!isClosingIntentionally) {
-                closeActiveSocketOnly()
+            if (!isClosingIntentionally && activeSocket === socket) {
+                closeActiveSocketOnly(socket)
                 _connectionState.update { state ->
-                    if (state.sessionLockedToTwoParticipants) {
+                    if (state.sessionLockedToTwoParticipants || lockedPeerInstallationId != null) {
                         state.copy(
                             phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
+                            sasVerificationCode = null,
                             bluetoothInterruptionCount = state.bluetoothInterruptionCount + 1,
                             statusMessage = "Connection to ${peer.deviceName} dropped. Reconnect to the same partner or close session."
                         )
@@ -829,6 +1175,10 @@ class AndroidBluetoothTransportService(
                         state.copy(
                             phase = ConnectionPhase.IDLE,
                             connectedPeer = null,
+                            partnerSummary = null,
+                            sasVerificationCode = null,
+                            localSasConfirmed = false,
+                            remoteSasConfirmed = false,
                             statusMessage = "Bluetooth connection closed before authentication."
                         )
                     }
@@ -837,16 +1187,60 @@ class AndroidBluetoothTransportService(
         }
     }
 
-    private fun emitSyncEvent(event: IncomingParameterSyncEvent) {
-        _incomingParameterSyncEvents.value = event
-        _incomingParameterSyncStream.tryEmit(event)
+    private fun readBoundedLine(reader: BufferedReader, maxChars: Int): String? {
+        val line = StringBuilder(minOf(maxChars, 8_192))
+        while (true) {
+            val next = reader.read()
+            if (next == -1) return if (line.isEmpty()) null else line.toString()
+            if (next == '\n'.code) return line.toString().removeSuffix("\r")
+            if (line.length >= maxChars) {
+                throw IOException("Bluetooth frame exceeds the maximum permitted size.")
+            }
+            line.append(next.toChar())
+        }
     }
 
+    private fun authenticatedSelfieIdentity(): Triple<String?, String?, String?> {
+        val summary = _connectionState.value.partnerSummary
+        return Triple(
+            summary?.installationId?.takeIf { it.isNotBlank() },
+            summary?.signingPublicKeyBase64?.takeIf { it.isNotBlank() },
+            summary?.signingPublicKeySha256?.takeIf { it.isNotBlank() }
+        )
+    }
+
+    private fun failSelfieEventBackpressure(sourceSocket: BluetoothSocket) {
+        closeActiveSocketOnly(sourceSocket)
+        _connectionState.update {
+            it.copy(
+                phase = ConnectionPhase.DISCONNECTED_RECOVERABLE,
+                errorMessage = "Secure selfie event processing fell behind. The Bluetooth session was closed to avoid silently losing a consent event."
+            )
+        }
+    }
+
+    private fun emitSyncEvent(sessionId: String, event: IncomingParameterSyncEvent) {
+        _incomingParameterSyncEvents.value = event
+        val partner = _connectionState.value.partnerSummary
+        _incomingParameterSyncStream.tryEmit(
+            IncomingParameterSyncEnvelope(
+                event = event,
+                sessionId = sessionId,
+                authenticatedPartnerInstallationId = partner?.installationId,
+                authenticatedPartnerSigningPublicKeyBase64 = partner?.signingPublicKeyBase64,
+                authenticatedPartnerSigningKeyFingerprint = partner?.signingPublicKeySha256
+            )
+        )
+    }
+
+    @Synchronized
     private fun handleIncomingJsonLine(
         line: String,
         peer: BluetoothPeer,
-        localProfile: ParticipantProfile
+        localProfile: ParticipantProfile,
+        sourceSocket: BluetoothSocket
     ) {
+        if (activeSocket !== sourceSocket) return
         val rawJson = runCatching { JSONObject(line) }.getOrNull() ?: return
         val activeKey = sessionCipherKey
         val json: JSONObject = if (rawJson.optString("enc") == BluetoothSessionCipher.ENVELOPE_FORMAT) {
@@ -860,16 +1254,25 @@ class AndroidBluetoothTransportService(
             lastInboundSeq = decrypted.first
             decrypted.second
         } else {
-            val frameType = rawJson.optString("type")
-            if (activeKey != null && frameType != "SESSION_LOCKED") {
-                // Reject unencrypted post-handshake injection once AEAD channel is active
-                return
-            }
+            // Before ECDH completes, HELLO is the only permitted plaintext frame.
+            // Afterwards every frame, including close/reject controls, must be AEAD protected.
+            if (activeKey != null || rawJson.optString("type") != "HELLO") return
             rawJson
         }
-        when (json.optString("type")) {
+        val incomingType = json.optString("type")
+        val phaseAtReceipt = _connectionState.value.phase
+        if (activeKey != null &&
+            phaseAtReceipt != ConnectionPhase.AUTHENTICATED &&
+            incomingType != "SAS_ACK"
+        ) {
+            // ECDH possession alone is not user authentication. No session data or
+            // lifecycle commands are accepted until both users confirm the SAS.
+            return
+        }
+        when (incomingType) {
             "HELLO" -> {
-                if (json.optInt("protocolVersion", 0) != HANDSHAKE_PROTOCOL_VERSION) {
+                if (activeKey != null || phaseAtReceipt != ConnectionPhase.HANDSHAKING) return
+                if (strictBluetoothPositiveInt(json.opt("protocolVersion")) != HANDSHAKE_PROTOCOL_VERSION) {
                     _connectionState.update {
                         it.copy(
                             phase = ConnectionPhase.ERROR,
@@ -877,18 +1280,56 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
-                val peerInstallId = json.optString("installationId", "")
-                val peerNonce = json.optString("nonce", "")
-                val peerEcdhPub = json.optString("ecdhPubKeyBase64", "")
+                val peerInstallId = strictBluetoothText(json.opt("installationId")).orEmpty()
+                val peerNonce = strictBluetoothText(json.opt("nonce")).orEmpty()
+                val peerEcdhPub = strictBluetoothText(json.opt("ecdhPubKeyBase64")).orEmpty()
+                val peerSigningPub = strictBluetoothText(json.opt("signingPublicKeyBase64")).orEmpty()
+                val peerSigningFingerprint = strictBluetoothText(json.opt("signingPublicKeySha256")).orEmpty()
+                val peerHandshakeSignature = strictBluetoothText(json.opt("handshakeSignatureBase64")).orEmpty()
+                val computedPeerFingerprint = BluetoothSessionCipher.publicKeySha256(peerSigningPub)
+                val peerHandshakePayload = runCatching {
+                    BluetoothSessionCipher.handshakeSignaturePayload(
+                        HANDSHAKE_PROTOCOL_VERSION,
+                        peerInstallId,
+                        peerNonce,
+                        peerEcdhPub
+                    )
+                }.getOrNull()
+                val peerIdentityAuthenticated =
+                    computedPeerFingerprint != null &&
+                    computedPeerFingerprint.equals(peerSigningFingerprint, ignoreCase = true) &&
+                    peerHandshakePayload != null &&
+                    !peerHandshakeSignature.isBlank() &&
+                    signingService?.verifyConfirmationSignature(
+                        peerHandshakePayload,
+                        peerHandshakeSignature,
+                        peerSigningPub
+                    ) == true
+                val localSigningKey = signingService?.inspectDeviceSigningKey()
+                if (localSigningKey == null || !localSigningKey.keyGenerated ||
+                    !isValidSigningIdentity(peerSigningPub, peerSigningFingerprint) ||
+                    !peerIdentityAuthenticated ||
+                    localSigningKey.publicKeyBase64.isBlank()
+                ) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner signing identity is missing or invalid. Secure pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
                 val localPair = ephemeralKeyPair
                 if (
                     peerInstallId.isBlank() ||
                     peerInstallId == localProfile.installationId ||
                     !peerNonce.matches(Regex("[0-9a-f]{32}")) ||
-                    peerEcdhPub.isBlank() ||
+                    !isValidBluetoothEcdhPublicKey(peerEcdhPub) ||
                     localPair == null
                 ) {
                     _connectionState.update {
@@ -898,7 +1339,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner handshake is incomplete or invalid. Secure pairing was stopped."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val expectedLockedId = lockedPeerInstallationId
@@ -906,22 +1347,75 @@ class AndroidBluetoothTransportService(
                     rejectThirdPartySocket(activeSocket, "Installation ID mismatch for locked 1-to-1 session.")
                     return
                 }
-                val partnerClock = if (json.has("wallClockMillis")) json.getLong("wallClockMillis") else null
+                val partnerClock = if (json.has("wallClockMillis")) {
+                    strictBluetoothNonNegativeLong(json.opt("wallClockMillis")) ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else null
                 val localClockNow = System.currentTimeMillis()
                 val skewMillis = partnerClock?.let { it - localClockNow }
+                val declaredAge = json.opt("age") as? Number ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val ageValue = strictBluetoothPositiveInt(declaredAge) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val adultDeclared = json.opt("adultDeclared") as? Boolean ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                if (ageValue > 130) {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val latitude = strictBluetoothFiniteDouble(json.opt("lat"), -90.0, 90.0) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val longitude = strictBluetoothFiniteDouble(json.opt("lng"), -180.0, 180.0) ?: run {
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val elapsedRealtime = if (json.has("elapsedRealtimeMillis")) {
+                    strictBluetoothNonNegativeLong(json.opt("elapsedRealtimeMillis")) ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else null
+                val displayName = if (json.has("displayName")) {
+                    json.opt("displayName") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else peer.deviceName
+                val genderLabel = if (json.has("gender")) {
+                    json.opt("gender") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else ""
+                val timezoneId = if (json.has("timezoneId")) {
+                    json.opt("timezoneId") as? String ?: run {
+                        closeActiveSocketOnly(sourceSocket)
+                        return
+                    }
+                } else ""
                 val summary = PartnerProfileSummary(
                     installationId = peerInstallId,
-                    displayName = json.optString("displayName", peer.deviceName),
-                    calculatedAge = json.optInt("age", 0),
-                    genderLabel = json.optString("gender", ""),
-                    latitude = json.optDouble("lat", 0.0),
-                    longitude = json.optDouble("lng", 0.0),
-                    adultDeclared = json.optBoolean("adultDeclared", false),
+                    displayName = displayName,
+                    calculatedAge = ageValue,
+                    genderLabel = genderLabel,
+                    latitude = latitude,
+                    longitude = longitude,
+                    adultDeclared = adultDeclared,
                     partnerWallClockMillis = partnerClock,
-                    partnerTimezoneId = json.optString("timezoneId", "").ifBlank { null },
-                    partnerElapsedRealtimeMillis = if (json.has("elapsedRealtimeMillis")) json.getLong("elapsedRealtimeMillis") else null,
-                    signingPublicKeyBase64 = json.optString("signingPublicKeyBase64", "").ifBlank { null },
-                    signingPublicKeySha256 = json.optString("signingPublicKeySha256", "").ifBlank { null }
+                    partnerTimezoneId = timezoneId.ifBlank { null },
+                    partnerElapsedRealtimeMillis = elapsedRealtime,
+                    signingPublicKeyBase64 = peerSigningPub,
+                    signingPublicKeySha256 = computedPeerFingerprint
                 )
                 val localEcdhPub = Base64.encodeToString(localPair.public.encoded, Base64.NO_WRAP)
                 sessionCipherKey = BluetoothSessionCipher.deriveSessionAesKey(
@@ -941,7 +1435,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Secure Bluetooth key agreement failed. Pairing was stopped."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
                 val sasCode = computeSasCode(
@@ -950,7 +1444,9 @@ class AndroidBluetoothTransportService(
                     localNonce,
                     peerNonce,
                     localEcdhPub,
-                    peerEcdhPub
+                    peerEcdhPub,
+                    localSigningKey.publicKeyBase64,
+                    peerSigningPub
                 )
 
                 val partnerEligible = summary.calculatedAge >= 18 && summary.adultDeclared
@@ -964,7 +1460,7 @@ class AndroidBluetoothTransportService(
                             errorMessage = "Partner does not satisfy the 18+ age and independent adult declaration requirement."
                         )
                     }
-                    closeActiveSocketOnly()
+                    closeActiveSocketOnly(sourceSocket)
                     return
                 }
 
@@ -985,78 +1481,132 @@ class AndroidBluetoothTransportService(
 
             "SAS_ACK" -> {
                 _connectionState.update { state ->
-                    val bothConfirmed = state.localSasConfirmed && true
-                    state.copy(
-                        remoteSasConfirmed = true,
-                        phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
-                        statusMessage = if (bothConfirmed) {
-                            "1-to-1 partner session authenticated and locked."
-                        } else {
-                            "Partner confirmed the code. Confirm on this device to complete pairing."
-                        }
-                    )
+                    // An acknowledgement is meaningful only for the current derived-key
+                    // handshake while the human SAS comparison is pending.
+                    if (state.phase != ConnectionPhase.AWAITING_SAS_CONFIRMATION ||
+                        sessionCipherKey == null || ephemeralKeyPair == null
+                    ) {
+                        state
+                    } else {
+                        val bothConfirmed = state.localSasConfirmed
+                        state.copy(
+                            remoteSasConfirmed = true,
+                            phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
+                            statusMessage = if (bothConfirmed) {
+                                "1-to-1 partner session authenticated and locked."
+                            } else {
+                                "Partner confirmed the code. Confirm on this device to complete pairing."
+                            }
+                        )
+                    }
                 }
             }
 
             "SELFIE_IMAGE" -> {
-                val encoded = json.optString("jpegBase64", "")
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                val imageSha256 = strictBluetoothText(json.opt("sha256")) ?: return
+                val faceCount = strictBluetoothPositiveInt(json.opt("faceCount")) ?: return
+                val encoded = strictBluetoothText(json.opt("jpegBase64")) ?: return
+                if (faceCount != 2 || encoded.length > MAX_BLUETOOTH_SELFIE_BASE64_CHARS) return
                 val bytes = runCatching { Base64.decode(encoded, Base64.NO_WRAP) }.getOrNull() ?: return
-                _incomingSelfieFrame.value = IncomingSelfiePayload(
-                    sessionId = json.optString("sessionId", ""),
+                if (!isValidBluetoothSelfiePayload(bytes, imageSha256, faceCount)) return
+                val payload = IncomingSelfiePayload(
+                    sessionId = sessionId,
                     jpegBytes = bytes,
-                    sha256 = json.optString("sha256", ""),
-                    senderFaceCount = json.optInt("faceCount", 0),
+                    sha256 = imageSha256.lowercase(),
+                    senderFaceCount = faceCount.toInt(),
                     receivedAtMillis = System.currentTimeMillis()
                 )
+                _incomingSelfieFrame.value = payload
+                val identity = authenticatedSelfieIdentity()
+                if (_incomingSelfieFrameStream.subscriptionCount.value == 0 || !_incomingSelfieFrameStream.tryEmit(
+                    IncomingSelfieFrameEnvelope(payload, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "SELFIE_DECISION" -> {
-                _incomingSelfieDecision.value = IncomingSelfieDecision(
-                    sessionId = json.optString("sessionId", ""),
-                    imageSha256 = json.optString("imageSha256", ""),
-                    approved = json.optBoolean("approved", false),
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                val imageSha256 = isValidBluetoothSha256(json.opt("imageSha256")) ?: return
+                val approved = json.opt("approved") as? Boolean ?: return
+                val decision = IncomingSelfieDecision(
+                    sessionId = sessionId,
+                    imageSha256 = imageSha256.lowercase(),
+                    approved = approved,
                     decidedAtMillis = System.currentTimeMillis()
                 )
+                _incomingSelfieDecision.value = decision
+                val identity = authenticatedSelfieIdentity()
+                if (_incomingSelfieDecisionStream.subscriptionCount.value == 0 || !_incomingSelfieDecisionStream.tryEmit(
+                    IncomingSelfieDecisionEnvelope(decision, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "SELFIE_RESET" -> {
-                _incomingSelfieReset.value = json.optString("sessionId", "")
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                _incomingSelfieReset.value = sessionId
+                val identity = authenticatedSelfieIdentity()
+                if (_incomingSelfieResetStream.subscriptionCount.value == 0 || !_incomingSelfieResetStream.tryEmit(
+                    IncomingSelfieResetEnvelope(sessionId, identity.first, identity.second, identity.third)
+                )) {
+                    failSelfieEventBackpressure(sourceSocket)
+                    return
+                }
             }
 
             "PARAM_VOTE" -> {
-                val paramId = json.optString("parameterId", "")
-                val voteName = json.optString("vote", ParameterParticipantVote.NOT_DECIDED.name)
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val voteName = strictBluetoothBoundedText(json.opt("vote"), 64) ?: return
                 val vote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
-                    ?: ParameterParticipantVote.NOT_DECIDED
-                emitSyncEvent(
+                    ?: return
+                val note = json.opt("note") as? String ?: return
+                if (note.length > 500 || note.any { it.isISOControl() && it != '\n' && it != '\t' }) return
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerVoteUpdated(
-                        parameterId = paramId,
+                        parameterId = parameterId,
                         partnerVote = vote,
-                        note = json.optString("note", ""),
+                        note = note.trim(),
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "PARAM_ADD" -> {
-                val category = ConsentParameterCategory.fromSerializedName(json.optString("category"))
-                val partnerVote = ParameterParticipantVote.entries.firstOrNull {
-                    it.name == json.optString("localVote", ParameterParticipantVote.NOT_DECIDED.name)
-                } ?: ParameterParticipantVote.NOT_DECIDED
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                val parameterId = strictBluetoothBoundedText(json.opt("id"), 128) ?: return
+                val categoryName = strictBluetoothBoundedText(json.opt("category"), 64) ?: return
+                val category = ConsentParameterCategory.entries.firstOrNull { it.name == categoryName }
+                    ?: return
+                val voteName = strictBluetoothBoundedText(json.opt("localVote"), 64) ?: return
+                val partnerVote = ParameterParticipantVote.entries.firstOrNull { it.name == voteName }
+                    ?: return
+                val title = strictBluetoothBoundedText(json.opt("title"), 200) ?: return
+                val description = strictBluetoothBoundedText(json.opt("description"), 2_000, allowEmpty = true, allowLineBreaks = true) ?: return
+                val updatedAt = strictBluetoothNonNegativeLong(json.opt("updatedAtMillis")) ?: return
+                val introducedVersion = strictBluetoothPositiveInt(json.opt("versionIntroduced")) ?: return
                 val param = ConsentParameter(
-                    id = json.optString("id", UUID.randomUUID().toString().take(8)),
+                    id = parameterId,
                     category = category,
-                    title = json.optString("title", "Custom Parameter"),
-                    description = json.optString("description", ""),
+                    title = title,
+                    description = description,
                     localVote = ParameterParticipantVote.NOT_DECIDED,
                     partnerVote = partnerVote,
-                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis()),
-                    versionIntroduced = json.optInt("versionIntroduced", 1),
+                    updatedAtMillis = updatedAt.toLong(),
+                    versionIntroduced = introducedVersion.toInt(),
                     hasLocalResponded = false,
                     hasPartnerResponded = partnerVote != ParameterParticipantVote.NOT_DECIDED,
                     isStandardCatalogueItem = false
                 )
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.CustomParameterAdded(
                         parameter = param,
                         receivedAtMillis = System.currentTimeMillis()
@@ -1065,19 +1615,30 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ADD" -> {
-                val paramId = json.optString("parameterId", "")
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val conditionId = strictBluetoothBoundedText(json.opt("conditionId"), 128) ?: return
+                val typeName = strictBluetoothBoundedText(json.opt("conditionType"), 64) ?: return
+                val conditionType = ConditionType.entries.firstOrNull { it.name == typeName }
+                    ?: return
+                val description = strictBluetoothBoundedText(json.opt("description"), 1_000, allowEmpty = true, allowLineBreaks = true) ?: return
+                val ackName = strictBluetoothBoundedText(json.opt("senderAck"), 64) ?: return
+                val partnerAck = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
+                    ?: return
+                val updatedAt = strictBluetoothNonNegativeLong(json.opt("updatedAtMillis")) ?: return
                 val cond = ActivityCondition(
-                    id = json.optString("conditionId", UUID.randomUUID().toString().take(8)),
-                    type = ConditionType.fromName(json.optString("conditionType")),
-                    description = json.optString("description", ""),
+                    id = conditionId,
+                    type = conditionType,
+                    description = description,
                     proposedByLocal = false,
                     localAck = ConditionAckStatus.PENDING,
-                    partnerAck = ConditionAckStatus.fromName(json.optString("senderAck", ConditionAckStatus.ACKNOWLEDGED.name)),
-                    updatedAtMillis = json.optLong("updatedAtMillis", System.currentTimeMillis())
+                    partnerAck = partnerAck,
+                    updatedAtMillis = updatedAt.toLong()
                 )
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAdded(
-                        parameterId = paramId,
+                        parameterId = parameterId,
                         condition = cond,
                         receivedAtMillis = System.currentTimeMillis()
                     )
@@ -1085,44 +1646,118 @@ class AndroidBluetoothTransportService(
             }
 
             "PARAM_COND_ACK" -> {
-                emitSyncEvent(
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                val parameterId = strictBluetoothBoundedText(json.opt("parameterId"), 128) ?: return
+                val conditionId = strictBluetoothBoundedText(json.opt("conditionId"), 128) ?: return
+                val ackName = strictBluetoothBoundedText(json.opt("ack"), 64) ?: return
+                val ack = ConditionAckStatus.entries.firstOrNull { it.name == ackName }
+                    ?: return
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerConditionAckUpdated(
-                        parameterId = json.optString("parameterId", ""),
-                        conditionId = json.optString("conditionId", ""),
-                        partnerAck = ConditionAckStatus.fromName(json.optString("ack")),
+                        parameterId = parameterId,
+                        conditionId = conditionId,
+                        partnerAck = ack,
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "PARAM_FINAL_CONFIRM" -> {
-                emitSyncEvent(
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                val confirmed = json.opt("confirmed") as? Boolean ?: return
+                val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
+                val canonicalDigest = isValidBluetoothSha256(json.opt("canonicalDigest")) ?: return
+                val signature = json.optString("signatureBase64", "").ifBlank { null }
+                val signerKey = json.optString("signerPublicKeyBase64", "").ifBlank { null }
+                val signerFingerprint = json.optString("signerKeySha256", "").ifBlank { null }
+                if (confirmed && (signature == null || signerKey == null || signerFingerprint == null)) return
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerFinalConfirmationChanged(
-                        confirmed = json.optBoolean("confirmed", false),
-                        versionNumber = json.optInt("versionNumber", 0),
-                        canonicalDigest = json.optString("canonicalDigest", ""),
-                        signatureBase64 = json.optString("signatureBase64", "").ifBlank { null },
-                        signerPublicKeyBase64 = json.optString("signerPublicKeyBase64", "").ifBlank { null },
-                        signerKeySha256 = json.optString("signerKeySha256", "").ifBlank { null },
+                        confirmed = confirmed,
+                        versionNumber = versionNumber,
+                        canonicalDigest = canonicalDigest,
+                        signatureBase64 = signature,
+                        signerPublicKeyBase64 = signerKey,
+                        signerKeySha256 = signerFingerprint,
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "CONSENT_WITHDRAW" -> {
-                emitSyncEvent(
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                if (sessionId.isBlank()) return
+                if (!json.has("reason") || json.opt("reason") !is String) return
+                val reason = json.optString("reason").trim().take(500)
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.PartnerWithdrewConsent(
-                        reason = json.optString("reason", "Consent withdrawn by partner"),
+                        reason = reason.ifBlank { "Consent withdrawn by partner" },
                         receivedAtMillis = System.currentTimeMillis()
                     )
                 )
             }
 
             "VERSION_SYNC" -> {
-                val statusName = json.optString("status", SessionLifecycleStatus.ACTIVE.name)
+                // Reconciliation snapshots are security-sensitive state transitions.
+                // Reject incomplete headers instead of silently coercing malformed values
+                // into an ACTIVE session or an empty parameter set.
+                val sessionId = strictBluetoothSessionId(json.opt("sessionId")) ?: return
+                val versionNumber = strictBluetoothPositiveInt(json.opt("versionNumber")) ?: return
+                val statusName = json.opt("status") as? String ?: return
                 val status = SessionLifecycleStatus.entries.firstOrNull { it.name == statusName }
-                    ?: SessionLifecycleStatus.ACTIVE
-                val paramsArray = json.optJSONArray("parameters")
+                    ?: return
+                val paramsArray = json.optJSONArray("parameters") ?: return
+                val canonicalDigest = json.opt("canonicalDigest") as? String ?: return
+                if (sessionId.isBlank() || versionNumber <= 0 || paramsArray.length() == 0 ||
+                    !canonicalDigest.matches(Regex("(?i)^[a-f0-9]{64}$"))
+                ) return
+
+                // Validate the complete snapshot before constructing any domain objects.
+                // A malformed child must reject the entire snapshot, not silently disappear
+                // or be coerced into a default vote/category/condition.
+                val parameterIds = mutableSetOf<String>()
+                for (i in 0 until paramsArray.length()) {
+                    val obj = paramsArray.optJSONObject(i) ?: return
+                    val parameterId = strictBluetoothBoundedText(obj.opt("id"), 128) ?: return
+                    if (parameterId.length > 128 ||
+                        !parameterIds.add(parameterId) ||
+                        strictBluetoothBoundedText(obj.opt("category"), 64) == null ||
+                        ConsentParameterCategory.entries.none { it.name == obj.optString("category") } ||
+                        strictBluetoothBoundedText(obj.opt("senderVote"), 64) == null ||
+                        ParameterParticipantVote.entries.none { it.name == obj.optString("senderVote") } ||
+                        strictBluetoothBoundedText(obj.opt("receiverVote"), 64) == null ||
+                        ParameterParticipantVote.entries.none { it.name == obj.optString("receiverVote") } ||
+                        strictBluetoothBoundedText(obj.opt("title"), 200) == null ||
+                        strictBluetoothBoundedText(obj.opt("description"), 2_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                        strictBluetoothNonNegativeLong(obj.opt("updatedAtMillis")) == null ||
+                        strictBluetoothPositiveInt(obj.opt("versionIntroduced")) == null ||
+                        (obj.has("note") && strictBluetoothBoundedText(obj.opt("note"), 500, allowEmpty = true, allowLineBreaks = true) == null) ||
+                        obj.opt("senderResponded") !is Boolean ||
+                        obj.opt("receiverResponded") !is Boolean ||
+                        obj.opt("isStandard") !is Boolean
+                    ) return
+                    val condArr = obj.optJSONArray("conditions") ?: return
+                    val conditionIds = mutableSetOf<String>()
+                    for (j in 0 until condArr.length()) {
+                        val condition = condArr.optJSONObject(j) ?: return
+                        val conditionId = strictBluetoothText(condition.opt("id")) ?: return
+                        if (conditionId.length > 128 ||
+                            !conditionIds.add(conditionId) ||
+                            strictBluetoothBoundedText(condition.opt("type"), 64) == null ||
+                            ConditionType.entries.none { it.name == condition.optString("type") } ||
+                            strictBluetoothBoundedText(condition.opt("senderAck"), 64) == null ||
+                            ConditionAckStatus.entries.none { it.name == condition.optString("senderAck") } ||
+                            strictBluetoothBoundedText(condition.opt("receiverAck"), 64) == null ||
+                            ConditionAckStatus.entries.none { it.name == condition.optString("receiverAck") } ||
+                            strictBluetoothBoundedText(condition.opt("description"), 1_000, allowEmpty = true, allowLineBreaks = true) == null ||
+                            condition.opt("proposedByLocal") !is Boolean ||
+                            strictBluetoothNonNegativeLong(condition.opt("updatedAtMillis")) == null
+                        ) return
+                    }
+                }
+
                 val parsedParams = buildList {
                     if (paramsArray != null) {
                         for (i in 0 until paramsArray.length()) {
@@ -1173,13 +1808,13 @@ class AndroidBluetoothTransportService(
                         }
                     }
                 }
-                emitSyncEvent(
+                emitSyncEvent(sessionId,
                     IncomingParameterSyncEvent.VersionReconciliationReceived(
-                        sessionId = json.optString("sessionId", ""),
-                        partnerVersionNumber = json.optInt("versionNumber", 0),
+                        sessionId = sessionId,
+                        partnerVersionNumber = versionNumber,
                         partnerStatus = status,
                         partnerWithdrawalReason = json.optString("withdrawalReason", "").ifBlank { null },
-                        partnerCanonicalDigest = json.optString("canonicalDigest", ""),
+                        partnerCanonicalDigest = canonicalDigest,
                         partnerParameters = parsedParams,
                         receivedAtMillis = System.currentTimeMillis()
                     )
@@ -1193,11 +1828,12 @@ class AndroidBluetoothTransportService(
                         errorMessage = "Partner's phone is already in a locked 1-to-1 session."
                     )
                 }
-                closeActiveSocketOnly()
+                closeActiveSocketOnly(sourceSocket)
             }
 
             "SESSION_CLOSED" -> {
-                closePartnerSession()
+                // The peer already closed its side; do not echo another close frame.
+                closePartnerSession(notifyPeer = false)
             }
         }
     }
@@ -1226,7 +1862,7 @@ class AndroidBluetoothTransportService(
         val writer = socketWriter ?: return false
         val frameType = json.optString("type")
         val cipherKey = sessionCipherKey
-        val wireJson = if (cipherKey != null && frameType != "HELLO" && frameType != "SESSION_LOCKED") {
+        val wireJson = if (cipherKey != null && frameType != "HELLO") {
             val seq = outboundSeq.incrementAndGet()
             val msgId = UUID.randomUUID().toString()
             BluetoothSessionCipher.encryptFrame(json, cipherKey, seq, msgId)
@@ -1241,11 +1877,22 @@ class AndroidBluetoothTransportService(
         }.getOrDefault(false)
     }
 
-    private fun closeActiveSocketOnly() {
-        runCatching { socketWriter?.close() }
-        runCatching { activeSocket?.close() }
+    @Synchronized
+    private fun closeActiveSocketOnly(expectedSocket: BluetoothSocket? = null) {
+        val currentSocket = activeSocket ?: return
+        if (expectedSocket != null && currentSocket !== expectedSocket) return
+        val currentWriter = socketWriter
+        runCatching { currentWriter?.close() }
+        runCatching { currentSocket.close() }
         socketWriter = null
         activeSocket = null
+        // Ephemeral transport secrets and replay state are scoped to one RFCOMM socket.
+        localNonce = ""
+        ephemeralKeyPair = null
+        sessionCipherKey = null
+        outboundSeq.set(0L)
+        lastInboundSeq = 0L
+        seenInboundMsgIds.clear()
     }
 
     private fun stopServerSocketOnly() {
@@ -1258,25 +1905,43 @@ class AndroidBluetoothTransportService(
         idB: String,
         nonceA: String,
         nonceB: String,
-        publicKeyA: String,
-        publicKeyB: String
+        ecdhPublicKeyA: String,
+        ecdhPublicKeyB: String,
+        signingPublicKeyA: String,
+        signingPublicKeyB: String
     ): String {
         require(idA.isNotBlank() && idB.isNotBlank() && idA != idB)
+        require(nonceA.isNotBlank() && nonceB.isNotBlank())
+        require(ecdhPublicKeyA.isNotBlank() && ecdhPublicKeyB.isNotBlank())
+        require(signingPublicKeyA.isNotBlank() && signingPublicKeyB.isNotBlank())
         val transcript = listOf(
-            Triple(idA, nonceA, publicKeyA),
-            Triple(idB, nonceB, publicKeyB)
-        ).sortedBy { it.first }
-        val canonicalTranscript = transcript.joinToString("|") {
-            "${it.first}:${it.second}:${it.third}"
+            listOf(idA, nonceA, ecdhPublicKeyA, signingPublicKeyA),
+            listOf(idB, nonceB, ecdhPublicKeyB, signingPublicKeyB)
+        ).sortedBy { it.first() }
+        val canonicalTranscript = transcript.joinToString("|") { fields ->
+            fields.joinToString(":")
         }
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("ConsentMate-BT-SAS-v2|$canonicalTranscript".toByteArray(Charsets.UTF_8))
+            .digest("ConsentMate-BT-SAS-v4|$canonicalTranscript".toByteArray(Charsets.UTF_8))
         val value = ((digest[0].toInt() and 0x7F) shl 24) or
             ((digest[1].toInt() and 0xFF) shl 16) or
             ((digest[2].toInt() and 0xFF) shl 8) or
             (digest[3].toInt() and 0xFF)
         return (value % 1_000_000).toString().padStart(6, '0')
     }
+
+    private fun isValidSigningIdentity(publicKeyBase64: String, fingerprint: String): Boolean =
+        runCatching {
+            require(publicKeyBase64.isNotBlank() && fingerprint.matches(Regex("[A-Fa-f0-9]{64}")))
+            val encoded = Base64.decode(publicKeyBase64, Base64.NO_WRAP)
+            val publicKey = KeyFactory.getInstance("EC")
+                .generatePublic(X509EncodedKeySpec(encoded))
+            require(publicKey.algorithm.equals("EC", ignoreCase = true))
+            val expectedFingerprint = MessageDigest.getInstance("SHA-256")
+                .digest(encoded)
+                .joinToString("") { "%02X".format(it) }
+            expectedFingerprint.equals(fingerprint, ignoreCase = true)
+        }.getOrDefault(false)
 
     private fun generateNonceHex(): String {
         val bytes = ByteArray(16)

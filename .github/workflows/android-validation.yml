@@ -4,6 +4,16 @@ on:
   push:
     branches:
       - main
+      - localization/en-in-authoritative-audit
+    paths:
+      - "app/**"
+      - "scripts/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradle.properties"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - ".github/workflows/android-validation.yml"
   pull_request:
     branches:
       - main
@@ -27,23 +37,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           curl --fail --silent --show-error --location \
             --header "Authorization: Bearer ${GITHUB_TOKEN}" \
             --header "Accept: application/vnd.github+json" \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
             | tar -xz --strip-components=1
 
+      - name: Verify Indian localization resource integrity
+        run: |
+          python3 -m py_compile scripts/verify-localization.py
+          python3 scripts/verify-localization.py
+
       - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v6
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
@@ -51,7 +67,7 @@ jobs:
         run: sdkmanager "platforms;android-37.0"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Create ephemeral debug keystore
         run: |
@@ -223,3 +239,98 @@ jobs:
             exit 1
           fi
           echo "Release APK contains no checked developer-only strings."
+
+      # Preserve machine-readable JUnit XML and HTML reports even when unit tests fail.
+      # This makes CI failures diagnosable without rerunning the workflow blindly.
+      - name: Upload Android validation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: consentmate-android-validation-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
+
+  # Real Android runtime coverage for API 24/25. These emulators exercise the
+  # Os.lstat symlink-detection fallback that host-JVM/Robolectric tests cannot prove.
+  legacy-android-instrumentation:
+    name: Instrumented tests (Android API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [24, 25]
+    steps:
+      - name: Retrieve repository source
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            | tar -xz --strip-components=1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install compile SDK
+        run: sdkmanager "platforms;android-37.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Create ephemeral debug keystore
+        run: |
+          keytool -genkeypair \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000
+
+      - name: Run instrumented tests on Android API ${{ matrix.api-level }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # New emulator releases reject -accel off unless TCG software emulation is explicitly enabled.
+          ANDROID_I_WANT_MY_TCG: "yes"
+          CONSENTMATE_EVIDENCE_API_LEVEL: ${{ matrix.api-level }}
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-boot-timeout: 1200
+          # The action executes script input line-by-line; keep this a single
+          # command so the checked-in Bash script owns one persistent shell.
+          script: bash scripts/run-android-instrumentation.sh
+
+      - name: Upload legacy Android instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: consentmate-android-api-${{ matrix.api-level }}-instrumentation
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+            app/build/outputs/apk/androidTest/
+            app/build/outputs/consentmate-evidence-api-*/
