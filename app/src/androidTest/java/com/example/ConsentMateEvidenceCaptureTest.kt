@@ -62,6 +62,12 @@ class ConsentMateEvidenceCaptureTest {
             evidenceDirectory.mkdirs() || evidenceDirectory.isDirectory
         )
 
+        // The app presents a five-second branded launch overlay above the welcome route.
+        // Wait for that real overlay to dismiss before interacting with underlying semantics.
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithTag("brand_launch_splash", useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty()
+        }
         awaitTag("welcome_developer_mode_button")
         capture("001-welcome", "Welcome / product purpose")
 
