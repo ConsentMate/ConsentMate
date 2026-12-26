@@ -1,6 +1,6 @@
 name: ConsentMate Fresh Screenshot Gallery
 
-# Manual-only until a hardware-accelerated Android emulator runner is available.
+# Manual-only: gallery capture is intentionally opt-in and does not run in routine CI.
 on:
   workflow_dispatch:
 
@@ -48,6 +48,19 @@ jobs:
           sdkmanager "platforms;android-37.0"
           test -d "$ANDROID_HOME/platforms/android-37" || test -d "$ANDROID_HOME/platforms/android-37.0"
 
+      - name: Enable and verify KVM hardware acceleration
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ -e /dev/kvm ]; then
+            sudo chmod 0666 /dev/kvm
+          fi
+          ls -l /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -56,14 +69,12 @@ jobs:
 
       - name: Run capture on API 35 emulator at 85% font scale
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: default
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4
+          emulator-options: -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4
           disable-animations: true
           script: |
             set +e
@@ -123,7 +134,7 @@ jobs:
             metadata = {
                 "capture_source": "ConsentMate debug build running in Android Emulator",
                 "emulator_api": 35,
-                "emulator_profile": "Pixel 2 / x86_64",
+                "emulator_profile": "Pixel 6 / x86_64",
                 "font_scale": 0.85,
                 "screen_size": "1080x2400",
                 "developer_mode_screens_included": False,
