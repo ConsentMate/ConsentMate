@@ -79,8 +79,9 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell am force-stop com.consentmate.app
-            adb shell am instrument -w -r com.consentmate.app.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee gallery-output/instrumentation.log
-            test_status=${PIPESTATUS[0]}
+            bash -o pipefail -c 'adb shell am instrument -w -r com.consentmate.app.test/androidx.test.runner.AndroidJUnitRunner 2>&1 | tee gallery-output/instrumentation.log'
+            test_status=$?
+            adb logcat -d -v threadtime > gallery-output/logcat.txt 2>&1 || true
 
             adb exec-out run-as com.consentmate.app tar -C files -cf - ConsentMateEvidence > gallery-output/evidence.tar
             export_status=$?
@@ -95,6 +96,7 @@ jobs:
             rm -f gallery-output/003-developer-login.png
             rm -f gallery-output/004-developer-dashboard.png
             rm -f gallery-output/diagnostic-003-after-developer-click.png
+            rm -f gallery-output/diagnostic-002-before-developer-click.png
 
             python3 - <<'PY'
             import csv, hashlib, json
@@ -107,7 +109,7 @@ jobs:
                     rows = list(csv.DictReader(f))
                 for row in rows:
                     name = row.get("filename", "")
-                    if "developer" in name.lower() or name.startswith("diagnostic-003"):
+                    if "developer" in name.lower() or name.startswith("diagnostic-002") or name.startswith("diagnostic-003"):
                         continue
                     path = root / name
                     if not path.is_file():
