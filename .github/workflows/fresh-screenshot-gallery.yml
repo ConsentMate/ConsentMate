@@ -1,8 +1,11 @@
 name: ConsentMate Fresh Screenshot Gallery
 
-# Manual-only: gallery capture is intentionally opt-in and does not run in routine CI.
+# Capture runs only for this dedicated branch or an explicit manual dispatch.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - automation/fresh-gallery-emulator
 
 permissions:
   contents: read
