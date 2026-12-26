@@ -76,7 +76,7 @@ metadata = {
     "manifest_rows": len(kept),
     "classification": "Automated UI captures using isolated synthetic test state; not real participant or consent evidence."
 }
-(root / "gallery-metadata.json").write_text(json.dumps(metadata, indent=2) + "\\n")
+(root / "gallery-metadata.json").write_text(json.dumps(metadata, indent=2) + chr(10))
 print(json.dumps(metadata, indent=2))
 if len(pngs) < 30 or len(hashes) < 30 or len(kept) < 30:
     raise SystemExit("Gallery acceptance failed: need at least 30 unique PNGs and 30 manifest rows.")
