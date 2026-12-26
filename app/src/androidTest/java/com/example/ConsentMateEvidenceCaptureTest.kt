@@ -9,9 +9,11 @@ import android.os.Environment
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -128,11 +130,15 @@ class ConsentMateEvidenceCaptureTest {
         // Avoid depending on the LazyColumn container tag, which is not consistently
         // exposed in merged/unmerged semantics trees on legacy API 24/25.
         awaitTag("cat_chip_all")
+        awaitTag("params_lazy_column")
         dismissKeyboard()
+        // Target the actual LazyColumn viewport. Root-level swipes can land on the
+        // search/filter controls and do not reliably scroll the catalogue on API 24/25.
+        val catalogueList = composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
         // Preserve the active destination semantics tree in CI logs before the long catalogue sweep.
         composeRule.onRoot(useUnmergedTree = true).printToLog("ConsentMateParametersScreenTree")
         capture("006-consent-catalogue-top", "Consent catalogue, initial viewport")
-        composeRule.onRoot().performTouchInput { swipeUp() }
+        catalogueList.performTouchInput { swipeUp() }
         composeRule.waitForIdle()
         capture("007-consent-catalogue-scroll", "Consent catalogue, scrolled viewport")
 
@@ -145,31 +151,12 @@ class ConsentMateEvidenceCaptureTest {
             capture("catalogue-category-${category.number}", "Catalogue category ${category.number}: ${category.title}")
             entries.forEach { entry ->
                 val infoTag = "param_info_${entry.id}"
-                // LazyColumn children outside the viewport are not composed. Scroll the
-                // active screen until the requested card enters the semantics tree rather
-                // than depending on the container tag, which is inconsistent on API 24/25.
-                var scrollAttempts = 0
-                while (
-                    composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = true)
-                        .fetchSemanticsNodes().isEmpty() &&
-                    composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = false)
-                        .fetchSemanticsNodes().isEmpty() &&
-                    scrollAttempts < 30
-                ) {
-                    composeRule.onRoot().performTouchInput { swipeUp() }
-                    composeRule.waitForIdle()
-                    scrollAttempts++
-                }
-                val infoNodesUnmerged = composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = true)
-                    .fetchSemanticsNodes()
-                val infoNodesMerged = composeRule.onAllNodesWithTag(infoTag, useUnmergedTree = false)
-                    .fetchSemanticsNodes()
-                assertTrue("Catalogue item $infoTag did not enter the UI after $scrollAttempts scrolls", infoNodesUnmerged.isNotEmpty() || infoNodesMerged.isNotEmpty())
-                val infoButton = if (infoNodesUnmerged.isNotEmpty()) {
-                    composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
-                } else {
-                    composeRule.onNodeWithTag(infoTag, useUnmergedTree = false)
-                }
+                // Ask the LazyColumn itself to reveal the target item. This uses its
+                // ScrollToIndex semantics and works even when the target card is not
+                // currently composed; it also avoids swiping over the fixed filter rows.
+                catalogueList.performScrollToNode(hasTestTag(infoTag))
+                awaitTag(infoTag)
+                val infoButton = composeRule.onNodeWithTag(infoTag, useUnmergedTree = true)
                 infoButton.performClick()
                 awaitTag("education_sheet_container")
                 capture("catalogue-entry-${entry.id}", "Catalogue education: ${entry.standardName}")
