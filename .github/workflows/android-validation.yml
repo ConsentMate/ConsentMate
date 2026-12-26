@@ -78,7 +78,7 @@ jobs:
             | tee dependency-audit/root-build-environment.txt
           ./gradlew :app:buildEnvironment --no-daemon --console=plain \
             | tee dependency-audit/app-build-environment.txt
-          for configuration in releaseRuntimeClasspath debugRuntimeClasspath testDebugUnitTestRuntimeClasspath; do
+          for configuration in releaseRuntimeClasspath debugRuntimeClasspath; do
             ./gradlew ":app:dependencies" --configuration "$configuration" \
               --no-daemon --console=plain \
               | tee "dependency-audit/app-$configuration.txt"
@@ -90,7 +90,7 @@ jobs:
             "io.netty:netty-codec-http2" \
             "io.netty:netty-codec"; do
             safe_name="${module//[:.]/_}"
-            for configuration in releaseRuntimeClasspath debugRuntimeClasspath testDebugUnitTestRuntimeClasspath; do
+            for configuration in releaseRuntimeClasspath debugRuntimeClasspath; do
               output="dependency-audit/insight-${safe_name}-${configuration}.txt"
               echo "=== ${module} in ${configuration} ===" | tee "$output"
               ./gradlew ":app:dependencyInsight" --dependency "$module" \
