@@ -50,7 +50,8 @@ jobs:
       - name: Inspect available Android platform packages
         run: |
           sdkmanager --list | grep -E "platforms;android-[0-9]+" | tail -n 30
-          test -d "$ANDROID_HOME/platforms/android-37"
+          sdkmanager "platforms;android-37.0"
+          test -d "$ANDROID_HOME/platforms/android-37" || test -d "$ANDROID_HOME/platforms/android-37.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
