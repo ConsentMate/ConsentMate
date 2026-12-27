@@ -18,7 +18,7 @@ jobs:
     name: ${{ matrix.set_id }} · 40 screenshots
     # macOS runners provide native CPU virtualisation; Linux hosted runners here
     # fall back to very slow TCG and lose ADB responsiveness under load.
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -86,11 +86,11 @@ jobs:
         with:
           api-level: 35
           target: google_apis
-          arch: x86_64
+          arch: arm64-v8a
           profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu host -memory 4096 -cores 4
           disable-animations: true
-          emulator-boot-timeout: 1200
+          emulator-boot-timeout: 600
           script: bash scripts/capture-screenshot-set.sh
 
       - name: Package this set
