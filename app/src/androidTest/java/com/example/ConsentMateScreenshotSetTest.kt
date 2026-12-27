@@ -80,6 +80,7 @@ class ConsentMateScreenshotSetTest {
         ) {
             composeRule.onNodeWithTag("brand_launch_splash", useUnmergedTree = true).performClick()
         }
+        awaitTag("welcome_splash_screen")
         awaitTag("welcome_get_started_button")
         configureRequestedAppearance()
 
@@ -101,10 +102,15 @@ class ConsentMateScreenshotSetTest {
         captureScrollablePages("privacy_policy_scroll_content", "privacy-policy", 8)
 
         goBack()
+        awaitTag("welcome_splash_screen")
         awaitTag("welcome_get_started_button")
 
         // The five actual onboarding gates, in the app's implemented order.
-        composeRule.onNodeWithTag("welcome_get_started_button").performClick()
+        // Scroll the action into view, then wait for the actual destination root.
+        composeRule.onNodeWithTag("welcome_get_started_button")
+            .performScrollTo()
+            .performClick()
+        awaitTag("legal_disclaimer_screen")
         awaitTag("legal_continue_button")
         captureCurrent("onboarding-01-legal-disclaimer")
 
