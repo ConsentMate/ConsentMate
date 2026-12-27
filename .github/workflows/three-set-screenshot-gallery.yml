@@ -16,7 +16,9 @@ concurrency:
 jobs:
   capture:
     name: ${{ matrix.set_id }} · 40 screenshots
-    runs-on: ubuntu-latest
+    # macOS runners provide native CPU virtualisation; Linux hosted runners here
+    # fall back to very slow TCG and lose ADB responsiveness under load.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -77,9 +79,6 @@ jobs:
       - name: Capture configured 40-image gallery on API 35 Pixel 6
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          # GitHub-hosted runners may expose no hardware CPU virtualization to QEMU.
-          # The emulator otherwise exits immediately with '-accel off' unsupported.
-          ANDROID_I_WANT_MY_TCG: 'yes'
           CONSENTMATE_SET_ID: ${{ matrix.set_id }}
           CONSENTMATE_LOCALE: ${{ matrix.locale }}
           CONSENTMATE_MODE: ${{ matrix.mode }}
