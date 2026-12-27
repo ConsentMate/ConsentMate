@@ -37,6 +37,7 @@ for permission in \
   android.permission.ACCESS_FINE_LOCATION \
   android.permission.BLUETOOTH_SCAN \
   android.permission.BLUETOOTH_CONNECT \
+  android.permission.BLUETOOTH_ADVERTISE \
   android.permission.POST_NOTIFICATIONS; do
   adb shell pm grant com.consentmate.app "$permission" >/dev/null 2>&1 || true
 done
@@ -77,7 +78,7 @@ else
   test_status=1
 fi
 
-python3 - <<'PY' "$OUT" "$CONSENTMATE_SET_ID" "$CONSENTMATE_LOCALE" "$CONSENTMATE_MODE" "$CONSENTMATE_THEME"
+if python3 - <<'PY' "$OUT" "$CONSENTMATE_SET_ID" "$CONSENTMATE_LOCALE" "$CONSENTMATE_MODE" "$CONSENTMATE_THEME"
 import csv
 import hashlib
 import sys
@@ -167,8 +168,10 @@ if errors:
 
 print("Screenshot gallery validation PASSED: 40 authentic PNGs, 40 manifest rows, 40 unique hashes, all five onboarding steps, About, Accessibility Statement, Privacy Policy, and all 12 catalogue categories.")
 PY
-validation_status=$?
-if [ "$validation_status" -ne 0 ]; then
+then
+  validation_status=0
+else
+  validation_status=1
   test_status=1
 fi
 
