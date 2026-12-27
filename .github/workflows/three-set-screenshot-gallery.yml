@@ -20,14 +20,22 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      # Keep the first locale isolated until the manually launched KVM emulator
-      # completes a fully validated capture. Then restore the remaining sets.
+      max-parallel: 1
+      # Run one emulator at a time to avoid host resource contention.
       matrix:
         include:
           - set_id: set-1-en-IN-consentmate-navy-dark
             locale: en-IN
             mode: dark
             theme: consentmate_navy
+          - set_id: set-2-ta-IN-emerald-secure-light
+            locale: ta-IN
+            mode: light
+            theme: emerald_secure
+          - set_id: set-3-hi-IN-warm-ivory-dark
+            locale: hi-IN
+            mode: dark
+            theme: warm_ivory
 
     steps:
       - name: Retrieve exact branch commit through GitHub source archive
@@ -76,8 +84,11 @@ jobs:
           set -euo pipefail
           id
           test -e /dev/kvm
-          test -r /dev/kvm && test -w /dev/kvm
+          # GitHub-hosted Ubuntu runners expose /dev/kvm as root:kvm. Grant
+          # this ephemeral runner read/write access before checking acceleration.
+          sudo chmod a+rw /dev/kvm
           ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
           EMULATOR="$ANDROID_HOME/emulator/emulator"
           test -x "$EMULATOR"
           "$EMULATOR" -accel-check
