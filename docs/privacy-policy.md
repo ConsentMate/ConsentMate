@@ -35,7 +35,9 @@ Face detection is a framing/workflow check only. Time and location values provid
 
 ## 5. Sharing and disclosure
 
-ConsentMate does not send session information to a publisher-operated application server. During pairing and an active session, the app exchanges the profile summary and cryptographic handshake fields needed for peer authentication. Session changes, responses, notes, conditions, confirmation/signature material and reconciliation data are exchanged peer-to-peer as required by the workflow. The original joint-selfie image is transferred to the paired participant's device.
+ConsentMate does not send session information to a publisher-operated application server. During Bluetooth connection setup, the app sends an initial HELLO frame directly to the other device. This frame includes the installation identifier, display name, calculated age, gender label, adult declaration, meeting coordinates, wall-clock/time-zone/elapsed-time context, public signing-key/fingerprint information, handshake signature, ephemeral ECDH public key and nonce. The initial HELLO is not encrypted by ConsentMate's application-level AES-GCM session cipher; that cipher is established only after the ECDH handshake. Participants should therefore understand that these initial profile and handshake fields are sent before application-layer session encryption is active.
+
+After the handshake, subsequent non-HELLO Bluetooth frames are encrypted using an ephemeral ECDH-derived AES-256-GCM session key. These frames carry session changes, responses, notes, conditions, confirmation/signature material, reconciliation data and, where applicable, the original joint-selfie image. The cryptographic session protects these post-handshake frames at the application layer; it does not retroactively encrypt the initial HELLO. This is device-to-device transfer, not transfer to a ConsentMate-operated server.
 
 Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report or image with another app, person, device or storage destination, the recipient's handling and retention are outside ConsentMate's control. Deleting local app data cannot remotely delete material already received by the paired participant or copied elsewhere.
 
@@ -47,7 +49,7 @@ Session workspace data and associated evidence are stored in app-private storage
 
 Hardware-backed Keystore protection may be available on supported devices but is not guaranteed on every device. No mobile security measure eliminates all risk, including risks from compromised devices, operating-system vulnerabilities, physical access, screenshots or copies deliberately shared by a user.
 
-Bluetooth pairing includes a six-digit short authentication string and cryptographic peer-authentication mechanisms. Participants should compare the displayed code with the intended person before confirming a connection.
+Bluetooth pairing includes a six-digit short authentication string, ECDSA peer authentication and ephemeral P-256 ECDH key agreement. Subsequent session frames use AES-256-GCM. The initial HELLO profile/handshake frame is not protected by that application-level AES-GCM session cipher. Participants should compare the displayed code with the intended person before confirming a connection.
 
 ## 7. Retention and deletion
 
@@ -91,6 +93,7 @@ These details match the publisher contact information displayed in the in-app Pr
 
 - [ ] Confirm every data field and data flow against the final release build, including third-party SDK behaviour.
 - [ ] Trace Bluetooth HELLO/profile fields, session updates, cryptographic handshake material and original-selfie transfer against the release source.
+- [ ] Review and prominently disclose that initial HELLO profile/handshake fields are sent before application-level AES-GCM encryption is established.
 - [ ] Confirm exact location source, precision, optionality, retention and fallback semantics.
 - [ ] Verify local-retention and deletion behaviour and disclose that local deletion cannot recall peer-side or exported copies.
 - [ ] Complete the Google Play Data safety form using current Play Console definitions; do not omit direct peer-to-peer transfer or user-initiated exports where disclosure is required.
