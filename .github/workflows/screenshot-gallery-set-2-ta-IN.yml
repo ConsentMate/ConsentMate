@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: consentmate-screenshot-gallery-${{ github.sha }}
+  group: consentmate-screenshot-gallery-global
   cancel-in-progress: false
 
 jobs:
