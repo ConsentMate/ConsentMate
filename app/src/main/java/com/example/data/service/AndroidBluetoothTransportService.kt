@@ -1144,7 +1144,7 @@ class AndroidBluetoothTransportService(
             installationId = localProfile.installationId,
             nonce = localNonce,
             signingPublicKeyBase64 = handshakeSignature.publicKeyBase64,
-            signingPublicKeySha256 = localSigningFingerprint,
+            signingPublicKeySha256 = localSigningFingerprint.orEmpty(),
             handshakeSignatureBase64 = handshakeSignature.signatureBase64,
             ecdhPublicKeyBase64 = localEcdhPublicKeyBase64
         )
@@ -1323,6 +1323,21 @@ class AndroidBluetoothTransportService(
                             phase = ConnectionPhase.ERROR,
                             sessionLockedToTwoParticipants = false,
                             errorMessage = "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing."
+                        )
+                    }
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val profileFieldsInHello = listOf(
+                    "displayName", "age", "gender", "lat", "lng", "adultDeclared",
+                    "wallClockMillis", "timezoneId", "elapsedRealtimeMillis"
+                )
+                if (profileFieldsInHello.any(json::has)) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner sent participant profile data before SAS confirmation. Secure pairing was stopped."
                         )
                     }
                     closeActiveSocketOnly(sourceSocket)
