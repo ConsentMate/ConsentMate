@@ -70,7 +70,7 @@ fun DeveloperTestDashboardScreen(
     onResetTestEnvironment: () -> Unit,
     onExitDeveloperMode: () -> Unit,
     onOpenSessionDashboard: () -> Unit,
-    onOpenJointSelfie: () -> Unit
+    onOpenJointSelfie: () -> Unit = {}
 ) {
     val ext = LocalConsentMateColors.current
     var lastTestResultMessage by remember { mutableStateOf<String?>(null) }
