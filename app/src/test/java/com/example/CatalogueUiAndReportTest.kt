@@ -271,7 +271,8 @@ class CatalogueUiAndReportTest {
                     onGenerateSyntheticReport = {},
                     onResetTestEnvironment = {},
                     onExitDeveloperMode = {},
-                    onOpenSessionDashboard = {}
+                    onOpenSessionDashboard = {},
+                    onOpenJointSelfie = {}
                 )
             }
         }
