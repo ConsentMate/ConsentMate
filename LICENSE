@@ -1,0 +1,17 @@
+# ConsentMate — All Rights Reserved
+
+Copyright © 2026 Er. Tapan Jatakia. All rights reserved.
+
+ConsentMate is a proprietary Android application and repository. This notice applies to the project's original source code, application-specific design, user interface, original documentation, original text, catalogue definitions and other original materials, except where a component is expressly identified as being distributed under a separate licence.
+
+No permission or licence is granted, whether express or implied, to use, copy, reproduce, modify, adapt, translate, publish, distribute, sublicense, sell, create derivative works from, or otherwise exploit the project's original materials without prior written permission from the copyright holder.
+
+**Public visibility on GitHub is not an open-source licence.** It does not place ConsentMate in the public domain or grant permission to redistribute or reuse the application or its original content.
+
+Third-party libraries, Android/Google components, SDKs, tools, fonts and other separately licensed materials remain subject to their respective copyright notices and licence terms. Those third-party licences apply only to the relevant components and do not relicense ConsentMate's original materials. Consult the dependency metadata and upstream notices before redistributing a build.
+
+Submitting an issue, suggestion, patch or pull request does not itself grant a licence to the repository or automatically transfer copyright. Contributions may be incorporated only after maintainer review and clarification of the rights and permissions needed for the contribution.
+
+For permission requests, contact the publisher through the contact details in [the Privacy Policy](docs/privacy-policy.md).
+
+This notice is not legal advice and does not replace notices required by applicable third-party licences.
