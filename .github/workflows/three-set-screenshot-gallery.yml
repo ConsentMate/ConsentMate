@@ -78,7 +78,9 @@ jobs:
           test -e /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
           ls -l /dev/kvm
-          emulator -accel-check
+          EMULATOR="$ANDROID_HOME/emulator/emulator"
+          test -x "$EMULATOR"
+          "$EMULATOR" -accel-check
 
       - name: Launch KVM emulator directly and capture configured 40-image gallery
         env:
@@ -89,7 +91,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p gallery-output/${CONSENTMATE_SET_ID}
-          emulator -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > gallery-output/${CONSENTMATE_SET_ID}/emulator.log 2>&1 &
+          EMULATOR="$ANDROID_HOME/emulator/emulator"
+          test -x "$EMULATOR"
+          "$EMULATOR" -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > gallery-output/${CONSENTMATE_SET_ID}/emulator.log 2>&1 &
           emulator_pid=$!
           cleanup() {
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
