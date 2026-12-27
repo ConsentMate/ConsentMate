@@ -276,7 +276,12 @@ class ConsentMateScreenshotSetTest {
         repeat(3) {
             composeRule.onNodeWithTag("a11y_scale_decrease_button").performClick()
         }
-        composeRule.onNodeWithTag("a11y_current_scale_label").assertTextContains(LocaleFormatters.formatPercent(85, AppLanguage.fromCode(localeCode)))
+        // The visible label is exposed through Compose Custom semantics rather
+        // than Text semantics, so assert the slider's explicit StateDescription.
+        val expectedScale = LocaleFormatters.formatPercent(85, AppLanguage.fromCode(localeCode))
+        val actualScale = composeRule.onNodeWithTag("a11y_text_scale_slider")
+            .fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertEquals("Requested text scale must be applied", expectedScale, actualScale)
         goBack()
         awaitTag("welcome_get_started_button")
     }
