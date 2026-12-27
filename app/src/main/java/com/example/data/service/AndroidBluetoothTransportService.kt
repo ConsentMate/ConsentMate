@@ -300,6 +300,12 @@ internal fun shouldSendBluetoothParticipantProfile(
     alreadySent: Boolean
 ): Boolean = localSasConfirmed && remoteSasConfirmed && sessionCipherAvailable && !alreadySent
 
+internal fun shouldAuthenticateBluetoothSession(
+    partnerProfileReceived: Boolean,
+    localProfileSent: Boolean,
+    localProfileAcknowledgedByPeer: Boolean
+): Boolean = partnerProfileReceived && localProfileSent && localProfileAcknowledgedByPeer
+
 internal fun strictBluetoothSessionId(value: Any?): String? =
     (value as? String)?.takeIf { candidate ->
         candidate.isNotBlank() &&
@@ -439,6 +445,7 @@ class AndroidBluetoothTransportService(
     @Volatile private var peerSigningPublicKeyBase64: String? = null
     @Volatile private var peerSigningPublicKeySha256: String? = null
     @Volatile private var localProfileSentAfterSas: Boolean = false
+    @Volatile private var localProfileAcknowledgedByPeer: Boolean = false
     private val outboundSeq = AtomicLong(0L)
     @Volatile private var lastInboundSeq: Long = 0L
     private val seenInboundMsgIds: MutableSet<String> = java.util.Collections.synchronizedSet(linkedSetOf())
@@ -1032,6 +1039,7 @@ class AndroidBluetoothTransportService(
         peerSigningPublicKeyBase64 = null
         peerSigningPublicKeySha256 = null
         localProfileSentAfterSas = false
+        localProfileAcknowledgedByPeer = false
         outboundSeq.set(0L)
         lastInboundSeq = 0L
         seenInboundMsgIds.clear()
@@ -1078,6 +1086,7 @@ class AndroidBluetoothTransportService(
         peerSigningPublicKeyBase64 = null
         peerSigningPublicKeySha256 = null
         localProfileSentAfterSas = false
+        localProfileAcknowledgedByPeer = false
         outboundSeq.set(0L)
         lastInboundSeq = 0L
         seenInboundMsgIds.clear()
@@ -1303,9 +1312,9 @@ class AndroidBluetoothTransportService(
         val incomingType = json.optString("type")
         val phaseAtReceipt = _connectionState.value.phase
         val currentState = _connectionState.value
-        val profileExchangeAllowed = incomingType == "PARTICIPANT_PROFILE" &&
+        val profileExchangeAllowed = incomingType in setOf("PARTICIPANT_PROFILE", "PROFILE_ACK") &&
             currentState.localSasConfirmed && currentState.remoteSasConfirmed &&
-            phaseAtReceipt == ConnectionPhase.AWAITING_SAS_CONFIRMATION
+            phaseAtReceipt in setOf(ConnectionPhase.AWAITING_SAS_CONFIRMATION, ConnectionPhase.AUTHENTICATED)
         if (activeKey != null &&
             phaseAtReceipt != ConnectionPhase.AUTHENTICATED &&
             incomingType != "SAS_ACK" &&
@@ -1540,12 +1549,53 @@ class AndroidBluetoothTransportService(
                     signingPublicKeySha256 = signingFingerprint
                 )
                 val skewMillis = partnerClock - System.currentTimeMillis()
+                if (!sendJsonFrame(JSONObject().put("type", "PROFILE_ACK"))) {
+                    closeActiveSocketOnly(sourceSocket)
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "The encrypted participant-profile acknowledgement could not be sent."
+                        )
+                    }
+                    return
+                }
                 _connectionState.update {
+                    val authenticated = shouldAuthenticateBluetoothSession(
+                        partnerProfileReceived = true,
+                        localProfileSent = localProfileSentAfterSas,
+                        localProfileAcknowledgedByPeer = localProfileAcknowledgedByPeer
+                    )
                     it.copy(
-                        phase = ConnectionPhase.AUTHENTICATED,
+                        phase = if (authenticated) ConnectionPhase.AUTHENTICATED else ConnectionPhase.AWAITING_SAS_CONFIRMATION,
                         partnerSummary = summary,
                         clockSkewMillis = skewMillis,
-                        statusMessage = "1-to-1 partner session authenticated and locked."
+                        statusMessage = if (authenticated) {
+                            "1-to-1 partner session authenticated and locked."
+                        } else {
+                            "Encrypted participant profile received. Waiting for partner acknowledgement..."
+                        }
+                    )
+                }
+            }
+
+            "PROFILE_ACK" -> {
+                val state = _connectionState.value
+                if (!state.localSasConfirmed || !state.remoteSasConfirmed || !localProfileSentAfterSas) return
+                localProfileAcknowledgedByPeer = true
+                _connectionState.update {
+                    val authenticated = shouldAuthenticateBluetoothSession(
+                        partnerProfileReceived = it.partnerSummary != null,
+                        localProfileSent = localProfileSentAfterSas,
+                        localProfileAcknowledgedByPeer = true
+                    )
+                    it.copy(
+                        phase = if (authenticated) ConnectionPhase.AUTHENTICATED else ConnectionPhase.AWAITING_SAS_CONFIRMATION,
+                        statusMessage = if (authenticated) {
+                            "1-to-1 partner session authenticated and locked."
+                        } else {
+                            "Partner acknowledged your encrypted profile. Waiting for their profile..."
+                        }
                     )
                 }
             }
@@ -1923,10 +1973,10 @@ class AndroidBluetoothTransportService(
             timezoneId = java.util.TimeZone.getDefault().id,
             elapsedRealtimeMillis = SystemClock.elapsedRealtime()
         )
+        // Set before writing so a fast peer ACK cannot race this state update.
+        localProfileSentAfterSas = true
         val sent = sendJsonFrame(payload)
-        if (sent) {
-            localProfileSentAfterSas = true
-        } else {
+        if (!sent) {
             closeActiveSocketOnly()
             _connectionState.update {
                 it.copy(
@@ -1975,6 +2025,7 @@ class AndroidBluetoothTransportService(
         peerSigningPublicKeyBase64 = null
         peerSigningPublicKeySha256 = null
         localProfileSentAfterSas = false
+        localProfileAcknowledgedByPeer = false
         outboundSeq.set(0L)
         lastInboundSeq = 0L
         seenInboundMsgIds.clear()
