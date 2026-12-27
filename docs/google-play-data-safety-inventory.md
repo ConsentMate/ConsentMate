@@ -69,8 +69,8 @@ Official references:
 - [ ] Inspect final merged manifest and dependency graph for network-capable SDKs, telemetry or added services.
 - [ ] Trace all Bluetooth message classes and original-selfie transfer end-to-end.
 - [x] Document the minimal plaintext protocol-v6 HELLO fields and the deferred profile payload.
-- [ ] Verify post-SAS AES-GCM coverage, derived-key use, nonce, integrity and failure handling for every message type in CI and focused device testing.
-- [x] Implement protocol-v6 data minimisation in the associated pull request; focused Bluetooth regression and owner re-acceptance remain required.
+- [ ] Complete publisher-facing review of post-SAS AES-GCM coverage, derived-key use, nonce, integrity and failure handling for every message type; focused protocol-v6 two-device acceptance is owner-confirmed, but that does not replace the broader data-flow review.
+- [x] Implement protocol-v6 data minimisation in PR #14; owner-confirmed focused two-device Bluetooth regression passed on 27 December 2026. This closes the focused device acceptance item, not the separate publisher review of every data flow.
 - [ ] Record user actions, pre-transfer notices, consent controls and any automatic synchronization for each peer transfer.
 - [ ] Verify location source, precision, optionality, retention and fallback semantics.
 - [ ] Verify every local deletion/reset path and peer-side retention limitation.
