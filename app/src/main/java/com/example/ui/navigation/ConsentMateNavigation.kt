@@ -426,6 +426,9 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                                                     inclusive = false
                                                 }
                                             }
+                                        },
+                                        onOpenJointSelfie = {
+                                            navController.navigate(ConsentMateDestination.JOINT_SELFIE.route)
                                         }
                                     )
                                 }

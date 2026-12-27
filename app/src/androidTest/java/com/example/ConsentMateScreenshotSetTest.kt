@@ -154,31 +154,16 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("dev_mode_submit_button").performClick()
         awaitTag("dev_sim_full_unlock")
         composeRule.onNodeWithTag("dev_sim_full_unlock").performClick()
-        composeRule.waitUntil(timeoutMillis = 30_000) {
-            composeRule.onAllNodesWithTag("dev_open_dashboard", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("dev_open_dashboard").performClick()
-        awaitTag("session_dashboard_screen")
-        // The app may present its real resume-lock overlay after the developer
-        // fixture returns to the workspace. Dismiss it through the actual UI.
-        if (composeRule.onAllNodesWithTag("lock_on_resume_overlay", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        ) {
-            composeRule.onNodeWithTag("lock_on_resume_unlock_button").performClick()
-            composeRule.waitUntil(timeoutMillis = 30_000) {
-                composeRule.onAllNodesWithTag("lock_on_resume_overlay", useUnmergedTree = true)
-                    .fetchSemanticsNodes().isEmpty()
-            }
-        }
-        awaitTag("nav_tab_dashboard")
-        // The synthetic developer fixture has already unlocked the workspace;
-        // open the real joint-selfie screen directly rather than re-entering an
-        // already-authenticated Bluetooth flow.
-        composeRule.onNodeWithTag("dashboard_link_selfie").performScrollTo().performClick()
+        // Wait for the asynchronous synthetic profile, peer and selfie setup to
+        // finish before opening the real selfie screen.
+        awaitTag("dev_full_unlock_ready")
+        composeRule.onNodeWithTag("dev_open_joint_selfie").performScrollTo().performClick()
         awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
         captureCurrent("onboarding-05-joint-selfie")
+        composeRule.onNodeWithTag("selfie_continue_button").performClick()
+        awaitTag("session_dashboard_screen")
+        awaitTag("nav_tab_dashboard")
 
         // Return to the workspace and capture every catalogue category.
         goBack()

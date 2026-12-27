@@ -69,7 +69,8 @@ fun DeveloperTestDashboardScreen(
     onGenerateSyntheticReport: (ReportFormat) -> Unit,
     onResetTestEnvironment: () -> Unit,
     onExitDeveloperMode: () -> Unit,
-    onOpenSessionDashboard: () -> Unit
+    onOpenSessionDashboard: () -> Unit,
+    onOpenJointSelfie: () -> Unit
 ) {
     val ext = LocalConsentMateColors.current
     var lastTestResultMessage by remember { mutableStateOf<String?>(null) }
@@ -166,6 +167,19 @@ fun DeveloperTestDashboardScreen(
                         },
                         icon = Icons.Rounded.LockOpen,
                         testTag = "dev_sim_full_unlock"
+                    )
+                    if (uiState.isWorkspaceAccessible) {
+                        StatusPill(
+                            label = "Synthetic session ready",
+                            containerColor = ext.successContainer,
+                            contentColor = ext.success,
+                            modifier = Modifier.testTag("dev_full_unlock_ready")
+                        )
+                    }
+                    ConsentMateSecondaryButton(
+                        text = "Open Joint Selfie Screen",
+                        onClick = onOpenJointSelfie,
+                        testTag = "dev_open_joint_selfie"
                     )
                     ConsentMateSecondaryButton(
                         text = "Open Session Dashboard",
