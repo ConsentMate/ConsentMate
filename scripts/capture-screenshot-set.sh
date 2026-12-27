@@ -20,7 +20,7 @@ adb shell wm size 1080x2400
 adb shell wm density 420
 display_size="$(adb shell wm size | tr -d '\r')"
 echo "Configured emulator display: $display_size"
-grep -q "Override size: 1080x2400" <<<"$display_size" || {
+grep -Eq "(Physical|Override) size: 1080x2400" <<<"$display_size" || {
   echo "::error::Emulator display override did not apply 1080x2400."
   exit 1
 }
