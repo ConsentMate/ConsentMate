@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.domain.model.AppLanguage
@@ -240,21 +241,33 @@ class ConsentMateScreenshotSetTest {
 
         composeRule.onNodeWithTag("theme_mode_$brightnessMode").performClick()
         val themeTag = "theme_card_$themeId"
-        composeRule.onNodeWithTag(themeTag).performScrollTo().performClick()
+        val themeCard = composeRule.onNodeWithTag(themeTag, useUnmergedTree = true)
+        themeCard.performScrollTo().performClick()
         composeRule.waitForIdle()
-        // The Apply action is shown only when the selected theme differs from the
-        // already-applied theme. ConsentMate Navy is the default on fresh installs,
-        // so the correct state can legitimately have no Apply button.
-        val applyButtonVisible = composeRule.onAllNodesWithTag(
-            "theme_apply_button",
-            useUnmergedTree = true
-        ).fetchSemanticsNodes().isNotEmpty()
-        if (applyButtonVisible) {
-            composeRule.onNodeWithTag("theme_apply_button").performClick()
-        } else {
-            composeRule.onNodeWithTag(themeTag, useUnmergedTree = true)
-                .assertTextContains("ConsentMate")
+
+        // ThemeAndLanguageScreen exposes the real applied/preview state through
+        // the card's StateDescription semantics ("Applied" or "Previewing").
+        // Read that contract directly; do not infer selection from localized card text.
+        val selectedState = themeCard.fetchSemanticsNode().config[
+            SemanticsProperties.StateDescription
+        ]
+        when (selectedState) {
+            "Applied" -> Unit // Requested theme was already active; no Apply action is needed.
+            "Previewing" -> {
+                awaitTag("theme_apply_button")
+                composeRule.onNodeWithTag("theme_apply_button").performClick()
+                composeRule.waitForIdle()
+            }
+            else -> error(
+                "Theme $themeId did not reach an applied or previewing state; " +
+                    "Compose reported StateDescription='$selectedState'"
+            )
         }
+
+        val finalThemeState = themeCard.fetchSemanticsNode().config[
+            SemanticsProperties.StateDescription
+        ]
+        assertEquals("Requested theme must be applied before capture", "Applied", finalThemeState)
 
         goBack()
         awaitTag("welcome_get_started_button")
