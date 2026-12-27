@@ -3,7 +3,7 @@
 **Project state reviewed:** 27 December 2026  
 **Current app version:** 1.0.0 · versionCode 1  
 **Application ID:** `com.consentmate.app`  
-**Current main commit:** `4e8cde215e2e654d555107e326ab54eff72df9625b95a3e5c6d93494b22cd619`
+**Current main branch:** includes the merged documentation refresh and this checklist reconciliation.
 
 This checklist separates completed engineering work from outstanding publisher, policy and store gates. A signed APK/AAB or green CI pipeline is not the same as Play policy clearance or publication approval.
 
