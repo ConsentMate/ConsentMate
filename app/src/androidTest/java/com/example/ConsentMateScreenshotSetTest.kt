@@ -60,7 +60,7 @@ class ConsentMateScreenshotSetTest {
         localeCode = args.getString("locale") ?: error("Missing locale instrumentation argument")
         themeId = args.getString("theme") ?: error("Missing theme instrumentation argument")
         brightnessMode = args.getString("mode") ?: error("Missing mode instrumentation argument")
-        require(setId.matches(Regex("[a-z0-9-]+")))
+        require(setId.matches(Regex("[A-Za-z0-9-]+")))
         require(localeCode in setOf("en-IN", "ta-IN", "hi-IN"))
         require(themeId in setOf("consentmate_navy", "emerald_secure", "warm_ivory"))
         require(brightnessMode in setOf("dark", "light"))
