@@ -8,7 +8,7 @@
 
 **A privacy-first Android application for documenting independently declared preferences, mutual understanding and consent-related session records.**
 
-[Android project](https://github.com/ConsentMate/ConsentMate) · [Issues](https://github.com/ConsentMate/ConsentMate/issues) · [Discussions](https://github.com/ConsentMate/ConsentMate/discussions) · [Security](SECURITY.md)
+[Android project](https://github.com/ConsentMate/ConsentMate) · [Issues](https://github.com/ConsentMate/ConsentMate/issues) · [Security](SECURITY.md)
 
 </div>
 
