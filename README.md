@@ -61,6 +61,14 @@ The validation workflow builds the debug APK, runs JVM/Robolectric tests, builds
 - [Google Play policy risk review](docs/google-play-policy-review.md) — records a material content-policy risk that must be resolved before submission.
 - [Google Play release checklist](docs/google-play-release-checklist.md) — engineering, privacy, store and acceptance gates.
 
+## Repository governance
+
+- [License](LICENSE) — proprietary, All Rights Reserved; third-party components retain their own licences.
+- [Security Policy](SECURITY.md) — private vulnerability reporting and coordinated disclosure.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — expectations for respectful, privacy-aware participation.
+- [Contributing Guide](CONTRIBUTING.md) — project-specific engineering, testing, privacy, and review requirements.
+- [Accessibility Statement](ACCESSIBILITY.md) — accessibility commitments, design targets, testing scope, and feedback channel.
+
 ## Important release restrictions
 
 1. Do not merge PR #3 or promote this branch to production without explicit release approval.
