@@ -105,9 +105,9 @@ class ConsentMateScreenshotSetTest {
         awaitTag("legal_continue_button")
         captureCurrent("onboarding-01-legal-disclaimer")
 
-        composeRule.onNodeWithTag("legal_ack_record_checkbox").performClick()
-        composeRule.onNodeWithTag("legal_ack_unverified_checkbox").performClick()
-        composeRule.onNodeWithTag("legal_ack_revocable_checkbox").performClick()
+        composeRule.onNodeWithTag("legal_ack_record_checkbox").performScrollTo().performClick()
+        composeRule.onNodeWithTag("legal_ack_unverified_checkbox").performScrollTo().performClick()
+        composeRule.onNodeWithTag("legal_ack_revocable_checkbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("legal_continue_button").performClick()
 
         awaitTag("readiness_continue_button")
@@ -118,11 +118,11 @@ class ConsentMateScreenshotSetTest {
 
         awaitTag("profile_continue_button")
         captureCurrent("onboarding-03-participant-profile")
-        composeRule.onNodeWithTag("profile_first_name_input").performTextInput("Alex")
-        composeRule.onNodeWithTag("profile_last_name_input").performTextInput("Example")
-        composeRule.onNodeWithTag("profile_gender_male").performClick()
-        composeRule.onNodeWithTag("profile_capture_location_button").performClick()
-        composeRule.onNodeWithTag("profile_age_switch").performClick()
+        composeRule.onNodeWithTag("profile_first_name_input").performScrollTo().performTextInput("Alex")
+        composeRule.onNodeWithTag("profile_last_name_input").performScrollTo().performTextInput("Example")
+        composeRule.onNodeWithTag("profile_gender_male").performScrollTo().performClick()
+        composeRule.onNodeWithTag("profile_capture_location_button").performScrollTo().performClick()
+        composeRule.onNodeWithTag("profile_age_switch").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_continue_button").performClick()
 
         awaitTag("bt_continue_button")
@@ -222,7 +222,7 @@ class ConsentMateScreenshotSetTest {
         }
 
         assertEquals("Each locale/theme set must contain exactly 40 screenshots", 40, manifestRows.size)
-        val uniqueHashes = manifestRows.map { it.split(",")[6] }.distinct().size
+        val uniqueHashes = manifestRows.map { it.split(",")[7] }.distinct().size
         assertEquals("All 40 screenshots must be visually distinct by SHA-256", 40, uniqueHashes)
         assertEquals("Every category must be represented", 12, categoryTopHashes.size)
         writeManifest()
