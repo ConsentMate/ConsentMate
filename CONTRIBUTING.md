@@ -1,76 +1,84 @@
 # Contributing to ConsentMate
 
-Thank you for considering a contribution. ConsentMate is a proprietary, privacy-sensitive Android project. Contributions are welcome for review, but submission does not guarantee acceptance, merge, or permission to reuse project materials.
+Thank you for considering a contribution. ConsentMate is a proprietary, privacy-sensitive Android project. Contributions are welcome for review, but submission does not guarantee acceptance, merge or permission to reuse project materials.
 
 ## Before starting
 
-1. Read the repository's LICENSE, SECURITY.md, and CODE_OF_CONDUCT.md.
+1. Read [LICENSE](LICENSE), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [ACCESSIBILITY.md](ACCESSIBILITY.md).
 2. Search existing issues and pull requests before opening a duplicate.
-3. For a substantial change, open an issue or discussion first and describe the problem, proposed approach, scope, and user impact.
-4. Do not begin work that changes the consent catalogue, its 83 entries, or its 12 categories without explicit maintainer direction.
-5. Do not change application identity, signing configuration, privacy posture, permissions, data flows, or release policy without explicit maintainer approval.
+3. For a substantial change, first describe the problem, proposed approach, scope and user impact in an issue.
+4. Do not remove, rewrite, generalise or silently reduce the existing **83 catalogue entries or 12 categories** without explicit project-owner direction.
+5. Do not change the application ID, signing configuration, permissions, privacy posture, data flows, legal disclosures or release policy without explicit approval.
 
-## Project-specific engineering principles
+## Current product boundaries
 
-Contributions should preserve the product's current design boundaries:
+Contributions should preserve these implementation and product constraints unless an approved product change explicitly supersedes them:
 
-- Android application using Kotlin, Jetpack Compose, and Material 3.
-- Offline-first operation; no accounts, advertising, analytics, cloud backend, or general INTERNET access unless the maintainer explicitly approves a documented product change.
-- Local encrypted storage and Android Keystore key handling; never log sensitive records or cryptographic secrets.
-- Direct Bluetooth peer-to-peer communication with authenticated pairing, six-digit SAS verification, and protocol integrity protections.
-- Participant autonomy: either participant may pause, decline, or withdraw. Do not weaken finalisation safeguards or represent silence, timeout, or an undecided state as agreement.
-- Joint-selfie and face-count safeguards must not be described as identity, age, capacity, or consent verification.
-- Evidence exports, hash-chain history, signatures, and withdrawal history must remain internally consistent and must not overstate legal effect.
-- Accessibility and localisation changes must preserve user settings, readable layouts, and resource parity.
+- Android application using Kotlin, Jetpack Compose and Material 3.
+- Application ID `com.consentmate.app`; minimum SDK 24, compile/target SDK 37; current version 1.0.0.
+- Local-first operation without app accounts, advertising, analytics or a ConsentMate-operated backend. The merged manifest removes the general INTERNET permission.
+- Direct one-to-one Bluetooth communication with a six-digit SAS and cryptographic peer-authentication/session-integrity mechanisms.
+- Participant autonomy: pause, decline, renegotiate and withdrawal paths must remain available. Silence, timeout, unresolved discussion or a failed connection must never be converted into agreement.
+- Joint-selfie capture and on-device face-count checks are workflow safeguards, not identity, age or consent verification.
+- Encrypted app-private session storage uses AES-256-GCM with Android Keystore-managed key material. Hardware-backed protection is device-dependent.
+- Session version history, SHA-256 integrity metadata, confirmation signatures and PDF/DOCX/XLSX exports must remain consistent and must not overstate legal effect.
+- Accessibility preferences, themes and language settings are local-only.
+- The current UI provides 10 themes, 13 language choices and the accessibility controls described in ACCESSIBILITY.md.
 
-Do not remove or rewrite existing catalogue entries, categories, educational text, or user-facing safeguards as part of an unrelated fix.
+## Development and validation
 
-## Development environment
+Use the Gradle wrapper supplied by the repository. A typical local sequence is:
 
-Use the Gradle wrapper supplied by the repository. A typical local validation sequence is:
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
 
-1. Run the relevant unit and local tests.
-2. Build the debug variant.
-3. Run applicable lint, dependency, manifest, and release-build checks.
-4. Test permission-denial, interruption, retry, withdrawal, and failure paths for affected features.
-5. For Bluetooth or cryptographic changes, add protocol-level tests and document why focused two-device retesting is or is not required.
+Also run the relevant instrumentation, lint, dependency, manifest, release-build and localization checks for the files changed. Do not claim a test passed unless it was actually run.
 
-Do not add machine-specific SDK paths, local signing files, generated build output, or IDE state to commits. Never use production signing secrets for local development or ordinary CI validation.
+For changes affecting Bluetooth, cryptography, local persistence, export/share, deletion, camera, location or permissions:
+- Add regression tests for success and failure paths.
+- Consider permission denial, interruption, retries, malformed input and partial state.
+- Document data-flow and threat-model impact.
+- State whether focused two-device or physical-device verification is necessary and why.
+
+Do not add machine-specific SDK paths, local signing files, generated build output or IDE state. Never use production signing secrets for local development or ordinary CI validation.
 
 ## Security and privacy requirements
 
-- Never include real participant names, dates of birth, locations, selfies, session reports, device identifiers, or other personal data in tests, screenshots, issues, or pull requests.
-- Use synthetic fixtures and redact logs. Avoid recording payloads, keys, SAS values, or private cryptographic material.
-- Do not add network permissions, telemetry, crash reporting, analytics, advertising, or remote services without explicit approval and a documented privacy/data-flow review.
-- Keep production keystores, passwords, private keys, and tokens out of source control and workflow output.
-- Report suspected vulnerabilities privately according to SECURITY.md; do not open a public issue containing exploit details.
+- Never include real participant names, dates of birth, locations, selfies, session reports, device identifiers or other personal data in tests, screenshots, issues or pull requests.
+- Use synthetic fixtures and redact logs. Do not log payloads, SAS values, cryptographic keys or private material.
+- Do not add network permissions, telemetry, crash reporting, analytics, advertising or remote services without explicit approval and a documented privacy/data-flow review.
+- Keep production keystores, passwords, private keys and tokens out of source control and workflow output.
+- Report suspected vulnerabilities privately according to SECURITY.md.
 
 ## Accessibility and localisation
 
-Accessibility changes should consider screen-reader semantics, focus order, touch target size, contrast, dynamic text scaling, error announcements, keyboard/switch navigation where supported, and reduced visual ambiguity. Avoid relying on colour alone. Keep all supported locale resources aligned with the authoritative English (India) source and preserve formatting placeholders. Automated checks are necessary but do not replace native-language review.
+Accessibility work should consider screen-reader names/roles/state announcements, focus order and visibility, touch target usability, contrast, dynamic text scaling, reduced motion, status labels, keyboard/switch focus, error feedback and screen-capture protection on sensitive screens.
 
-The project's WCAG 2.2 AA reference is a design target, not a third-party certification or a claim of independently verified conformance.
+The implemented text-size control ranges from 50% to 200% in 5% steps. The app offers 10 themes with light/dark palettes and 13 language choices. Keep translated resources aligned with the English (India) source and preserve formatting placeholders. Automated resource checks do not replace native-language review.
+
+The WCAG 2.2 AA wording in the app is a design target, not external certification or a blanket claim of conformance.
 
 ## Pull request expectations
 
 A pull request should:
-
-- Explain the user problem, technical approach, and any trade-offs.
+- Explain the user problem, technical approach and trade-offs.
 - Be focused and avoid unrelated formatting or dependency churn.
-- Include tests for changed behaviour and regression coverage for security-sensitive fixes.
-- Identify permission, privacy, storage, Bluetooth, cryptographic, accessibility, localisation, and export impacts where relevant.
-- Update relevant documentation and release notes when behaviour or data handling changes.
-- Include screenshots only when UI changes require them; screenshots must use synthetic data and contain no personal information.
-- State the exact validation commands and results. Do not claim a test passed unless it was actually run.
+- Include tests and regression coverage for changed behaviour.
+- Identify permission, privacy, storage, Bluetooth, cryptographic, accessibility, localisation and export impacts where relevant.
+- Update relevant documentation when behaviour or data handling changes.
+- Include UI screenshots only when useful; use synthetic data and no personal information.
+- State exact validation commands and results.
 
-Do not merge your own contribution or trigger production signing, release publication, or Play Console upload unless the maintainer has explicitly authorised that action.
+Do not merge your own contribution, trigger production signing, upload artifacts to Google Play or publish a release unless the maintainer has explicitly authorised that action.
 
 ## Dependency changes
 
-Dependency updates must be justified and scoped. Review transitive impact, Android API compatibility, Kotlin/Compose compatibility, licensing, vulnerability advisories, package size, and CodeQL/toolchain compatibility. Avoid broad version upgrades that introduce unrelated application changes. Do not dismiss security alerts merely to make a dashboard appear clean; document whether the affected dependency is present in the production runtime or only in build tooling.
+Justify dependency changes and review transitive impact, Android API compatibility, Kotlin/Compose compatibility, licensing, vulnerability advisories, package size and CodeQL/toolchain compatibility. Avoid broad upgrades that introduce unrelated application changes. Do not dismiss security alerts merely to make a dashboard appear clean; distinguish dependencies shipped in the app from build/test-only dependencies.
 
 ## Contribution rights and review
 
-The repository is All Rights Reserved. By submitting a patch, pull request, issue, or other material, you confirm that you created it or have permission to submit it and that it does not knowingly infringe another party's rights. Submission alone does not grant you a licence to the project or automatically transfer copyright. The maintainer may request a separate written contribution or rights agreement before incorporating material.
+The repository is All Rights Reserved. By submitting a contribution, you confirm that you created it or have permission to submit it and that it does not knowingly infringe another party's rights. Submission alone does not grant a licence to the project or automatically transfer copyright. The maintainer may request a separate written contribution or rights agreement before incorporation.
 
-The maintainer decides whether a contribution is accepted, requests changes, or is closed. Review may consider correctness, privacy, security, accessibility, maintainability, product scope, legal risk, and release impact.
+The maintainer decides whether a contribution is accepted, requires changes or is closed. Review may consider correctness, privacy, security, accessibility, maintainability, product scope and release impact.
