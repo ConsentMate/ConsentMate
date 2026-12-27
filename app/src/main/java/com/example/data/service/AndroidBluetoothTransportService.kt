@@ -1021,6 +1021,9 @@ class AndroidBluetoothTransportService(
         localNonce = ""
         ephemeralKeyPair = null
         sessionCipherKey = null
+        peerSigningPublicKeyBase64 = null
+        peerSigningPublicKeySha256 = null
+        localProfileSentAfterSas = false
         outboundSeq.set(0L)
         lastInboundSeq = 0L
         seenInboundMsgIds.clear()
@@ -1444,14 +1447,83 @@ class AndroidBluetoothTransportService(
                         val bothConfirmed = state.localSasConfirmed
                         state.copy(
                             remoteSasConfirmed = true,
-                            phase = if (bothConfirmed) ConnectionPhase.AUTHENTICATED else state.phase,
+                            phase = ConnectionPhase.AWAITING_SAS_CONFIRMATION,
                             statusMessage = if (bothConfirmed) {
-                                "1-to-1 partner session authenticated and locked."
+                                "Both participants confirmed the code. Exchanging encrypted participant profiles..."
                             } else {
                                 "Partner confirmed the code. Confirm on this device to complete pairing."
                             }
                         )
                     }
+                }
+                if (_connectionState.value.localSasConfirmed && _connectionState.value.remoteSasConfirmed) {
+                    sendDeferredParticipantProfile()
+                }
+            }
+
+            "PARTICIPANT_PROFILE" -> {
+                val state = _connectionState.value
+                if (!state.localSasConfirmed || !state.remoteSasConfirmed ||
+                    state.phase != ConnectionPhase.AWAITING_SAS_CONFIRMATION ||
+                    state.partnerSummary != null
+                ) return
+                val declaredAge = json.opt("age") as? Number ?: return
+                val ageValue = strictBluetoothPositiveInt(declaredAge) ?: return
+                if (ageValue !in 18..130) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner does not satisfy the 18+ age requirement. Pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val adultDeclared = json.opt("adultDeclared") as? Boolean ?: return
+                if (!adultDeclared) {
+                    _connectionState.update {
+                        it.copy(
+                            phase = ConnectionPhase.ERROR,
+                            sessionLockedToTwoParticipants = false,
+                            errorMessage = "Partner has not independently confirmed the adult declaration. Pairing was stopped."
+                        )
+                    }
+                    closeActiveSocketOnly(sourceSocket)
+                    return
+                }
+                val latitude = strictBluetoothFiniteDouble(json.opt("lat"), -90.0, 90.0) ?: return
+                val longitude = strictBluetoothFiniteDouble(json.opt("lng"), -180.0, 180.0) ?: return
+                val partnerClock = strictBluetoothNonNegativeLong(json.opt("wallClockMillis")) ?: return
+                val elapsedRealtime = strictBluetoothNonNegativeLong(json.opt("elapsedRealtimeMillis")) ?: return
+                val displayName = (json.opt("displayName") as? String)?.takeIf { it.length <= 200 } ?: return
+                val genderLabel = (json.opt("gender") as? String)?.takeIf { it.length <= 100 } ?: return
+                val timezoneId = (json.opt("timezoneId") as? String)?.takeIf { it.length <= 100 } ?: return
+                val installationId = lockedPeerInstallationId ?: return
+                val signingPublicKey = peerSigningPublicKeyBase64 ?: return
+                val signingFingerprint = peerSigningPublicKeySha256 ?: return
+                val summary = PartnerProfileSummary(
+                    installationId = installationId,
+                    displayName = displayName.ifBlank { peer.deviceName },
+                    calculatedAge = ageValue,
+                    genderLabel = genderLabel,
+                    latitude = latitude,
+                    longitude = longitude,
+                    adultDeclared = adultDeclared,
+                    partnerWallClockMillis = partnerClock,
+                    partnerTimezoneId = timezoneId.ifBlank { null },
+                    partnerElapsedRealtimeMillis = elapsedRealtime,
+                    signingPublicKeyBase64 = signingPublicKey,
+                    signingPublicKeySha256 = signingFingerprint
+                )
+                val skewMillis = partnerClock - System.currentTimeMillis()
+                _connectionState.update {
+                    it.copy(
+                        phase = ConnectionPhase.AUTHENTICATED,
+                        partnerSummary = summary,
+                        clockSkewMillis = skewMillis,
+                        statusMessage = "1-to-1 partner session authenticated and locked."
+                    )
                 }
             }
 
@@ -1811,6 +1883,34 @@ class AndroidBluetoothTransportService(
     }
 
     @Synchronized
+    private fun sendDeferredParticipantProfile(): Boolean {
+        if (localProfileSentAfterSas) return true
+        val state = _connectionState.value
+        if (!state.localSasConfirmed || !state.remoteSasConfirmed || sessionCipherKey == null) return false
+        val profile = localProfileSnapshot ?: return false
+        val payload = BluetoothSessionCipher.participantProfilePayload(
+            profile = profile,
+            wallClockMillis = System.currentTimeMillis(),
+            timezoneId = java.util.TimeZone.getDefault().id,
+            elapsedRealtimeMillis = SystemClock.elapsedRealtime()
+        )
+        val sent = sendJsonFrame(payload)
+        if (sent) {
+            localProfileSentAfterSas = true
+        } else {
+            closeActiveSocketOnly()
+            _connectionState.update {
+                it.copy(
+                    phase = ConnectionPhase.ERROR,
+                    sessionLockedToTwoParticipants = false,
+                    errorMessage = "The encrypted participant profile could not be sent. Pairing was stopped."
+                )
+            }
+        }
+        return sent
+    }
+
+    @Synchronized
     private fun sendJsonFrame(json: JSONObject): Boolean {
         val writer = socketWriter ?: return false
         val frameType = json.optString("type")
@@ -1843,6 +1943,9 @@ class AndroidBluetoothTransportService(
         localNonce = ""
         ephemeralKeyPair = null
         sessionCipherKey = null
+        peerSigningPublicKeyBase64 = null
+        peerSigningPublicKeySha256 = null
+        localProfileSentAfterSas = false
         outboundSeq.set(0L)
         lastInboundSeq = 0L
         seenInboundMsgIds.clear()
