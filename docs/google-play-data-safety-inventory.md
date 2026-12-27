@@ -6,7 +6,7 @@
 
 ## Purpose and boundaries
 
-This document distinguishes information stored locally, processed on-device, transferred directly to another participant over Bluetooth, and exported by a user. The absence of a publisher-operated backend does not mean the app is data-free or that peer-to-peer sharing can be omitted from the publisher's policy assessment.
+This document distinguishes information stored locally, processed on-device, transferred directly to another participant over Bluetooth, and exported by a user. The absence of a publisher-operated backend does not mean the app is data-free or that peer-to-peer sharing can be ignored in the publisher's policy assessment.
 
 The merged manifest removes the general `INTERNET` permission. The current active app dependencies include AndroidX/Jetpack Compose, CameraX, DataStore, Navigation, Lifecycle, Kotlin coroutines and ML Kit face detection. Firebase, Google Sign-In, Retrofit, OkHttp, Play Services Location, Coil and analytics/advertising dependencies may appear as catalog aliases or commented-out references; they are not configured as active app dependencies in the reviewed `app/build.gradle.kts`. Recheck the final merged dependency graph and APK/AAB before each release.
 
@@ -30,19 +30,35 @@ The merged manifest removes the general `INTERNET` permission. The current activ
 ## Processing and transfer statements to validate
 
 1. **On-device image processing:** ML Kit face detection checks whether the required face count is present. It is not face recognition, identity verification, age estimation or consent verification. Confirm runtime behaviour and SDK changes against the final release.
-2. **Bluetooth peer-to-peer:** profile summary, handshake fields, session changes, notes/conditions, confirmation/integrity material and the original joint-selfie image are exchanged directly with the paired participant as required by the workflow. Do not describe the peer as a publisher-operated server; do not omit peer sharing from applicable disclosures.
+2. **Bluetooth peer-to-peer:** profile summary, handshake fields, session changes, notes/conditions, confirmation/integrity material and the original joint-selfie image are exchanged directly with the paired participant as required by the workflow. Do not describe the peer as a publisher-operated server. Record exactly which participant action starts each transfer and what notice/consent appears beforehand.
 3. **Publisher/backend:** no ConsentMate server or account backend is configured in the reviewed source; the merged manifest removes `INTERNET`. Recheck the merged manifest and final dependency graph before making a release claim.
-4. **User-initiated export:** reports are generated locally and may be shared through Android's share interface. The receiving app/service controls subsequent handling.
+4. **User-initiated export:** reports are generated locally and may be shared through Android's share interface. The receiving app/service controls subsequent handling. Apply the current Play rules for user-initiated transfers and reasonably expected recipients.
 5. **Retention:** local records may remain until in-app deletion/reset or uninstall. Deletion on one device cannot erase copies already transferred to the other participant or copied elsewhere.
+
+## Google Play Data safety interpretation — important distinction
+
+Google's Data safety help defines collection in terms of user data transmitted off the user's device. It also says that data sent off-device but rendered unreadable to the developer and other intermediaries through qualifying end-to-end encryption does not need to be disclosed as collected. Separately, Google's sharing rules address transfers to third parties and include exceptions for certain user-initiated transfers that users reasonably expect, and for prominently disclosed transfers accompanied by compliant consent.
+
+These rules must be applied to the actual implementation, not inferred merely from the use of Bluetooth or cryptography:
+
+- **Do not assume Bluetooth means “not collected.”** It is an off-device transfer. Determine whether every relevant payload is end-to-end encrypted such that only sender and recipient can read it, including selfie bytes, profile fields, session content and exported documents.
+- **Do not assume a signed or authenticated transfer is encrypted.** ECDSA signatures, peer authentication, SAS comparison and an ECDH key exchange do not, by themselves, prove that application payloads are encrypted end-to-end. Trace the derived-key use, cipher, nonce handling, integrity protection and every payload path.
+- **Do not assume a peer transfer is automatically exempt from sharing disclosure.** Determine whether the participant explicitly initiates the transfer, reasonably expects the named recipient to receive each data type, and receives prominent notice and an appropriate choice before transfer. Assess automatic synchronization separately.
+- **Do not assume the Android share sheet removes all disclosure obligations.** Evaluate the user's explicit action, the destination, and what the user reasonably expects to be sent.
+- **Do not claim a blanket “no data collected/shared” position** until the above classifications are documented for each data type and any applicable Play exemption is substantiated.
+
+Official references:
+- [Provide information for Google Play's Data safety section](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [Understand app privacy & security practices with Google Play's Data safety section](https://support.google.com/googleplay/answer/11416267)
 
 ## Provisional Play Console positions — not for direct submission
 
 | Question | Engineering position | Required validation |
 |---|---|---|
-| Does the app collect or share user data? | Do not select a blanket “no” without assessing direct Bluetooth peer transfer and user exports against current Play definitions and exemptions. | Publisher to classify each data type, purpose and recipient. |
-| Is data encrypted in transit? | The Bluetooth workflow uses authenticated peer identity and cryptographic session mechanisms. | Verify all payload classes, image transfer and failure paths in final code. |
+| Does the app collect or share user data? | No blanket “no” answer is approved. Assess off-device peer transfer, qualifying end-to-end encryption, user-initiated transfer exceptions and SDK behaviour per data type. | Publisher to classify each data type, purpose, recipient and applicable exemption using current Play definitions. |
+| Is data encrypted in transit? | Peer authentication and cryptographic session mechanisms are implemented; payload encryption is not established by authentication/signing alone. | Trace derived session-key use and encryption for every payload, including image transfer and failure paths. |
 | Can users request deletion? | Local deletion/reset controls exist; copies already transferred to a peer or external destination cannot be remotely recalled. | Verify each control and disclose peer-side retention limitations. |
-| Is data shared with third parties? | The paired participant receives profile/session/evidence information; user-selected share destinations may receive reports. | Apply current Play definitions to peer-to-peer and share-sheet transfers. |
+| Is data shared with third parties? | The paired participant receives profile/session/evidence information; user-selected share destinations may receive reports. | Apply current Play definitions and documented user-action/notice/consent facts to peer and share-sheet transfers. |
 | Is data ephemeral? | No blanket ephemeral claim is appropriate: session records, images and reports can be retained. | Map each data type's retention. |
 | Is data required or optional? | Required fields/features vary by workflow and permission. | Map each data type to required/optional in the final app. |
 
@@ -50,6 +66,8 @@ The merged manifest removes the general `INTERNET` permission. The current activ
 
 - [ ] Inspect final merged manifest and dependency graph for network-capable SDKs, telemetry or added services.
 - [ ] Trace all Bluetooth message classes and original-selfie transfer end-to-end.
+- [ ] Verify whether every peer payload is actually encrypted end-to-end; document cipher, derived-key use, nonce, integrity and failure handling.
+- [ ] Record user actions, pre-transfer notices, consent controls and any automatic synchronization for each peer transfer.
 - [ ] Verify location source, precision, optionality, retention and fallback semantics.
 - [ ] Verify every local deletion/reset path and peer-side retention limitation.
 - [ ] Assess user-initiated Android share flows under current Play definitions.
