@@ -7,6 +7,10 @@ on:
       - main
     paths:
       - .github/workflows/production-signing.yml
+      - build.gradle.kts
+      - app/build.gradle.kts
+      - gradle/libs.versions.toml
+      - gradle/wrapper/gradle-wrapper.properties
 
 permissions:
   contents: read
