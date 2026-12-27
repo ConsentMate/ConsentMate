@@ -110,6 +110,7 @@ fun WelcomeSplashScreen(
                 )
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
+            .testTag("welcome_splash_screen")
     ) {
         Column(
             modifier = Modifier
