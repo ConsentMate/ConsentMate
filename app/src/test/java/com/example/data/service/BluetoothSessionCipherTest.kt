@@ -291,6 +291,14 @@ class BluetoothSessionCipherTest {
     }
 
     @Test
+    fun sessionAuthenticationWaitsForProfileReceiptAndPeerAcknowledgement() {
+        assertEquals(false, shouldAuthenticateBluetoothSession(false, true, true))
+        assertEquals(false, shouldAuthenticateBluetoothSession(true, false, true))
+        assertEquals(false, shouldAuthenticateBluetoothSession(true, true, false))
+        assertEquals(true, shouldAuthenticateBluetoothSession(true, true, true))
+    }
+
+    @Test
     fun deferredProfileCannotBeSentUntilBothParticipantsConfirmSas() {
         assertEquals(false, shouldSendBluetoothParticipantProfile(false, false, true, false))
         assertEquals(false, shouldSendBluetoothParticipantProfile(true, false, true, false))
