@@ -1,9 +1,6 @@
 name: ConsentMate Screenshot Gallery · Set 1 · en-IN Navy Dark
 
 on:
-  push:
-    branches:
-      - automation/three-locale-120-screenshot-gallery
   workflow_dispatch:
 
 permissions:
