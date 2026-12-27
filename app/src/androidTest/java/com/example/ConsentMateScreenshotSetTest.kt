@@ -159,10 +159,12 @@ class ConsentMateScreenshotSetTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("dev_open_dashboard").performClick()
+        awaitTag("session_dashboard_screen")
         awaitTag("nav_tab_dashboard")
-        composeRule.onNodeWithTag("dashboard_link_bluetooth").performScrollTo().performClick()
-        awaitTag("bt_continue_button")
-        composeRule.onNodeWithTag("bt_continue_button").performClick()
+        // The synthetic developer fixture has already unlocked the workspace;
+        // open the real joint-selfie screen directly rather than re-entering an
+        // already-authenticated Bluetooth flow.
+        composeRule.onNodeWithTag("dashboard_link_selfie").performScrollTo().performClick()
         awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
         captureCurrent("onboarding-05-joint-selfie")

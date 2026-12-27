@@ -153,6 +153,7 @@ fun SessionDashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
+            .testTag("session_dashboard_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.dash_title),
