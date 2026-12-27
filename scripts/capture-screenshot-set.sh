@@ -18,6 +18,12 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell wm size 1080x2400
 adb shell wm density 420
+display_size="$(adb shell wm size | tr -d '\r')"
+echo "Configured emulator display: $display_size"
+grep -q "Override size: 1080x2400" <<<"$display_size" || {
+  echo "::error::Emulator display override did not apply 1080x2400."
+  exit 1
+}
 adb shell settings put secure location_mode 3 >/dev/null 2>&1 || true
 adb emu geo fix 72.8777 19.0760 >/dev/null 2>&1 || true
 
@@ -87,6 +93,7 @@ fi
 if python3 - <<'PY' "$OUT" "$CONSENTMATE_SET_ID" "$CONSENTMATE_LOCALE" "$CONSENTMATE_MODE" "$CONSENTMATE_THEME"
 import csv
 import hashlib
+import struct
 import sys
 from pathlib import Path
 
@@ -125,7 +132,14 @@ for row in rows:
     if not file.is_file():
         errors.append(f"manifest image is missing: {name}")
         continue
-    digest = hashlib.sha256(file.read_bytes()).hexdigest()
+    image_bytes = file.read_bytes()
+    if len(image_bytes) < 24 or image_bytes[:8] != b"\x89PNG\r\n\x1a\n":
+        errors.append(f"invalid PNG file: {name}")
+    else:
+        width, height = struct.unpack(">II", image_bytes[16:24])
+        if (width, height) != (1080, 2400):
+            errors.append(f"{name}: dimensions {width}x{height}, expected 1080x2400")
+    digest = hashlib.sha256(image_bytes).hexdigest()
     if digest != row.get("sha256"):
         errors.append(f"SHA-256 mismatch: {name}")
     seen_hashes.add(digest)
