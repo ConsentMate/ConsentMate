@@ -1,6 +1,6 @@
 # ConsentMate Google Play Release Checklist
 
-**Project state reviewed:** 27 December 2026 (protocol-v6 production artifacts generated and verified)  
+**Project state reviewed:** 27 December 2026 (protocol-v6 production artifacts verified; latest documentation and CodeQL checks reconciled)  
 **Current app version:** 1.0.0 · versionCode 1  
 **Application ID:** `com.consentmate.app`  
 **Protocol baseline:** Bluetooth protocol v6 is merged to `main` via PR #14 (merge commit `085d7a671ee3cf8a390a79043c32c80bd88922d0e132fba3abc82d91c1a6421b`). Fresh production-signed v6 artifacts were built from application source commit `58ae5e5b28225ba9095ddbab3839a76a146edb1566be5fd92fd7972e5df6243b`.
@@ -30,7 +30,7 @@ Status key: **COMPLETE** = evidenced or owner-confirmed; **OPEN** = requires wor
 | Production-signed universal APK | COMPLETE — PROTOCOL V6 | Artifact from run [52092000022](https://github.com/ConsentMate/ConsentMate/actions/runs/52092000022), verified in workflow against the expected upload certificate. Extracted binary SHA-256: `ad6becb9e0bc6c1c3b7d94aa8d54f475476c2450e6929ba9a1e0feef6cd25565` |
 | Production-signed AAB | COMPLETE — PROTOCOL V6 | Artifact from run [52092000022](https://github.com/ConsentMate/ConsentMate/actions/runs/52092000022); workflow fingerprint check and independent local JAR signature verification passed. Extracted binary SHA-256: `d1d525bceed12107b442581373bf2a610b0135a111507a2834c162795206889c` |
 | Production signing certificate | COMPLETE | Workflow verified artifacts against the configured production upload certificate fingerprint |
-| CodeQL Kotlin and GitHub Actions | COMPLETE | Latest verified main-branch CodeQL run [52092920095](https://github.com/ConsentMate/ConsentMate/actions/runs/52092920095) completed successfully; both Actions and Java/Kotlin analysis jobs passed |
+| CodeQL Kotlin and GitHub Actions | COMPLETE | Latest verified main-branch CodeQL run [52093564352](https://github.com/ConsentMate/ConsentMate/actions/runs/52093564352) on commit `2b3d317efd937d5cd022f87ccf052c0fcbe07cfb1b82bf582201ebe2912f5d8a` completed successfully; both Actions and Java/Kotlin analysis jobs passed |
 | Dependency submission | COMPLETE | Main-branch dependency submission run [52080544615](https://github.com/ConsentMate/ConsentMate/actions/runs/52080544615) completed successfully |
 | Gradle transitive dependency remediation | COMPLETE (source remediation) | PR #11 merged; patched Netty/Guava dependency resolution and updated dependency snapshot. This establishes source remediation, not closure of every dashboard alert |
 | Dependabot alert reconciliation | OPEN — dashboard evidence required | The GitHub connector available in this workflow cannot read the repository's Dependabot alert endpoint. Do not infer closure from the dependency submission. Confirm open/closed status and affected package versions in the repository Security tab |
@@ -58,7 +58,7 @@ Status key: **COMPLETE** = evidenced or owner-confirmed; **OPEN** = requires wor
 
 ## Release decision
 
-ConsentMate's protocol-v6 engineering baseline is merged, the focused two-device v6 test is owner-confirmed, and fresh production-signed APK/AAB artifacts have been generated and verified from the v6 source (workflow run [52092000022](https://github.com/ConsentMate/ConsentMate/actions/runs/52092000022)). The latest verified CodeQL run [52092920095](https://github.com/ConsentMate/ConsentMate/actions/runs/52092920095) passed both analysis jobs. The repository currently has zero open pull requests.
+ConsentMate's protocol-v6 engineering baseline is merged, the focused two-device v6 test is owner-confirmed, and fresh production-signed APK/AAB artifacts have been generated and verified from the v6 source (workflow run [52092000022](https://github.com/ConsentMate/ConsentMate/actions/runs/52092000022)). The latest verified CodeQL run [52093564352](https://github.com/ConsentMate/ConsentMate/actions/runs/52093564352), triggered by the latest privacy-policy documentation commit `2b3d317efd937d5cd022f87ccf052c0fcbe07cfb1b82bf582201ebe2912f5d8a`, passed. The repository currently has zero open pull requests.
 
 **Google Play submission remains BLOCKED** by the unresolved content-policy risk and outstanding privacy/Data safety/publisher review. The current catalogue has not been removed or generalised. Dependabot source remediation is complete, but the exact dashboard alert closure state remains unverified and is explicitly tracked above. Protocol v6 is merged: plaintext HELLO is reduced to cryptographic negotiation fields and participant profile/context data is deferred until mutual SAS confirmation, then encrypted and acknowledged. Focused two-device protocol-v6 device verification is complete (owner-confirmed).
 
