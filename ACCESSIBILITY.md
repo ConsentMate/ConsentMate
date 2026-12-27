@@ -1,56 +1,69 @@
 # ConsentMate Accessibility Statement
 
-**Project:** ConsentMate Android application  
-**Application ID:** com.consentmate.app  
-**Statement status:** Project accessibility commitment and design target; not an independent audit or certification.
+**Application:** ConsentMate for Android  
+**Application ID:** `com.consentmate.app`  
+**Accessibility approach:** WCAG 2.2 Level AA design target; not independent certification.
 
-## Commitment
+## Commitment and scope
 
-ConsentMate aims to make its Android experience usable by people with varied access needs. Accessibility is considered across navigation, participant decisions, session status, settings, and generated reports. The project uses **WCAG 2.2 Level AA as a design target** for relevant user-interface principles. This wording does not mean ConsentMate has been independently certified or that every screen and workflow has been proven to conform.
+ConsentMate aims to make its Android interface usable by people with varied access needs. Accessibility is considered across onboarding, participant profiles, session decisions, catalogue navigation, Bluetooth confirmation, settings and report workflows.
 
-## Current design provisions
+The app displays WCAG 2.2 AA wording as a **design/conformance target**. This is not a third-party certification, independent audit result or representation that every screen, language, system prompt and exported document has been proven to conform.
 
-The application includes or is designed to support:
+## Controls implemented in the app
 
-- Adjustable text size from 50% to 200% in 5% increments, with preferences stored locally on the device.
-- Multiple visual themes, including light and dark variants, to support user preference and different viewing conditions.
-- Visual and focus aids intended to improve the visibility of interactive states and navigation.
-- Localised interface resources for English (India) and the supported Indian language locales included in the project.
-- Clear session-state distinctions so that undecided, discussion, decline, and agreement states are not conflated.
-- Participant control to pause, decline, or withdraw rather than being forced through a time-limited interaction.
+The Accessibility Settings screen currently exposes:
 
-Feature availability and behaviour can vary with Android version, device configuration, and assistive technology. The project does not claim that every screen, exported document, or third-party system surface has been independently tested with every assistive technology.
+- **Text scaling:** 50% to 200% in exact 5% increments, with an option to use Android's system default. The custom scale is applied directly to avoid multiplying it by the system font scale.
+- **High contrast:** strengthens selected surfaces, borders and text contrast.
+- **Reduced motion:** disables selected screen transitions, pulsing effects and non-essential animations.
+- **Explicit status labels:** displays written status text alongside icons so status is not communicated by colour alone.
+- **Enhanced focus outlines:** provides clearer focus borders for keyboard and switch interaction.
+- **Screen-capture protection:** enables Android `FLAG_SECURE` protection on sensitive screens, limiting screenshots and screen-recording previews while active.
 
-## Accessibility testing and limitations
+These controls are configurable and stored as local preferences. Accessibility, theme and language preferences are not sent to the paired participant or included in shared session records.
 
-Accessibility review should include, as applicable:
+## Appearance and language options
 
-- TalkBack and Android screen-reader labels, roles, state announcements, and reading order.
-- Focus order, focus visibility, and keyboard or switch navigation where supported.
-- Text scaling, layout reflow, clipping, and content readability at supported scale settings.
-- Contrast, non-colour status cues, touch target usability, and error/status feedback.
-- Permission prompts, Bluetooth pairing and SAS confirmation, withdrawal paths, and report-generation workflows.
-- Localisation quality, text expansion, and correct pronunciation/reading of supported languages.
+- **10 built-in visual themes**, each with light and dark colour palettes.
+- System, Light and Dark theme modes.
+- **13 language choices:** English (India), Sanskrit, Hindi, Marathi, Gujarati, Urdu, Punjabi, Tamil, Malayalam, Kannada, Telugu, Odia and Bengali.
+- Urdu is configured as a right-to-left language.
+- Translated legal and policy wording is presented as a localized aid and may require qualified human legal review before formal reliance.
 
-Automated UI, resource, and lint checks can identify some issues but do not establish WCAG conformance. A complete assessment requires manual testing with representative assistive technologies and users with relevant access needs. Any WCAG 2.2 AA badge or label in the app is a design-target indicator only, not an external certification mark.
+The existence of a theme or translation does not by itself establish that every contrast combination, string, reading order or screen has passed a full accessibility audit.
 
 ## Consent-sensitive interaction
 
-Accessibility must not weaken participant autonomy or security controls. The app should communicate the current state and available actions clearly, expose accessible labels for critical controls, and allow a participant to pause or withdraw. An accessibility accommodation must not silently convert an undecided state into agreement or bypass the authenticated peer-confirmation safeguards.
+Accessibility must not weaken participant autonomy or security safeguards. Critical session states and choices should be exposed clearly to assistive technology. A participant must be able to pause, decline or withdraw; an undecided state must not silently become agreement. The six-digit Bluetooth SAS should remain available for the participants to compare rather than being bypassed by an accessibility shortcut.
 
-## Known limitations and feedback
+## Testing expectations and limitations
 
-Some workflows depend on Android system interfaces, Bluetooth hardware, camera availability, location permissions, or device-specific behaviour. These dependencies may create accessibility barriers that the app cannot fully control. Generated PDF, DOCX, and XLSX reports may also have different accessibility characteristics depending on the viewer application and export format.
+Accessibility validation should include, as applicable:
 
-If you encounter an accessibility barrier, please email **cyber.litigation.advisor@gmail.com** with:
+- TalkBack labels, roles, state descriptions, headings and reading order.
+- Focus order, focus visibility, keyboard and switch navigation.
+- Text scaling, clipping, layout reflow and content readability.
+- Contrast, non-colour status cues, touch targets and error/status feedback.
+- Permission prompts, Bluetooth pairing/SAS confirmation, joint-selfie decisions, withdrawal and report-generation flows.
+- Localisation quality, text expansion, right-to-left layout and language-specific reading behaviour.
+- Screen-capture protection behaviour on sensitive screens.
 
-- The screen or workflow and the action you were trying to complete.
-- Android version, device model, and assistive technology/settings involved, if you are comfortable sharing them.
+Automated UI, resource and lint checks can identify some issues but do not establish WCAG conformance. A complete assessment requires manual testing with representative assistive technologies and, where feasible, people with relevant access needs.
+
+Some workflows depend on Android system interfaces, Bluetooth hardware, camera availability, location permission and device-specific behaviour. PDF, DOCX and XLSX reports are opened by other applications and may have different accessibility characteristics depending on the viewer.
+
+## Feedback and contact
+
+If you encounter an accessibility barrier, contact the publisher using the email address in the in-app Accessibility Statement or [the Privacy Policy](docs/privacy-policy.md). Include, if comfortable:
+
+- The screen/workflow and action you were trying to complete.
+- Android version, device model and assistive technology/settings.
 - A description of the barrier and its impact.
 - A suggested improvement, if you have one.
 
-Please do not send real participant records, selfies, intimate information, or other sensitive session evidence. Synthetic examples are sufficient. You may also open a GitHub issue for a non-sensitive, reproducible accessibility defect.
+Do not send real participant records, selfies, intimate information, identity documents or other sensitive session evidence. Synthetic examples are sufficient. Non-sensitive, reproducible defects may also be reported through GitHub Issues.
 
-## Review and updates
+## Review
 
-This statement will be reviewed when material interface, accessibility, localisation, or platform changes are made. It is a project statement, not a warranty, legal opinion, or certification. Accessibility feedback is considered alongside security, privacy, participant autonomy, and product reliability.
+This statement should be reviewed when material UI, accessibility, localisation or platform changes are made. It is a project statement, not a warranty, legal opinion or certification.
