@@ -148,7 +148,7 @@ class ConsentMateScreenshotSetTest {
         }
         composeRule.onNodeWithTag("dev_open_dashboard").performClick()
         awaitTag("nav_tab_dashboard")
-        composeRule.onNodeWithTag("dashboard_link_bluetooth").performClick()
+        composeRule.onNodeWithTag("dashboard_link_bluetooth").performScrollTo().performClick()
         awaitTag("bt_continue_button")
         composeRule.onNodeWithTag("bt_continue_button").performClick()
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
