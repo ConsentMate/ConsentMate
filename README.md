@@ -48,7 +48,7 @@ A successful pairing or cryptographic check does not prove who is holding either
 - A structured catalogue containing **83 standard entries across 12 categories**, including affection, intimacy, protection and related discussion topics.
 - Explanatory information and participant-specific choices.
 - Custom conditions and notes where supported by the session workflow.
-- Clear distinction between agreement, decline and unresolved discussion states.
+- Finalisation is limited to **Agree** or **Do Not Agree**. **Discuss** and **Not Decided** remain unresolved and block final report generation.
 - Participants retain the ability to pause, renegotiate or withdraw. An unresolved state must not be treated as agreement.
 
 The catalogue is part of the product's existing content. Its entries and categories are not silently omitted or generalised in this repository documentation.
