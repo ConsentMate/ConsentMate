@@ -17,7 +17,9 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.domain.model.AppLanguage
 import com.example.domain.model.ConsentParameterCategory
+import com.example.ui.util.LocaleFormatters
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.security.MessageDigest
@@ -122,6 +124,8 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("profile_last_name_input").performScrollTo().performTextInput("Example")
         composeRule.onNodeWithTag("profile_gender_male").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_capture_location_button").performScrollTo().performClick()
+        Thread.sleep(3_000)
+        dismissKeyboard()
         composeRule.onNodeWithTag("profile_age_switch").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_continue_button").performClick()
 
@@ -243,7 +247,7 @@ class ConsentMateScreenshotSetTest {
         repeat(3) {
             composeRule.onNodeWithTag("a11y_scale_decrease_button").performClick()
         }
-        composeRule.onNodeWithTag("a11y_current_scale_label").assertTextContains("85")
+        composeRule.onNodeWithTag("a11y_current_scale_label").assertTextContains(LocaleFormatters.formatPercent(85, AppLanguage.fromCode(localeCode)))
         goBack()
         awaitTag("welcome_get_started_button")
     }
