@@ -16,14 +16,12 @@ concurrency:
 jobs:
   capture:
     name: ${{ matrix.set_id }} · 40 screenshots
-    # Linux hosted runners use KVM hardware acceleration; avoid the severely
-    # CPU-starved software-emulated macOS path observed in prior runs.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      # Isolate the first locale while validating the lower-overhead emulator image.
-      # Restore the remaining two matrix entries only after this capture passes.
+      # Keep the first locale isolated until the manually launched KVM emulator
+      # completes a fully validated capture. Then restore the remaining sets.
       matrix:
         include:
           - set_id: set-1-en-IN-consentmate-navy-dark
@@ -59,10 +57,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: platform-tools emulator
 
-      - name: Install compile SDK
-        run: sdkmanager "platforms;android-37.0"
+      - name: Install API 35 system image and compile SDK
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-37.0" "system-images;android-35;default;x86_64"
+          yes | avdmanager create avd --force --name consentmate-api35 --package "system-images;android-35;default;x86_64" --device "pixel_6"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -70,28 +71,49 @@ jobs:
       - name: Build debug app and instrumentation APK
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --no-daemon --stacktrace
 
-      - name: Verify KVM hardware acceleration is available
+      - name: Verify KVM access
         run: |
           set -euo pipefail
+          id
           test -e /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
           ls -l /dev/kvm
+          emulator -accel-check
 
-      - name: Capture configured 40-image gallery on API 35 Pixel 6
-        uses: reactivecircus/android-emulator-runner@v2
+      - name: Launch KVM emulator directly and capture configured 40-image gallery
         env:
           CONSENTMATE_SET_ID: ${{ matrix.set_id }}
           CONSENTMATE_LOCALE: ${{ matrix.locale }}
           CONSENTMATE_MODE: ${{ matrix.mode }}
           CONSENTMATE_THEME: ${{ matrix.theme }}
-        with:
-          api-level: 35
-          target: default
-          arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot
-          disable-animations: true
-          emulator-boot-timeout: 1200
-          script: bash scripts/capture-screenshot-set.sh
+        run: |
+          set -euo pipefail
+          mkdir -p gallery-output/${CONSENTMATE_SET_ID}
+          emulator -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > gallery-output/${CONSENTMATE_SET_ID}/emulator.log 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+            wait "$emulator_pid" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          adb start-server
+          adb -s emulator-5554 wait-for-device
+          boot_deadline=$((SECONDS + 420))
+          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo "::error::KVM emulator process exited before Android completed boot."
+              cat gallery-output/${CONSENTMATE_SET_ID}/emulator.log
+              exit 1
+            fi
+            if [ "$SECONDS" -ge "$boot_deadline" ]; then
+              echo "::error::KVM emulator did not complete boot within 420 seconds."
+              cat gallery-output/${CONSENTMATE_SET_ID}/emulator.log
+              exit 1
+            fi
+            sleep 3
+          done
+          adb shell input keyevent 82 || true
+          bash scripts/capture-screenshot-set.sh
 
       - name: Package this set
         if: always()
