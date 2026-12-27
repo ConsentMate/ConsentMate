@@ -136,6 +136,7 @@ fun BluetoothConnectionScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("bluetooth_connection_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.bt_title),

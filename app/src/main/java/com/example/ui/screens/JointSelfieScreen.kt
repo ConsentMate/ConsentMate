@@ -141,6 +141,7 @@ fun JointSelfieScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("joint_selfie_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.selfie_title),

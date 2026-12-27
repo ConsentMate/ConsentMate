@@ -119,12 +119,13 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("legal_ack_revocable_checkbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("legal_continue_button").performClick()
 
+        awaitTag("permissions_readiness_screen")
         awaitTag("readiness_continue_button")
         composeRule.onNodeWithTag("readiness_refresh_button").performClick()
         composeRule.onNodeWithTag("readiness_continue_button").assertIsEnabled()
         captureCurrent("onboarding-02-permissions-readiness")
         composeRule.onNodeWithTag("readiness_continue_button").performClick()
-
+        awaitTag("profile_setup_screen")
         awaitTag("profile_continue_button")
         captureCurrent("onboarding-03-participant-profile")
         composeRule.onNodeWithTag("profile_first_name_input").performScrollTo().performTextInput("Alex")
@@ -139,7 +140,7 @@ class ConsentMateScreenshotSetTest {
         dismissKeyboard()
         composeRule.onNodeWithTag("profile_adult_declaration_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_continue_button").performClick()
-
+        awaitTag("bluetooth_connection_screen")
         awaitTag("bt_continue_button")
         captureCurrent("onboarding-04-bluetooth-pairing")
 
@@ -162,6 +163,7 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("dashboard_link_bluetooth").performScrollTo().performClick()
         awaitTag("bt_continue_button")
         composeRule.onNodeWithTag("bt_continue_button").performClick()
+        awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
         captureCurrent("onboarding-05-joint-selfie")
 

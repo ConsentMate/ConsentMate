@@ -104,6 +104,7 @@ fun PermissionsReadinessScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("permissions_readiness_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.perm_title),

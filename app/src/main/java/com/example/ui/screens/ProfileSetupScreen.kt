@@ -183,6 +183,7 @@ fun ProfileSetupScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("profile_setup_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.profile_title),
