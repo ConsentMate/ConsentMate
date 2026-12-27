@@ -16,9 +16,9 @@ concurrency:
 jobs:
   capture:
     name: ${{ matrix.set_id }} · 40 screenshots
-    # Intel macOS is retained because the prior Intel emulator reached Android
-    # instrumentation; Apple Silicon hosted VMs reject HVF (HV_UNSUPPORTED).
-    runs-on: macos-15-intel
+    # Linux hosted runners use KVM hardware acceleration; avoid the severely
+    # CPU-starved software-emulated macOS path observed in prior runs.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -70,6 +70,12 @@ jobs:
       - name: Build debug app and instrumentation APK
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --no-daemon --stacktrace
 
+      - name: Verify KVM hardware acceleration is available
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          ls -l /dev/kvm
+
       - name: Capture configured 40-image gallery on API 35 Pixel 6
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -82,7 +88,7 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot
+          emulator-options: -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot
           disable-animations: true
           emulator-boot-timeout: 1200
           script: bash scripts/capture-screenshot-set.sh
