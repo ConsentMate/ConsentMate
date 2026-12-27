@@ -27,13 +27,15 @@ The merged manifest removes the general `INTERNET` permission. The current activ
 | Time-zone, wall-clock and elapsed-realtime context | Session chronology and peer context | Included in peer handshake/session records | Other data — assess whether a category is required |
 | Accessibility, theme and language preferences | User settings | Local-only; not sent to peer | Usually not a transmitted collection item if strictly local |
 
-## Processing and transfer statements to validate
+## Processing and transfer statements verified in the current source
 
-1. **On-device image processing:** ML Kit face detection checks whether the required face count is present. It is not face recognition, identity verification, age estimation or consent verification. Confirm runtime behaviour and SDK changes against the final release.
-2. **Bluetooth peer-to-peer:** profile summary, handshake fields, session changes, notes/conditions, confirmation/integrity material and the original joint-selfie image are exchanged directly with the paired participant as required by the workflow. Do not describe the peer as a publisher-operated server. Record exactly which participant action starts each transfer and what notice/consent appears beforehand.
-3. **Publisher/backend:** no ConsentMate server or account backend is configured in the reviewed source; the merged manifest removes `INTERNET`. Recheck the merged manifest and final dependency graph before making a release claim.
-4. **User-initiated export:** reports are generated locally and may be shared through Android's share interface. The receiving app/service controls subsequent handling. Apply the current Play rules for user-initiated transfers and reasonably expected recipients.
-5. **Retention:** local records may remain until in-app deletion/reset or uninstall. Deletion on one device cannot erase copies already transferred to the other participant or copied elsewhere.
+1. **Initial plaintext HELLO:** `AndroidBluetoothTransportService.kt` sends the initial `HELLO` frame before the session cipher key exists. The frame includes installation ID, display name, calculated age, gender label, adult declaration, latitude/longitude, wall-clock time, time-zone, elapsed-realtime, signing public key/fingerprint, handshake signature, ephemeral ECDH public key and nonce. This handshake frame is not wrapped in the AES-GCM envelope. These fields are therefore not protected by the app-level AES-GCM session cipher at the time they are sent. Bluetooth link-layer protections may vary by device/pairing state and must not be represented as application-layer end-to-end encryption.
+2. **Post-handshake application payloads:** the source derives an AES session key using ephemeral P-256 ECDH and a transcript containing installation IDs, nonces and public keys. Subsequent non-HELLO frames are encrypted with `AES/GCM/NoPadding` and a 128-bit authentication tag, with sequence and message-ID replay checks. The code supports describing these post-handshake frames as application-layer encrypted, subject to validation of all payload paths and key lifecycle. This does not make the preceding HELLO frame encrypted.
+3. **On-device image processing:** ML Kit face detection checks whether the required face count is present. It is not face recognition, identity verification, age estimation or consent verification. Confirm runtime behaviour and SDK changes against the final release.
+4. **Bluetooth peer-to-peer:** profile summary, handshake fields, session changes, notes/conditions, confirmation/integrity material and the original joint-selfie image are exchanged directly with the paired participant as required by the workflow. Do not describe the peer as a publisher-operated server. Record exactly which participant action starts each transfer and what notice/consent appears beforehand.
+5. **Publisher/backend:** no ConsentMate server or account backend is configured in the reviewed source; the merged manifest removes `INTERNET`. Recheck the merged manifest and final dependency graph before making a release claim.
+6. **User-initiated export:** reports are generated locally and may be shared through Android's share interface. The receiving app/service controls subsequent handling. Apply the current Play rules for user-initiated transfers and reasonably expected recipients.
+7. **Retention:** local records may remain until in-app deletion/reset or uninstall. Deletion on one device cannot erase copies already transferred to the other participant or copied elsewhere.
 
 ## Google Play Data safety interpretation — important distinction
 
@@ -41,8 +43,8 @@ Google's Data safety help defines collection in terms of user data transmitted o
 
 These rules must be applied to the actual implementation, not inferred merely from the use of Bluetooth or cryptography:
 
-- **Do not assume Bluetooth means “not collected.”** It is an off-device transfer. Determine whether every relevant payload is end-to-end encrypted such that only sender and recipient can read it, including selfie bytes, profile fields, session content and exported documents.
-- **Do not assume a signed or authenticated transfer is encrypted.** ECDSA signatures, peer authentication, SAS comparison and an ECDH key exchange do not, by themselves, prove that application payloads are encrypted end-to-end. Trace the derived-key use, cipher, nonce handling, integrity protection and every payload path.
+- **Do not assume Bluetooth means “not collected.”** It is an off-device transfer. The source currently sends profile and handshake fields in a plaintext HELLO before establishing the AES-GCM session cipher; that pre-session data does not qualify for an end-to-end-encryption treatment on the basis of the later AES-GCM frames.
+- **Distinguish handshake from session data.** ECDSA signatures authenticate the HELLO fields but do not encrypt them. After ECDH key derivation, the source encrypts subsequent non-HELLO frames with AES-256-GCM. Verify all message types, key lifecycle and error/fallback paths against the release source.
 - **Do not assume a peer transfer is automatically exempt from sharing disclosure.** Determine whether the participant explicitly initiates the transfer, reasonably expects the named recipient to receive each data type, and receives prominent notice and an appropriate choice before transfer. Assess automatic synchronization separately.
 - **Do not assume the Android share sheet removes all disclosure obligations.** Evaluate the user's explicit action, the destination, and what the user reasonably expects to be sent.
 - **Do not claim a blanket “no data collected/shared” position** until the above classifications are documented for each data type and any applicable Play exemption is substantiated.
@@ -56,7 +58,7 @@ Official references:
 | Question | Engineering position | Required validation |
 |---|---|---|
 | Does the app collect or share user data? | No blanket “no” answer is approved. Assess off-device peer transfer, qualifying end-to-end encryption, user-initiated transfer exceptions and SDK behaviour per data type. | Publisher to classify each data type, purpose, recipient and applicable exemption using current Play definitions. |
-| Is data encrypted in transit? | Peer authentication and cryptographic session mechanisms are implemented; payload encryption is not established by authentication/signing alone. | Trace derived session-key use and encryption for every payload, including image transfer and failure paths. |
+| Is data encrypted in transit? | Initial HELLO profile/handshake fields are plaintext at the application layer; subsequent non-HELLO frames are AES-256-GCM encrypted after ECDH key derivation. | Confirm Bluetooth link-layer behaviour separately; inspect all payloads, key lifecycle and failure paths. |
 | Can users request deletion? | Local deletion/reset controls exist; copies already transferred to a peer or external destination cannot be remotely recalled. | Verify each control and disclose peer-side retention limitations. |
 | Is data shared with third parties? | The paired participant receives profile/session/evidence information; user-selected share destinations may receive reports. | Apply current Play definitions and documented user-action/notice/consent facts to peer and share-sheet transfers. |
 | Is data ephemeral? | No blanket ephemeral claim is appropriate: session records, images and reports can be retained. | Map each data type's retention. |
@@ -66,7 +68,9 @@ Official references:
 
 - [ ] Inspect final merged manifest and dependency graph for network-capable SDKs, telemetry or added services.
 - [ ] Trace all Bluetooth message classes and original-selfie transfer end-to-end.
-- [ ] Verify whether every peer payload is actually encrypted end-to-end; document cipher, derived-key use, nonce, integrity and failure handling.
+- [ ] Document the plaintext HELLO fields and evaluate whether the pre-SAS disclosure is necessary and adequately disclosed.
+- [ ] Verify post-handshake AES-GCM coverage, derived-key use, nonce, integrity and failure handling for every message type.
+- [ ] Consider a separately approved protocol change to minimise pre-SAS HELLO data; any such change requires focused Bluetooth regression and owner re-acceptance.
 - [ ] Record user actions, pre-transfer notices, consent controls and any automatic synchronization for each peer transfer.
 - [ ] Verify location source, precision, optionality, retention and fallback semantics.
 - [ ] Verify every local deletion/reset path and peer-side retention limitation.
@@ -77,6 +81,8 @@ Official references:
 
 ## Source files reviewed
 
+- `app/src/main/java/com/example/data/service/AndroidBluetoothTransportService.kt` (HELLO fields, ECDH derivation, AES-GCM frame encryption/decryption)
+- `app/src/test/java/com/example/data/service/BluetoothSessionCipherTest.kt` (session-key agreement, transcript binding, AES-GCM tamper/replay checks)
 - `app/src/main/AndroidManifest.xml`
 - `app/build.gradle.kts`
 - `gradle/libs.versions.toml`
