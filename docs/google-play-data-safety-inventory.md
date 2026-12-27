@@ -23,8 +23,8 @@ The merged manifest removes the general `INTERNET` permission. The current activ
 | Session choices, responses, notes, conditions, status and history | Participant-entered session information | Stored locally and relevant session state exchanged with paired participant | App activity and/or user-generated content — confirm exact category |
 | PDF/DOCX/XLSX reports | Generated from session records | Stored in app-private export directory unless user shares/copies them | Files and docs — assess user-initiated export |
 | Installation identifier | App-generated identifier used for peer session binding | Included in peer handshake | Device or other IDs — review identifier semantics |
-| Public signing key/fingerprint, ephemeral ECDH public key, nonce | Peer authentication and session binding | Public/ephemeral material exchanged with paired participant; private keys remain local | Device or other IDs / Other data — confirm taxonomy |
-| Time-zone, wall-clock and elapsed-realtime context | Session chronology and peer context | Included in peer handshake/session records | Other data — assess whether a category is required |
+| Public signing key/fingerprint, ephemeral ECDH public key, nonce | Peer authentication and session binding | Public/ephemeral cryptographic material is exchanged in the pre-SAS HELLO; private keys remain local | Device or other IDs / Other data — confirm taxonomy |
+| Time-zone, wall-clock and elapsed-realtime context | Session chronology and peer context | Deferred until mutual SAS confirmation and included in the encrypted post-SAS participant-profile/session context, not the plaintext HELLO | Other data — assess whether a category is required |
 | Accessibility, theme and language preferences | User settings | Local-only; not sent to peer | Usually not a transmitted collection item if strictly local |
 
 ## Processing and transfer statements verified in the current source
