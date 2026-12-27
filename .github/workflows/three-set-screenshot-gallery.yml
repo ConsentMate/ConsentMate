@@ -16,10 +16,10 @@ concurrency:
 jobs:
   capture:
     name: ${{ matrix.set_id }} · 40 screenshots
-    # macOS runners provide native CPU virtualisation; Linux hosted runners here
-    # fall back to very slow TCG and lose ADB responsiveness under load.
-    runs-on: macos-15
-    timeout-minutes: 90
+    # Intel macOS is retained because the prior Intel emulator reached Android
+    # instrumentation; Apple Silicon hosted VMs reject HVF (HV_UNSUPPORTED).
+    runs-on: macos-15-intel
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -43,10 +43,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location \
-            --header "Authorization: Bearer ${GITHUB_TOKEN}" \
-            --header "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+          curl --fail --silent --show-error --location \\
+            --header "Authorization: Bearer ${GITHUB_TOKEN}" \\
+            --header "Accept: application/vnd.github+json" \\
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \\
             --output source.tar.gz
           mkdir source
           tar -xzf source.tar.gz --strip-components=1 -C source
@@ -86,11 +86,11 @@ jobs:
         with:
           api-level: 35
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu host -memory 4096 -cores 4
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -cores 2
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 1200
           script: bash scripts/capture-screenshot-set.sh
 
       - name: Package this set
