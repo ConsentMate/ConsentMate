@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           sdkmanager "platforms;android-37.0" "system-images;android-35;default;x86_64"
-          yes | avdmanager create avd --force --name consentmate-api35 --package "system-images;android-35;default;x86_64" --device "pixel_6"
+          echo no | avdmanager create avd --force --name consentmate-api35 --package "system-images;android-35;default;x86_64"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
