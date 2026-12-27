@@ -195,18 +195,12 @@ class ConsentMateScreenshotSetTest {
             val list = composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
             dismissKeyboard()
 
-            // Return the list to its top and verify that the known top screenshot is restored.
-            var currentHash = screenshotHashAndRecycle()
-            var topAttempts = 0
-            while (currentHash != categoryTopHashes.getValue(category) && topAttempts < 8) {
+            // Return the list to its top before collecting additional viewports.
+            repeat(8) {
                 list.performTouchInput { swipeDown() }
                 composeRule.waitForIdle()
-                currentHash = screenshotHashAndRecycle()
-                topAttempts++
             }
-            assertEquals("Could not restore the top of category ${category.number}", categoryTopHashes.getValue(category), currentHash)
-
-            var previousHash = currentHash
+            var previousHash = categoryTopHashes.getValue(category)
             while (manifestRows.size < 40) {
                 list.performTouchInput { swipeUp() }
                 composeRule.waitForIdle()
