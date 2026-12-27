@@ -160,6 +160,17 @@ class ConsentMateScreenshotSetTest {
         }
         composeRule.onNodeWithTag("dev_open_dashboard").performClick()
         awaitTag("session_dashboard_screen")
+        // The app may present its real resume-lock overlay after the developer
+        // fixture returns to the workspace. Dismiss it through the actual UI.
+        if (composeRule.onAllNodesWithTag("lock_on_resume_overlay", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        ) {
+            composeRule.onNodeWithTag("lock_on_resume_unlock_button").performClick()
+            composeRule.waitUntil(timeoutMillis = 30_000) {
+                composeRule.onAllNodesWithTag("lock_on_resume_overlay", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isEmpty()
+            }
+        }
         awaitTag("nav_tab_dashboard")
         // The synthetic developer fixture has already unlocked the workspace;
         // open the real joint-selfie screen directly rather than re-entering an
