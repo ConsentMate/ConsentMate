@@ -136,7 +136,7 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("profile_dob_confirm_button").performClick()
         composeRule.onNodeWithTag("profile_gender_male").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_capture_location_button").performScrollTo().performClick()
-        Thread.sleep(3_000)
+        awaitTag("profile_location_captured")
         dismissKeyboard()
         composeRule.onNodeWithTag("profile_adult_declaration_toggle").performScrollTo().performClick()
         composeRule.onNodeWithTag("profile_continue_button").performClick()

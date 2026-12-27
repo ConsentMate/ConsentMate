@@ -471,7 +471,8 @@ fun ProfileSetupScreen(
                             StatusPill(
                                 label = stringResource(R.string.profile_location_captured),
                                 containerColor = ext.successContainer,
-                                contentColor = ext.success
+                                contentColor = ext.success,
+                                modifier = Modifier.testTag("profile_location_captured")
                             )
                         }
                     }
