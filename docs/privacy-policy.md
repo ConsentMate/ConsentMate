@@ -1,97 +1,93 @@
 # ConsentMate Privacy Policy
 
-**Status: Draft for publisher and qualified legal review — not yet approved as the Google Play privacy-policy URL.**
-
-**Last updated:** 25 December 2026
+**Status:** Draft for publisher and qualified legal review. This Markdown file is not the final public Google Play privacy-policy URL.  
+**Last updated:** 27 December 2026
 
 ## 1. App and publisher
 
-This policy applies specifically to ConsentMate, an Android application published by Er. Tapan Jatakia. Privacy and support enquiries may be sent to cyber.litigation.advisor@gmail.com. Publisher contact information is also displayed inside the application.
+This policy applies specifically to ConsentMate, an Android application published by Er. Tapan Jatakia. Privacy, accessibility and support enquiries may be sent to the publisher contact address displayed in the app's Privacy Policy and Accessibility Statement screens.
 
-## 2. How ConsentMate is designed to work
+## 2. How ConsentMate works
 
-ConsentMate is designed as an offline-first, local-first application. It does not require an app account and the current Android manifest removes the general Android INTERNET permission. The publisher does not operate a ConsentMate account service, application backend, analytics service, or advertising service.
+ConsentMate is designed as a local-first Android application. It does not require an app account. The merged Android manifest removes the general Android `INTERNET` permission. The current app implementation does not configure a ConsentMate account backend, advertising service or analytics service.
 
-Two participants may exchange selected session information directly between their paired devices over Bluetooth after completing the in-app pairing and short-authentication-string checks. This is a device-to-device transfer, not a transfer to a ConsentMate server.
+Two participants may exchange selected profile, session and evidence information directly between their paired devices over Bluetooth after completing the in-app connection and short-authentication-string checks. This is device-to-device transfer, not transfer to a ConsentMate-operated server.
 
-## 3. Information the app may access or store
+## 3. Information processed
 
-Depending on which features participants use, ConsentMate may process:
+Depending on the workflow and permissions used, the app may process:
 
-- **Profile information:** names or aliases, date of birth, gender, adult declaration, and other participant-entered profile details. The date of birth is used on-device to calculate age; the Bluetooth HELLO profile summary sends the calculated age in years, not the raw date of birth.
-- **Camera and image information:** the required joint selfie captured during the session workflow. On-device face detection checks that at least two faces are present; it does not identify either person or verify identity, age, capacity, or consent. The original selfie image is also transferred to the paired participant's device as part of the evidence workflow.
-- **Location information:** meeting latitude and longitude, plus available location-integrity/context fields. The profile workflow requires meeting coordinates. The Bluetooth HELLO message includes latitude and longitude values; when a coordinate is unavailable, the protocol can carry a default value of 0.0, which must not be interpreted as a verified location.
-- **Consent-session information:** participant selections, responses, notes, conditions, timestamps, session status, version history, confirmation state, and related integrity metadata. Relevant session state is synchronised directly with the paired participant.
-- **Device and cryptographic handshake information:** an installation identifier, calculated age, gender label, adult declaration, wall-clock timestamp, time-zone identifier, elapsed-realtime value, signing public key and its SHA-256 fingerprint preview, ephemeral ECDH public key, and a handshake nonce. These fields support peer authentication, session binding, and record context; they are not sent to a ConsentMate server.
-- **Local preferences:** accessibility, theme, and language settings. These preferences remain on the individual device and are not sent to the paired participant.
-- **Generated documents:** PDF reports and convenience DOCX/XLSX exports created from the local session record.
+- **Profile information:** participant-entered names or aliases, date of birth, gender and adult declaration. Date of birth is used on-device to calculate age; the peer HELLO profile summary uses calculated age rather than the raw date of birth.
+- **Location/context information:** meeting latitude and longitude and available location/time-integrity context. These values are device-derived or participant-workflow data and are not independently verified. A protocol default coordinate value must not be interpreted as a confirmed location.
+- **Camera/image information:** a joint selfie captured during the session workflow. On-device ML Kit face detection checks the face count; it does not identify people, estimate age or verify consent. The original image is transferred to the paired participant as part of the session evidence workflow.
+- **Session information:** participant choices, responses, notes, conditions, timestamps, status, version history, confirmations and integrity metadata. Relevant session information is synchronised directly with the paired participant.
+- **Peer-authentication information:** an app installation identifier, calculated profile summary fields, time context, signing public-key/fingerprint information, ephemeral key-exchange public material and nonce values used for peer authentication and session binding. Private signing keys are not intended to be transmitted.
+- **Local preferences:** accessibility, theme and language settings. These remain local to the device and are not sent to the paired participant.
+- **Generated documents:** PDF reports and DOCX/XLSX convenience exports generated from session records.
 
-ConsentMate does not independently verify government identity documents, actual legal age, mental capacity, freedom from coercion, or the truth of participant statements.
+Participant-entered names, date of birth, gender, adult declarations and location context are not independently checked against government identity records, official registers or external databases. The app does not verify legal identity, actual age, mental capacity or freedom from coercion.
 
 ## 4. Why information is used
 
-Information is used on the device to create participant profiles, support the consent-discussion workflow, capture the required joint image, synchronise relevant session information and the original selfie with the paired participant, maintain a tamper-evident version history, authenticate the paired device, and generate local reports.
+Information is processed to create local participant profiles, support the discussion and decision workflow, capture the required joint image, exchange relevant session information with the paired participant, maintain version/integrity history, authenticate the peer connection and generate local reports.
 
-The Bluetooth HELLO exchange includes profile summary and handshake fields described above. The protocol sends calculated age rather than the raw date of birth. It includes meeting latitude/longitude values, including a 0.0 default if a coordinate is unavailable. Time and location fields provide context only. Face detection is a framing check only. None of these functions proves identity, age, legal capacity, freedom from coercion, or consent.
+Face detection is a framing/workflow check only. Time and location values provide context only. None of these features proves identity, age, legal capacity, freedom from coercion, the truth of participant statements or consent.
 
 ## 5. Sharing and disclosure
 
-ConsentMate does not send session information to a publisher-operated server. During pairing and an active session, the app transmits the Bluetooth HELLO profile summary and cryptographic handshake fields described in Section 3 directly to the paired participant's device. Session changes, consent responses, notes, conditions, confirmation/signature material, and reconciliation data are also exchanged peer-to-peer as required by the workflow. The original joint-selfie image is transferred to the paired participant's device. This is direct device-to-device sharing, not cloud storage.
+ConsentMate does not send session information to a publisher-operated application server. During pairing and an active session, the app exchanges the profile summary and cryptographic handshake fields needed for peer authentication. Session changes, responses, notes, conditions, confirmation/signature material and reconciliation data are exchanged peer-to-peer as required by the workflow. The original joint-selfie image is transferred to the paired participant's device.
 
-Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report or image with another app, person, device, or storage destination, the recipient's handling and retention are outside ConsentMate's control. Deleting local app data cannot remotely delete material already received by the paired participant or copied elsewhere.
+Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report or image with another app, person, device or storage destination, the recipient's handling and retention are outside ConsentMate's control. Deleting local app data cannot remotely delete material already received by the paired participant or copied elsewhere.
 
-The app does not include advertising or analytics SDKs in the current implementation. Android system services and the operating system may process permission, Bluetooth, camera, location, and application-installation information under their own terms and privacy controls.
+Android and device services may process permission, Bluetooth, camera, location and application-installation information under their own terms and privacy controls.
 
 ## 6. Storage and security
 
-Session workspace data and associated evidence are stored in app-private storage. The encrypted workspace storage uses AES-256-GCM with key material managed by Android Keystore. Android backup is disabled for the app, and backup rules exclude the app's private data and report-export directories.
+Session workspace data and associated evidence are stored in app-private storage. The encrypted workspace storage uses AES-256-GCM with key material managed by Android Keystore. Android backup is disabled for the app, and backup rules exclude app-private data.
 
-Android Keystore key protection may be hardware-backed on supported devices, but hardware-backed storage is not guaranteed on every device. No mobile security measure can eliminate all risk, including risks arising from a compromised or rooted device, operating-system vulnerabilities, physical access, screenshots, or copies a user deliberately shares.
+Hardware-backed Keystore protection may be available on supported devices but is not guaranteed on every device. No mobile security measure eliminates all risk, including risks from compromised devices, operating-system vulnerabilities, physical access, screenshots or copies deliberately shared by a user.
 
-Bluetooth pairing uses a six-digit short authentication string and cryptographic peer authentication. Participants should verify the displayed code with the intended person before confirming a connection.
+Bluetooth pairing includes a six-digit short authentication string and cryptographic peer-authentication mechanisms. Participants should compare the displayed code with the intended person before confirming a connection.
 
 ## 7. Retention and deletion
 
-Local profiles, session records, selfie evidence, and encrypted workspace data remain in app-private storage until the user deletes or resets them using the in-app controls, or uninstalls the application. Cached report exports can be cleared through the app's available privacy/storage controls. The app's local retention preference may govern eligible local records; the final policy must be checked against the exact release implementation and UI.
+Local profiles, session records, selfie evidence and encrypted workspace data remain in app-private storage until deleted/reset through the in-app controls or removed through normal Android app-uninstall behaviour. Cached report exports can be managed through the app's report/privacy controls.
 
-Uninstalling ConsentMate removes its app-private data under normal Android application-storage behaviour. It cannot delete copies previously transmitted to the paired participant or shared with another app, person, device, or external storage location. Participants must contact recipients directly about copies outside ConsentMate.
+Uninstalling ConsentMate removes its app-private data under normal Android behaviour. It cannot delete copies previously transmitted to the paired participant or shared with another app, person, device or external destination. Participants must contact recipients directly about copies outside ConsentMate.
 
 ## 8. Permissions
 
-ConsentMate requests permissions for features that require them:
+The app requests permissions for features that require them:
 
-- **Camera:** required joint-selfie capture and on-device face-count checking.
-- **Bluetooth:** discovery, connection, peer authentication, and direct transfer of profile summaries, session data, cryptographic handshake fields, and the original joint-selfie image to the paired participant.
-- **Location:** meeting-coordinate capture for the participant profile and session context. Android versions may also require location permission for certain Bluetooth discovery operations.
+- **Camera:** joint-selfie capture and on-device face-count checking.
+- **Bluetooth:** discovery, connection, peer authentication and direct transfer of session/profile/evidence information to the paired participant.
+- **Location:** meeting-coordinate capture for the participant profile/session context; Android versions may also require location permission for certain Bluetooth discovery operations.
 - **Notifications:** session-related status or interruption notifications where supported.
 
-Users can manage permissions through Android settings. Denying a permission may make the associated feature unavailable.
+Users can manage permissions through Android settings. Denying a permission may make the associated feature unavailable or prevent completion of the relevant workflow.
 
-## 9. Children and age-related limitations
+## 9. Adults and age-related limitations
 
-ConsentMate is intended for adults. Any age declaration entered in the app is self-declared and is not independently verified. A joint selfie or face-count result does not verify age. The app must not be used to facilitate exploitation, coercion, or any unlawful activity.
+ConsentMate is intended for adults. Any age declaration entered in the app is self-declared and is not independently verified. A joint selfie or face-count result does not verify age. The app must not be used to facilitate exploitation, coercion or unlawful activity.
 
-## 10. Changes to this policy
+## 10. Changes
 
-This policy may be updated when app functionality, data handling, or applicable requirements change. The version published with the app should identify its effective date. Material changes should be reflected in the in-app disclosure and any applicable Google Play Data safety declarations.
+This policy may be updated when app functionality, data handling or applicable requirements change. The approved policy should identify its effective date. Material changes should be reflected in the in-app disclosure and any applicable Google Play Data safety declarations.
 
 ## 11. Contact
 
-For privacy, data-handling, or support enquiries:
-
-**Publisher:** Er. Tapan Jatakia
-
-**Email:** cyber.litigation.advisor@gmail.com
-
-**Website:** https://linktr.ee/ertapanjatakia
+For privacy, data-handling, accessibility or support enquiries, use the publisher contact details displayed in the application.
 
 ---
 
 ## Publisher review items before publication
 
-- Confirm every data field and data flow against the final release build, including all third-party SDK behaviour.
-- Verify the Bluetooth wire format and every transmitted field against the final release build, including installation identifier, calculated age, gender label, meeting coordinates, adult declaration, time fields, signing public key/fingerprint, ephemeral ECDH public key, nonce, session updates, and selfie-image transfer.
-- Complete the Google Play Data safety form so that it accurately reflects device-to-device sharing, location, camera/image processing, user-initiated exports, and any SDK/system processing. Do not describe Bluetooth peer transfer as server/cloud collection, but do not omit it from the applicable sharing disclosures.
-- Confirm local-retention behaviour and clearly disclose that local deletion cannot revoke copies already transferred to the paired device or exported elsewhere.
-- Confirm the retention/deletion wording against the final UI and storage implementation.
-- Obtain qualified legal/privacy review and approve a public, globally accessible, non-editable HTTPS webpage. This Markdown draft in the source repository is not itself the final hosted privacy-policy URL.
+- [ ] Confirm every data field and data flow against the final release build, including third-party SDK behaviour.
+- [ ] Trace Bluetooth HELLO/profile fields, session updates, cryptographic handshake material and original-selfie transfer against the release source.
+- [ ] Confirm exact location source, precision, optionality, retention and fallback semantics.
+- [ ] Verify local-retention and deletion behaviour and disclose that local deletion cannot recall peer-side or exported copies.
+- [ ] Complete the Google Play Data safety form using current Play Console definitions; do not omit direct peer-to-peer transfer or user-initiated exports where disclosure is required.
+- [ ] Obtain qualified legal/privacy review and approve a public, globally accessible, non-editable HTTPS webpage.
+- [ ] Use consistent disclosures in the app, hosted privacy policy and Play Console.
+
+This draft is an engineering disclosure aid, not legal advice or the final hosted privacy-policy URL.
