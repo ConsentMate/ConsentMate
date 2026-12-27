@@ -80,9 +80,10 @@ For privacy, data-handling, accessibility or support enquiries:
 
 **Publisher:** Er. Tapan Jatakia  
 **Email:** cyber.litigation.advisor@gmail.com  
+**Phone:** +91 9664332984  
 **Website:** https://linktr.ee/ertapanjatakia
 
-The in-app Privacy Policy and Accessibility Statement also display publisher contact options.
+These details match the publisher contact information displayed in the in-app Privacy Policy and Accessibility Statement.
 
 ---
 
