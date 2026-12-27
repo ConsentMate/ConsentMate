@@ -1,46 +1,55 @@
 # ConsentMate automated evidence capture
 
 ## Purpose
-This CI-only gallery captures the actual ConsentMate Android UI on Android emulators for product and policy review. It is not a marketing screenshot set and does not alter or omit catalogue content.
+
+This CI-only gallery captures the actual ConsentMate Android UI on emulators for engineering, accessibility and product review. It is not a marketing screenshot set and does not alter, omit or generalise catalogue content.
 
 ## Capture method
+
 - Instrumentation launches the real `MainActivity` and drives Compose controls.
-- Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed or rendered from mockups.
-- The debug-only developer sandbox supplies synthetic test state. It is isolated from production records and is labelled `AUTOMATED_DEBUG_SANDBOX` in the capture manifest.
+- Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed from mockups.
+- A debug-only developer sandbox supplies synthetic test state and is isolated from production records.
 - Each PNG is accompanied by a SHA-256 digest and capture metadata.
-- Screenshots are written to the debuggable target app's private `files/ConsentMateEvidence` directory using `InstrumentationRegistry.targetContext.filesDir`. The test logs the target application ID, and the CI runner retrieves the directory using `adb exec-out run-as <logged-target-package> tar …`. This avoids the instrumentation APK's short-lived package sandbox, the nullable legacy external-files directory, and storage permissions.
-- GitHub Actions runs the capture on Android API 24 and 25 emulators and uploads the resulting directories as workflow artifacts.
-- The runner independently validates the pulled gallery: at least 90 PNG files, at least 90 manifest rows, at least 50 distinct SHA-256 hashes, and an exact PNG-to-manifest row count match.
+- Screenshots are written to the debuggable target app's private files directory and retrieved by the CI runner using the logged target package.
+- GitHub Actions runs the capture on Android API 24 and API 25 emulators and uploads the resulting directories as workflow artifacts.
+- The runner independently validates the pulled gallery: at least 90 PNG files, at least 90 manifest rows, at least 50 distinct SHA-256 hashes and exact PNG-to-manifest row-count parity.
 
 ## Automated coverage
-1. Welcome / product purpose
-2. Accessibility preferences
-3. Debug-only developer access
-4. Developer sandbox controls
-5. Session workspace after synthetic unlock
-6. Consent catalogue initial viewport and scrolled viewport
-7. All 12 catalogue categories
-8. Educational sheets for all 83 standard catalogue entries
-9. Category 12 custom-agreement filter and editor
-10. Activity timeline
-11. Report centre
-12. Privacy and security settings
 
-The test enforces a minimum of 90 PNG captures and 50 distinct screenshot hashes. A successful Gradle test alone is insufficient: the CI artifact must also be retrieved and pass the independent manifest/hash/count validation.
+The instrumentation gallery is designed to cover:
+
+1. Welcome and product purpose.
+2. Accessibility preferences.
+3. Debug-only developer access and sandbox controls.
+4. Session workspace with synthetic test state.
+5. Consent catalogue initial and scrolled viewports.
+6. All 12 catalogue categories.
+7. Educational sheets for all 83 standard catalogue entries.
+8. Category 12 custom-agreement filter/editor.
+9. Activity timeline and version history.
+10. Report centre.
+11. Privacy and security settings.
+12. Theme/language and other relevant settings screens.
+
+The test's minimum capture count and distinct-hash checks are necessary but not sufficient by themselves. A gallery is considered validated only after the workflow artifacts have been retrieved and the manifest, hashes, counts and screen coverage have been inspected.
 
 ## Evidence integrity and limitations
+
 - Screenshots are genuine emulator captures of the app UI at the stated commit and emulator API level.
 - Test data is synthetic and must not be presented as a real participant session.
-- Bluetooth pairing, peer SAS exchange, and joint selfie approval are not represented as physically completed by this gallery.
-- Emulator screenshots do not replace physical-device or two-device acceptance testing. The user has already confirmed those acceptance gates separately.
-- No screenshot is altered to conceal or sanitise catalogue wording. If a screen cannot be reached deterministically, it is reported as a gap rather than fabricated.
+- Emulator screenshots do not prove that Bluetooth pairing, peer SAS exchange, joint selfie approval or physical-device behaviour occurred.
+- Emulator screenshots do not replace physical-device or two-device acceptance testing.
+- No screenshot should be altered to conceal catalogue wording. If a screen cannot be reached deterministically, report it as a gap rather than fabricating it.
+- The gallery does not establish Google Play policy eligibility, legal compliance or accessibility certification.
 
 ## Artifact contents
-- `screenshots/ConsentMateEvidence/*.png`: captured app screens
-- `screenshots/ConsentMateEvidence/capture-manifest.csv`: per-image screen description, SHA-256, device/API, app identity/version, timestamp, and evidence classification
-- `ci-metadata.txt`: repository commit, workflow run, emulator API, instrumentation status, retrieval status, and independent gallery counts
 
-## Retrieval
-Open the successful **Android CI Validation** workflow run for the branch and download the artifacts named `consentmate-android-api-24-instrumentation` and `consentmate-android-api-25-instrumentation`.
+- `screenshots/ConsentMateEvidence/*.png` — captured app screens.
+- `screenshots/ConsentMateEvidence/capture-manifest.csv` — per-image description, SHA-256, device/API, app identity/version, timestamp and evidence classification.
+- `ci-metadata.txt` — repository commit, workflow run, emulator API, instrumentation status, retrieval status and gallery validation counts.
 
-Newly expanded Bluetooth privacy-transfer wording in the 13 supported locales requires targeted native-language legal review before publication. Do not treat the automated gallery as passed until both legacy emulator jobs pass and the artifacts are inspected.
+## Retrieval and acceptance
+
+Open the relevant successful Android validation workflow run and download the API 24 and API 25 instrumentation artifacts. Do not describe the gallery as complete unless both artifacts are available and the independent gallery validation has passed.
+
+Native-language legal review of translated legal/policy disclosures remains a separate publisher review item; automated screenshot capture does not perform that review.
