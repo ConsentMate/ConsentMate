@@ -76,7 +76,13 @@ This policy may be updated when app functionality, data handling or applicable r
 
 ## 11. Contact
 
-For privacy, data-handling, accessibility or support enquiries, use the publisher contact details displayed in the application.
+For privacy, data-handling, accessibility or support enquiries:
+
+**Publisher:** Er. Tapan Jatakia  
+**Email:** cyber.litigation.advisor@gmail.com  
+**Website:** https://linktr.ee/ertapanjatakia
+
+The in-app Privacy Policy and Accessibility Statement also display publisher contact options.
 
 ---
 
