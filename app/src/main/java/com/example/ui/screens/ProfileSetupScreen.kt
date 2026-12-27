@@ -589,7 +589,8 @@ fun ProfileSetupScreen(
                     )
                     .semantics {
                         stateDescription = adultStateDesc
-                    },
+                    }
+                    .testTag("profile_adult_declaration_toggle"),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(
