@@ -17,7 +17,7 @@ Two participants may exchange selected profile, session and evidence information
 
 Depending on the workflow and permissions used, the app may process:
 
-- **Profile information:** participant-entered names or aliases, date of birth, gender and adult declaration. Date of birth is used on-device to calculate age; the peer HELLO profile summary uses calculated age rather than the raw date of birth.
+- **Profile information:** participant-entered names or aliases, date of birth, gender and adult declaration. Date of birth is used on-device to calculate age; the calculated age is disclosed to the paired participant only in the encrypted post-SAS profile payload, never in the plaintext HELLO.
 - **Location/context information:** meeting latitude and longitude and available location/time-integrity context. These values are device-derived or participant-workflow data and are not independently verified. A protocol default coordinate value must not be interpreted as a confirmed location.
 - **Camera/image information:** a joint selfie captured during the session workflow. On-device ML Kit face detection checks the face count; it does not identify people, estimate age or verify consent. The original image is transferred to the paired participant as part of the session evidence workflow.
 - **Session information:** participant choices, responses, notes, conditions, timestamps, status, version history, confirmations and integrity metadata. Relevant session information is synchronised directly with the paired participant.
