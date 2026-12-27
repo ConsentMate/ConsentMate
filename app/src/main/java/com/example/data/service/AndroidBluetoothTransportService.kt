@@ -289,8 +289,9 @@ internal object BluetoothSessionCipher {
  * Genuine Android Classic Bluetooth RFCOMM 1-to-1 transport service.
  * - Enforces strictly one active partner session per installation.
  * - Rejects any third-party incoming connection when locked to two participants.
- * - Performs mutual HELLO profile, ephemeral ECDH + ECDSA public-key exchange + 6-digit SAS verification.
- * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
+ * - Performs a minimal cryptographic HELLO, ephemeral ECDH + ECDSA identity exchange and 6-digit SAS verification.
+ * - Sends participant profile/context fields only after both SAS confirmations, inside AES-256-GCM protected frames.
+ * - Applies sequence/msgId replay protection to authenticated frames.
  */
 internal fun shouldSendBluetoothParticipantProfile(
     localSasConfirmed: Boolean,
