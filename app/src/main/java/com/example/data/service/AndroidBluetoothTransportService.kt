@@ -292,6 +292,13 @@ internal object BluetoothSessionCipher {
  * - Performs mutual HELLO profile, ephemeral ECDH + ECDSA public-key exchange + 6-digit SAS verification.
  * - Encrypts post-HELLO frames with AES-256-GCM AEAD and sequence/msgId replay protection.
  */
+internal fun shouldSendBluetoothParticipantProfile(
+    localSasConfirmed: Boolean,
+    remoteSasConfirmed: Boolean,
+    sessionCipherAvailable: Boolean,
+    alreadySent: Boolean
+): Boolean = localSasConfirmed && remoteSasConfirmed && sessionCipherAvailable && !alreadySent
+
 internal fun strictBluetoothSessionId(value: Any?): String? =
     (value as? String)?.takeIf { candidate ->
         candidate.isNotBlank() &&
@@ -1886,7 +1893,13 @@ class AndroidBluetoothTransportService(
     private fun sendDeferredParticipantProfile(): Boolean {
         if (localProfileSentAfterSas) return true
         val state = _connectionState.value
-        if (!state.localSasConfirmed || !state.remoteSasConfirmed || sessionCipherKey == null) return false
+        if (!shouldSendBluetoothParticipantProfile(
+                localSasConfirmed = state.localSasConfirmed,
+                remoteSasConfirmed = state.remoteSasConfirmed,
+                sessionCipherAvailable = sessionCipherKey != null,
+                alreadySent = localProfileSentAfterSas
+            )
+        ) return false
         val profile = localProfileSnapshot ?: return false
         val payload = BluetoothSessionCipher.participantProfilePayload(
             profile = profile,
