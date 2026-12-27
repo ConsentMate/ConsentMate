@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.example.domain.model.ParticipantProfile
 import java.security.KeyPairGenerator
 import java.security.spec.ECGenParameterSpec
 
@@ -238,6 +239,73 @@ class BluetoothSessionCipherTest {
         }
         assertEquals(false, seen.contains("00000000-0000-4000-8000-000000000007"))
         assertNull(BluetoothSessionCipher.decryptFrame(originalFrame, key, 1L, seen))
+    }
+
+
+    @Test
+    fun plaintextHelloContainsOnlyProtocolAndCryptographicHandshakeMaterial() {
+        val hello = BluetoothSessionCipher.helloPayload(
+            protocolVersion = 6,
+            installationId = "installation-a",
+            nonce = "0123456789abcdef0123456789abcdef",
+            signingPublicKeyBase64 = "signing-public-key",
+            signingPublicKeySha256 = "a".repeat(64),
+            handshakeSignatureBase64 = "signature",
+            ecdhPublicKeyBase64 = "ephemeral-public-key"
+        )
+
+        assertEquals("HELLO", hello.getString("type"))
+        assertEquals(6, hello.getInt("protocolVersion"))
+        assertEquals("installation-a", hello.getString("installationId"))
+        assertEquals(8, hello.length())
+        listOf(
+            "displayName", "age", "gender", "lat", "lng",
+            "adultDeclared", "wallClockMillis", "timezoneId", "elapsedRealtimeMillis"
+        ).forEach { field -> assertEquals(false, hello.has(field)) }
+    }
+
+    @Test
+    fun participantProfileIsSeparatedIntoPostSasPayload() {
+        val profile = ParticipantProfile(
+            firstName = "Participant",
+            dateOfBirthMillis = 0L,
+            meetingLatitude = 19.0760,
+            meetingLongitude = 72.8777,
+            adultDeclarationConfirmed = true,
+            installationId = "installation-a"
+        )
+        val payload = BluetoothSessionCipher.participantProfilePayload(
+            profile = profile,
+            wallClockMillis = 1_800_000_000_000L,
+            timezoneId = "Asia/Kolkata",
+            elapsedRealtimeMillis = 42_000L
+        )
+
+        assertEquals("PARTICIPANT_PROFILE", payload.getString("type"))
+        assertEquals("Participant", payload.getString("displayName"))
+        assertEquals(true, payload.getBoolean("adultDeclared"))
+        assertEquals(19.0760, payload.getDouble("lat"), 0.000001)
+        assertEquals(72.8777, payload.getDouble("lng"), 0.000001)
+        assertEquals("Asia/Kolkata", payload.getString("timezoneId"))
+        assertEquals(true, payload.getInt("age") >= 18)
+    }
+
+    @Test
+    fun sessionAuthenticationWaitsForProfileReceiptAndPeerAcknowledgement() {
+        assertEquals(false, shouldAuthenticateBluetoothSession(false, true, true))
+        assertEquals(false, shouldAuthenticateBluetoothSession(true, false, true))
+        assertEquals(false, shouldAuthenticateBluetoothSession(true, true, false))
+        assertEquals(true, shouldAuthenticateBluetoothSession(true, true, true))
+    }
+
+    @Test
+    fun deferredProfileCannotBeSentUntilBothParticipantsConfirmSas() {
+        assertEquals(false, shouldSendBluetoothParticipantProfile(false, false, true, false))
+        assertEquals(false, shouldSendBluetoothParticipantProfile(true, false, true, false))
+        assertEquals(false, shouldSendBluetoothParticipantProfile(false, true, true, false))
+        assertEquals(false, shouldSendBluetoothParticipantProfile(true, true, false, false))
+        assertEquals(false, shouldSendBluetoothParticipantProfile(true, true, true, true))
+        assertEquals(true, shouldSendBluetoothParticipantProfile(true, true, true, false))
     }
 
     private fun createTestFrame(messageId: String): Pair<javax.crypto.SecretKey, JSONObject> {

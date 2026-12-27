@@ -413,7 +413,7 @@ fun BluetoothConnectionScreen(
                             }
                         } else {
                             StatusPill(
-                                label = "Confirmed Here — Waiting for Partner",
+                                label = "Confirmed Here — Completing Secure Pairing",
                                 containerColor = ext.successContainer,
                                 contentColor = ext.success
                             )

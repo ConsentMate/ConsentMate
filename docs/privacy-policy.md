@@ -17,7 +17,7 @@ Two participants may exchange selected profile, session and evidence information
 
 Depending on the workflow and permissions used, the app may process:
 
-- **Profile information:** participant-entered names or aliases, date of birth, gender and adult declaration. Date of birth is used on-device to calculate age; the peer HELLO profile summary uses calculated age rather than the raw date of birth.
+- **Profile information:** participant-entered names or aliases, date of birth, gender and adult declaration. Date of birth is used on-device to calculate age; the calculated age is disclosed to the paired participant only in the encrypted post-SAS profile payload, never in the plaintext HELLO.
 - **Location/context information:** meeting latitude and longitude and available location/time-integrity context. These values are device-derived or participant-workflow data and are not independently verified. A protocol default coordinate value must not be interpreted as a confirmed location.
 - **Camera/image information:** a joint selfie captured during the session workflow. On-device ML Kit face detection checks the face count; it does not identify people, estimate age or verify consent. The original image is transferred to the paired participant as part of the session evidence workflow.
 - **Session information:** participant choices, responses, notes, conditions, timestamps, status, version history, confirmations and integrity metadata. Relevant session information is synchronised directly with the paired participant.
@@ -35,9 +35,9 @@ Face detection is a framing/workflow check only. Time and location values provid
 
 ## 5. Sharing and disclosure
 
-ConsentMate does not send session information to a publisher-operated application server. During Bluetooth connection setup, the app sends an initial HELLO frame directly to the other device. This frame includes the installation identifier, display name, calculated age, gender label, adult declaration, meeting coordinates, wall-clock/time-zone/elapsed-time context, public signing-key/fingerprint information, handshake signature, ephemeral ECDH public key and nonce. The initial HELLO is not encrypted by ConsentMate's application-level AES-GCM session cipher; that cipher is established only after the ECDH handshake. Participants should therefore understand that these initial profile and handshake fields are sent before application-layer session encryption is active.
+ConsentMate does not send session information to a publisher-operated application server. Bluetooth protocol v6 separates cryptographic negotiation from participant-profile disclosure. The initial HELLO frame is sent directly to the other device before the application-level AES-GCM session key exists. It contains only the protocol version, installation identifier, random nonce, signing public key and fingerprint, handshake signature, and ephemeral P-256 ECDH public key. These cryptographic negotiation fields are not protected by ConsentMate's application-level AES-GCM cipher while in HELLO. Display name, calculated age, gender, adult declaration, meeting coordinates and wall-clock/time-zone/elapsed-time context are withheld from HELLO.
 
-After the handshake, subsequent non-HELLO Bluetooth frames are encrypted using an ephemeral ECDH-derived AES-256-GCM session key. These frames carry session changes, responses, notes, conditions, confirmation/signature material, reconciliation data and, where applicable, the original joint-selfie image. The cryptographic session protects these post-handshake frames at the application layer; it does not retroactively encrypt the initial HELLO. This is device-to-device transfer, not transfer to a ConsentMate-operated server.
+After ECDH key derivation, the participants compare the six-digit short authentication string and must each confirm it. Only after both confirmations does the app send the participant-profile payload (display name, calculated age, gender, adult declaration, meeting coordinates and available time context) inside an AES-256-GCM protected frame. Each device acknowledges receipt of the other participant's encrypted profile before the session is treated as authenticated. If either participant cancels or does not confirm, no participant-profile payload is sent. Subsequent non-HELLO Bluetooth frames are also encrypted using the ephemeral ECDH-derived AES-256-GCM session key and carry session changes, responses, notes, conditions, confirmation/signature material, reconciliation data and, where applicable, the original joint-selfie image. The initial cryptographic HELLO remains plaintext at the application layer; Bluetooth link-layer protection may vary by device and pairing state. This is device-to-device transfer, not transfer to a ConsentMate-operated server.
 
 Reports remain in app-private storage unless a participant explicitly invokes Android's share interface or otherwise exports/copies them. After a participant shares a report or image with another app, person, device or storage destination, the recipient's handling and retention are outside ConsentMate's control. Deleting local app data cannot remotely delete material already received by the paired participant or copied elsewhere.
 
@@ -49,7 +49,7 @@ Session workspace data and associated evidence are stored in app-private storage
 
 Hardware-backed Keystore protection may be available on supported devices but is not guaranteed on every device. No mobile security measure eliminates all risk, including risks from compromised devices, operating-system vulnerabilities, physical access, screenshots or copies deliberately shared by a user.
 
-Bluetooth pairing includes a six-digit short authentication string, ECDSA peer authentication and ephemeral P-256 ECDH key agreement. Subsequent session frames use AES-256-GCM. The initial HELLO profile/handshake frame is not protected by that application-level AES-GCM session cipher. Participants should compare the displayed code with the intended person before confirming a connection.
+Bluetooth pairing includes a six-digit short authentication string, ECDSA peer authentication and ephemeral P-256 ECDH key agreement. Subsequent session frames use AES-256-GCM. The minimal cryptographic HELLO fields are not protected by that application-level AES-GCM session cipher; participant profile/context fields are withheld until both users confirm the SAS and are then sent in an AES-GCM frame. Participants should compare the displayed code with the intended person before confirming a connection.
 
 ## 7. Retention and deletion
 
@@ -92,8 +92,8 @@ These details match the publisher contact information displayed in the in-app Pr
 ## Publisher review items before publication
 
 - [ ] Confirm every data field and data flow against the final release build, including third-party SDK behaviour.
-- [ ] Trace Bluetooth HELLO/profile fields, session updates, cryptographic handshake material and original-selfie transfer against the release source.
-- [ ] Review and prominently disclose that initial HELLO profile/handshake fields are sent before application-level AES-GCM encryption is established.
+- [x] Trace Bluetooth protocol-v6 HELLO/profile fields, session updates, cryptographic handshake material and original-selfie transfer against the implementation PR.
+- [x] Disclose that minimal cryptographic HELLO fields are sent before application-level AES-GCM encryption; participant profile/context fields are deferred until mutual SAS confirmation and encrypted.
 - [ ] Confirm exact location source, precision, optionality, retention and fallback semantics.
 - [ ] Verify local-retention and deletion behaviour and disclose that local deletion cannot recall peer-side or exported copies.
 - [ ] Complete the Google Play Data safety form using current Play Console definitions; do not omit direct peer-to-peer transfer or user-initiated exports where disclosure is required.
