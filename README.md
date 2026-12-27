@@ -1,82 +1,187 @@
+<div align="center">
+
+<img src="app/src/main/res/drawable/consentmate_logo.png" alt="ConsentMate logo" width="180" />
+
 # ConsentMate
 
-**Privacy-first, offline-first Android application for documenting independently declared preferences, mutual understanding, and consent-related records.**
+### Mutual Understanding. Clear Records.
 
-> **Release status:** Pre-release engineering hardening. The current branch is an implementation/review branch; it is not a production release. Google Play policy suitability, human legal review, device validation, and production release gates remain open.
+**A privacy-first Android application for documenting independently declared preferences, mutual understanding and consent-related session records.**
 
-## Product scope
+[Android project](https://github.com/ConsentMate/ConsentMate) · [Issues](https://github.com/ConsentMate/ConsentMate/issues) · [Discussions](https://github.com/ConsentMate/ConsentMate/discussions) · [Security](SECURITY.md)
 
-ConsentMate is an Android application built with Kotlin, Jetpack Compose, and Material 3. Its intended workflow is local-first and peer-to-peer:
+</div>
 
-- Two participants connect directly over Bluetooth RFCOMM and verify a six-digit short authentication string (SAS).
-- Each participant makes their own declarations and decisions; a participant may pause or withdraw at any time.
-- Joint-selfie capture and on-device face-count checks are workflow safeguards, not identity or age verification.
-- Session versions are hash-chained and local confirmation signatures use Android Keystore-backed elliptic-curve keys.
-- Reports are generated locally. PDF is the primary evidence-oriented export; DOCX and XLSX are convenience formats.
+---
 
-ConsentMate is a recordkeeping and communication aid. It does not provide legal advice, authenticate identity or age, determine mental capacity or freedom from coercion, or guarantee evidentiary admissibility.
+## At a glance
 
-## Privacy and security model
+ConsentMate is designed around a simple principle: a digital record should support communication, not replace personal autonomy. Two participants can connect their Android devices directly, review a structured catalogue of topics, record their individual decisions, and retain a versioned session record.
 
-The current implementation is designed to operate without app accounts, advertising, analytics, developer-operated backend services, or general internet access. The merged release manifest explicitly removes the Android INTERNET permission.
+ConsentMate is a **recordkeeping and communication aid**. It does not provide legal advice, independently verify identity or age, assess capacity or coercion, establish that consent was freely given, or guarantee evidentiary admissibility.
 
-Data handled locally can include self-declared profile details, device-derived location and time-integrity metadata, joint-selfie imagery, session choices, notes, conditions, version history, and report exports. Selected session information is sent directly to the paired participant over Bluetooth. Reports leave the app's private storage only when a user explicitly shares an export through Android's share interface.
-
-Local session data is encrypted with AES-256-GCM using Android Keystore-managed key material. Hardware-backed protection is device-dependent and is not guaranteed. Android backup is disabled for the app's private data. See the Privacy Policy draft for the current data inventory and review caveats.
-
-## Accessibility and localization
-
-- Accessibility features include adjustable text scale and visual/focus aids.
-- The WCAG 2.2 AA label is a **design target**, not a third-party certification or a claim of independently verified conformance.
-- English (India) is the authoritative source for the 12 additional Indian locale resource sets currently included.
-- Automated localization checks verify resource parity and formatting placeholders. They do not replace qualified native-language and legal review.
-
-## Build configuration
-
-| Setting | Current value |
+| Project detail | Current implementation |
 |---|---|
-| Application ID | com.consentmate.app |
-| Namespace | com.example |
-| Minimum Android version | API 24 |
-| Compile SDK | API 37 |
-| Target SDK | API 37 |
-| Version | 1.0.0 (versionCode 1) |
-| Build system | Gradle / Android Gradle Plugin |
-| UI | Kotlin, Jetpack Compose, Material 3 |
+| Platform | Android |
+| Application ID | `com.consentmate.app` |
+| Version | `1.0.0` · versionCode `1` |
+| Minimum Android | API 24 |
+| Compile / target SDK | API 37 / API 37 |
+| Language and UI | Kotlin · Jetpack Compose · Material 3 |
+| Architecture | Local-first Android app with direct Bluetooth peer communication |
+| Repository licence | Proprietary · All Rights Reserved |
 
-The application ID is the Play Store identity and must not be changed casually after registration.
+## What the app includes
 
-## Repository workflow
+### 1. Direct, one-to-one device connection
 
-- Current engineering branch: localization/en-in-authoritative-audit
-- Current draft pull request: [PR #3](https://github.com/ConsentMate/ConsentMate/pull/3)
-- Android validation workflow: [GitHub Actions](https://github.com/ConsentMate/ConsentMate/actions)
-- Localization validator: scripts/verify-localization.py
+- Bluetooth-based nearby-device discovery and RFCOMM communication.
+- Six-digit short authentication string (SAS) for participants to compare before trusting the peer connection.
+- Cryptographic peer-authentication and session-integrity mechanisms.
+- Session information is exchanged directly with the paired participant; it is not sent to a ConsentMate-operated cloud service.
 
-The validation workflow builds the debug APK, runs JVM/Robolectric tests, builds a minified release APK with a disposable CI-only key, and checks the merged release manifest and DEX contents. A CI-signed release APK is not a production-signed deliverable.
+A successful pairing or cryptographic check does not prove who is holding either device or establish legal identity.
 
-## Release and policy documents
+### 2. Participant-led session workflow
 
-- [Privacy Policy draft](docs/privacy-policy.md) — requires publisher/legal review and publication at a public, non-editable HTTPS URL before Play submission.
-- [Google Play policy risk review](docs/google-play-policy-review.md) — records a material content-policy risk that must be resolved before submission.
-- [Google Play release checklist](docs/google-play-release-checklist.md) — engineering, privacy, store and acceptance gates.
+- Individual participant profiles and self-declarations.
+- A structured catalogue containing **83 standard entries across 12 categories**, including affection, intimacy, protection and related discussion topics.
+- Explanatory information and participant-specific choices.
+- Custom conditions and notes where supported by the session workflow.
+- Clear distinction between agreement, decline and unresolved discussion states.
+- Participants retain the ability to pause, renegotiate or withdraw. An unresolved state must not be treated as agreement.
 
-## Repository governance
+The catalogue is part of the product's existing content. Its entries and categories are not silently omitted or generalised in this repository documentation.
 
-- [License](LICENSE) — proprietary, All Rights Reserved; third-party components retain their own licences.
-- [Security Policy](SECURITY.md) — private vulnerability reporting and coordinated disclosure.
-- [Code of Conduct](CODE_OF_CONDUCT.md) — expectations for respectful, privacy-aware participation.
-- [Contributing Guide](CONTRIBUTING.md) — project-specific engineering, testing, privacy, and review requirements.
-- [Accessibility Statement](ACCESSIBILITY.md) — accessibility commitments, design targets, testing scope, and feedback channel.
+### 3. Joint selfie and on-device face-count check
 
-## Important release restrictions
+- Camera-based joint image capture in the session workflow.
+- On-device ML Kit face detection checks for the required face count.
+- Both participants review and make their own approval decision.
 
-1. Do not merge PR #3 or promote this branch to production without explicit release approval.
-2. Do not run the production-signing workflow without explicit approval.
-3. Do not upload an APK/AAB or publish a Play Store listing without explicit approval.
-4. Keep the production upload key and all signing secrets out of source control and logs.
-5. Do not describe automated localization checks, accessibility targets, face detection, or digital signatures as legal certification or proof of consent.
+Face detection is a framing/workflow safeguard only. It is not facial recognition, identity verification, age estimation, proof of presence, or proof of consent. Names, dates of birth, gender and location details are participant-entered or device-derived and are not independently checked against government records.
 
-## Contact
+### 4. Version history and local reports
 
-Publisher and privacy contact details are shown in the in-app Privacy Policy and Accessibility Statement. The current privacy-policy draft lists the support email address.
+- Session changes are retained as versioned records with SHA-256 hash-chain integrity metadata.
+- Confirmation uses cryptographic signing mechanisms associated with Android Keystore-managed keys.
+- Reports can be generated locally in:
+  - **PDF** — primary evidence-oriented report format.
+  - **DOCX** — editable convenience copy.
+  - **XLSX** — tabular convenience copy.
+- Local withdrawal/deletion does not remotely erase a copy already transferred to the paired participant or shared elsewhere.
+
+Hash chains and digital signatures can help detect changes to records; they do not independently establish the truth of the recorded statements or guarantee admissibility.
+
+### 5. Privacy and local data protection
+
+- No app account or ConsentMate-operated backend is required.
+- The merged Android manifest removes the general `INTERNET` permission.
+- No advertising or analytics SDK is configured in the current app implementation.
+- Session workspace data is stored in app-private storage and encrypted using AES-256-GCM with Android Keystore-managed key material.
+- Android backup is disabled for app data.
+- Accessibility, theme and language preferences remain local to the device and are not included in peer session records.
+
+**Important data-flow distinction:** ConsentMate is offline-first, not data-free. Profile/session information and the original joint selfie are transferred directly to the paired participant as part of the peer workflow. Users may also explicitly share generated exports through Android's share interface. The recipient's subsequent handling is outside the app's control.
+
+Hardware-backed Keystore protection depends on the device and is not guaranteed on every Android device.
+
+### 6. Accessibility, appearance and languages
+
+The app includes the following configurable options:
+
+- Text scaling from **50% to 200% in 5% increments**, or Android system default.
+- High-contrast surfaces and borders.
+- Reduced motion.
+- Explicit text labels alongside status indicators.
+- Enhanced keyboard and switch focus outlines.
+- Screen-capture protection for sensitive screens.
+- **10 visual themes**, each with light and dark palettes, plus System/Light/Dark theme mode.
+- **13 language choices:** English (India), Sanskrit, Hindi, Marathi, Gujarati, Urdu, Punjabi, Tamil, Malayalam, Kannada, Telugu, Odia and Bengali.
+
+The WCAG 2.2 AA wording shown in the app is a **design target**, not third-party certification or a claim that every screen and exported document has been independently audited. Translated legal/policy text is a localized aid and may require qualified human review.
+
+### 7. Privacy and discreet-use controls
+
+The app includes privacy/security settings for local data management, report-export handling, session reset and full local-data wipe, together with predefined launcher appearance options. The exact effect of each control is described in the in-app UI; deletion on one device cannot recall material already transferred to another device.
+
+---
+
+## How the architecture is organised
+
+| Layer | Main responsibilities |
+|---|---|
+| UI | Jetpack Compose screens, navigation, accessibility and theme presentation |
+| Domain | Participant/session models, catalogue definitions and validation rules |
+| Data | Local repositories, encrypted workspace storage and preference persistence |
+| Device services | Bluetooth transport, camera/face detection, location and time context |
+| Cryptography | Android Keystore-backed key management, signing and integrity metadata |
+| Export | App-private PDF, DOCX and XLSX generation |
+
+The application is not a web service and this repository does not define a ConsentMate cloud API.
+
+## Build and development
+
+Use the Gradle wrapper and a compatible Android development environment.
+
+Typical local commands:
+
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
+
+Run the relevant Android instrumentation, lint, dependency and release-validation checks for the code you change. Exact CI checks are defined in [GitHub Actions](.github/workflows).
+
+| Setting | Value |
+|---|---|
+| Application ID | `com.consentmate.app` |
+| Namespace | `com.example` |
+| Minimum SDK | `24` |
+| Compile SDK | `37` |
+| Target SDK | `37` |
+| Version name | `1.0.0` |
+| Version code | `1` |
+
+Never commit production signing keystores, private keys, passwords, tokens, participant records or real selfie evidence. Production signing is performed through the protected GitHub Actions workflow and repository secrets.
+
+## Project documentation
+
+### Product, privacy and release
+
+- [Privacy Policy draft](docs/privacy-policy.md) — app-specific data handling, peer transfers, retention and limitations. It remains subject to publisher/legal review and public hosting.
+- [Google Play Data safety inventory](docs/google-play-data-safety-inventory.md) — engineering data-flow inventory, not a completed Play Console declaration.
+- [Google Play policy risk review](docs/google-play-policy-review.md) — records the unresolved content-policy risk associated with the current catalogue.
+- [Google Play release checklist](docs/google-play-release-checklist.md) — engineering, security, privacy and store-release gates.
+- [Automated evidence capture](docs/evidence-capture.md) — CI emulator screenshot capture and evidence-integrity rules.
+
+### Repository governance
+
+- [LICENSE](LICENSE) — proprietary, All Rights Reserved.
+- [SECURITY.md](SECURITY.md) — private vulnerability reporting and coordinated disclosure.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community expectations.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — project-specific contribution and engineering requirements.
+- [ACCESSIBILITY.md](ACCESSIBILITY.md) — implemented accessibility controls, limitations and feedback.
+
+## Current release position
+
+The repository has produced a production-signed universal APK and Android App Bundle (AAB) through GitHub Actions. Successful build/signature verification is an engineering milestone; it does **not** mean the app has been uploaded to Google Play, approved by Google, or published.
+
+The Google Play policy review records a material, unresolved risk relating to the detailed sexual/intimacy catalogue content. The current catalogue has not been removed or generalised. Do not treat a signed artifact, CI result, age declaration or app disclaimer as proof of Play policy eligibility.
+
+No Play Console upload or publication should occur until the publisher has resolved the policy and disclosure gates and explicitly authorises submission.
+
+## Contributing and contact
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before participating. Do not post real participant data, session reports, selfies, credentials or exploit details in public issues.
+
+For project, privacy, accessibility or permission enquiries, use the contact details published in the in-app Privacy Policy and Accessibility Statement or the contact address listed in [docs/privacy-policy.md](docs/privacy-policy.md).
+
+---
+
+<div align="center">
+
+**ConsentMate**  
+*Mutual Understanding. Clear Records.*
+
+</div>
