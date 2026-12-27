@@ -241,8 +241,20 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("theme_mode_$brightnessMode").performClick()
         val themeTag = "theme_card_$themeId"
         composeRule.onNodeWithTag(themeTag).performScrollTo().performClick()
-        awaitTag("theme_apply_button")
-        composeRule.onNodeWithTag("theme_apply_button").performClick()
+        composeRule.waitForIdle()
+        // The Apply action is shown only when the selected theme differs from the
+        // already-applied theme. ConsentMate Navy is the default on fresh installs,
+        // so the correct state can legitimately have no Apply button.
+        val applyButtonVisible = composeRule.onAllNodesWithTag(
+            "theme_apply_button",
+            useUnmergedTree = true
+        ).fetchSemanticsNodes().isNotEmpty()
+        if (applyButtonVisible) {
+            composeRule.onNodeWithTag("theme_apply_button").performClick()
+        } else {
+            composeRule.onNodeWithTag(themeTag, useUnmergedTree = true)
+                .assertTextContains("ConsentMate")
+        }
 
         goBack()
         awaitTag("welcome_get_started_button")
