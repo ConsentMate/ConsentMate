@@ -86,6 +86,7 @@ fun LegalDisclaimerScreen(
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
+            .testTag("legal_disclaimer_screen")
     ) {
         ConsentMateTopBar(
             title = stringResource(R.string.legal_title),
