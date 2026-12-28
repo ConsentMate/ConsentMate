@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - automation/fresh-set1-portrait-capture
     paths:
       - "app/src/**"
       - "app/build.gradle.kts"
