@@ -17,9 +17,7 @@
     <string name="status_checked">ಆಯ್ಕೆಯಾಗಿದೆ</string>
     <string name="status_unchecked">ಆಯ್ಕೆಯಾಗಿಲ್ಲ</string>
     <string name="email_client_unavailable">mailto ತೆರೆಯಲು ಈ ಸಾಧನದಲ್ಲಿ ಯಾವುದೇ ಇಮೇಲ್ ಆ್ಯಪ್ ಸಜ್ಜುಗೊಂಡಿಲ್ಲ.</string>
-    <string name="local_only_prefs_notice">ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗಿದೆ. ಪ್ರವೇಶಸಾಧ್ಯತೆ, ಥೀಮ್ ಮತ್ತು ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ, ಪಾಲುದಾರರ ಪ್ರೊಫೈಲ್‌ಗೆ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ ಅಥವಾ ಹಂಚಿದ ಸೆಷನ್ ದಾಖಲೆಗಳಿಗೆ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.</string>
-
-    <string name="launch_splash_tap_to_enter">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+<string name="launch_splash_tap_to_enter">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="launch_splash_countdown_hint">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ (%1$sಸೆ.)</string>
 
     <string name="wcag_target_badge_label">ಪ್ರವೇಶಸಾಧ್ಯತಾ ಗುರಿ: WCAG 2.2 AA</string>
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">ಇದು ಸ್ಥಳೀಯ ವರದಿ ದಾಖಲೆಯನ್ನು ಮತ್ತು ಆ್ಯಪ್‌ನ ಖಾಸಗಿ PDF/DOCX/XLSX ಕಡತವನ್ನು ಅಳಿಸುತ್ತದೆ. ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಹಿಂದೆ ಹಂಚಿದ ಪ್ರತಿಗಳ ಮೇಲೆ ಇದರ ಪರಿಣಾಮವಿಲ್ಲ.</string>
     <string name="reports_delete_confirm_btn">ಅಳಿಸಿ</string>
     <string name="profile_location_accuracy_note">*ಸಾಧನ ವರದಿ ಮಾಡುವ ಸ್ಥಳದ ನಿಖರತೆ ಬದಲಾಗಬಹುದು; ಅಂದಾಜು ಗರಿಷ್ಠ ತ್ರಿಜ್ಯ 20 ಮೀಟರ್‌ವರೆಗೆ ಇರಬಹುದು.*</string>
-    <string name="accessibility_local_only_notice">ಪ್ರವೇಶಸೌಲಭ್ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:
-1. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.
-2. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.
-3. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
-    <string name="themes_local_only_notice">ಥೀಮ್ ಮತ್ತು ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:
-1. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.
-2. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.
-3. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="accessibility_local_only_notice">ಪ್ರವೇಶಸೌಲಭ್ಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:\n1. ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.\n2. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.\n3. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.\n4. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="themes_local_only_notice">ಥೀಮ್ ಮತ್ತು ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು:\n1. ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.\n2. Bluetooth ಮೂಲಕ ಎಂದಿಗೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.\n3. Partner Profile ಗೆ ಎಂದಿಗೂ ನಕಲಿಸಲಾಗುವುದಿಲ್ಲ.\n4. ಹಂಚಿದ Session Records ನಲ್ಲಿ ಎಂದಿಗೂ ಬರೆಯಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="accessibility_support_heading">ಪ್ರವೇಶಸೌಲಭ್ಯ ಪ್ರಶ್ನೆಗಳು ಮತ್ತು ಬೆಂಬಲ</string>
     <string name="contact_name_value">ಹೆಸರು: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ಇಮೇಲ್ ವಿಳಾಸ: cyber.litigation.advisor@gmail.com</string>
