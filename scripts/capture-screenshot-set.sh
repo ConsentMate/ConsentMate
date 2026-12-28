@@ -15,11 +15,7 @@ mkdir -p "$OUT" "$TMP"
 
 adb shell settings put system font_scale 1.0
 adb shell settings put system accelerometer_rotation 0
-if [ "$CONSENTMATE_ORIENTATION" = "landscape" ]; then
-  adb shell settings put system user_rotation 1
-else
-  adb shell settings put system user_rotation 0
-fi
+adb shell settings put system user_rotation 0
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
