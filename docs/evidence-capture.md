@@ -8,7 +8,7 @@ This CI-only gallery captures the actual ConsentMate Android UI on emulators for
 
 - Instrumentation launches the real `MainActivity` and drives Compose controls.
 - Screenshots are captured from Android's `UiAutomation.takeScreenshot()`, not reconstructed from mockups.
-- A debug-only developer sandbox supplies synthetic test state and is isolated from production records.
+- The Developer Mode sandbox supplies synthetic test state in debug and production-signed builds, isolated from production records.
 - Each PNG is accompanied by a SHA-256 digest and capture metadata.
 - Screenshots are written to the debuggable target app's private files directory and retrieved by the CI runner using the logged target package.
 - GitHub Actions runs the capture on Android API 24 and API 25 emulators and uploads the resulting directories as workflow artifacts.
