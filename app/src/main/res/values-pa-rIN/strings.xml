@@ -355,8 +355,8 @@
     <string name="reports_delete_dialog_body">ਇਹ ਸਥਾਨਕ ਰਿਪੋਰਟ ਰਿਕਾਰਡ ਅਤੇ ਐਪ ਦੀ ਨਿੱਜੀ PDF/DOCX/XLSX ਫਾਈਲ ਮਿਟਾਉਂਦਾ ਹੈ। ਹੋਰ ਐਪਾਂ ਨਾਲ ਪਹਿਲਾਂ ਸਾਂਝੀਆਂ ਕੀਤੀਆਂ ਕਾਪੀਆਂ ਉੱਤੇ ਇਸ ਦਾ ਕੋਈ ਅਸਰ ਨਹੀਂ ਪੈਂਦਾ।</string>
     <string name="reports_delete_confirm_btn">ਮਿਟਾਓ</string>
     <string name="profile_location_accuracy_note">*ਡਿਵਾਈਸ ਵੱਲੋਂ ਦੱਸੀ ਗਈ ਟਿਕਾਣੇ ਦੀ ਸਹੀਤਾ ਬਦਲ ਸਕਦੀ ਹੈ; ਅੰਦਾਜ਼ਿਤ ਵੱਧ ਤੋਂ ਵੱਧ ਘੇਰਾ 20 ਮੀਟਰ ਤੱਕ ਹੋ ਸਕਦਾ ਹੈ।*</string>
-    <string name="accessibility_local_only_notice">ਪਹੁੰਚਯੋਗਤਾ ਸੈਟਿੰਗਾਂ:&#10;1. ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।&#10;2. Bluetooth ਰਾਹੀਂ ਕਦੇ ਵੀ ਭੇਜੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।&#10;3. Partner Profile ਵਿੱਚ ਕਦੇ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।&#10;4. ਸਾਂਝੇ Session Records ਵਿੱਚ ਕਦੇ ਵੀ ਦਰਜ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।</string>
-    <string name="themes_local_only_notice">ਥੀਮ ਅਤੇ ਭਾਸ਼ਾ ਸੈਟਿੰਗਾਂ:&#10;1. ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।&#10;2. Bluetooth ਰਾਹੀਂ ਕਦੇ ਵੀ ਭੇਜੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।&#10;3. Partner Profile ਵਿੱਚ ਕਦੇ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।&#10;4. ਸਾਂਝੇ Session Records ਵਿੱਚ ਕਦੇ ਵੀ ਦਰਜ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।</string>
+    <string name="accessibility_local_only_notice" formatted="false">ਪਹੁੰਚਯੋਗਤਾ ਸੈਟਿੰਗਾਂ:\n1. ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।\n2. Bluetooth ਰਾਹੀਂ ਕਦੇ ਵੀ ਭੇਜੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।\n3. Partner Profile ਵਿੱਚ ਕਦੇ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।\n4. ਸਾਂਝੇ Session Records ਵਿੱਚ ਕਦੇ ਵੀ ਦਰਜ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।</string>
+    <string name="themes_local_only_notice" formatted="false">ਥੀਮ ਅਤੇ ਭਾਸ਼ਾ ਸੈਟਿੰਗਾਂ:\n1. ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।\n2. Bluetooth ਰਾਹੀਂ ਕਦੇ ਵੀ ਭੇਜੀਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ।\n3. Partner Profile ਵਿੱਚ ਕਦੇ ਵੀ ਕਾਪੀ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।\n4. ਸਾਂਝੇ Session Records ਵਿੱਚ ਕਦੇ ਵੀ ਦਰਜ ਨਹੀਂ ਕੀਤੀਆਂ ਜਾਂਦੀਆਂ।</string>
     <string name="accessibility_support_heading">ਪਹੁੰਚਯੋਗਤਾ ਸਵਾਲ ਅਤੇ ਸਹਾਇਤਾ</string>
     <string name="contact_name_value">ਨਾਮ: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ਈਮੇਲ ਪਤਾ: cyber.litigation.advisor@gmail.com</string>
