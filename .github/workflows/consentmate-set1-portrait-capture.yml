@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   capture:
-    name: Capture real app UI (Android API 35 / Pixel 6)
+    name: Capture real app UI (Android API 35 / Pixel 2 profile)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -65,7 +65,7 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Boot API 35 Pixel 6 emulator and capture
+      - name: Boot API 35 lightweight Pixel 2-profile emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # Permit the runner to fall back to the emulator's software TCG path
@@ -76,7 +76,7 @@ jobs:
           api-level: 35
           target: default
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
           disable-animations: true
           emulator-boot-timeout: 1200
           emulator-options: >-
@@ -85,8 +85,8 @@ jobs:
             -no-snapshot
             -noaudio
             -no-boot-anim
-            -cores 2
-            -memory 4096
+            -cores 4
+            -memory 6144
           script: bash scripts/run-set1-portrait-capture.sh
 
       - name: Upload capture output and diagnostics
