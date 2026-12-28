@@ -17,7 +17,7 @@
     <string name="status_checked">चयनितम्</string>
     <string name="status_unchecked">अचयनितम्</string>
     <string name="email_client_unavailable">mailto उद्घाटनाय अस्मिन् यन्त्रे किमपि ईमेल-अनुप्रयोगं न योजितम्।</string>
-<string name="launch_splash_tap_to_enter">प्रवेशाय कुत्रापि स्पृशतु</string>
+    <string name="launch_splash_tap_to_enter">प्रवेशाय कुत्रापि स्पृशतु</string>
     <string name="launch_splash_countdown_hint">प्रवेशाय कुत्रापि स्पृशतु (%1$sसे.)</string>
 
     <string name="wcag_target_badge_label">सुगम्यतालक्ष्यम्: WCAG 2.2 AA</string>
