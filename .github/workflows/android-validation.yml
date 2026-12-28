@@ -82,7 +82,7 @@ jobs:
             -validity 10000
 
       - name: Run unit tests and assemble debug APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug --no-daemon --stacktrace
 
       # This disposable CI-only key validates the release variant. It is never used for
       # publishing and is not the application's production upload key.
