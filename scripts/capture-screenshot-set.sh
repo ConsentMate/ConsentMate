@@ -19,12 +19,11 @@ adb shell settings put system user_rotation 0
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb shell wm size "$CONSENTMATE_RESOLUTION"
 adb shell wm density "$CONSENTMATE_DENSITY"
 display_size="$(adb shell wm size | tr -d '\r')"
 echo "Configured emulator display: $display_size"
-grep -Fq "$CONSENTMATE_RESOLUTION" <<<"$display_size" || {
-  echo "::error::Emulator display override did not apply $CONSENTMATE_RESOLUTION."
+grep -Fq "Physical size: $CONSENTMATE_RESOLUTION" <<<"$display_size" || {
+  echo "::error::AVD physical display is not $CONSENTMATE_RESOLUTION; refusing to capture a resized/capped screen."
   exit 1
 }
 adb shell settings put secure location_mode 3 >/dev/null 2>&1 || true
