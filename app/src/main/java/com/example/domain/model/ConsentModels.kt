@@ -113,6 +113,7 @@ enum class AppLanguage(
 }
 
 object AccessibilityScaleSpec {
+    const val DEFAULT_PERCENT = 85
     const val MIN_PERCENT = 50
     const val MAX_PERCENT = 200
     const val STEP_PERCENT = 5
@@ -697,7 +698,7 @@ data class PrivacySettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appTheme: AppThemeId = AppThemeId.CONSENTMATE_NAVY,
     val appLanguage: AppLanguage = AppLanguage.EN_IN,
-    val textScalePercent: Int? = null,
+    val textScalePercent: Int? = AccessibilityScaleSpec.DEFAULT_PERCENT,
     val highContrastEnabled: Boolean = false,
     val reducedMotionEnabled: Boolean = false,
     val alwaysShowStatusLabels: Boolean = true,
