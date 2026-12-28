@@ -98,7 +98,7 @@ class ConsentMateEvidenceCaptureTest {
         capture("diagnostic-003-after-developer-click", "Diagnostic UI immediately after developer mode click")
         awaitTag("dev_mode_code_input")
         capture("003-developer-login", "Developer access screen (synthetic sandbox)")
-        composeRule.onNodeWithTag("dev_mode_code_input").performTextInput("12345678")
+        composeRule.onNodeWithTag("dev_mode_code_input").performTextInput("2468135791357913")
         composeRule.onNodeWithTag("dev_mode_submit_button").performClick()
         awaitTag("dev_sim_full_unlock")
         capture("004-developer-dashboard", "Developer sandbox controls")
