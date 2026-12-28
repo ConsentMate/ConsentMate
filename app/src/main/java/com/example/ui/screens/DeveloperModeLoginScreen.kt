@@ -93,7 +93,7 @@ fun DeveloperModeLoginScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Developer solo testing tools are strictly disabled in non-debug builds.",
+                            text = "Developer Mode is unavailable in this build.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
