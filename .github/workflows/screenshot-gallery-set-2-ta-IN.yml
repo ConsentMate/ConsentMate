@@ -54,8 +54,22 @@ jobs:
       - name: Install API 35 system image and compile SDK
         run: |
           set -euo pipefail
-          sdkmanager "platforms;android-37.0" "system-images;android-35;default;x86_64"
-          echo no | avdmanager create avd --force --name consentmate-api35 --package "system-images;android-35;default;x86_64"
+          sdkmanager "platforms;android-37" "system-images;android-35;default;x86_64"
+          create_profile() {
+            local name="$1" width="$2" height="$3" density="$4" tablet="$5"
+            echo no | avdmanager create avd --force --name "$name" --package "system-images;android-35;default;x86_64"
+            local config="$HOME/.android/avd/$name.avd/config.ini"
+            {
+              echo "hw.lcd.width=$width"
+              echo "hw.lcd.height=$height"
+              echo "hw.lcd.density=$density"
+              echo "hw.tablet=$tablet"
+              echo "hw.device.name=$name"
+              echo "hw.device.manufacturer=Google"
+            } >> "$config"
+          }
+          create_profile consentmate-phone 1080 2400 420 false
+          create_profile consentmate-tablet 2560 1600 320 true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -87,9 +101,9 @@ jobs:
           EMULATOR="$ANDROID_HOME/emulator/emulator"
           test -x "$EMULATOR"
           start_emulator() {
-            local set_id="$1"
+            local set_id="$1" avd_name="$2"
             mkdir -p "gallery-output/$set_id"
-            "$EMULATOR" -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > "gallery-output/$set_id/emulator.log" 2>&1 &
+            "$EMULATOR" -avd "$avd_name" -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > "gallery-output/$set_id/emulator.log" 2>&1 &
             emulator_pid=$!
             adb start-server
             adb -s emulator-5554 wait-for-device
@@ -113,14 +127,14 @@ jobs:
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
             wait "$emulator_pid" >/dev/null 2>&1 || true
           }
-          start_emulator "set-2-phone-ta-IN-emerald-secure-light"
+          start_emulator "set-2-phone-ta-IN-emerald-secure-light" consentmate-phone
           export CONSENTMATE_SET_ID="set-2-phone-ta-IN-emerald-secure-light"
           export CONSENTMATE_RESOLUTION="1080x2400"
           export CONSENTMATE_DENSITY="420"
           export CONSENTMATE_ORIENTATION="portrait"
           bash scripts/capture-screenshot-set.sh
           stop_emulator
-          start_emulator "set-2-tablet-ta-IN-emerald-secure-light"
+          start_emulator "set-2-tablet-ta-IN-emerald-secure-light" consentmate-tablet
           export CONSENTMATE_SET_ID="set-2-tablet-ta-IN-emerald-secure-light"
           export CONSENTMATE_RESOLUTION="2560x1600"
           export CONSENTMATE_DENSITY="320"
