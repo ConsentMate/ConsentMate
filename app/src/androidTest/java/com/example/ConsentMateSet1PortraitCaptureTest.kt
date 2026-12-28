@@ -3,6 +3,9 @@ package com.example
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -44,6 +47,7 @@ class ConsentMateSet1PortraitCaptureTest {
         get() = instrumentation.targetContext
 
     private lateinit var outputDirectory: File
+    private var activeContent by mutableStateOf<@Composable () -> Unit>({})
     private val manifestRows = mutableListOf<String>()
 
     @Test
@@ -51,6 +55,16 @@ class ConsentMateSet1PortraitCaptureTest {
         outputDirectory = File(targetContext.filesDir, "ConsentMateSet1")
         outputDirectory.deleteRecursively()
         assertTrue(outputDirectory.mkdirs() || outputDirectory.isDirectory)
+        composeRule.setContent {
+            ConsentMateTheme(
+                themeMode = ThemeMode.SYSTEM,
+                appTheme = AppThemeId.CONSENTMATE_NAVY,
+                textScalePercent = 85,
+                appLanguage = AppLanguage.EN_IN
+            ) {
+                activeContent()
+            }
+        }
 
         val uiState = ConsentMateUiState()
         val settings = PrivacySettings()
@@ -144,13 +158,7 @@ class ConsentMateSet1PortraitCaptureTest {
 
         val parameters = StandardIntimacyCatalogue.createInitialParameters(System.currentTimeMillis())
         ConsentParameterCategory.entries.sortedBy { it.number }.forEach { category ->
-            composeRule.setContent {
-                ConsentMateTheme(
-                    themeMode = ThemeMode.SYSTEM,
-                    appTheme = AppThemeId.CONSENTMATE_NAVY,
-                    textScalePercent = 85,
-                    appLanguage = AppLanguage.EN_IN
-                ) {
+            show {
                     ConsentParametersScreen(
                         parameters = parameters,
                         sessionState = ConsentSessionState(),
@@ -168,7 +176,6 @@ class ConsentMateSet1PortraitCaptureTest {
                         onConfirmFinalParameters = noOp,
                         onWithdrawConsent = {}
                     )
-                }
             }
             composeRule.waitForIdle()
             val chipTag = "cat_chip_${category.name.lowercase(Locale.ROOT)}"
@@ -197,18 +204,13 @@ class ConsentMateSet1PortraitCaptureTest {
         writeManifest()
     }
 
-    private fun render(id: String, description: String, content: @Composable () -> Unit) {
-        composeRule.setContent {
-            ConsentMateTheme(
-                themeMode = ThemeMode.SYSTEM,
-                appTheme = AppThemeId.CONSENTMATE_NAVY,
-                textScalePercent = 85,
-                appLanguage = AppLanguage.EN_IN
-            ) {
-                content()
-            }
-        }
+    private fun show(content: @Composable () -> Unit) {
+        composeRule.runOnIdle { activeContent = content }
         composeRule.waitForIdle()
+    }
+
+    private fun render(id: String, description: String, content: @Composable () -> Unit) {
+        show(content)
         renderCurrent(id, description)
     }
 
