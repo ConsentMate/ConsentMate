@@ -151,8 +151,7 @@ class PreferencesDataStoreManager(private val context: Context) {
         context.consentMateDataStore.edit { prefs ->
             val sanitized = AccessibilityScaleSpec.sanitizePercent(percent)
             if (sanitized == null) {
-                prefs[Keys.TEXT_SCALE_PERCENT] = AccessibilityScaleSpec.DEFAULT_PERCENT
-            prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = false
+                prefs.remove(Keys.TEXT_SCALE_PERCENT)
                 prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = true
             } else {
                 prefs[Keys.TEXT_SCALE_PERCENT] = sanitized
