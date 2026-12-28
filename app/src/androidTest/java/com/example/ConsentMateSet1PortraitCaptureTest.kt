@@ -120,7 +120,10 @@ class ConsentMateSet1PortraitCaptureTest {
         }
         render("007-about", "About / App Information") {
             AppInfoScreen(
-                PublisherAttestationInfo("com.consentmate.app", "1.0.0", 1L, "UI-CAPTURE-NOT-ATTESTATION"),
+                PublisherAttestationInfo(
+                    "com.consentmate.app", "1.0.0", 1L, "NOT AVAILABLE — UI FIXTURE",
+                    "This capture uses isolated UI fixture data; it is not a publisher attestation."
+                ),
                 noOp, noOp, noOp, noOp
             )
         }
