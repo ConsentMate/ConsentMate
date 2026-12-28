@@ -277,6 +277,26 @@ class ConsentMateSet1PortraitCaptureTest {
 
     private fun render(id: String, description: String, content: @Composable () -> Unit) {
         show(content)
+        when (id) {
+            "007-about" -> composeRule.onNodeWithTag("app_info_screen").fetchSemanticsNode()
+            "008-accessibility-statement" -> composeRule.onNodeWithTag("accessibility_statement_screen").fetchSemanticsNode()
+            "011-themes-languages" -> composeRule.onNodeWithTag("themes_languages_screen").fetchSemanticsNode()
+            "012-session-dashboard" -> composeRule.onNodeWithTag("session_dashboard_screen").fetchSemanticsNode()
+        }
+        if (id.startsWith("029-education-") || id.startsWith("030-education-") ||
+            id.startsWith("031-education-") || id.startsWith("032-education-") ||
+            id.startsWith("033-education-") || id.startsWith("034-education-") ||
+            id.startsWith("035-education-") || id.startsWith("036-education-") ||
+            id.startsWith("037-education-") || id.startsWith("038-education-") ||
+            id.startsWith("039-education-") || id.startsWith("040-education-")) {
+            composeRule.waitUntil(10_000) {
+                runCatching {
+                    composeRule.onNodeWithTag("education_sheet_container")
+                        .fetchSemanticsNode().boundsInRoot.height > 900f
+                }.getOrDefault(false)
+            }
+            composeRule.onNodeWithTag("education_sheet_container").fetchSemanticsNode()
+        }
         renderCurrent(id, description)
     }
 
