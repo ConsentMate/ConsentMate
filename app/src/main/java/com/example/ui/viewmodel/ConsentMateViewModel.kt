@@ -5,7 +5,6 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.BuildConfig
 import com.example.data.AppContainer
 import com.example.data.service.LauncherAppearanceManager
 import com.example.domain.model.AccessibilityScaleSpec
@@ -100,10 +99,10 @@ data class ConsentMateUiState(
 ) {
     // The developer simulator creates synthetic Bluetooth/selfie state so UI and report
     // workflows can be exercised on emulators that have no Bluetooth radio. This exception
-    // is strictly debug-build + active-sandbox scoped; it never changes the real permission
-    // readiness state and cannot be present in a minified release build.
+    // is strictly active-sandbox scoped; it never changes the real permission
+    // readiness state and is available in release builds only through the explicit developer entry point.
     private val developerSandboxMayBypassDeviceReadiness: Boolean
-        get() = BuildConfig.DEBUG && isDeveloperSandboxActive
+        get() = DeveloperModeConfig.isDeveloperModeAllowed() && isDeveloperSandboxActive
 
     val isSessionAccessUnlocked: Boolean
         get() = legalConsent.isAccepted &&
@@ -114,7 +113,7 @@ data class ConsentMateUiState(
 
     // Allows staying in workspace after unlock during temporary Bluetooth drops or withdrawal
     // so participants can withdraw offline, inspect earlier reports, or trigger reconnect & reconciliation.
-    // A debug-only synthetic sandbox may open the workspace without claiming that real device
+    // A synthetic sandbox may open the workspace without claiming that real device
     // permissions or Bluetooth hardware are available.
     val isWorkspaceAccessible: Boolean
         get() = legalConsent.isAccepted &&
@@ -171,7 +170,9 @@ data class ConsentMateUiState(
 
     val pipelineStage: SessionPipelineStage
         get() = when {
-            !legalConsent.isAccepted || !essentialPermissionsGranted || !profile.isComplete ->
+            !legalConsent.isAccepted ||
+                (!essentialPermissionsGranted && !developerSandboxMayBypassDeviceReadiness) ||
+                !profile.isComplete ->
                 SessionPipelineStage.PROFILE_NOT_READY
             sessionState.status == SessionLifecycleStatus.WITHDRAWN ->
                 SessionPipelineStage.WITHDRAWN
@@ -990,8 +991,8 @@ class ConsentMateViewModel(
         if (developerSandboxActiveFlow.value) return
         profileRepository.setSandboxMode(true)
         consentSessionRepository.setSandboxMode(true)
+        selfieConfirmationRepository.setSandboxMode(true)
         partnerConnectionRepository.disconnectSession()
-        selfieConfirmationRepository.clearSessionSelfie()
         developerSandboxActiveFlow.value = true
         storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
     }
@@ -1162,6 +1163,7 @@ class ConsentMateViewModel(
         if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
         viewModelScope.launch {
             selfieConfirmationRepository.clearSessionSelfie()
+            selfieConfirmationRepository.setSandboxMode(false)
             partnerConnectionRepository.disconnectSession()
             consentSessionRepository.setSandboxMode(false)
             profileRepository.setSandboxMode(false)
@@ -1173,13 +1175,17 @@ class ConsentMateViewModel(
 
     fun wipeAllLocalData() {
         viewModelScope.launch {
-            selfieConfirmationRepository.clearSessionSelfie()
-            partnerConnectionRepository.disconnectSession()
             if (developerSandboxActiveFlow.value) {
+                // Clear simulated selfie state, restore the genuine state, then clear it
+                // as part of the user's explicit full-data wipe.
+                selfieConfirmationRepository.clearSessionSelfie()
+                selfieConfirmationRepository.setSandboxMode(false)
                 consentSessionRepository.setSandboxMode(false)
                 profileRepository.setSandboxMode(false)
                 developerSandboxActiveFlow.value = false
             }
+            selfieConfirmationRepository.clearSessionSelfie()
+            partnerConnectionRepository.disconnectSession()
             consentSessionRepository.resetSessionData()
             profileRepository.clearProfileAndLegal()
             settingsRepository.resetDefaults()

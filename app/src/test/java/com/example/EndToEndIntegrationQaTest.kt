@@ -51,6 +51,7 @@ import com.example.domain.repository.IncomingParameterSyncEnvelope
 import com.example.domain.repository.IncomingSelfieDecision
 import com.example.domain.repository.IncomingSelfiePayload
 import com.example.domain.repository.PartnerConnectionRepository
+import com.example.ui.developer.DeveloperAccessCode
 import com.example.ui.developer.DeveloperModeConfig
 import com.example.ui.viewmodel.ConsentMateViewModel
 import kotlinx.coroutines.Dispatchers
@@ -745,11 +746,11 @@ class EndToEndIntegrationQaTest {
 
     @Test
     fun scenarioB_developerModeSandboxIsolationAndWatermarking() = runTest {
-        // Developer sandbox is intentionally absent from release-like variants.
+        // Developer sandbox is intentionally available in release-like variants too.
         org.junit.Assume.assumeTrue(
-            "Developer sandbox checks apply only to debug builds with the debug access code.",
+            "Developer sandbox must be enabled and its local access code must validate.",
             DeveloperModeConfig.isDeveloperModeAllowed() &&
-                DeveloperModeConfig.isAccessCodeValid("12345678")
+                DeveloperModeConfig.isAccessCodeValid(DeveloperAccessCode.value)
         )
 
         val h = buildQaHarness()

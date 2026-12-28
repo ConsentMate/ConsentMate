@@ -97,8 +97,8 @@ class ConsentMateEvidenceCaptureTest {
         composeRule.waitForIdle()
         capture("diagnostic-003-after-developer-click", "Diagnostic UI immediately after developer mode click")
         awaitTag("dev_mode_code_input")
-        capture("003-developer-login", "Debug-only developer access screen")
-        composeRule.onNodeWithTag("dev_mode_code_input").performTextInput("12345678")
+        capture("003-developer-login", "Developer access screen (synthetic sandbox)")
+        composeRule.onNodeWithTag("dev_mode_code_input").performTextInput("2468135791357913")
         composeRule.onNodeWithTag("dev_mode_submit_button").performClick()
         awaitTag("dev_sim_full_unlock")
         capture("004-developer-dashboard", "Developer sandbox controls")
@@ -120,6 +120,12 @@ class ConsentMateEvidenceCaptureTest {
         // The workspace opens on the Session tab; Parameters is a separate tab.
         // Wait for the actual start destination before selecting the catalogue.
         awaitTag("nav_tab_dashboard")
+        assertTrue(
+            composeRule.onAllNodesWithText(
+                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
         capture("005-session-dashboard", "Session workspace after synthetic unlock")
 
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
@@ -130,6 +136,12 @@ class ConsentMateEvidenceCaptureTest {
         // Avoid depending on the LazyColumn container tag, which is not consistently
         // exposed in merged/unmerged semantics trees on legacy API 24/25.
         awaitTag("cat_chip_all")
+        assertTrue(
+            composeRule.onAllNodesWithText(
+                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
         awaitTag("params_lazy_column")
         dismissKeyboard()
         // Target the actual LazyColumn viewport. Root-level swipes can land on the

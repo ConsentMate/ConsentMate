@@ -75,13 +75,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.ui.components.BrandedLaunchSplashOverlay
-import com.example.BuildConfig
 import com.example.ui.screens.AccessibilitySettingsScreen
 import com.example.ui.screens.AccessibilityStatementScreen
 import com.example.ui.screens.ActivityTimelineScreen
 import com.example.ui.screens.AppInfoScreen
 import com.example.ui.screens.BluetoothConnectionScreen
 import com.example.ui.screens.ConsentParametersScreen
+import com.example.ui.developer.DeveloperModeConfig
 import com.example.ui.screens.DeveloperModeLoginScreen
 import com.example.ui.screens.DeveloperTestDashboardScreen
 import com.example.ui.screens.JointSelfieScreen
@@ -306,12 +306,35 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    NavHost(
-                        navController = navController,
-                        startDestination = ConsentMateDestination.WELCOME_SPLASH.route,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .widthIn(max = 720.dp),
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (uiState.isDeveloperSandboxActive) {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .widthIn(max = 720.dp),
+                                color = MaterialTheme.colorScheme.errorContainer
+                            ) {
+                                Text(
+                                    text = "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                        NavHost(
+                            navController = navController,
+                            startDestination = ConsentMateDestination.WELCOME_SPLASH.route,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .widthIn(max = 720.dp),
                         enterTransition = {
                             if (reducedMotion) fadeIn(tween(0)) else slideIntoContainer(
                                 AnimatedContentTransitionScope.SlideDirection.Start,
@@ -364,16 +387,16 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                                     navController.navigate(ConsentMateDestination.THEME_AND_LANGUAGE.route)
                                 },
                                 onOpenDeveloperLogin = {
-                                    if (BuildConfig.DEBUG) {
+                                    if (DeveloperModeConfig.isDeveloperModeAllowed()) {
                                         navController.navigate(ConsentMateDestination.DEVELOPER_LOGIN.route)
                                     }
                                 }
                             )
                         }
 
-                        if (BuildConfig.DEBUG) {
+                        if (DeveloperModeConfig.isDeveloperModeAllowed()) {
                             composable(ConsentMateDestination.DEVELOPER_LOGIN.route) {
-                                if (!BuildConfig.DEBUG) {
+                                if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
                                     LaunchedEffect(Unit) {
                                         navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
                                             popUpTo(0) { inclusive = true }
@@ -395,7 +418,7 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                             }
     
                             composable(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
-                                if (!BuildConfig.DEBUG) {
+                                if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
                                     LaunchedEffect(Unit) {
                                         navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
                                             popUpTo(0) { inclusive = true }
@@ -751,6 +774,7 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
+                    }
                     }
                 }
             }

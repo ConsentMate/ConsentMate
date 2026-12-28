@@ -317,6 +317,8 @@ interface SelfieConfirmationRepository {
     fun rejectLocalSelfie()
     fun resetForNewCapture(sessionId: String)
     fun clearSessionSelfie()
+    /** Switches the visible selfie state to/from the isolated synthetic sandbox. */
+    fun setSandboxMode(enabled: Boolean) {}
     fun simulateDeveloperApprovedSelfie()
     fun simulateDeveloperRejectedSelfie()
 }
