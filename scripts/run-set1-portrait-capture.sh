@@ -85,7 +85,7 @@ adb shell "run-as $PACKAGE tar -cf - -C files ConsentMateSet1" | tar -xf - -C "$
 
 python3 - <<'PY'
 from pathlib import Path
-import hashlib, struct, sys, zipfile
+import csv, hashlib, struct, sys, zipfile
 root = Path("artifacts/set1-portrait/ConsentMateSet1")
 pngs = sorted(root.glob("*.png"))
 if len(pngs) != 40:
@@ -108,6 +108,38 @@ if len(set(hashes)) != 40:
 manifest = root / "capture-manifest.csv"
 if not manifest.is_file() or not manifest.stat().st_size:
     raise SystemExit("Required capture-manifest.csv is missing or empty")
+required = {
+    "filename", "screen", "sha256", "api_level", "device", "application_id",
+    "version_name", "captured_utc", "locale", "app_theme", "appearance",
+    "app_text_scale_percent", "capture_classification"
+}
+with manifest.open(newline="", encoding="utf-8") as stream:
+    reader = csv.DictReader(stream)
+    if not required.issubset(set(reader.fieldnames or [])):
+        raise SystemExit("Manifest is missing required columns: " + repr(sorted(required - set(reader.fieldnames or []))))
+    rows = list(reader)
+if len(rows) != 40:
+    raise SystemExit(f"Manifest must contain exactly 40 data rows; found {len(rows)}")
+by_name = {row["filename"]: row for row in rows}
+if len(by_name) != 40 or set(by_name) != {p.name for p in pngs}:
+    raise SystemExit("Manifest filenames must map one-to-one to the 40 PNG files")
+for path in pngs:
+    row = by_name[path.name]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if row["sha256"] != digest:
+        raise SystemExit(f"Manifest SHA-256 mismatch for {path.name}")
+    expected = {
+        "api_level": "35", "application_id": "com.consentmate.app",
+        "locale": "en-IN", "app_theme": "CONSENTMATE_NAVY",
+        "appearance": "DARK", "app_text_scale_percent": "85"
+    }
+    for field, value in expected.items():
+        if row[field] != value:
+            raise SystemExit(f"Manifest {field} mismatch for {path.name}: {row[field]!r}")
+    if not row["screen"].strip() or not row["device"].strip() or not row["captured_utc"].strip():
+        raise SystemExit(f"Manifest metadata is incomplete for {path.name}")
+    if row["capture_classification"] != "PRODUCTION_COMPOSABLE_UI_RENDER_NOT_SESSION_EVIDENCE":
+        raise SystemExit(f"Unexpected capture classification for {path.name}")
 archive = Path("artifacts/ConsentMate_Set1_Portrait_40.zip")
 with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
     for path in pngs:
@@ -115,9 +147,10 @@ with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
     zf.write(manifest, manifest.name)
 with zipfile.ZipFile(archive) as zf:
     names = zf.namelist()
-    if len(names) != 41 or len(set(names)) != 41:
-        raise SystemExit(f"ZIP must contain 40 PNGs and one manifest; found {len(names)} entries")
-print(f"Validated exactly 40 unique 1080x2400 PNGs and packaged {archive}.")
+    expected_names = {p.name for p in pngs} | {manifest.name}
+    if len(names) != 41 or len(set(names)) != 41 or set(names) != expected_names:
+        raise SystemExit(f"ZIP must contain exactly 40 PNGs and one manifest; found {len(names)} entries")
+print(f"Validated exactly 40 unique 1080x2400 PNGs, one-to-one manifest hashes and metadata, and packaged {archive}.")
 PY
 
 if [[ "$TEST_STATUS" -ne 0 ]]; then
