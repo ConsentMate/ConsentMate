@@ -214,7 +214,8 @@ jobs:
           fi
           required=(
             "Developer Mode"
-            "12345678"
+            "PBKDF2WithHmacSHA256"
+            "16-Digit Developer Access Code"
             "Simulate Full 1-to-1 Unlock"
             "DEVELOPER TEST MODE — SYNTHETIC SANDBOX"
           )
@@ -227,6 +228,17 @@ jobs:
             cat "$dump_file" >> "$combined_dump"
             rm -f "$dex_file" "$dump_file"
           done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
+          forbidden=(
+            "12345678"
+            "2468135791357913"
+          )
+          for forbidden_literal in "${forbidden[@]}"; do
+            if grep -Fq "\"$forbidden_literal\"" "$combined_dump"; then
+              echo "::error::Debug or legacy access code leaked into release APK: $forbidden_literal"
+              rm -f "$combined_dump"
+              exit 1
+            fi
+          done
           for required_literal in "${required[@]}"; do
             if ! grep -Fq "\"$required_literal\"" "$combined_dump"; then
               echo "::error::Required Developer Mode release literal missing: $required_literal"
