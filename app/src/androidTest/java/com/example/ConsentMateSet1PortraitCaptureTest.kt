@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -280,6 +281,7 @@ class ConsentMateSet1PortraitCaptureTest {
         when (id) {
             "007-about" -> composeRule.onNodeWithTag("app_info_screen").fetchSemanticsNode()
             "008-accessibility-statement" -> composeRule.onNodeWithTag("accessibility_statement_screen").fetchSemanticsNode()
+            "009-privacy-policy" -> composeRule.onNodeWithTag("privacy_policy_screen").fetchSemanticsNode()
             "011-themes-languages" -> composeRule.onNodeWithTag("themes_languages_screen").fetchSemanticsNode()
             "012-session-dashboard" -> composeRule.onNodeWithTag("session_dashboard_screen").fetchSemanticsNode()
         }
@@ -296,6 +298,14 @@ class ConsentMateSet1PortraitCaptureTest {
                 }.getOrDefault(false)
             }
             composeRule.onNodeWithTag("education_sheet_container").fetchSemanticsNode()
+            val expectedHeading = description.substringAfter(": ")
+            composeRule.waitUntil(5_000) {
+                runCatching {
+                    composeRule.onNodeWithText(expectedHeading, substring = true)
+                        .fetchSemanticsNode().boundsInRoot.height > 0f
+                }.getOrDefault(false)
+            }
+            composeRule.onNodeWithText(expectedHeading, substring = true).fetchSemanticsNode()
         }
         renderCurrent(id, description)
     }
