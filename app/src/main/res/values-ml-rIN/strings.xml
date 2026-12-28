@@ -17,7 +17,7 @@
     <string name="status_checked">തിരഞ്ഞെടുത്തു</string>
     <string name="status_unchecked">തിരഞ്ഞെടുത്തില്ല</string>
     <string name="email_client_unavailable">mailto തുറക്കാൻ ഈ ഉപകരണത്തിൽ ഇമെയിൽ ആപ്പ് സജ്ജീകരിച്ചിട്ടില്ല.</string>
-<string name="launch_splash_tap_to_enter">പ്രവേശിക്കാൻ എവിടെയെങ്കിലും ടാപ്പ് ചെയ്യുക</string>
+    <string name="launch_splash_tap_to_enter">പ്രവേശിക്കാൻ എവിടെയെങ്കിലും ടാപ്പ് ചെയ്യുക</string>
     <string name="launch_splash_countdown_hint">പ്രവേശിക്കാൻ എവിടെയെങ്കിലും ടാപ്പ് ചെയ്യുക (%1$sസെ.)</string>
 
     <string name="wcag_target_badge_label">പ്രവേശനക്ഷമതാ ലക്ഷ്യം: WCAG 2.2 AA</string>
