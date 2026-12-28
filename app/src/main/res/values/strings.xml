@@ -383,10 +383,10 @@
 2. NEVER transmitted over Bluetooth. \n 
 3. NEVER copied to a Partner Profile. \n 
 4. NEVER written into shared Session Records.</string>
-  <string name="themes_local_only_notice">Themes and Languages Settings are:
-1. SAVED on this device Only.
-2. NEVER transmitted over Bluetooth.
-3. NEVER copied to a Partner Profile.
+  <string name="themes_local_only_notice">Themes and Languages Settings are: \n 
+1. SAVED on this device Only. \n 
+2. NEVER transmitted over Bluetooth. \n 
+3. NEVER copied to a Partner Profile. \n 
 4. NEVER written into shared Session Records.</string>
   <string name="accessibility_support_heading">Accessibility Queries and Support</string>
   <string name="contact_name_value">Name: Er. Tapan Jatakia (C.Eng.)</string>
