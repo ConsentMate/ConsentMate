@@ -1077,6 +1077,19 @@ class SessionWorkflowIntegrationTest {
         assertEquals(JointSelfiePhase.APPROVED_BY_BOTH, selfieRepo.selfieState.value.phase)
         assertTrue(selfieRepo.selfieState.value.isAccessUnlocked)
 
+        // Developer simulation must never delete or overwrite the genuine selfie.
+        val genuineSelfieState = selfieRepo.selfieState.value
+        selfieRepo.setSandboxMode(true)
+        assertEquals(JointSelfieState(), selfieRepo.selfieState.value)
+        assertTrue(File(tempDir, secondFileName).exists())
+        selfieRepo.simulateDeveloperApprovedSelfie()
+        assertEquals(JointSelfiePhase.APPROVED_BY_BOTH, selfieRepo.selfieState.value.phase)
+        selfieRepo.clearSessionSelfie()
+        assertTrue(File(tempDir, secondFileName).exists())
+        selfieRepo.setSandboxMode(false)
+        assertEquals(genuineSelfieState, selfieRepo.selfieState.value)
+        assertTrue(File(tempDir, secondFileName).exists())
+
         // A local rejection is effective locally even if delivery fails, and the UI must disclose that limitation.
         transport.selfieDecisionSendSucceeds = false
         selfieRepo.rejectLocalSelfie()
