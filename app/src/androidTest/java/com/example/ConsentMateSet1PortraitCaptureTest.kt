@@ -2,6 +2,8 @@ package com.example
 
 import android.graphics.Bitmap
 import android.os.Build
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +28,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -240,7 +244,34 @@ class ConsentMateSet1PortraitCaptureTest {
         }
         composeRule.waitForIdle()
         instrumentation.waitForIdleSync()
-        android.os.SystemClock.sleep(150)
+        awaitNextDraw()
+    }
+
+    /**
+     * Compose idleness only guarantees composition/layout work is settled; it
+     * does not guarantee SurfaceFlinger has presented the newly composed frame.
+     * Wait for a real View draw after invalidating the decor view so UiAutomation
+     * cannot capture the previous screen's still-presented buffer.
+     */
+    private fun awaitNextDraw() {
+        val decorView = composeRule.activity.window.decorView
+        val drawn = CountDownLatch(1)
+        lateinit var drawListener: ViewTreeObserver.OnDrawListener
+        instrumentation.runOnMainSync {
+            drawListener = ViewTreeObserver.OnDrawListener { drawn.countDown() }
+            decorView.viewTreeObserver.addOnDrawListener(drawListener)
+            decorView.invalidate()
+            decorView.postInvalidateOnAnimation()
+        }
+        check(drawn.await(5, TimeUnit.SECONDS)) {
+            "Timed out waiting for the newly composed screen to draw"
+        }
+        instrumentation.runOnMainSync {
+            val observer = decorView.viewTreeObserver
+            if (observer.isAlive) observer.removeOnDrawListener(drawListener)
+        }
+        composeRule.waitForIdle()
+        instrumentation.waitForIdleSync()
     }
 
     private fun render(id: String, description: String, content: @Composable () -> Unit) {
