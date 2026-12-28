@@ -17,7 +17,7 @@
     <string name="status_checked">ଚିହ୍ନିତ</string>
     <string name="status_unchecked">ଅଚିହ୍ନିତ</string>
     <string name="email_client_unavailable">mailto ଖୋଲିବା ପାଇଁ ଏହି ଡିଭାଇସରେ କୌଣସି ଇମେଲ୍ ଆପ୍ ସେଟ୍ ହୋଇନାହିଁ।</string>
-<string name="launch_splash_tap_to_enter">ପ୍ରବେଶ କରିବାକୁ ଯେକୌଣସି ସ୍ଥାନରେ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
+    <string name="launch_splash_tap_to_enter">ପ୍ରବେଶ କରିବାକୁ ଯେକୌଣସି ସ୍ଥାନରେ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
     <string name="launch_splash_countdown_hint">ପ୍ରବେଶ କରିବାକୁ ଯେକୌଣସି ସ୍ଥାନରେ ଟ୍ୟାପ୍ କରନ୍ତୁ (%1$sସେ)</string>
 
     <string name="wcag_target_badge_label">ସୁଗମ୍ୟତା ଲକ୍ଷ୍ୟ: WCAG 2.2 AA</string>
