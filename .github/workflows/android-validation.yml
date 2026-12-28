@@ -214,10 +214,12 @@ jobs:
           fi
           required=(
             "Developer Mode"
+            "welcome_developer_mode_button"
             "HmacSHA256"
             "16-Digit Developer Access Code"
             "Simulate Full 1-to-1 Unlock"
             "DEVELOPER TEST MODE — SYNTHETIC SANDBOX"
+            "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION"
           )
           combined_dump="$(mktemp)"
           while IFS= read -r dex; do
