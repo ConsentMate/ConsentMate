@@ -180,7 +180,7 @@ fun PrivacySecuritySettingsScreen(
                 onClick = onOpenThemeAndLanguage,
                 testTag = "settings_nav_theme_language"
             )
-// Encrypted Local Data Management Card
+            // Encrypted Local Data Management Card
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
