@@ -170,7 +170,9 @@ data class ConsentMateUiState(
 
     val pipelineStage: SessionPipelineStage
         get() = when {
-            !legalConsent.isAccepted || !essentialPermissionsGranted || !profile.isComplete ->
+            !legalConsent.isAccepted ||
+                (!essentialPermissionsGranted && !developerSandboxMayBypassDeviceReadiness) ||
+                !profile.isComplete ->
                 SessionPipelineStage.PROFILE_NOT_READY
             sessionState.status == SessionLifecycleStatus.WITHDRAWN ->
                 SessionPipelineStage.WITHDRAWN
