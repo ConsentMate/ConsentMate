@@ -65,7 +65,8 @@ set -e
 adb logcat -d -v time > "$OUT/logcat.txt" || true
 {
   echo "repository=${GITHUB_REPOSITORY:-unknown}"
-  echo "commit=${GITHUB_SHA:-unknown}"
+  echo "commit=$(git rev-parse HEAD)"
+  echo "capture_trigger_commit=${GITHUB_SHA:-unknown}"
   echo "workflow_run_id=${GITHUB_RUN_ID:-unknown}"
   echo "emulator_api=${CONSENTMATE_CAPTURE_API:-unknown}"
   echo "device_model=$(adb shell getprop ro.product.model | tr -d '\r')"
