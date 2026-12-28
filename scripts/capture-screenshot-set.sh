@@ -5,6 +5,9 @@ set -uo pipefail
 : "${CONSENTMATE_LOCALE:?CONSENTMATE_LOCALE is required}"
 : "${CONSENTMATE_MODE:?CONSENTMATE_MODE is required}"
 : "${CONSENTMATE_THEME:?CONSENTMATE_THEME is required}"
+: "${CONSENTMATE_RESOLUTION:?CONSENTMATE_RESOLUTION is required}"
+: "${CONSENTMATE_DENSITY:?CONSENTMATE_DENSITY is required}"
+: "${CONSENTMATE_ORIENTATION:?CONSENTMATE_ORIENTATION is required}"
 
 OUT="gallery-output/${CONSENTMATE_SET_ID}"
 TMP="gallery-tmp"
@@ -12,16 +15,20 @@ mkdir -p "$OUT" "$TMP"
 
 adb shell settings put system font_scale 1.0
 adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 0
+if [ "$CONSENTMATE_ORIENTATION" = "landscape" ]; then
+  adb shell settings put system user_rotation 1
+else
+  adb shell settings put system user_rotation 0
+fi
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb shell wm size 1080x2400
-adb shell wm density 420
+adb shell wm size "$CONSENTMATE_RESOLUTION"
+adb shell wm density "$CONSENTMATE_DENSITY"
 display_size="$(adb shell wm size | tr -d '\r')"
 echo "Configured emulator display: $display_size"
-grep -Eq "(Physical|Override) size: 1080x2400" <<<"$display_size" || {
-  echo "::error::Emulator display override did not apply 1080x2400."
+grep -Fq "$CONSENTMATE_RESOLUTION" <<<"$display_size" || {
+  echo "::error::Emulator display override did not apply $CONSENTMATE_RESOLUTION."
   exit 1
 }
 adb shell settings put secure location_mode 3 >/dev/null 2>&1 || true
@@ -90,7 +97,7 @@ else
   test_status=1
 fi
 
-if python3 - <<'PY' "$OUT" "$CONSENTMATE_SET_ID" "$CONSENTMATE_LOCALE" "$CONSENTMATE_MODE" "$CONSENTMATE_THEME"
+if python3 - <<'PY' "$OUT" "$CONSENTMATE_SET_ID" "$CONSENTMATE_LOCALE" "$CONSENTMATE_MODE" "$CONSENTMATE_THEME" "$CONSENTMATE_RESOLUTION"
 import csv
 import hashlib
 import struct
@@ -98,6 +105,7 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1])
+expected_resolution = tuple(map(int, sys.argv[6].split("x")))
 expected = {
     "set_id": sys.argv[2],
     "locale": sys.argv[3],
@@ -137,8 +145,8 @@ for row in rows:
         errors.append(f"invalid PNG file: {name}")
     else:
         width, height = struct.unpack(">II", image_bytes[16:24])
-        if (width, height) != (1080, 2400):
-            errors.append(f"{name}: dimensions {width}x{height}, expected 1080x2400")
+        if (width, height) != expected_resolution:
+            errors.append(f"{name}: dimensions {width}x{height}, expected {expected_resolution[0]}x{expected_resolution[1]}")
     digest = hashlib.sha256(image_bytes).hexdigest()
     if digest != row.get("sha256"):
         errors.append(f"SHA-256 mismatch: {name}")
@@ -202,8 +210,9 @@ fi
   echo "theme=$CONSENTMATE_THEME"
   echo "text_size=85%"
   echo "emulator_api=35"
-  echo "emulator_profile=Pixel_6"
-  echo "resolution=1080x2400"
+  echo "emulator_profile=API35"
+  echo "resolution=$CONSENTMATE_RESOLUTION"
+  echo "orientation=$CONSENTMATE_ORIENTATION"
   echo "evidence_classification=AUTOMATED_DEBUG_SANDBOX"
   echo "instrumentation_exit_code=$test_status"
   echo "png_count=$(find "$OUT" -maxdepth 1 -type f -name '*.png' | wc -l | tr -d ' ')"
