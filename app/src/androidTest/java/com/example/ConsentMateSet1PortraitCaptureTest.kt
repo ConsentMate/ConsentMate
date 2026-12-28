@@ -3,6 +3,8 @@ package com.example
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -50,6 +52,7 @@ class ConsentMateSet1PortraitCaptureTest {
 
     private lateinit var outputDirectory: File
     private var activeContent by mutableStateOf<@Composable () -> Unit>({})
+    private var renderGeneration by mutableIntStateOf(0)
     private val manifestRows = mutableListOf<String>()
 
     @Test
@@ -65,7 +68,9 @@ class ConsentMateSet1PortraitCaptureTest {
                 textScalePercent = 85,
                 appLanguage = AppLanguage.EN_IN
             ) {
-                activeContent()
+                key(renderGeneration) {
+                    activeContent()
+                }
             }
         }
 
@@ -225,8 +230,13 @@ class ConsentMateSet1PortraitCaptureTest {
     }
 
     private fun show(content: @Composable () -> Unit) {
-        composeRule.runOnIdle { activeContent = content }
+        composeRule.runOnIdle {
+            activeContent = content
+            renderGeneration += 1
+        }
         composeRule.waitForIdle()
+        instrumentation.waitForIdleSync()
+        android.os.SystemClock.sleep(150)
     }
 
     private fun render(id: String, description: String, content: @Composable () -> Unit) {
