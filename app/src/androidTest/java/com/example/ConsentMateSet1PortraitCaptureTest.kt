@@ -233,6 +233,7 @@ class ConsentMateSet1PortraitCaptureTest {
         manifestRows += listOf(
             file.name, safeDescription, digest, Build.VERSION.SDK_INT.toString(),
             Build.MODEL.replace(",", " "), "com.consentmate.app", "1.0.0", timestamp,
+            "en-IN", "CONSENTMATE_NAVY", "DARK", "85",
             "PRODUCTION_COMPOSABLE_UI_RENDER_NOT_SESSION_EVIDENCE"
         ).joinToString(",")
         writeManifest()
@@ -240,7 +241,7 @@ class ConsentMateSet1PortraitCaptureTest {
 
     private fun writeManifest() {
         File(outputDirectory, "capture-manifest.csv").writeText(buildString {
-            appendLine("filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,classification")
+            appendLine("filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,locale,app_theme,appearance,app_text_scale_percent,capture_classification")
             manifestRows.forEach { appendLine(it) }
         })
     }
