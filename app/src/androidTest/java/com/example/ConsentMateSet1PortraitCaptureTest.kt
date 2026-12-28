@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -144,9 +145,13 @@ class ConsentMateSet1PortraitCaptureTest {
                 settings, {}, {}, {}, {}, {}, {}, noOp, noOp, noOp
             )
         }
-        render("011-themes-languages", "Themes & Languages — ConsentMate Navy / Dark / en-IN") {
+        show {
             ThemeAndLanguageScreen(settings, null, {}, {}, noOp, noOp, {}, noOp)
         }
+        // Prove the intended production screen is in the Compose tree before
+        // capturing; global idleness alone can leave the previous screen visible.
+        composeRule.onNodeWithTag("themes_languages_screen").assertExists()
+        renderCurrent("011-themes-languages", "Themes & Languages — ConsentMate Navy / Dark / en-IN")
         render("012-session-dashboard", "Session Dashboard — isolated UI fixture") {
             SessionDashboardScreen(uiState, noOp, noOp, noOp, noOp, noOp, {}, noOp, noOp, noOp, noOp, noOp, noOp, noOp, noOp)
         }
