@@ -68,12 +68,12 @@ adb logcat -d -v time > "$OUT/logcat.txt" || true
   echo "commit=${GITHUB_SHA:-unknown}"
   echo "workflow_run_id=${GITHUB_RUN_ID:-unknown}"
   echo "emulator_api=${CONSENTMATE_CAPTURE_API:-unknown}"
-  echo "device_model=$(adb shell getprop ro.product.model | tr -d '\\r')"
-  echo "screen_size=$(adb shell wm size | tr -d '\\r')"
-  echo "density=$(adb shell wm density | tr -d '\\r')"
-  echo "font_scale=$(adb shell settings get system font_scale | tr -d '\\r')"
+  echo "device_model=$(adb shell getprop ro.product.model | tr -d '\r')"
+  echo "screen_size=$(adb shell wm size | tr -d '\r')"
+  echo "density=$(adb shell wm density | tr -d '\r')"
+  echo "font_scale=$(adb shell settings get system font_scale | tr -d '\r')"
   echo "app_locale=en-IN"
-  echo "night_mode=$(adb shell cmd uimode night | tr -d '\\r' || true)"
+  echo "night_mode=$(adb shell cmd uimode night | tr -d '\r' || true)"
   echo "target_package=$PACKAGE"
   echo "instrumentation_class=$CAPTURE_TEST_CLASS"
   echo "instrumentation_exit_code=$TEST_STATUS"
@@ -94,7 +94,7 @@ hashes = []
 bad = []
 for path in pngs:
     data = path.read_bytes()
-    if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+    if len(data) < 24 or data[:8] != b"\\x89PNG\r\\n\\x1a\\n":
         bad.append((path.name, "invalid PNG"))
         continue
     width, height = struct.unpack(">II", data[16:24])
