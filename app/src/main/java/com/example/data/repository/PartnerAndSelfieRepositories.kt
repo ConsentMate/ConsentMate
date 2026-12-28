@@ -86,6 +86,9 @@ class LocalSelfieConfirmationRepository(
     // Serializes local and inbound decision/reset transitions so two near-simultaneous
     // approvals, rejections, or retakes cannot both commit against the same stale state.
     private val stateLock = Any()
+    @Volatile
+    private var sandboxActive: Boolean = false
+    private var productionSelfieState: JointSelfieState? = null
     private val _selfieState = MutableStateFlow(JointSelfieState())
     override val selfieState: StateFlow<JointSelfieState> = _selfieState.asStateFlow()
 
@@ -442,6 +445,25 @@ class LocalSelfieConfirmationRepository(
         captureGeneration.incrementAndGet()
         deleteCurrentEncryptedSelfie()
         _selfieState.value = JointSelfieState()
+    }
+
+    override fun setSandboxMode(enabled: Boolean) = synchronized(stateLock) {
+        if (sandboxActive == enabled) return@synchronized
+        captureGeneration.incrementAndGet()
+        if (enabled) {
+            // Preserve the genuine selfie state and its encrypted file. Developer
+            // simulation gets a separate in-memory state and cannot delete the real file.
+            productionSelfieState = _selfieState.value
+            sandboxActive = true
+            _selfieState.value = JointSelfieState()
+        } else {
+            // Delete only the currently displayed synthetic selfie, then restore the
+            // genuine state and its still-encrypted file.
+            deleteCurrentEncryptedSelfie()
+            sandboxActive = false
+            _selfieState.value = productionSelfieState ?: JointSelfieState()
+            productionSelfieState = null
+        }
     }
 
     override fun simulateDeveloperApprovedSelfie() {
