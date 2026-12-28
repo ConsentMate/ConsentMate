@@ -35,8 +35,44 @@ test -s "$TEST"
 
 adb wait-for-device
 adb shell getprop sys.boot_completed | grep -q "1"
-adb shell wm size 1080x2400
-adb shell wm density 420
+
+# sys.boot_completed can become 1 before SystemServer has published the
+# WindowManager binder service. The wm CLI exits non-zero ("Can't find
+# service: window") in that interval, so wait for the service explicitly.
+echo "Waiting for Android WindowManager service before configuring display."
+WINDOW_SERVICE_READY=0
+for attempt in $(seq 1 90); do
+  if adb shell service check window 2>&1 | grep -q "found"; then
+    WINDOW_SERVICE_READY=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$WINDOW_SERVICE_READY" -ne 1 ]]; then
+  echo "::error::Android WindowManager service did not become available after 180 seconds."
+  adb shell getprop > "$OUT/emulator-properties.txt" || true
+  adb shell service list > "$OUT/android-services.txt" || true
+  adb logcat -d -v time > "$OUT/logcat.txt" || true
+  exit 20
+fi
+
+# Retry the actual display commands as a final guard against a transient
+# binder restart after service publication.
+DISPLAY_CONFIGURED=0
+for attempt in $(seq 1 10); do
+  if adb shell wm size 1080x2400 && adb shell wm density 420; then
+    DISPLAY_CONFIGURED=1
+    break
+  fi
+  sleep 2
+done
+if [[ "$DISPLAY_CONFIGURED" -ne 1 ]]; then
+  echo "::error::WindowManager was published but display configuration failed."
+  adb shell service list > "$OUT/android-services.txt" || true
+  adb logcat -d -v time > "$OUT/logcat.txt" || true
+  exit 21
+fi
+
 adb shell settings put system font_scale 0.85
 adb shell cmd uimode night yes
 
