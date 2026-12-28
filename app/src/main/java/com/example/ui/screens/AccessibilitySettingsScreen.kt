@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -115,8 +116,10 @@ fun AccessibilitySettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .widthIn(max = 900.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .align(androidx.compose.ui.Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             WcagTargetBadge(
@@ -128,7 +131,7 @@ fun AccessibilitySettingsScreen(
                     text = stringResource(R.string.accessibility_local_only_notice),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
