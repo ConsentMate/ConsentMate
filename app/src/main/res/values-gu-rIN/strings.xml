@@ -17,7 +17,7 @@
     <string name="status_checked">પસંદ કરેલ</string>
     <string name="status_unchecked">પસંદ કરેલ નથી</string>
     <string name="email_client_unavailable">mailto ખોલવા માટે આ ઉપકરણ પર કોઈ ઇમેઇલ ઍપ સેટ કરેલી નથી.</string>
-<string name="launch_splash_tap_to_enter">પ્રવેશવા માટે ગમે ત્યાં ટૅપ કરો</string>
+    <string name="launch_splash_tap_to_enter">પ્રવેશવા માટે ગમે ત્યાં ટૅપ કરો</string>
     <string name="launch_splash_countdown_hint">પ્રવેશવા માટે ગમે ત્યાં ટૅપ કરો (%1$sસે.)</string>
 
     <string name="wcag_target_badge_label">સુલભતા લક્ષ્ય: WCAG 2.2 AA</string>
