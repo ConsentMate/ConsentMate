@@ -17,9 +17,7 @@
     <string name="status_checked">منتخب</string>
     <string name="status_unchecked">غیر منتخب</string>
     <string name="email_client_unavailable">mailto کھولنے کے لیے اس ڈیوائس پر کوئی ای میل ایپ سیٹ نہیں ہے۔</string>
-    <string name="local_only_prefs_notice">صرف اسی فون پر محفوظ ہے۔ رسائی، تھیم اور زبان کی ترجیحات کبھی Bluetooth کے ذریعے نہیں بھیجی جاتیں، ساتھی کے پروفائل میں کاپی نہیں ہوتیں اور مشترکہ سیشن ریکارڈ میں شامل نہیں ہوتیں۔</string>
-
-    <string name="launch_splash_tap_to_enter">داخل ہونے کے لیے کہیں بھی ٹیپ کریں</string>
+<string name="launch_splash_tap_to_enter">داخل ہونے کے لیے کہیں بھی ٹیپ کریں</string>
     <string name="launch_splash_countdown_hint">داخل ہونے کے لیے کہیں بھی ٹیپ کریں (%1$sسیکنڈ)</string>
 
     <string name="wcag_target_badge_label">رسائی کا ہدف: WCAG 2.2 AA</string>
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">یہ مقامی رپورٹ کا ریکارڈ اور ایپ کی نجی PDF/DOCX/XLSX فائل حذف کرتا ہے۔ دوسری ایپس کے ساتھ پہلے شیئر کی گئی نقول اس سے متاثر نہیں ہوتیں۔</string>
     <string name="reports_delete_confirm_btn">حذف کریں</string>
     <string name="profile_location_accuracy_note">*ڈیوائس کی بتائی گئی مقام کی درستگی مختلف ہو سکتی ہے؛ اندازاً زیادہ سے زیادہ رداس 20 میٹر تک ہو سکتا ہے۔*</string>
-    <string name="accessibility_local_only_notice">رسائی کی ترتیبات:
-1. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔
-2. Partner Profile میں کبھی نقل نہیں کی جاتیں۔
-3. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
-    <string name="themes_local_only_notice">تھیمز اور زبانوں کی ترتیبات:
-1. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔
-2. Partner Profile میں کبھی نقل نہیں کی جاتیں۔
-3. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
+    <string name="accessibility_local_only_notice">رسائی کی ترتیبات:\n1. صرف اسی ڈیوائس پر محفوظ کی جاتی ہیں۔\n2. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔\n3. Partner Profile میں کبھی نقل نہیں کی جاتیں۔\n4. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
+    <string name="themes_local_only_notice">تھیمز اور زبانوں کی ترتیبات:\n1. صرف اسی ڈیوائس پر محفوظ کی جاتی ہیں۔\n2. Bluetooth کے ذریعے کبھی منتقل نہیں کی جاتیں۔\n3. Partner Profile میں کبھی نقل نہیں کی جاتیں۔\n4. مشترکہ Session Records میں کبھی درج نہیں کی جاتیں۔</string>
     <string name="accessibility_support_heading">رسائی سے متعلق سوالات اور معاونت</string>
     <string name="contact_name_value">نام: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ای میل پتہ: cyber.litigation.advisor@gmail.com</string>
