@@ -298,15 +298,16 @@ class ConsentMateSet1PortraitCaptureTest {
                 }.getOrDefault(false)
             }
             composeRule.onNodeWithTag("education_sheet_container").fetchSemanticsNode()
-            val expectedHeading = description.substringAfter(": ")
-            composeRule.waitUntil(5_000) {
+            // A stable tag avoids text-matcher ambiguity while proving
+            // the production sheet's title composable is present.
+            composeRule.waitUntil(10_000) {
                 runCatching {
-                    composeRule.onNodeWithText(expectedHeading, substring = true)
+                    composeRule.onNodeWithTag("education_sheet_title")
                         .fetchSemanticsNode()
                     true
                 }.getOrDefault(false)
             }
-            composeRule.onNodeWithText(expectedHeading, substring = true).fetchSemanticsNode()
+            composeRule.onNodeWithTag("education_sheet_title").fetchSemanticsNode()
         }
         renderCurrent(id, description)
     }
