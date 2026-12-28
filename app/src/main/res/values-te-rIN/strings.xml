@@ -17,7 +17,7 @@
     <string name="status_checked">ఎంచుకోబడింది</string>
     <string name="status_unchecked">ఎంచుకోబడలేదు</string>
     <string name="email_client_unavailable">mailto తెరవడానికి ఈ పరికరంలో ఇమెయిల్ యాప్ కాన్ఫిగర్ చేయబడలేదు.</string>
-<string name="launch_splash_tap_to_enter">ప్రవేశించడానికి ఎక్కడైనా ట్యాప్ చేయండి</string>
+    <string name="launch_splash_tap_to_enter">ప్రవేశించడానికి ఎక్కడైనా ట్యాప్ చేయండి</string>
     <string name="launch_splash_countdown_hint">ప్రవేశించడానికి ఎక్కడైనా ట్యాప్ చేయండి (%1$sసె)</string>
 
     <string name="wcag_target_badge_label">యాక్సెసిబిలిటీ లక్ష్యం: WCAG 2.2 AA</string>
