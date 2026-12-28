@@ -30,8 +30,7 @@ adb install -r "$TEST"
 CONFIG_TEST_CLASS="com.example.ConsentMateSet1CaptureConfigurationTest"
 echo "Verifying app-local Set 1 preferences before capture."
 set +e
-adb shell am instrument -w -r -e class "$CONFIG_TEST_CLASS" "$TEST_PACKAGE/$RUNNER" \\
-  2>&1 | tee "$OUT/configuration-verification.log"
+adb shell am instrument -w -r -e class "$CONFIG_TEST_CLASS" "$TEST_PACKAGE/$RUNNER"  2>&1 | tee "$OUT/configuration-verification.log"
 CONFIG_STATUS=${PIPESTATUS[0]}
 set -e
 if [[ "$CONFIG_STATUS" -ne 0 ]]; then
@@ -42,8 +41,7 @@ fi
 
 echo "Running current broad UI baseline instrumentation: $TEST_CLASS"
 set +e
-adb shell am instrument -w -r -e class "$TEST_CLASS" "$TEST_PACKAGE/$RUNNER" \\
-  2>&1 | tee "$OUT/instrumentation.log"
+adb shell am instrument -w -r -e class "$TEST_CLASS" "$TEST_PACKAGE/$RUNNER"  2>&1 | tee "$OUT/instrumentation.log"
 TEST_STATUS=${PIPESTATUS[0]}
 set -e
 
