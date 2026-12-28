@@ -17,7 +17,7 @@
     <string name="status_checked">নির্বাচিত</string>
     <string name="status_unchecked">অনির্বাচিত</string>
     <string name="email_client_unavailable">mailto খোলার জন্য এই ডিভাইসে কোনো ইমেল অ্যাপ সেট করা নেই।</string>
-<string name="launch_splash_tap_to_enter">প্রবেশ করতে যেকোনো জায়গায় ট্যাপ করুন</string>
+    <string name="launch_splash_tap_to_enter">প্রবেশ করতে যেকোনো জায়গায় ট্যাপ করুন</string>
     <string name="launch_splash_countdown_hint">প্রবেশ করতে যেকোনো জায়গায় ট্যাপ করুন (%1$sসে.)</string>
 
     <string name="wcag_target_badge_label">অ্যাক্সেসিবিলিটি লক্ষ্য: WCAG 2.2 AA</string>
