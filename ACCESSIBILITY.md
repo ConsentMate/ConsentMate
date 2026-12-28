@@ -14,7 +14,7 @@ The app displays WCAG 2.2 AA wording as a **design/conformance target**. This is
 
 The Accessibility Settings screen currently exposes:
 
-- **Text scaling:** 50% to 200% in exact 5% increments, with an option to use Android's system default. The custom scale is applied directly to avoid multiplying it by the system font scale.
+- **Text scaling:** new installations start at **85%** by default. Users can adjust from 50% to 200% in exact 5% increments or explicitly choose Android's system default. The custom scale is applied directly to avoid multiplying it by the system font scale. Resetting accessibility preferences restores the 85% app default.
 - **High contrast:** strengthens selected surfaces, borders and text contrast.
 - **Reduced motion:** disables selected screen transitions, pulsing effects and non-essential animations.
 - **Explicit status labels:** displays written status text alongside icons so status is not communicated by colour alone.
