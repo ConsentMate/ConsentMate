@@ -6,6 +6,7 @@ on:
     branches:
       - main
     paths:
+      - "app/**"
       - .github/workflows/production-signing.yml
       - build.gradle.kts
       - app/build.gradle.kts
