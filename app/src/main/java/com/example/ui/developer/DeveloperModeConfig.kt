@@ -1,8 +1,8 @@
 package com.example.ui.developer
 
 import java.security.MessageDigest
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 
 object DeveloperModeConfig {
     /**
@@ -23,6 +23,8 @@ object DeveloperModeConfig {
                 iterations = DeveloperAccessCode.iterations
             )
 
+    // PBKDF2-HMAC-SHA256 implemented with the Android-supported Mac API so this
+    // verifier works on ConsentMate's minimum supported API level (24) as well.
     internal fun verifyPassphrase(
         candidate: String,
         saltHex: String,
@@ -32,20 +34,37 @@ object DeveloperModeConfig {
         if (candidate.isEmpty() || iterations < 1) return false
         val salt = decodeHex(saltHex) ?: return false
         val expected = decodeHex(expectedHashHex) ?: return false
-        if (salt.size < 16 || expected.isEmpty()) return false
+        if (salt.size < 16 || expected.size != 32) return false
 
-        val passwordChars = candidate.toCharArray()
-        val spec = PBEKeySpec(passwordChars, salt, iterations, expected.size * 8)
+        val passwordBytes = candidate.toByteArray(Charsets.UTF_8)
+        val block = ByteArray(salt.size + 4)
+        System.arraycopy(salt, 0, block, 0, salt.size)
+        block[block.size - 1] = 1
+
+        var previousU: ByteArray? = null
+        var derived: ByteArray? = null
         return try {
-            val actual = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(spec)
-                .encoded
-            MessageDigest.isEqual(expected, actual)
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+            var u = mac.doFinal(block)
+            previousU = u
+            val accumulator = u.copyOf()
+            derived = accumulator
+            for (iteration in 2..iterations) {
+                u = mac.doFinal(u)
+                previousU = u
+                for (index in accumulator.indices) {
+                    accumulator[index] = (accumulator[index].toInt() xor u[index].toInt()).toByte()
+                }
+            }
+            MessageDigest.isEqual(expected, accumulator)
         } catch (_: Exception) {
             false
         } finally {
-            spec.clearPassword()
-            passwordChars.fill('\u0000')
+            passwordBytes.fill(0)
+            block.fill(0)
+            previousU?.fill(0)
+            derived?.fill(0)
         }
     }
 
