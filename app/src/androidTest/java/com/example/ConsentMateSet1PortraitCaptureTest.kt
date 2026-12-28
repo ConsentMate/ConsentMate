@@ -1,0 +1,245 @@
+package com.example
+
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.domain.model.*
+import com.example.ui.components.CatalogueEducationSheet
+import com.example.ui.screens.*
+import com.example.ui.theme.ConsentMateTheme
+import com.example.ui.viewmodel.ConsentMateUiState
+import java.io.File
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Set 1 documentation captures. Each frame is rendered by a production screen
+ * composable under the production ConsentMate theme. Workspace fixtures are
+ * isolated UI state only; they do not unlock MainActivity, create a participant
+ * session, or represent real consent evidence.
+ */
+@RunWith(AndroidJUnit4::class)
+class ConsentMateSet1PortraitCaptureTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val instrumentation
+        get() = InstrumentationRegistry.getInstrumentation()
+
+    private val targetContext
+        get() = instrumentation.targetContext
+
+    private lateinit var outputDirectory: File
+    private val manifestRows = mutableListOf<String>()
+
+    @Test
+    fun captureExactlyFortySet1ProductionUiScreens() {
+        outputDirectory = File(targetContext.filesDir, "ConsentMateSet1")
+        outputDirectory.deleteRecursively()
+        assertTrue(outputDirectory.mkdirs() || outputDirectory.isDirectory)
+
+        val uiState = ConsentMateUiState()
+        val settings = PrivacySettings()
+        val noOp: () -> Unit = {}
+
+        render("001-welcome", "Welcome / product purpose") {
+            WelcomeSplashScreen(false, false, noOp, noOp, noOp, noOp, noOp, noOp, noOp, noOp, noOp)
+        }
+        render("002-legal-disclaimer", "Onboarding 1 — Legal Disclaimer") {
+            LegalDisclaimerScreen(LegalConsentState(), noOp, noOp, noOp) { _, _, _ -> }
+        }
+        render("003-permissions-readiness", "Onboarding 2 — Permissions & Readiness") {
+            PermissionsReadinessScreen(emptyList(), false, noOp, noOp, noOp)
+        }
+        render("004-profile-setup", "Onboarding 3 — Participant Profile") {
+            ProfileSetupScreen(
+                profile = ParticipantProfile(),
+                onCaptureDeviceLocation = { Result.failure(IllegalStateException("UI capture fixture")) },
+                onNavigateBack = noOp,
+                onSaveAndContinue = { _, _, _, _, _, _, _, _, _, _, _, _ -> }
+            )
+        }
+        render("005-bluetooth-connection", "Onboarding 4 — Bluetooth Connection") {
+            BluetoothConnectionScreen(
+                connectionState = PartnerConnectionState(),
+                onRefreshDevices = noOp,
+                onStartScan = noOp,
+                onStopScan = noOp,
+                onStartHostListening = noOp,
+                onConnectPeer = {},
+                onConfirmSasMatch = noOp,
+                onReconnectLocked = noOp,
+                onDisconnect = noOp,
+                onNavigateBack = noOp,
+                onContinue = noOp
+            )
+        }
+        render("006-joint-selfie", "Onboarding 5 — Joint Selfie / UI state only") {
+            JointSelfieScreen(
+                selfieState = JointSelfieState(),
+                partnerName = "Partner",
+                onProcessCapturedSelfie = { _, _ -> },
+                onLoadDecryptedBitmap = { null },
+                onApproveLocalSelfie = noOp,
+                onRejectLocalSelfie = noOp,
+                onRetakeSelfie = noOp,
+                onCloseSession = noOp,
+                onNavigateBack = noOp,
+                onUnlockWorkspace = noOp
+            )
+        }
+        render("007-about", "About / App Information") {
+            AppInfoScreen(
+                PublisherAttestationInfo("com.consentmate.app", "1.0.0", 1L, "UI-CAPTURE-NOT-ATTESTATION"),
+                noOp, noOp, noOp, noOp
+            )
+        }
+        render("008-accessibility-statement", "Accessibility Statement") {
+            AccessibilityStatementScreen(noOp, noOp)
+        }
+        render("009-privacy-policy", "Privacy Policy") {
+            PrivacyPolicyScreen(noOp)
+        }
+        render("010-accessibility-settings", "Accessibility Settings") {
+            AccessibilitySettingsScreen(
+                settings, {}, {}, {}, {}, {}, {}, noOp, noOp, noOp
+            )
+        }
+        render("011-themes-languages", "Themes & Languages — ConsentMate Navy / Dark / en-IN") {
+            ThemeAndLanguageScreen(settings, null, {}, {}, noOp, noOp, {}, noOp)
+        }
+        render("012-session-dashboard", "Session Dashboard — isolated UI fixture") {
+            SessionDashboardScreen(uiState, noOp, noOp, noOp, noOp, noOp, {}, noOp, noOp, noOp, noOp, noOp, noOp, noOp, noOp)
+        }
+
+        render("013-activity-timeline", "Activity Timeline — isolated UI fixture") {
+            ActivityTimelineScreen(emptyList(), TimeIntegritySnapshot(), ParticipantProfile(), noOp, noOp)
+        }
+        render("014-version-history", "Version History — isolated UI fixture") {
+            VersionHistoryScreen(emptyList(), true, noOp)
+        }
+        render("015-report-centre", "Report Centre — isolated UI fixture") {
+            ReportCentreScreen(uiState, {}, noOp, { null }, {}, noOp)
+        }
+        render("016-privacy-security", "Privacy & Security Settings — isolated UI fixture") {
+            PrivacySecuritySettingsScreen(
+                uiState, {}, {}, {}, {}, {}, noOp, noOp, noOp, noOp, noOp,
+                noOp, noOp, noOp, noOp, noOp, noOp, noOp
+            )
+        }
+
+        val parameters = StandardIntimacyCatalogue.createInitialParameters(System.currentTimeMillis())
+        ConsentParameterCategory.entries.sortedBy { it.number }.forEach { category ->
+            composeRule.setContent {
+                ConsentMateTheme(
+                    themeMode = ThemeMode.SYSTEM,
+                    appTheme = AppThemeId.CONSENTMATE_NAVY,
+                    textScalePercent = 85,
+                    appLanguage = AppLanguage.EN_IN
+                ) {
+                    ConsentParametersScreen(
+                        parameters = parameters,
+                        sessionState = ConsentSessionState(),
+                        finalisationGate = uiState.finalisationGate,
+                        localParticipantLabel = "Participant A",
+                        partnerParticipantLabel = "Participant B",
+                        isSelfieAccessUnlocked = false,
+                        isBluetoothAuthenticated = false,
+                        canEditOrConfirmShared = false,
+                        onReconnectPartner = noOp,
+                        onRequestReconciliation = noOp,
+                        onLocalVoteChange = { _, _ -> },
+                        onNoteChange = { _, _ -> },
+                        onAddCustomParameter = { _, _, _, _ -> },
+                        onConfirmFinalParameters = noOp,
+                        onWithdrawConsent = {}
+                    )
+                }
+            }
+            composeRule.waitForIdle()
+            val chipTag = "cat_chip_${category.name.lowercase(Locale.ROOT)}"
+            composeRule.onNodeWithTag(chipTag, useUnmergedTree = true).performScrollTo()
+            composeRule.onNodeWithTag(chipTag, useUnmergedTree = true).performClick()
+            composeRule.waitForIdle()
+            renderCurrent(
+                "%03d-category-%02d".format(Locale.ROOT, 16 + category.number, category.number),
+                "Catalogue Category ${category.number} — ${category.title}"
+            )
+        }
+
+        val representativeEntries = StandardIntimacyCatalogue.allEntries
+            .groupBy { it.category }
+            .toSortedMap(compareBy { it.number })
+            .mapValues { (_, entries) -> entries.first() }
+        representativeEntries.forEach { (category, entry) ->
+            render("%03d-education-category-%02d".format(Locale.ROOT, 28 + category.number, category.number),
+                "Catalogue education sheet — Category ${category.number}: ${entry.standardName}") {
+                CatalogueEducationSheet(entry, noOp)
+            }
+        }
+
+        assertEquals("Set 1 must contain exactly 40 captures", 40, manifestRows.size)
+        assertEquals("Set 1 must contain 40 unique image hashes", 40, manifestRows.map { it.split(",")[2] }.toSet().size)
+        writeManifest()
+    }
+
+    private fun render(id: String, description: String, content: @Composable () -> Unit) {
+        composeRule.setContent {
+            ConsentMateTheme(
+                themeMode = ThemeMode.SYSTEM,
+                appTheme = AppThemeId.CONSENTMATE_NAVY,
+                textScalePercent = 85,
+                appLanguage = AppLanguage.EN_IN
+            ) {
+                content()
+            }
+        }
+        composeRule.waitForIdle()
+        renderCurrent(id, description)
+    }
+
+    private fun renderCurrent(id: String, description: String) {
+        composeRule.waitForIdle()
+        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+            ?: error("Android UiAutomation did not return a screenshot for $id")
+        val file = File(outputDirectory, "$id.png")
+        val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        assertTrue("Unable to write screenshot $id", written && file.length() > 0)
+
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        val timestamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date())
+        val safeDescription = description.replace(",", " ").replace("\n", " ")
+        manifestRows += listOf(
+            file.name, safeDescription, digest, Build.VERSION.SDK_INT.toString(),
+            Build.MODEL.replace(",", " "), "com.consentmate.app", "1.0.0", timestamp,
+            "PRODUCTION_COMPOSABLE_UI_RENDER_NOT_SESSION_EVIDENCE"
+        ).joinToString(",")
+        writeManifest()
+    }
+
+    private fun writeManifest() {
+        File(outputDirectory, "capture-manifest.csv").writeText(buildString {
+            appendLine("filename,screen,sha256,api_level,device,application_id,version_name,captured_utc,classification")
+            manifestRows.forEach { appendLine(it) }
+        })
+    }
+}
