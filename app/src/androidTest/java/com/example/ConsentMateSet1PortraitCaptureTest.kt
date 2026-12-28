@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.domain.model.*
@@ -184,7 +185,11 @@ class ConsentMateSet1PortraitCaptureTest {
             }
             composeRule.waitForIdle()
             val chipTag = "cat_chip_${category.name.lowercase(Locale.ROOT)}"
-            composeRule.onNodeWithTag(chipTag, useUnmergedTree = true).performScrollTo()
+            // The category chips live in a LazyRow. Off-screen items do not
+            // exist in the semantics tree until their index is brought into view.
+            // Index 0 is the "All 12 Categories" chip; category numbers are 1–12.
+            composeRule.onNodeWithTag("category_filter_row", useUnmergedTree = true)
+                .performScrollToIndex(category.number)
             composeRule.onNodeWithTag(chipTag, useUnmergedTree = true).performClick()
             composeRule.waitForIdle()
             renderCurrent(
