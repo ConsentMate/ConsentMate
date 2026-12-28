@@ -17,9 +17,7 @@
     <string name="status_checked">निवडलेले</string>
     <string name="status_unchecked">निवडलेले नाही</string>
     <string name="email_client_unavailable">mailto उघडण्यासाठी या डिव्हाइसवर कोणतेही ईमेल अ‍ॅप सेट केलेले नाही.</string>
-    <string name="local_only_prefs_notice">फक्त याच फोनवर जतन केले. प्रवेशयोग्यता, थीम आणि भाषा सेटिंग्ज कधीही Bluetooth वर पाठवल्या जात नाहीत, जोडीदाराच्या प्रोफाइलमध्ये कॉपी होत नाहीत किंवा सामायिक सत्र नोंदींमध्ये समाविष्ट होत नाहीत.</string>
-
-    <string name="launch_splash_tap_to_enter">प्रवेश करण्यासाठी कोठेही टॅप करा</string>
+<string name="launch_splash_tap_to_enter">प्रवेश करण्यासाठी कोठेही टॅप करा</string>
     <string name="launch_splash_countdown_hint">प्रवेश करण्यासाठी कोठेही टॅप करा (%1$sसे.)</string>
 
     <string name="wcag_target_badge_label">प्रवेशयोग्यता लक्ष्य: WCAG 2.2 AA</string>
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">यामुळे स्थानिक अहवालाची नोंद आणि अॅपमधील खाजगी PDF/DOCX/XLSX फाइल हटवली जाते. इतर अॅप्सना यापूर्वी शेअर केलेल्या प्रतींवर याचा परिणाम होत नाही.</string>
     <string name="reports_delete_confirm_btn">हटावा</string>
     <string name="profile_location_accuracy_note">*डिव्हाइसने नोंदवलेली स्थान-अचूकता बदलू शकते; अंदाजित कमाल त्रिज्या 20 मीटरपर्यंत असू शकते.*</string>
-    <string name="accessibility_local_only_notice">अॅक्सेसिबिलिटी सेटिंग्ज:
-1. Bluetooth द्वारे कधीही पाठवली जात नाहीत.
-2. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.
-3. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
-    <string name="themes_local_only_notice">थीम आणि भाषा सेटिंग्ज:
-1. Bluetooth द्वारे कधीही पाठवली जात नाहीत.
-2. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.
-3. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
+    <string name="accessibility_local_only_notice">अॅक्सेसिबिलिटी सेटिंग्ज:\n1. फक्त या डिव्हाइसवर जतन केली जातात.\n2. Bluetooth द्वारे कधीही पाठवली जात नाहीत.\n3. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.\n4. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
+    <string name="themes_local_only_notice">थीम आणि भाषा सेटिंग्ज:\n1. फक्त या डिव्हाइसवर जतन केली जातात.\n2. Bluetooth द्वारे कधीही पाठवली जात नाहीत.\n3. Partner Profile मध्ये कधीही कॉपी केली जात नाहीत.\n4. सामायिक Session Records मध्ये कधीही लिहिली जात नाहीत.</string>
     <string name="accessibility_support_heading">अॅक्सेसिबिलिटीविषयक प्रश्न आणि सहाय्य</string>
     <string name="contact_name_value">नाव: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ईमेल पत्ता: cyber.litigation.advisor@gmail.com</string>
