@@ -120,9 +120,21 @@ class ConsentMateEvidenceCaptureTest {
         // The workspace opens on the Session tab; Parameters is a separate tab.
         // Wait for the actual start destination before selecting the catalogue.
         awaitTag("nav_tab_dashboard")
+        assertTrue(
+            composeRule.onAllNodesWithText(
+                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
         capture("005-session-dashboard", "Session workspace after synthetic unlock")
 
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
+        assertTrue(
+            composeRule.onAllNodesWithText(
+                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
         // A click returning from Compose does not prove the destination has rendered.
         // API 24/25 cold emulators can take longer on first composition; wait for the
         // destination LazyColumn before capturing or scrolling.
