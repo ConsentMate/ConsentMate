@@ -38,11 +38,11 @@ adb shell getprop sys.boot_completed | grep -q "1"
 adb shell wm size 1080x2400
 adb shell wm density 420
 adb shell settings put system font_scale 0.85
-adb shell cmd locale set-app-locales "$PACKAGE" --user 0 --locales en-IN
 adb shell cmd uimode night yes
 
 adb install -r "$TARGET"
 adb shell pm clear "$PACKAGE"
+adb shell cmd locale set-app-locales "$PACKAGE" --user 0 --locales en-IN
 adb install -r "$TEST"
 
 echo "Verifying app-local Set 1 preferences before capture."
