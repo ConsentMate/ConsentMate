@@ -123,7 +123,7 @@ fun DeveloperModeLoginScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Enter the fixed 8-digit access code to bypass onboarding and test all application flows solo.",
+                            text = "Enter the local 8-digit convenience code to open a synthetic solo-testing environment. Simulated sessions are isolated from real participant records and cannot create valid consent evidence.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -134,7 +134,7 @@ fun DeveloperModeLoginScreen(
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
-                            text = "8-Digit Access Code",
+                            text = "8-Digit Local Access Code",
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.semantics { heading() }
                         )
