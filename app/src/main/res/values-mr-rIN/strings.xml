@@ -17,7 +17,7 @@
     <string name="status_checked">निवडलेले</string>
     <string name="status_unchecked">निवडलेले नाही</string>
     <string name="email_client_unavailable">mailto उघडण्यासाठी या डिव्हाइसवर कोणतेही ईमेल अ‍ॅप सेट केलेले नाही.</string>
-<string name="launch_splash_tap_to_enter">प्रवेश करण्यासाठी कोठेही टॅप करा</string>
+    <string name="launch_splash_tap_to_enter">प्रवेश करण्यासाठी कोठेही टॅप करा</string>
     <string name="launch_splash_countdown_hint">प्रवेश करण्यासाठी कोठेही टॅप करा (%1$sसे.)</string>
 
     <string name="wcag_target_badge_label">प्रवेशयोग्यता लक्ष्य: WCAG 2.2 AA</string>
