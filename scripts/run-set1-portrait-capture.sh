@@ -94,7 +94,7 @@ hashes = []
 bad = []
 for path in pngs:
     data = path.read_bytes()
-    if len(data) < 24 or data[:8] != b"\\x89PNG\r\\n\\x1a\\n":
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\\n\\x1a\\n":
         bad.append((path.name, "invalid PNG"))
         continue
     width, height = struct.unpack(">II", data[16:24])
