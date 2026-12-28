@@ -123,7 +123,7 @@ fun DeveloperModeLoginScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Enter the local 8-digit convenience code to open a synthetic solo-testing environment. Simulated sessions are isolated from real participant records and cannot create valid consent evidence.",
+                            text = "Enter the local 8-digit convenience code to open a synthetic solo-testing environment. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
