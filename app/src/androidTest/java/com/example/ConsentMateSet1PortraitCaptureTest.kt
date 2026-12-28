@@ -86,7 +86,7 @@ class ConsentMateSet1PortraitCaptureTest {
                 profile = ParticipantProfile(),
                 onCaptureDeviceLocation = { Result.failure(IllegalStateException("UI capture fixture")) },
                 onNavigateBack = noOp,
-                onSaveAndContinue = { _, _, _, _, _, _, _, _, _, _, _, _ -> }
+                onSaveAndContinue = { _, _, _, _, _, _, _, _, _, _, _, _, _ -> }
             )
         }
         render("005-bluetooth-connection", "Onboarding 4 — Bluetooth Connection") {
