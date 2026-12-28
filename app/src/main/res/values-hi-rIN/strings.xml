@@ -17,7 +17,7 @@
     <string name="status_checked">चयनित</string>
     <string name="status_unchecked">अचयनित</string>
     <string name="email_client_unavailable">mailto खोलने के लिए इस डिवाइस पर कोई ईमेल ऐप सेट नहीं है।</string>
-<string name="launch_splash_tap_to_enter">प्रवेश करने के लिए कहीं भी टैप करें</string>
+    <string name="launch_splash_tap_to_enter">प्रवेश करने के लिए कहीं भी टैप करें</string>
     <string name="launch_splash_countdown_hint">प्रवेश करने के लिए कहीं भी टैप करें (%1$sसे.)</string>
 
     <string name="wcag_target_badge_label">सुगम्यता लक्ष्य: WCAG 2.2 AA</string>
