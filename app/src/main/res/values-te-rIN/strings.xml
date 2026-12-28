@@ -17,8 +17,6 @@
     <string name="status_checked">ఎంచుకోబడింది</string>
     <string name="status_unchecked">ఎంచుకోబడలేదు</string>
     <string name="email_client_unavailable">mailto తెరవడానికి ఈ పరికరంలో ఇమెయిల్ యాప్ కాన్ఫిగర్ చేయబడలేదు.</string>
-    <string name="local_only_prefs_notice">ఈ ఫోన్‌లో మాత్రమే సేవ్ చేయబడింది. యాక్సెసిబిలిటీ, థీమ్ మరియు భాషా సెట్టింగ్‌లు ఎప్పుడూ Bluetooth ద్వారా పంపబడవు, భాగస్వామి ప్రొఫైల్‌కు కాపీ చేయబడవు లేదా భాగస్వామ్య సెషన్ రికార్డులలో చేర్చబడవు.</string>
-
     <string name="launch_splash_tap_to_enter">ప్రవేశించడానికి ఎక్కడైనా ట్యాప్ చేయండి</string>
     <string name="launch_splash_countdown_hint">ప్రవేశించడానికి ఎక్కడైనా ట్యాప్ చేయండి (%1$sసె)</string>
 
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">ఇది స్థానిక నివేదిక రికార్డును మరియు యాప్‌కు చెందిన ప్రైవేట్ PDF/DOCX/XLSX ఫైల్‌ను తొలగిస్తుంది. ఇతర యాప్‌లకు గతంలో పంచుకున్న కాపీలపై దీని ప్రభావం ఉండదు.</string>
     <string name="reports_delete_confirm_btn">తొలగించండి</string>
     <string name="profile_location_accuracy_note">*పరికరం తెలిపే స్థాన ఖచ్చితత్వం మారవచ్చు; అంచనా గరిష్ఠ వ్యాసార్థం 20 మీటర్ల వరకు ఉండవచ్చు.*</string>
-    <string name="accessibility_local_only_notice">ప్రాప్యత సెట్టింగ్‌లు:
-1. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.
-2. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.
-3. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
-    <string name="themes_local_only_notice">థీమ్‌లు మరియు భాష సెట్టింగ్‌లు:
-1. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.
-2. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.
-3. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
+    <string name="accessibility_local_only_notice">ప్రాప్యత సెట్టింగ్‌లు:\n1. ఈ పరికరంలో మాత్రమే సేవ్ చేయబడతాయి.\n2. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.\n3. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.\n4. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
+    <string name="themes_local_only_notice">థీమ్‌లు మరియు భాష సెట్టింగ్‌లు:\n1. ఈ పరికరంలో మాత్రమే సేవ్ చేయబడతాయి.\n2. Bluetooth ద్వారా ఎప్పుడూ పంపబడవు.\n3. Partner Profile కు ఎప్పుడూ కాపీ చేయబడవు.\n4. భాగస్వామ్య Session Records లో ఎప్పుడూ నమోదు చేయబడవు.</string>
     <string name="accessibility_support_heading">ప్రాప్యత ప్రశ్నలు మరియు సహాయం</string>
     <string name="contact_name_value">పేరు: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ఇమెయిల్ చిరునామా: cyber.litigation.advisor@gmail.com</string>

@@ -17,8 +17,6 @@
     <string name="status_checked">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="status_unchecked">தேர்ந்தெடுக்கப்படவில்லை</string>
     <string name="email_client_unavailable">mailto திறக்க இந்த சாதனத்தில் மின்னஞ்சல் செயலி அமைக்கப்படவில்லை.</string>
-    <string name="local_only_prefs_notice">இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும். அணுகல்தன்மை, தீம் மற்றும் மொழி விருப்பங்கள் Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது, கூட்டாளர் சுயவிவரத்தில் நகலெடுக்கப்படாது, பகிரப்பட்ட அமர்வுப் பதிவுகளிலும் சேர்க்கப்படாது.</string>
-
     <string name="launch_splash_tap_to_enter">உள்ளே செல்ல எங்கும் தட்டவும்</string>
     <string name="launch_splash_countdown_hint">உள்ளே செல்ல எங்கும் தட்டவும் (%1$sவி.)</string>
 
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">இது உள்ளூர் அறிக்கைப் பதிவையும் செயலியின் தனிப்பட்ட PDF/DOCX/XLSX கோப்பையும் நீக்குகிறது. பிற செயலிகளுடன் முன்பே பகிரப்பட்ட நகல்கள் பாதிக்கப்படாது.</string>
     <string name="reports_delete_confirm_btn">நீக்கு</string>
     <string name="profile_location_accuracy_note">*சாதனம் தெரிவிக்கும் இருப்பிடத் துல்லியம் மாறுபடலாம்; மதிப்பிடப்பட்ட அதிகபட்ச ஆரம் 20 மீட்டர் வரை இருக்கலாம்.*</string>
-    <string name="accessibility_local_only_notice">அணுகல்தன்மை அமைப்புகள்:
-1. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.
-2. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.
-3. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
-    <string name="themes_local_only_notice">தீம்கள் மற்றும் மொழி அமைப்புகள்:
-1. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.
-2. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.
-3. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
+    <string name="accessibility_local_only_notice">அணுகல்தன்மை அமைப்புகள்:\n1. இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படுகின்றன.\n2. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.\n3. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.\n4. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
+    <string name="themes_local_only_notice">தீம்கள் மற்றும் மொழி அமைப்புகள்:\n1. இந்தச் சாதனத்தில் மட்டுமே சேமிக்கப்படுகின்றன.\n2. Bluetooth வழியாக ஒருபோதும் அனுப்பப்படாது.\n3. Partner Profile-இல் ஒருபோதும் நகலெடுக்கப்படாது.\n4. பகிரப்பட்ட Session Records-இல் ஒருபோதும் எழுதப்படாது.</string>
     <string name="accessibility_support_heading">அணுகல்தன்மை கேள்விகள் மற்றும் ஆதரவு</string>
     <string name="contact_name_value">பெயர்: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">மின்னஞ்சல் முகவரி: cyber.litigation.advisor@gmail.com</string>

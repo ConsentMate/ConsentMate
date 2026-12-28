@@ -17,8 +17,6 @@
     <string name="status_checked">ଚିହ୍ନିତ</string>
     <string name="status_unchecked">ଅଚିହ୍ନିତ</string>
     <string name="email_client_unavailable">mailto ଖୋଲିବା ପାଇଁ ଏହି ଡିଭାଇସରେ କୌଣସି ଇମେଲ୍ ଆପ୍ ସେଟ୍ ହୋଇନାହିଁ।</string>
-    <string name="local_only_prefs_notice">କେବଳ ଏହି ଫୋନରେ ସଞ୍ଚିତ। ସୁଗମ୍ୟତା, ଥିମ୍ ଏବଂ ଭାଷା ସେଟିଂଗୁଡ଼ିକ କେବେ Bluetooth ଦ୍ୱାରା ପଠାଯାଏ ନାହିଁ, ସାଥୀ ପ୍ରୋଫାଇଲରେ କପି ହୁଏ ନାହିଁ କିମ୍ବା ସହଭାଗୀ ଅଧିବେଶନ ଅଭିଲେଖରେ ଯୋଡ଼ାଯାଏ ନାହିଁ।</string>
-
     <string name="launch_splash_tap_to_enter">ପ୍ରବେଶ କରିବାକୁ ଯେକୌଣସି ସ୍ଥାନରେ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
     <string name="launch_splash_countdown_hint">ପ୍ରବେଶ କରିବାକୁ ଯେକୌଣସି ସ୍ଥାନରେ ଟ୍ୟାପ୍ କରନ୍ତୁ (%1$sସେ)</string>
 
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">ଏହା ସ୍ଥାନୀୟ ରିପୋର୍ଟ ରେକର୍ଡ ଏବଂ ଆପ୍‌ର ବ୍ୟକ୍ତିଗତ PDF/DOCX/XLSX ଫାଇଲ୍‌କୁ ହଟାଇଦିଏ। ଅନ୍ୟ ଆପ୍‌ଗୁଡ଼ିକୁ ପୂର୍ବରୁ ସେୟାର୍ କରାଯାଇଥିବା କପିଗୁଡ଼ିକ ଏଥିରେ ପ୍ରଭାବିତ ହୁଏ ନାହିଁ।</string>
     <string name="reports_delete_confirm_btn">ବିଲୋପ କରନ୍ତୁ</string>
     <string name="profile_location_accuracy_note">*ଉପକରଣ ଦ୍ୱାରା ଦର୍ଶାଯାଇଥିବା ଅବସ୍ଥାନ ସଠିକତା ବଦଳିପାରେ; ଆନୁମାନିକ ସର୍ବାଧିକ ବ୍ୟାସାର୍ଦ୍ଧ 20 ମିଟର ପର୍ଯ୍ୟନ୍ତ ହୋଇପାରେ।*</string>
-    <string name="accessibility_local_only_notice">ଅଭିଗମ୍ୟତା ସେଟିଂସ୍:
-1. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।
-2. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।
-3. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
-    <string name="themes_local_only_notice">ଥିମ୍ ଏବଂ ଭାଷା ସେଟିଂସ୍:
-1. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।
-2. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।
-3. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
+    <string name="accessibility_local_only_notice">ଅଭିଗମ୍ୟତା ସେଟିଂସ୍:\n1. କେବଳ ଏହି ଡିଭାଇସ୍‌ରେ ସଞ୍ଚୟ କରାଯାଏ।\n2. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।\n3. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।\n4. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
+    <string name="themes_local_only_notice">ଥିମ୍ ଏବଂ ଭାଷା ସେଟିଂସ୍:\n1. କେବଳ ଏହି ଡିଭାଇସ୍‌ରେ ସଞ୍ଚୟ କରାଯାଏ।\n2. Bluetooth ମାଧ୍ୟମରେ କେବେ ପଠାଯାଏ ନାହିଁ।\n3. Partner Profile ରେ କେବେ କପି କରାଯାଏ ନାହିଁ।\n4. ସେୟାର୍ କରାଯାଇଥିବା Session Records ରେ କେବେ ଲେଖାଯାଏ ନାହିଁ।</string>
     <string name="accessibility_support_heading">ଅଭିଗମ୍ୟତା ପ୍ରଶ୍ନ ଏବଂ ସହାୟତା</string>
     <string name="contact_name_value">ନାମ: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ଇମେଲ୍ ଠିକଣା: cyber.litigation.advisor@gmail.com</string>
