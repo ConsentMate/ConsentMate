@@ -17,7 +17,7 @@
     <string name="status_checked">ಆಯ್ಕೆಯಾಗಿದೆ</string>
     <string name="status_unchecked">ಆಯ್ಕೆಯಾಗಿಲ್ಲ</string>
     <string name="email_client_unavailable">mailto ತೆರೆಯಲು ಈ ಸಾಧನದಲ್ಲಿ ಯಾವುದೇ ಇಮೇಲ್ ಆ್ಯಪ್ ಸಜ್ಜುಗೊಂಡಿಲ್ಲ.</string>
-<string name="launch_splash_tap_to_enter">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="launch_splash_tap_to_enter">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="launch_splash_countdown_hint">ಪ್ರವೇಶಿಸಲು ಎಲ್ಲಿಯಾದರೂ ಟ್ಯಾಪ್ ಮಾಡಿ (%1$sಸೆ.)</string>
 
     <string name="wcag_target_badge_label">ಪ್ರವೇಶಸಾಧ್ಯತಾ ಗುರಿ: WCAG 2.2 AA</string>
