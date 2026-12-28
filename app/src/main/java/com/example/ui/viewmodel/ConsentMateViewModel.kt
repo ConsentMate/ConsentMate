@@ -991,8 +991,8 @@ class ConsentMateViewModel(
         if (developerSandboxActiveFlow.value) return
         profileRepository.setSandboxMode(true)
         consentSessionRepository.setSandboxMode(true)
+        selfieConfirmationRepository.setSandboxMode(true)
         partnerConnectionRepository.disconnectSession()
-        selfieConfirmationRepository.clearSessionSelfie()
         developerSandboxActiveFlow.value = true
         storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
     }
@@ -1163,6 +1163,7 @@ class ConsentMateViewModel(
         if (!DeveloperModeConfig.isDeveloperModeAllowed()) return
         viewModelScope.launch {
             selfieConfirmationRepository.clearSessionSelfie()
+            selfieConfirmationRepository.setSandboxMode(false)
             partnerConnectionRepository.disconnectSession()
             consentSessionRepository.setSandboxMode(false)
             profileRepository.setSandboxMode(false)
@@ -1174,13 +1175,17 @@ class ConsentMateViewModel(
 
     fun wipeAllLocalData() {
         viewModelScope.launch {
-            selfieConfirmationRepository.clearSessionSelfie()
-            partnerConnectionRepository.disconnectSession()
             if (developerSandboxActiveFlow.value) {
+                // Clear simulated selfie state, restore the genuine state, then clear it
+                // as part of the user's explicit full-data wipe.
+                selfieConfirmationRepository.clearSessionSelfie()
+                selfieConfirmationRepository.setSandboxMode(false)
                 consentSessionRepository.setSandboxMode(false)
                 profileRepository.setSandboxMode(false)
                 developerSandboxActiveFlow.value = false
             }
+            selfieConfirmationRepository.clearSessionSelfie()
+            partnerConnectionRepository.disconnectSession()
             consentSessionRepository.resetSessionData()
             profileRepository.clearProfileAndLegal()
             settingsRepository.resetDefaults()
