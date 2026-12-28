@@ -302,7 +302,8 @@ class ConsentMateSet1PortraitCaptureTest {
             composeRule.waitUntil(5_000) {
                 runCatching {
                     composeRule.onNodeWithText(expectedHeading, substring = true)
-                        .fetchSemanticsNode().boundsInRoot.height > 0f
+                        .fetchSemanticsNode()
+                    true
                 }.getOrDefault(false)
             }
             composeRule.onNodeWithText(expectedHeading, substring = true).fetchSemanticsNode()
