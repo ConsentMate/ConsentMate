@@ -86,6 +86,8 @@ class AccessibilityLocalizationAndThemeTest {
     fun `text scaling covers 50 to 200 percent in exact 5 percent steps without double scaling`() {
         val valid = AccessibilityScaleSpec.VALID_PERCENTS
         assertEquals(31, valid.size)
+        assertEquals(85, AccessibilityScaleSpec.DEFAULT_PERCENT)
+        assertEquals(85, PrivacySettings().textScalePercent)
         assertEquals(50, valid.first())
         assertEquals(200, valid.last())
         valid.zipWithNext().forEach { (prev, next) ->
@@ -107,6 +109,7 @@ class AccessibilityLocalizationAndThemeTest {
 
         // Avoid double-scaling Android's system fontScale when app override is active
         assertEquals(1.4f, AccessibilityScaleSpec.resolveEffectiveFontScale(1.4f, null), 0.0001f)
+        assertEquals(0.85f, AccessibilityScaleSpec.resolveEffectiveFontScale(1.4f, AccessibilityScaleSpec.DEFAULT_PERCENT), 0.0001f)
         assertEquals(0.5f, AccessibilityScaleSpec.resolveEffectiveFontScale(1.4f, 50), 0.0001f)
         assertEquals(1.5f, AccessibilityScaleSpec.resolveEffectiveFontScale(1.4f, 150), 0.0001f)
         assertEquals(2.0f, AccessibilityScaleSpec.resolveEffectiveFontScale(1.4f, 200), 0.0001f)

@@ -38,6 +38,7 @@ class PreferencesDataStoreManager(private val context: Context) {
         val APP_THEME_ID = stringPreferencesKey("settings_app_theme_id")
         val APP_LANGUAGE_CODE = stringPreferencesKey("settings_app_language_code")
         val TEXT_SCALE_PERCENT = intPreferencesKey("a11y_text_scale_percent")
+        val TEXT_SCALE_SYSTEM_DEFAULT = booleanPreferencesKey("a11y_text_scale_system_default")
         val HIGH_CONTRAST = booleanPreferencesKey("a11y_high_contrast")
         val REDUCED_MOTION = booleanPreferencesKey("a11y_reduced_motion")
         val ALWAYS_STATUS_LABELS = booleanPreferencesKey("a11y_always_status_labels")
@@ -90,7 +91,11 @@ class PreferencesDataStoreManager(private val context: Context) {
             themeMode = themeMode,
             appTheme = appTheme,
             appLanguage = appLanguage,
-            textScalePercent = AccessibilityScaleSpec.sanitizePercent(rawScale),
+            textScalePercent = if (prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] == true) {
+                null
+            } else {
+                AccessibilityScaleSpec.sanitizePercent(rawScale ?: AccessibilityScaleSpec.DEFAULT_PERCENT)
+            },
             highContrastEnabled = prefs[Keys.HIGH_CONTRAST] ?: false,
             reducedMotionEnabled = prefs[Keys.REDUCED_MOTION] ?: false,
             alwaysShowStatusLabels = prefs[Keys.ALWAYS_STATUS_LABELS] ?: true,
@@ -147,8 +152,10 @@ class PreferencesDataStoreManager(private val context: Context) {
             val sanitized = AccessibilityScaleSpec.sanitizePercent(percent)
             if (sanitized == null) {
                 prefs.remove(Keys.TEXT_SCALE_PERCENT)
+                prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = true
             } else {
                 prefs[Keys.TEXT_SCALE_PERCENT] = sanitized
+                prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = false
             }
         }
     }
@@ -175,7 +182,8 @@ class PreferencesDataStoreManager(private val context: Context) {
 
     suspend fun resetAccessibilityPreferences() {
         context.consentMateDataStore.edit { prefs ->
-            prefs.remove(Keys.TEXT_SCALE_PERCENT)
+            prefs[Keys.TEXT_SCALE_PERCENT] = AccessibilityScaleSpec.DEFAULT_PERCENT
+            prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = false
             prefs[Keys.HIGH_CONTRAST] = false
             prefs[Keys.REDUCED_MOTION] = false
             prefs[Keys.ALWAYS_STATUS_LABELS] = true
@@ -204,7 +212,8 @@ class PreferencesDataStoreManager(private val context: Context) {
             prefs[Keys.THEME_MODE] = ThemeMode.SYSTEM.name
             prefs[Keys.APP_THEME_ID] = AppThemeId.CONSENTMATE_NAVY.id
             prefs[Keys.APP_LANGUAGE_CODE] = AppLanguage.EN_IN.localeCode
-            prefs.remove(Keys.TEXT_SCALE_PERCENT)
+            prefs[Keys.TEXT_SCALE_PERCENT] = AccessibilityScaleSpec.DEFAULT_PERCENT
+            prefs[Keys.TEXT_SCALE_SYSTEM_DEFAULT] = false
             prefs[Keys.HIGH_CONTRAST] = false
             prefs[Keys.REDUCED_MOTION] = false
             prefs[Keys.ALWAYS_STATUS_LABELS] = true
