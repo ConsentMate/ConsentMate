@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   capture:
-    name: set-2-ta-IN-emerald-secure-light · 40 screenshots
+    name: set-2-ta-IN-emerald-secure-light · 80 screenshots
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -71,58 +71,71 @@ jobs:
           test -x "$EMULATOR"
           "$EMULATOR" -accel-check
 
-      - name: Launch KVM emulator directly and capture configured 40-image gallery
+      - name: Launch KVM emulator and capture phone plus tablet galleries
         env:
-          CONSENTMATE_SET_ID: set-2-ta-IN-emerald-secure-light
           CONSENTMATE_LOCALE: ta-IN
           CONSENTMATE_MODE: light
           CONSENTMATE_THEME: emerald_secure
         run: |
           set -euo pipefail
-          mkdir -p gallery-output/${CONSENTMATE_SET_ID}
           EMULATOR="$ANDROID_HOME/emulator/emulator"
           test -x "$EMULATOR"
-          "$EMULATOR" -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > gallery-output/${CONSENTMATE_SET_ID}/emulator.log 2>&1 &
-          emulator_pid=$!
-          cleanup() {
+          start_emulator() {
+            local set_id="$1"
+            mkdir -p "gallery-output/$set_id"
+            "$EMULATOR" -avd consentmate-api35 -port 5554 -no-window -no-audio -no-boot-anim -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot -no-snapshot-save > "gallery-output/$set_id/emulator.log" 2>&1 &
+            emulator_pid=$!
+            adb start-server
+            adb -s emulator-5554 wait-for-device
+            boot_deadline=$((SECONDS + 420))
+            until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
+              if ! kill -0 "$emulator_pid" 2>/dev/null; then
+                echo "::error::KVM emulator process exited before Android completed boot."
+                cat "gallery-output/$set_id/emulator.log"
+                return 1
+              fi
+              if [ "$SECONDS" -ge "$boot_deadline" ]; then
+                echo "::error::KVM emulator did not complete boot within 420 seconds."
+                cat "gallery-output/$set_id/emulator.log"
+                return 1
+              fi
+              sleep 3
+            done
+            adb shell input keyevent 82 || true
+          }
+          stop_emulator() {
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
             wait "$emulator_pid" >/dev/null 2>&1 || true
           }
-          trap cleanup EXIT
-          adb start-server
-          adb -s emulator-5554 wait-for-device
-          boot_deadline=$((SECONDS + 420))
-          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do
-            if ! kill -0 "$emulator_pid" 2>/dev/null; then
-              echo "::error::KVM emulator process exited before Android completed boot."
-              cat gallery-output/${CONSENTMATE_SET_ID}/emulator.log
-              exit 1
-            fi
-            if [ "$SECONDS" -ge "$boot_deadline" ]; then
-              echo "::error::KVM emulator did not complete boot within 420 seconds."
-              cat gallery-output/${CONSENTMATE_SET_ID}/emulator.log
-              exit 1
-            fi
-            sleep 3
-          done
-          adb shell input keyevent 82 || true
+          start_emulator "set-2-phone-ta-IN-emerald-secure-light"
+          export CONSENTMATE_SET_ID="set-2-phone-ta-IN-emerald-secure-light"
+          export CONSENTMATE_RESOLUTION="1080x2400"
+          export CONSENTMATE_DENSITY="420"
+          export CONSENTMATE_ORIENTATION="portrait"
           bash scripts/capture-screenshot-set.sh
+          stop_emulator
+          start_emulator "set-2-tablet-ta-IN-emerald-secure-light"
+          export CONSENTMATE_SET_ID="set-2-tablet-ta-IN-emerald-secure-light"
+          export CONSENTMATE_RESOLUTION="2560x1600"
+          export CONSENTMATE_DENSITY="320"
+          export CONSENTMATE_ORIENTATION="landscape"
+          bash scripts/capture-screenshot-set.sh
+          stop_emulator
 
-      - name: Package this set
+      - name: Package Set 2 phone and tablet captures
         if: always()
         run: |
-          if [ -d "gallery-output/set-2-ta-IN-emerald-secure-light" ]; then
-            cd "gallery-output/set-2-ta-IN-emerald-secure-light"
-            zip -qr "../../ConsentMate_set-2-ta-IN-emerald-secure-light_40_Screenshots.zip" .
+          if [ -d gallery-output ]; then
+            zip -qr ConsentMate_Set2_Tamil_EmeraldSecure_80_Screenshots.zip gallery-output
           fi
 
       - name: Upload screenshot set and diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: consentmate-set-2-ta-IN-emerald-secure-light-40-screenshots
+          name: consentmate-set-2-ta-IN-emerald-secure-light-80-screenshots
           path: |
-            ConsentMate_set-2-ta-IN-emerald-secure-light_40_Screenshots.zip
-            gallery-output/set-2-ta-IN-emerald-secure-light/
+            ConsentMate_Set2_Tamil_EmeraldSecure_80_Screenshots.zip
+            gallery-output/
           if-no-files-found: warn
           retention-days: 14
