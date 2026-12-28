@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,7 +66,7 @@ class ConsentMateSet1PortraitCaptureTest {
         outputDirectory = File(targetContext.filesDir, "ConsentMateSet1")
         outputDirectory.deleteRecursively()
         assertTrue(outputDirectory.mkdirs() || outputDirectory.isDirectory)
-        composeRule.setContent {
+        composeRule.activity.setContent {
             ConsentMateTheme(
                 themeMode = ThemeMode.SYSTEM,
                 appTheme = AppThemeId.CONSENTMATE_NAVY,
