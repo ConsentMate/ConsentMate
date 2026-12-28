@@ -75,13 +75,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.ui.components.BrandedLaunchSplashOverlay
-import com.example.BuildConfig
 import com.example.ui.screens.AccessibilitySettingsScreen
 import com.example.ui.screens.AccessibilityStatementScreen
 import com.example.ui.screens.ActivityTimelineScreen
 import com.example.ui.screens.AppInfoScreen
 import com.example.ui.screens.BluetoothConnectionScreen
 import com.example.ui.screens.ConsentParametersScreen
+import com.example.ui.developer.DeveloperModeConfig
 import com.example.ui.screens.DeveloperModeLoginScreen
 import com.example.ui.screens.DeveloperTestDashboardScreen
 import com.example.ui.screens.JointSelfieScreen
@@ -364,7 +364,7 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                                     navController.navigate(ConsentMateDestination.THEME_AND_LANGUAGE.route)
                                 },
                                 onOpenDeveloperLogin = {
-                                    if (BuildConfig.DEBUG) {
+                                    if (DeveloperModeConfig.isDeveloperModeAllowed()) {
                                         navController.navigate(ConsentMateDestination.DEVELOPER_LOGIN.route)
                                     }
                                 }
