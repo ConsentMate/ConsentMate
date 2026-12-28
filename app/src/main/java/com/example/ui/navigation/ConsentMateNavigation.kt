@@ -371,9 +371,9 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                             )
                         }
 
-                        if (BuildConfig.DEBUG) {
+                        if (DeveloperModeConfig.isDeveloperModeAllowed()) {
                             composable(ConsentMateDestination.DEVELOPER_LOGIN.route) {
-                                if (!BuildConfig.DEBUG) {
+                                if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
                                     LaunchedEffect(Unit) {
                                         navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
                                             popUpTo(0) { inclusive = true }
@@ -395,7 +395,7 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
                             }
     
                             composable(ConsentMateDestination.DEVELOPER_DASHBOARD.route) {
-                                if (!BuildConfig.DEBUG) {
+                                if (!DeveloperModeConfig.isDeveloperModeAllowed()) {
                                     LaunchedEffect(Unit) {
                                         navController.navigate(ConsentMateDestination.WELCOME_SPLASH.route) {
                                             popUpTo(0) { inclusive = true }
