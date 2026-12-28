@@ -38,7 +38,16 @@ class ConsentMateSet1CaptureConfigurationTest {
         assertEquals("Android emulator must be in dark appearance", Configuration.UI_MODE_NIGHT_YES, nightMode)
 
         val metrics = context.resources.displayMetrics
+        assertEquals("Emulator density must be 420 dpi", 420, metrics.densityDpi)
         assertTrue("Emulator density must be positive", metrics.density > 0f)
+        val displayCapture = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            ?: error("Unable to inspect emulator display dimensions")
+        try {
+            assertEquals("Set 1 display width", 1080, displayCapture.width)
+            assertEquals("Set 1 display height", 2400, displayCapture.height)
+        } finally {
+            displayCapture.recycle()
+        }
 
         android.util.Log.i(
             "ConsentMateSet1",
