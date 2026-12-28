@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,8 +53,10 @@ fun AccessibilityStatementScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .widthIn(max = 900.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .align(androidx.compose.ui.Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             HumanLegalReviewBanner()

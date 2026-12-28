@@ -153,14 +153,14 @@ internal fun PolicyClauseCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth().semantics { heading() }
                 )
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Justify
                 )
             }
         }

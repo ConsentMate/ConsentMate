@@ -379,13 +379,15 @@
     <string name="reports_delete_confirm_btn">Delete</string>
   <string name="profile_location_accuracy_note">*Device-reported Location Accuracy may vary at an estimated maximum radius of upto 20 meters.*</string>
   <string name="accessibility_local_only_notice">Accessibility Settings are:
-1. Never transmitted over Bluetooth.
-2. Never copied to a Partner Profile.
-3. Never written into shared Session Records.</string>
+1. SAVED on this device Only.
+2. NEVER transmitted over Bluetooth.
+3. NEVER copied to a Partner Profile.
+4. NEVER written into shared Session Records.</string>
   <string name="themes_local_only_notice">Themes and Languages Settings are:
-1. Never transmitted over Bluetooth.
-2. Never copied to a Partner Profile.
-3. Never written into shared Session Records.</string>
+1. SAVED on this device Only.
+2. NEVER transmitted over Bluetooth.
+3. NEVER copied to a Partner Profile.
+4. NEVER written into shared Session Records.</string>
   <string name="accessibility_support_heading">Accessibility Queries and Support</string>
   <string name="contact_name_value">Name: Er. Tapan Jatakia (C.Eng.)</string>
   <string name="contact_email_value">Email Address: cyber.litigation.advisor@gmail.com</string>
