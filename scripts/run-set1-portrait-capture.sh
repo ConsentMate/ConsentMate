@@ -25,6 +25,7 @@ adb shell cmd locale set-app-locales "$PACKAGE" --user 0 --locales en-IN
 adb shell cmd uimode night yes
 
 adb install -r "$TARGET"
+adb shell pm clear "$PACKAGE"
 adb install -r "$TEST"
 
 CONFIG_TEST_CLASS="com.example.ConsentMateSet1CaptureConfigurationTest"
