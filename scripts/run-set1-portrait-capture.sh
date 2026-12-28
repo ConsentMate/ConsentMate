@@ -27,9 +27,22 @@ adb shell cmd uimode night yes
 adb install -r "$TARGET"
 adb install -r "$TEST"
 
-echo "Running current-main Compose evidence instrumentation: $TEST_CLASS"
+CONFIG_TEST_CLASS="com.example.ConsentMateSet1CaptureConfigurationTest"
+echo "Verifying app-local Set 1 preferences before capture."
 set +e
-adb shell am instrument -w -r -e class "$TEST_CLASS" "$TEST_PACKAGE/$RUNNER" \
+adb shell am instrument -w -r -e class "$CONFIG_TEST_CLASS" "$TEST_PACKAGE/$RUNNER" \\
+  2>&1 | tee "$OUT/configuration-verification.log"
+CONFIG_STATUS=${PIPESTATUS[0]}
+set -e
+if [[ "$CONFIG_STATUS" -ne 0 ]]; then
+  echo "::error::ConsentMate app-local capture configuration did not match Set 1."
+  adb logcat -d -v time > "$OUT/logcat.txt" || true
+  exit "$CONFIG_STATUS"
+fi
+
+echo "Running current broad UI baseline instrumentation: $TEST_CLASS"
+set +e
+adb shell am instrument -w -r -e class "$TEST_CLASS" "$TEST_PACKAGE/$RUNNER" \\
   2>&1 | tee "$OUT/instrumentation.log"
 TEST_STATUS=${PIPESTATUS[0]}
 set -e
@@ -49,6 +62,7 @@ adb logcat -d -v time > "$OUT/logcat.txt" || true
   echo "target_package=$PACKAGE"
   echo "instrumentation_class=$TEST_CLASS"
   echo "instrumentation_exit_code=$TEST_STATUS"
+  echo "configuration_verification_status=$CONFIG_STATUS"
   echo "capture_status=RAW_BASELINE_NOT_FINAL_40_IMAGE_SET"
 } > "$OUT/ci-metadata.txt"
 
