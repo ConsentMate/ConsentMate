@@ -21,6 +21,7 @@ adb shell getprop sys.boot_completed | grep -q "1"
 adb shell wm size 1080x2400
 adb shell wm density 420
 adb shell settings put system font_scale 0.85
+adb shell cmd locale set-app-locales "$PACKAGE" --user 0 --locales en-IN
 adb shell cmd uimode night yes
 
 adb install -r "$TARGET"
@@ -43,6 +44,7 @@ adb logcat -d -v time > "$OUT/logcat.txt" || true
   echo "screen_size=$(adb shell wm size | tr -d '\r')"
   echo "density=$(adb shell wm density | tr -d '\r')"
   echo "font_scale=$(adb shell settings get system font_scale | tr -d '\r')"
+  echo "app_locale=en-IN"
   echo "night_mode=$(adb shell cmd uimode night | tr -d '\r' || true)"
   echo "target_package=$PACKAGE"
   echo "instrumentation_class=$TEST_CLASS"
