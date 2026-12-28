@@ -152,6 +152,7 @@ fun SessionDashboardScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag("session_dashboard_screen")
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
