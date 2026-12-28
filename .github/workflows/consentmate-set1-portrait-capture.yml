@@ -74,7 +74,7 @@ jobs:
           CONSENTMATE_CAPTURE_API: "35"
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
           disable-animations: true
@@ -85,6 +85,8 @@ jobs:
             -no-snapshot
             -noaudio
             -no-boot-anim
+            -cores 2
+            -memory 4096
           script: bash scripts/run-set1-portrait-capture.sh
 
       - name: Upload capture output and diagnostics
