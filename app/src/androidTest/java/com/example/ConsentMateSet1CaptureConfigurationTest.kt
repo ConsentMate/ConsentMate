@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 
 /**
@@ -24,6 +25,7 @@ class ConsentMateSet1CaptureConfigurationTest {
 
     @Test
     fun appPreferencesAndEmulatorAppearanceMatchSet1() {
+        assumeTrue("Set 1 capture profile is validated only on Android API 35", android.os.Build.VERSION.SDK_INT == 35)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val settings = runBlocking {
             PreferencesDataStoreManager(context).settingsFlow.first()
