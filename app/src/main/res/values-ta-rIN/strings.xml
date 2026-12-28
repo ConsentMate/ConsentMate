@@ -17,7 +17,7 @@
     <string name="status_checked">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="status_unchecked">தேர்ந்தெடுக்கப்படவில்லை</string>
     <string name="email_client_unavailable">mailto திறக்க இந்த சாதனத்தில் மின்னஞ்சல் செயலி அமைக்கப்படவில்லை.</string>
-<string name="launch_splash_tap_to_enter">உள்ளே செல்ல எங்கும் தட்டவும்</string>
+    <string name="launch_splash_tap_to_enter">உள்ளே செல்ல எங்கும் தட்டவும்</string>
     <string name="launch_splash_countdown_hint">உள்ளே செல்ல எங்கும் தட்டவும் (%1$sவி.)</string>
 
     <string name="wcag_target_badge_label">அணுகல்தன்மை இலக்கு: WCAG 2.2 AA</string>
