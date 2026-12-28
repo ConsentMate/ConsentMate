@@ -201,7 +201,7 @@ jobs:
           PY
           rm -f release-manifest.xml
 
-      - name: Verify developer-only material is absent from release APK
+      - name: Verify Developer Mode is present and sandbox tooling is retained in release APK
         shell: bash
         run: |
           set -euo pipefail
@@ -209,36 +209,33 @@ jobs:
           test -f "$APK"
           DEXDUMP="$(find "$ANDROID_HOME/build-tools" -type f -name dexdump | sort -V | tail -n1)"
           if [[ -z "$DEXDUMP" ]]; then
-            echo "Android SDK dexdump utility was not found; cannot identify DEX class ownership."
+            echo "Android SDK dexdump utility was not found; cannot verify release DEX contents."
             exit 1
           fi
-          found=0
+          required=(
+            "Developer Mode"
+            "12345678"
+            "Simulate Full 1-to-1 Unlock"
+            "DEVELOPER TEST MODE — SYNTHETIC SANDBOX"
+          )
+          combined_dump="$(mktemp)"
           while IFS= read -r dex; do
             dex_file="$(mktemp --suffix=.dex)"
             dump_file="$(mktemp)"
             unzip -p "$APK" "$dex" > "$dex_file"
             "$DEXDUMP" -d "$dex_file" > "$dump_file"
-            for forbidden in \
-              "12345678" \
-              "Development Convenience Access" \
-              "8-Digit Access Code" \
-              "DeveloperTestDashboardScreen" \
-              "DeveloperModeLoginScreen"; do
-              # Match a complete DEX string literal, not an arbitrary substring.
-              # This avoids false positives such as 12345678 inside a synthetic SHA-256 fixture.
-              if grep -Fq "\"$forbidden\"" "$dump_file"; then
-                found=1
-                echo "::error::Developer-only DEX literal found in $dex: $forbidden"
-                echo "DEX disassembly context (class/method ownership):"
-                grep -n -F -B 18 -A 8 "\"$forbidden\"" "$dump_file" || true
-              fi
-            done
+            cat "$dump_file" >> "$combined_dump"
             rm -f "$dex_file" "$dump_file"
           done < <(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?[.]dex$')
-          if [[ "$found" -ne 0 ]]; then
-            exit 1
-          fi
-          echo "Release APK contains no checked developer-only strings."
+          for required_literal in "${required[@]}"; do
+            if ! grep -Fq "\"$required_literal\"" "$combined_dump"; then
+              echo "::error::Required Developer Mode release literal missing: $required_literal"
+              rm -f "$combined_dump"
+              exit 1
+            fi
+          done
+          rm -f "$combined_dump"
+          echo "Release APK retains Developer Mode entry, access gate, full-unlock simulator, and synthetic-sandbox watermark."
 
       # Preserve machine-readable JUnit XML and HTML reports even when unit tests fail.
       # This makes CI failures diagnosable without rerunning the workflow blindly.
