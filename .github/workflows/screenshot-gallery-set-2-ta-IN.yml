@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - automation/set2-80-screenshots-ta-in-emerald
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
