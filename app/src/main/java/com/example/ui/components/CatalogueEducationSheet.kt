@@ -96,7 +96,9 @@ fun CatalogueEducationSheet(
             Text(
                 text = entry.standardName,
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
+                modifier = Modifier
+                    .semantics { heading() }
+                    .testTag("education_sheet_title")
             )
 
             EducationSectionBlock(
