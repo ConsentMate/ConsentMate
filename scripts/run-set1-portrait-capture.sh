@@ -4,11 +4,28 @@ set -euo pipefail
 PACKAGE="com.consentmate.app"
 TEST_PACKAGE="com.consentmate.app.test"
 RUNNER="androidx.test.runner.AndroidJUnitRunner"
-TEST_CLASS="com.example.ConsentMateEvidenceCaptureTest"
+CONFIG_TEST_CLASS="com.example.ConsentMateSet1CaptureConfigurationTest"
+CAPTURE_TEST_CLASS="com.example.ConsentMateSet1PortraitCaptureTest"
 OUT="artifacts/set1-portrait"
 mkdir -p "$OUT"
 
-echo "Building current-main debug target and instrumentation APKs."
+# Fail closed until the dedicated, non-Developer-Mode Set 1 capture test exists.
+# The legacy EvidenceCaptureTest is intentionally prohibited here: it unlocks
+# Developer Mode, exposes a synthetic-data banner, and produces >40 unrelated
+# diagnostic/catalogue-entry captures. Those are not Set 1 deliverables.
+if ! grep -R --include='*.kt' -q "class ConsentMateSet1PortraitCaptureTest" app/src/androidTest/java; then
+  echo "::error::Dedicated Set 1 capture test is not implemented. Refusing to run the legacy synthetic evidence gallery."
+  printf '%s\n' \
+    "capture_status=BLOCKED_DEDICATED_TEST_MISSING" \
+    "legacy_test_prohibited=$CAPTURE_TEST_CLASS" \
+    "required_dimensions=1080x2400" \
+    "required_locale=en-IN" \
+    "required_app_theme=CONSENTMATE_NAVY" \
+    "required_text_scale_percent=85" > "$OUT/ci-metadata.txt"
+  exit 2
+fi
+
+echo "Building debug target and dedicated Set 1 instrumentation APKs."
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace
 
 TARGET="app/build/outputs/apk/debug/app-debug.apk"
@@ -28,10 +45,9 @@ adb install -r "$TARGET"
 adb shell pm clear "$PACKAGE"
 adb install -r "$TEST"
 
-CONFIG_TEST_CLASS="com.example.ConsentMateSet1CaptureConfigurationTest"
 echo "Verifying app-local Set 1 preferences before capture."
 set +e
-adb shell am instrument -w -r -e class "$CONFIG_TEST_CLASS" "$TEST_PACKAGE/$RUNNER"  2>&1 | tee "$OUT/configuration-verification.log"
+adb shell am instrument -w -r -e class "$CONFIG_TEST_CLASS" "$TEST_PACKAGE/$RUNNER" 2>&1 | tee "$OUT/configuration-verification.log"
 CONFIG_STATUS=${PIPESTATUS[0]}
 set -e
 if [[ "$CONFIG_STATUS" -ne 0 ]]; then
@@ -40,9 +56,9 @@ if [[ "$CONFIG_STATUS" -ne 0 ]]; then
   exit "$CONFIG_STATUS"
 fi
 
-echo "Running current broad UI baseline instrumentation: $TEST_CLASS"
+echo "Running dedicated Set 1 capture instrumentation: $CAPTURE_TEST_CLASS"
 set +e
-adb shell am instrument -w -r -e class "$TEST_CLASS" "$TEST_PACKAGE/$RUNNER"  2>&1 | tee "$OUT/instrumentation.log"
+adb shell am instrument -w -r -e class "$CAPTURE_TEST_CLASS" "$TEST_PACKAGE/$RUNNER" 2>&1 | tee "$OUT/instrumentation.log"
 TEST_STATUS=${PIPESTATUS[0]}
 set -e
 
@@ -52,50 +68,59 @@ adb logcat -d -v time > "$OUT/logcat.txt" || true
   echo "commit=${GITHUB_SHA:-unknown}"
   echo "workflow_run_id=${GITHUB_RUN_ID:-unknown}"
   echo "emulator_api=${CONSENTMATE_CAPTURE_API:-unknown}"
-  echo "device_model=$(adb shell getprop ro.product.model | tr -d '\r')"
-  echo "screen_size=$(adb shell wm size | tr -d '\r')"
-  echo "density=$(adb shell wm density | tr -d '\r')"
-  echo "font_scale=$(adb shell settings get system font_scale | tr -d '\r')"
+  echo "device_model=$(adb shell getprop ro.product.model | tr -d '\\r')"
+  echo "screen_size=$(adb shell wm size | tr -d '\\r')"
+  echo "density=$(adb shell wm density | tr -d '\\r')"
+  echo "font_scale=$(adb shell settings get system font_scale | tr -d '\\r')"
   echo "app_locale=en-IN"
-  echo "night_mode=$(adb shell cmd uimode night | tr -d '\r' || true)"
+  echo "night_mode=$(adb shell cmd uimode night | tr -d '\\r' || true)"
   echo "target_package=$PACKAGE"
-  echo "instrumentation_class=$TEST_CLASS"
+  echo "instrumentation_class=$CAPTURE_TEST_CLASS"
   echo "instrumentation_exit_code=$TEST_STATUS"
   echo "configuration_verification_status=$CONFIG_STATUS"
-  echo "capture_status=RAW_BASELINE_NOT_FINAL_40_IMAGE_SET"
+  echo "capture_status=DEDICATED_SET1_CAPTURE"
 } > "$OUT/ci-metadata.txt"
 
-# Export the app-private screenshots without granting broad storage permissions.
-adb shell "run-as $PACKAGE tar -cf - -C files ConsentMateEvidence" \
-  | tar -xf - -C "$OUT"
+adb shell "run-as $PACKAGE tar -cf - -C files ConsentMateSet1" | tar -xf - -C "$OUT"
 
-# Verify actual PNG headers and portrait dimensions. Fail closed if the emulator
-# rendered a different size or if instrumentation failed.
 python3 - <<'PY'
 from pathlib import Path
-import struct, sys
-root = Path("artifacts/set1-portrait/ConsentMateEvidence")
+import hashlib, struct, sys, zipfile
+root = Path("artifacts/set1-portrait/ConsentMateSet1")
 pngs = sorted(root.glob("*.png"))
-if not pngs:
-    raise SystemExit("No genuine app screenshots were exported from the emulator.")
+if len(pngs) != 40:
+    raise SystemExit(f"Expected exactly 40 PNGs; found {len(pngs)}")
+hashes = []
 bad = []
 for path in pngs:
-    with path.open("rb") as f:
-        header = f.read(24)
-    if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+    data = path.read_bytes()
+    if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
         bad.append((path.name, "invalid PNG"))
         continue
-    width, height = struct.unpack(">II", header[16:24])
+    width, height = struct.unpack(">II", data[16:24])
     if (width, height) != (1080, 2400):
         bad.append((path.name, f"{width}x{height}"))
+    hashes.append(hashlib.sha256(data).hexdigest())
 if bad:
-    raise SystemExit("Nonconforming screenshots: " + repr(bad[:20]))
-print(f"Validated {len(pngs)} genuine portrait PNG captures at 1080x2400.")
+    raise SystemExit("Nonconforming screenshots: " + repr(bad))
+if len(set(hashes)) != 40:
+    raise SystemExit(f"Expected 40 unique SHA-256 hashes; found {len(set(hashes))}")
+manifest = root / "capture-manifest.csv"
+if not manifest.is_file() or not manifest.stat().st_size:
+    raise SystemExit("Required capture-manifest.csv is missing or empty")
+archive = Path("artifacts/ConsentMate_Set1_Portrait_40.zip")
+with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    for path in pngs:
+        zf.write(path, path.name)
+    zf.write(manifest, manifest.name)
+with zipfile.ZipFile(archive) as zf:
+    names = zf.namelist()
+    if len(names) != 41 or len(set(names)) != 41:
+        raise SystemExit(f"ZIP must contain 40 PNGs and one manifest; found {len(names)} entries")
+print(f"Validated exactly 40 unique 1080x2400 PNGs and packaged {archive}.")
 PY
 
 if [[ "$TEST_STATUS" -ne 0 ]]; then
-  echo "::error::Compose instrumentation failed; diagnostic captures and logs are retained."
+  echo "::error::Dedicated Set 1 instrumentation failed; logs are retained."
   exit "$TEST_STATUS"
 fi
-
-echo "Raw capture baseline completed. This artifact is not yet the curated 40-image Set 1 deliverable."
