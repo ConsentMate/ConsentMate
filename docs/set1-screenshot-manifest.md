@@ -42,7 +42,7 @@
 | 22 | 022-category-09 | Catalogue Category 9 | Production screen UI fixture |
 | 23 | 023-category-10 | Catalogue Category 10 | Production screen UI fixture |
 | 24 | 024-category-11 | Catalogue Category 11 | Production screen UI fixture |
-| 25 | 025-category-12-intimate-activities | Catalogue Category 12 — Intimate Activities | Production screen UI fixture |
+| 25 | 025-category-12-custom-agreements | Catalogue Category 12 — Custom Activities & Agreements | Production screen UI fixture |
 | 26 | 026-activity-timeline | Activity Timeline | Production screen UI fixture |
 | 27 | 027-version-history | Version History | Production screen UI fixture |
 | 28 | 028-report-centre | Report Centre | Production screen UI fixture |
@@ -76,4 +76,4 @@ Onboarding and other navigable screens are captured through the app's normal nav
 
 ## Open implementation item
 
-The category-to-number mapping and exact label for Category 12 must be confirmed from the current catalogue enum at test runtime; the file stem above is intentionally descriptive and must not be used as a substitute for the enum's canonical category identity.
+The current catalogue enum defines Category 12 as Custom Activities & Agreements. The standard intimate-activity categories are Categories 3–6 (Genital & Manual, Oral, Vaginal, and Anal Sexual Activities); all four must be captured individually and not collapsed into one screen.
