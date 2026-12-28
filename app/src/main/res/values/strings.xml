@@ -19,7 +19,7 @@
     <string name="status_checked">Checked</string>
     <string name="status_unchecked">Not checked</string>
     <string name="email_client_unavailable">No email app is configured on this device to open mailto.</string>
-<!-- Branded 5-Second Cold-Launch Screen -->
+    <!-- Branded 5-Second Cold-Launch Screen -->
     <string name="launch_splash_tap_to_enter">Tap anywhere to enter</string>
     <string name="launch_splash_countdown_hint">Tap anywhere to enter (%1$ss)</string>
 
