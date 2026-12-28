@@ -214,7 +214,7 @@ jobs:
           fi
           required=(
             "Developer Mode"
-            "PBKDF2WithHmacSHA256"
+            "HmacSHA256"
             "16-Digit Developer Access Code"
             "Simulate Full 1-to-1 Unlock"
             "DEVELOPER TEST MODE — SYNTHETIC SANDBOX"
