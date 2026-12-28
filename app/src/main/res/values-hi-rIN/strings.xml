@@ -17,9 +17,7 @@
     <string name="status_checked">चयनित</string>
     <string name="status_unchecked">अचयनित</string>
     <string name="email_client_unavailable">mailto खोलने के लिए इस डिवाइस पर कोई ईमेल ऐप सेट नहीं है।</string>
-    <string name="local_only_prefs_notice">केवल इसी फ़ोन पर सहेजा गया। सुगम्यता, थीम और भाषा सेटिंग्स कभी Bluetooth से नहीं भेजी जातीं, साथी प्रोफ़ाइल में कॉपी नहीं होतीं और साझा सत्र अभिलेख में नहीं जुड़तीं।</string>
-
-    <string name="launch_splash_tap_to_enter">प्रवेश करने के लिए कहीं भी टैप करें</string>
+<string name="launch_splash_tap_to_enter">प्रवेश करने के लिए कहीं भी टैप करें</string>
     <string name="launch_splash_countdown_hint">प्रवेश करने के लिए कहीं भी टैप करें (%1$sसे.)</string>
 
     <string name="wcag_target_badge_label">सुगम्यता लक्ष्य: WCAG 2.2 AA</string>
@@ -357,14 +355,8 @@
     <string name="reports_delete_dialog_body">यह स्थानीय रिपोर्ट रिकॉर्ड और ऐप की निजी PDF/DOCX/XLSX फ़ाइल मिटाता है। अन्य ऐप्स के साथ पहले साझा की गई प्रतियाँ अप्रभावित रहती हैं।</string>
     <string name="reports_delete_confirm_btn">हटाएँ</string>
     <string name="profile_location_accuracy_note">*डिवाइस द्वारा बताई गई स्थान सटीकता अलग-अलग हो सकती है; अनुमानित अधिकतम त्रिज्या 20 मीटर तक हो सकती है।*</string>
-    <string name="accessibility_local_only_notice">सुगम्यता सेटिंग्स:
-1. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।
-2. कभी भी Partner Profile में कॉपी नहीं की जातीं।
-3. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
-    <string name="themes_local_only_notice">थीम और भाषा सेटिंग्स:
-1. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।
-2. कभी भी Partner Profile में कॉपी नहीं की जातीं।
-3. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
+    <string name="accessibility_local_only_notice">सुगम्यता सेटिंग्स:\n1. इस डिवाइस पर केवल सहेजी जाती हैं।\n2. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।\n3. कभी भी Partner Profile में कॉपी नहीं की जातीं।\n4. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
+    <string name="themes_local_only_notice">थीम और भाषा सेटिंग्स:\n1. इस डिवाइस पर केवल सहेजी जाती हैं।\n2. कभी भी Bluetooth के माध्यम से प्रेषित नहीं की जातीं।\n3. कभी भी Partner Profile में कॉपी नहीं की जातीं।\n4. कभी भी साझा Session Records में नहीं लिखी जातीं।</string>
     <string name="accessibility_support_heading">सुगम्यता संबंधी प्रश्न और सहायता</string>
     <string name="contact_name_value">नाम: Er. Tapan Jatakia (C.Eng.)</string>
     <string name="contact_email_value">ईमेल पता: cyber.litigation.advisor@gmail.com</string>
