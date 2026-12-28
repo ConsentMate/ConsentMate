@@ -2,6 +2,9 @@ name: ConsentMate Screenshot Gallery · Set 2 · ta-IN Emerald Light
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - automation/set2-80-screenshots-ta-in-emerald
 
 permissions:
   contents: read
