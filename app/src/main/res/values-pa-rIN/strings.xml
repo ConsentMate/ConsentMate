@@ -17,7 +17,7 @@
     <string name="status_checked">ਚੁਣਿਆ ਗਿਆ</string>
     <string name="status_unchecked">ਨਹੀਂ ਚੁਣਿਆ</string>
     <string name="email_client_unavailable">mailto ਖੋਲ੍ਹਣ ਲਈ ਇਸ ਡਿਵਾਈਸ \'ਤੇ ਕੋਈ ਈਮੇਲ ਐਪ ਸੈੱਟ ਨਹੀਂ ਹੈ।</string>
-<string name="launch_splash_tap_to_enter">ਦਾਖ਼ਲ ਹੋਣ ਲਈ ਕਿਤੇ ਵੀ ਟੈਪ ਕਰੋ</string>
+    <string name="launch_splash_tap_to_enter">ਦਾਖ਼ਲ ਹੋਣ ਲਈ ਕਿਤੇ ਵੀ ਟੈਪ ਕਰੋ</string>
     <string name="launch_splash_countdown_hint">ਦਾਖ਼ਲ ਹੋਣ ਲਈ ਕਿਤੇ ਵੀ ਟੈਪ ਕਰੋ (%1$sਸੈ.)</string>
 
     <string name="wcag_target_badge_label">ਪਹੁੰਚਯੋਗਤਾ ਟੀਚਾ: WCAG 2.2 AA</string>
