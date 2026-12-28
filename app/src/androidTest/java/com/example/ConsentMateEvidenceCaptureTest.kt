@@ -129,12 +129,6 @@ class ConsentMateEvidenceCaptureTest {
         capture("005-session-dashboard", "Session workspace after synthetic unlock")
 
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
-        assertTrue(
-            composeRule.onAllNodesWithText(
-                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
-                useUnmergedTree = true
-            ).fetchSemanticsNodes().isNotEmpty()
-        )
         // A click returning from Compose does not prove the destination has rendered.
         // API 24/25 cold emulators can take longer on first composition; wait for the
         // destination LazyColumn before capturing or scrolling.
@@ -142,6 +136,12 @@ class ConsentMateEvidenceCaptureTest {
         // Avoid depending on the LazyColumn container tag, which is not consistently
         // exposed in merged/unmerged semantics trees on legacy API 24/25.
         awaitTag("cat_chip_all")
+        assertTrue(
+            composeRule.onAllNodesWithText(
+                "DEVELOPER MODE • SYNTHETIC DATA ONLY • NOT A REAL CONSENT SESSION",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        )
         awaitTag("params_lazy_column")
         dismissKeyboard()
         // Target the actual LazyColumn viewport. Root-level swipes can land on the
