@@ -27,6 +27,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 
 /**
@@ -52,6 +53,7 @@ class ConsentMateSet1PortraitCaptureTest {
 
     @Test
     fun captureExactlyFortySet1ProductionUiScreens() {
+        assumeTrue("Set 1 screenshots require the API 35 Pixel 6 emulator profile", Build.VERSION.SDK_INT == 35)
         outputDirectory = File(targetContext.filesDir, "ConsentMateSet1")
         outputDirectory.deleteRecursively()
         assertTrue(outputDirectory.mkdirs() || outputDirectory.isDirectory)
