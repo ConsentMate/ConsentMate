@@ -123,7 +123,7 @@ fun DeveloperModeLoginScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "Enter the local 8-digit convenience code to open a synthetic solo-testing environment. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.",
+                            text = "Enter your private 16-digit developer code. It is verified locally and never stored or transmitted. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -134,7 +134,7 @@ fun DeveloperModeLoginScreen(
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
-                            text = "8-Digit Local Access Code",
+                            text = "16-Digit Developer Access Code",
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.semantics { heading() }
                         )
@@ -142,13 +142,13 @@ fun DeveloperModeLoginScreen(
                         OutlinedTextField(
                             value = codeInput,
                             onValueChange = { input ->
-                                if (input.length <= 8 && input.all { it.isDigit() }) {
+                                if (input.length <= 16 && input.all { it.isDigit() }) {
                                     codeInput = input
                                     errorMessage = null
                                 }
                             },
                             label = { Text("Access Code") },
-                            placeholder = { Text("••••••••") },
+                            placeholder = { Text("••••••••••••••••") },
                             singleLine = true,
                             enabled = !isLockedOut,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -188,8 +188,8 @@ fun DeveloperModeLoginScreen(
                         }
 
                         ConsentMatePrimaryButton(
-                            text = "Submit Access Code",
-                            enabled = !isLockedOut && codeInput.length == 8,
+                            text = "Verify Developer Code",
+                            enabled = !isLockedOut && codeInput.length == 16,
                             onClick = {
                                 if (DeveloperModeConfig.isAccessCodeValid(codeInput)) {
                                     onLoginSuccess()
