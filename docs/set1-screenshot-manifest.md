@@ -1,79 +1,80 @@
-# ConsentMate Set 1 — Curated Screenshot Manifest
+# ConsentMate Set 1 — 40-Screenshot Manifest
 
-**Status:** Capture specification only. No screenshots are represented as generated or accepted by this document.
+**Status:** Capture specification and automation mapping. No screenshots are represented as generated, visually inspected, or accepted until the hosted emulator run succeeds and its artifact is reviewed.
 
 ## Fixed capture profile
 
-- 40 portrait Android phone screenshots only
-- 1080 × 2400 PNG, API 35 Pixel 6 emulator
-- Locale: `en-IN`
-- Theme: ConsentMate Navy
-- Appearance: Dark
-- App text scale: 85%
-- Genuine screenshots from the running Android app / production UI composables
-- No Developer Mode, diagnostics, synthetic-session banner, cropping, or post-capture reconstruction
-- Captures of isolated UI composables are classified as UI-render captures, not evidence of a real consent session
+- Exactly 40 portrait Android phone screenshots; no tablet or landscape captures.
+- 1080 × 2400 PNG, Android API 35 Pixel 6 emulator profile.
+- Locale: `en-IN`.
+- Theme: ConsentMate Navy.
+- Appearance: Dark.
+- App text scale: 85%.
+- Captures are genuine emulator screenshots of production Compose UI composables.
+- No Developer Mode unlock, diagnostics, synthetic-session banner, cropping, reconstruction, or AI-generated mockups.
+- Screens that use isolated fixture state are UI documentation only, not evidence of a real consent session, participant, Bluetooth peer, or joint-camera capture.
 
-## Curated 40-image selection
+## Exact 40-file mapping
 
-| # | File stem | Screen / content | Capture route |
-|---:|---|---|---|
-| 01 | 001-welcome | Welcome / product purpose | App navigation |
-| 02 | 002-legal-disclaimer | Onboarding 1 — Legal Disclaimer | App navigation |
-| 03 | 003-permissions-readiness | Onboarding 2 — Permissions & Readiness | App navigation |
-| 04 | 004-profile-setup | Onboarding 3 — Participant Profile | App navigation |
-| 05 | 005-bluetooth-connection | Onboarding 4 — Bluetooth Connection | App navigation |
-| 06 | 006-joint-selfie | Onboarding 5 — Joint Selfie | App navigation / UI state only |
-| 07 | 007-about | About / App Information | App navigation |
-| 08 | 008-accessibility-statement | Accessibility Statement | App navigation |
-| 09 | 009-privacy-policy | Privacy Policy | App navigation |
-| 10 | 010-accessibility-settings | Accessibility Settings | App navigation |
-| 11 | 011-themes-languages | Themes & Languages — ConsentMate Navy / Dark / en-IN | App navigation |
-| 12 | 012-session-dashboard | Session Dashboard | Production screen UI fixture |
-| 13 | 013-catalogue-overview | Consent Catalogue — All | Production screen UI fixture |
-| 14 | 014-category-01 | Catalogue Category 1 | Production screen UI fixture |
-| 15 | 015-category-02 | Catalogue Category 2 | Production screen UI fixture |
-| 16 | 016-category-03 | Catalogue Category 3 | Production screen UI fixture |
-| 17 | 017-category-04 | Catalogue Category 4 | Production screen UI fixture |
-| 18 | 018-category-05 | Catalogue Category 5 | Production screen UI fixture |
-| 19 | 019-category-06 | Catalogue Category 6 | Production screen UI fixture |
-| 20 | 020-category-07 | Catalogue Category 7 | Production screen UI fixture |
-| 21 | 021-category-08 | Catalogue Category 8 | Production screen UI fixture |
-| 22 | 022-category-09 | Catalogue Category 9 | Production screen UI fixture |
-| 23 | 023-category-10 | Catalogue Category 10 | Production screen UI fixture |
-| 24 | 024-category-11 | Catalogue Category 11 | Production screen UI fixture |
-| 25 | 025-category-12-custom-agreements | Catalogue Category 12 — Custom Activities & Agreements | Production screen UI fixture |
-| 26 | 026-activity-timeline | Activity Timeline | Production screen UI fixture |
-| 27 | 027-version-history | Version History | Production screen UI fixture |
-| 28 | 028-report-centre | Report Centre | Production screen UI fixture |
-| 29 | 029-privacy-security | Privacy & Security Settings | App navigation / UI fixture |
-| 30 | 030-theme-preview | Theme selection / preview controls | Production screen UI fixture |
-| 31 | 031-language-selection | Language selection controls | Production screen UI fixture |
-| 32 | 032-text-scaling | Text scaling controls at 85% | Production screen UI fixture |
-| 33 | 033-contrast-settings | High-contrast accessibility control | Production screen UI fixture |
-| 34 | 034-motion-settings | Reduced-motion accessibility control | Production screen UI fixture |
-| 35 | 035-focus-settings | Enhanced focus outlines / keyboard accessibility | Production screen UI fixture |
-| 36 | 036-privacy-local-storage | Local-only storage and privacy information | Production screen UI fixture |
-| 37 | 037-security-controls | Device lock / security controls | Production screen UI fixture |
-| 38 | 038-report-export-options | Report export formats / options | Production screen UI fixture |
-| 39 | 039-withdrawal-information | Withdrawal and preservation information | Production screen UI fixture |
-| 40 | 040-publisher-contact | Publisher contact / support information | Production screen UI fixture |
+| # | Filename | Screen |
+|---:|---|---|
+| 01 | `001-welcome.png` | Welcome / product purpose |
+| 02 | `002-legal-disclaimer.png` | Onboarding 1 — Legal Disclaimer |
+| 03 | `003-permissions-readiness.png` | Onboarding 2 — Permissions & Readiness |
+| 04 | `004-profile-setup.png` | Onboarding 3 — Participant Profile |
+| 05 | `005-bluetooth-connection.png` | Onboarding 4 — Bluetooth Connection |
+| 06 | `006-joint-selfie.png` | Onboarding 5 — Joint Selfie (UI state only) |
+| 07 | `007-about.png` | About / App Information |
+| 08 | `008-accessibility-statement.png` | Accessibility Statement |
+| 09 | `009-privacy-policy.png` | Privacy Policy |
+| 10 | `010-accessibility-settings.png` | Accessibility Settings |
+| 11 | `011-themes-languages.png` | Themes & Languages |
+| 12 | `012-session-dashboard.png` | Session Dashboard (isolated UI fixture) |
+| 13 | `013-activity-timeline.png` | Activity Timeline (isolated UI fixture) |
+| 14 | `014-version-history.png` | Version History (isolated UI fixture) |
+| 15 | `015-report-centre.png` | Report Centre (isolated UI fixture) |
+| 16 | `016-privacy-security.png` | Privacy & Security Settings (isolated UI fixture) |
+| 17 | `017-category-01.png` | Catalogue Category 1 — Affection & Romantic Intimacy |
+| 18 | `018-category-02.png` | Catalogue Category 2 — Non-Genital Physical Touching |
+| 19 | `019-category-03.png` | Catalogue Category 3 — Genital & Manual Sexual Activities |
+| 20 | `020-category-04.png` | Catalogue Category 4 — Oral Sexual Activities |
+| 21 | `021-category-05.png` | Catalogue Category 5 — Vaginal Sexual Activities |
+| 22 | `022-category-06.png` | Catalogue Category 6 — Anal Sexual Activities |
+| 23 | `023-category-07.png` | Catalogue Category 7 — Sexual Protection & Contraception |
+| 24 | `024-category-08.png` | Catalogue Category 8 — Intimate Media & Recording |
+| 25 | `025-category-09.png` | Catalogue Category 9 — Personal Boundaries & Restrictions |
+| 26 | `026-category-10.png` | Catalogue Category 10 — Substance Use & Decision Capacity |
+| 27 | `027-category-11.png` | Catalogue Category 11 — Aftercare & Post-Intimacy |
+| 28 | `028-category-12.png` | Catalogue Category 12 — Custom Activities & Agreements |
+| 29 | `029-education-category-01.png` | Catalogue education sheet — Category 1 representative entry |
+| 30 | `030-education-category-02.png` | Catalogue education sheet — Category 2 representative entry |
+| 31 | `031-education-category-03.png` | Catalogue education sheet — Category 3 representative entry |
+| 32 | `032-education-category-04.png` | Catalogue education sheet — Category 4 representative entry |
+| 33 | `033-education-category-05.png` | Catalogue education sheet — Category 5 representative entry |
+| 34 | `034-education-category-06.png` | Catalogue education sheet — Category 6 representative entry |
+| 35 | `035-education-category-07.png` | Catalogue education sheet — Category 7 representative entry |
+| 36 | `036-education-category-08.png` | Catalogue education sheet — Category 8 representative entry |
+| 37 | `037-education-category-09.png` | Catalogue education sheet — Category 9 representative entry |
+| 38 | `038-education-category-10.png` | Catalogue education sheet — Category 10 representative entry |
+| 39 | `039-education-category-11.png` | Catalogue education sheet — Category 11 representative entry |
+| 40 | `040-education-category-12.png` | Catalogue education sheet — Category 12 representative entry |
 
-## Acceptance gates
+Categories 3–6 are four separate standard intimate-activity categories. Category 12 is Custom Activities & Agreements and is not an intimate-activity category.
 
-1. Exactly 40 PNG files; no extra PNGs in the final package.
-2. Every PNG decodes successfully and has exact dimensions 1080 × 2400.
-3. Every image is portrait.
-4. All 40 SHA-256 hashes are unique.
-5. Manifest rows map one-to-one to the 40 files and include SHA-256, screen ID, API level, emulator model, locale, theme, appearance, app text scale, and capture classification.
-6. ZIP contains the 40 PNGs and manifest only; a separate raw capture/log artifact may be retained for engineering diagnostics.
-7. CI must fail closed if a required screen, setting assertion, image, or metadata field is missing.
-8. The final deliverable is not accepted until the emulator run succeeds and the ZIP is inspected.
+## Automated acceptance gates
 
-## Important classification
+1. Exactly 40 PNG files, with no extra PNGs in the final ZIP.
+2. Every image is a valid PNG, decodes, and is exactly 1080 × 2400 pixels.
+3. All 40 SHA-256 hashes are unique.
+4. Manifest contains exactly 40 rows and maps one-to-one to the PNG filenames.
+5. Every manifest SHA-256 matches the corresponding image bytes.
+6. Every row records screen description, API level, emulator model, application ID, version, UTC capture time, locale, theme, appearance, app text scale, and capture classification.
+7. Every row confirms API 35, `com.consentmate.app`, `en-IN`, `CONSENTMATE_NAVY`, dark appearance, and 85% app text scale.
+8. ZIP contains exactly the 40 PNGs and `capture-manifest.csv`.
+9. A successful CI run is not visual acceptance: inspect the resulting screenshots for clipping, overlays, incorrect content, blank states, or rendering defects before delivery.
 
-Onboarding and other navigable screens are captured through the app's normal navigation. Catalogue and workspace views that are protected by the real session-access gate must be rendered using a test-only fixture around the actual production composables. The fixture must not unlock the production workspace, fabricate a real participant session, alter release behavior, or suppress a visible safety banner. These captures are UI documentation only, not session evidence.
+## Fixture and evidence boundary
 
-## Open implementation item
+The capture test uses `createComposeRule` to render the actual production screen composables with isolated UI fixture state. It does not launch or unlock the production workspace, does not fabricate a real participant session, and does not suppress safety banners. These files are app-UI documentation, not consent records or proof of an interaction.
 
-The current catalogue enum defines Category 12 as Custom Activities & Agreements. The standard intimate-activity categories are Categories 3–6 (Genital & Manual, Oral, Vaginal, and Anal Sexual Activities); all four must be captured individually and not collapsed into one screen.
+The legacy `ConsentMateEvidenceCaptureTest` is prohibited for Set 1 because it unlocks Developer Mode and creates a synthetic-data banner and diagnostic gallery.
