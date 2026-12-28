@@ -1,13 +1,15 @@
 package com.example.ui.developer
 
-import com.example.BuildConfig
-
 object DeveloperModeConfig {
-    /** Developer entry points are available only in debug builds. */
-    fun isDeveloperModeAllowed(): Boolean = BuildConfig.DEBUG
+    /**
+     * Developer Mode is intentionally present in every distribution build.
+     * It only enables isolated synthetic data paths; it never authorizes or
+     * modifies a real participant session.
+     */
+    fun isDeveloperModeAllowed(): Boolean = true
 
+    /** The access code is a convenience gate, not a security boundary. */
     fun isAccessCodeValid(candidate: String): Boolean =
-        BuildConfig.DEBUG &&
             DeveloperAccessCode.value.isNotEmpty() &&
             candidate == DeveloperAccessCode.value
 }
