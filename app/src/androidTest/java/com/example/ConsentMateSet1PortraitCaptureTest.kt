@@ -191,8 +191,18 @@ class ConsentMateSet1PortraitCaptureTest {
         val representativeEntries = StandardIntimacyCatalogue.allEntries
             .groupBy { it.category }
             .toSortedMap(compareBy { it.number })
-            .mapValues { (_, entries) -> entries.first() }
-        representativeEntries.forEach { (category, entry) ->
+            .mapValues { (_, entries) -> entries.first() } +
+            (ConsentParameterCategory.CUSTOM_AGREEMENTS to CatalogueEntryDefinition(
+                id = "set1-category-12-ui-fixture",
+                category = ConsentParameterCategory.CUSTOM_AGREEMENTS,
+                standardName = "Custom Activities & Agreements",
+                simpleDefinition = "Participant-entered expectations are recorded separately from the standard catalogue.",
+                anatomicalOrPracticalExplanation = "Each custom entry requires specific wording and independent consideration by both participants.",
+                healthAndSafetyInfo = "Use clear, voluntary, and unambiguous language. Either participant may decline or withdraw.",
+                protectionConsiderations = "Any applicable safety or protection condition must be separately discussed and mutually acknowledged.",
+                furtherInformation = "This is a UI documentation fixture, not a real participant agreement."
+            ))
+        representativeEntries.toSortedMap(compareBy { it.number }).forEach { (category, entry) ->
             render("%03d-education-category-%02d".format(Locale.ROOT, 28 + category.number, category.number),
                 "Catalogue education sheet — Category ${category.number}: ${entry.standardName}") {
                 CatalogueEducationSheet(entry, noOp)
