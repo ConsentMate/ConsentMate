@@ -114,7 +114,7 @@ fun DeveloperTestDashboardScreen(
                         tint = ext.warning
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                        Text(text = localizedUiText("DEVELOPER TEST MODE — SYNTHETIC SANDBOX"),
+                        Text(text = localize("DEVELOPER TEST MODE — SYNTHETIC SANDBOX"),
                             style = MaterialTheme.typography.titleSmall,
                             color = ext.warning,
                             modifier = Modifier.semantics { heading() }
