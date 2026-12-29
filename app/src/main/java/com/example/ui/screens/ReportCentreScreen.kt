@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -309,7 +311,7 @@ fun ReportCentreScreen(
                                 if (gate.outstandingActivities.isNotEmpty()) {
                                     gate.outstandingActivities.forEach { item ->
                                         Text(
-                                            text = stringResource(R.string.report_localized_pending_activity, item.title, item.formatPendingParticipants(uiState.privacyAwareLocalLabel, uiState.privacyAwarePartnerLabel)),
+                                            text = stringResource(R.string.report_localized_pending_activity, localizedConsentParameterTitle(item), localizedOutstandingParticipants(item, uiState.privacyAwareLocalLabel, uiState.privacyAwarePartnerLabel)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.error
                                         )
