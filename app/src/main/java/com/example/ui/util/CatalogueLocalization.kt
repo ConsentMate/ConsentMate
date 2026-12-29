@@ -511,6 +511,14 @@ private fun catalogueSynonymsResource(id: String): Int = when (id) {
         "media-retention" -> R.string.catalogue_entry_media_retention_synonyms
         "media-deletion" -> R.string.catalogue_entry_media_deletion_synonyms
         "media-prohibition" -> R.string.catalogue_entry_media_prohibition_synonyms
+        "anal-other" -> R.string.catalogue_entry_anal_other_synonyms
+        "aft-physical-comfort" -> R.string.catalogue_entry_aft_physical_comfort_synonyms
+        "aft-emotional-support" -> R.string.catalogue_entry_aft_emotional_support_synonyms
+        "aft-privacy" -> R.string.catalogue_entry_aft_privacy_synonyms
+        "aft-communication" -> R.string.catalogue_entry_aft_communication_synonyms
+        "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_synonyms
+        "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_synonyms
+        "aft-other" -> R.string.catalogue_entry_aft_other_synonyms
     else -> 0
 }
 
