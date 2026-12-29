@@ -434,4 +434,30 @@
     <string name="params_reconciliation_waiting">Reconnecting (%1$s) — waiting for partner version snapshot.</string>
     <string name="params_status_confirmed">Confirmed</string>
     <string name="params_status_pending">Pending</string>
+
+    <!-- Condition editor and mutual acknowledgement localization -->
+    <string name="condition_sheet_title">Attach Condition to Activity</string>
+    <string name="condition_sheet_body">%1$s — attached conditions apply specifically to this activity and require independent review by both participants.</string>
+    <string name="condition_type_heading">Condition Type</string>
+    <string name="condition_wording_label">Specific Condition Wording</string>
+    <string name="condition_submit">Attach Condition &amp; Sync to Partner</string>
+    <string name="condition_ack_pending">Pending Review</string>
+    <string name="condition_ack_accepted">Acknowledged</string>
+    <string name="condition_ack_declined">Declined / Conflict</string>
+    <string name="condition_type_1_label">Condom Required</string>
+    <string name="condition_type_1_guidance">An external or internal condom must be used correctly throughout the activity.</string>
+    <string name="condition_type_2_label">Specific Barrier Protection Required</string>
+    <string name="condition_type_2_guidance">A dental dam, glove, or other barrier is required for mucosal contact.</string>
+    <string name="condition_type_3_label">Only Under Specified Circumstances</string>
+    <string name="condition_type_3_guidance">The activity is acceptable only when both participants confirm the stated circumstances.</string>
+    <string name="condition_type_4_label">No Photography</string>
+    <string name="condition_type_4_guidance">No photographs may be taken during or around this activity.</string>
+    <string name="condition_type_5_label">No Audio or Video Recording</string>
+    <string name="condition_type_5_guidance">No audio or video recording of any kind is permitted.</string>
+    <string name="condition_type_6_label">Particular Physical Boundary</string>
+    <string name="condition_type_6_guidance">A specific body-area, pressure, or pacing limit applies.</string>
+    <string name="condition_type_7_label">Specific Comfort / Hygiene Requirement</string>
+    <string name="condition_type_7_guidance">Both participants must follow the stated hygiene, lubrication, or comfort step.</string>
+    <string name="condition_type_8_label">Custom Condition</string>
+    <string name="condition_type_8_guidance">A participant-defined condition requiring independent acknowledgement by both participants.</string>
 </resources>
