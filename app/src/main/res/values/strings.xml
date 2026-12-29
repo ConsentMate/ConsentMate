@@ -631,7 +631,7 @@
     <string name="catalogue_progress_not_decided">Not Decided</string>
 
     <!-- Catalogue education heading -->
-    <string name="catalogue_education_health_safety">Health & Safety Information</string>
+    <string name="catalogue_education_health_safety">Health &amp; Safety Information</string>
 
     <!-- Catalogue accessibility actions -->
     <string name="catalogue_category_expand">Expand %1$s</string>
