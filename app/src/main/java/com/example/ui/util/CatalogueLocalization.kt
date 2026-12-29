@@ -1008,6 +1008,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("No parameter status differences between") -> english.replace("No parameter status differences between", "इनके बीच पैरामीटर स्थिति में कोई अंतर नहीं है")
         english.startsWith("Reset:") -> english.replace("Reset:", "रीसेट:")
         english.startsWith("Consent withdrawn:") -> english.replace("Consent withdrawn:", "सहमति वापस ली गई:")
+        english.startsWith("Reconnection detected (") -> english.replace("Reconnection detected (", "पुनः कनेक्शन का पता चला (").replace(") — syncing latest version before unlocking shared edits.", ") — साझा संपादन अनलॉक करने से पहले नवीनतम संस्करण सिंक किया जा रहा है।")
         else -> english
     }
 }
