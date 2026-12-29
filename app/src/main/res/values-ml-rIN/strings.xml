@@ -907,4 +907,17 @@
     <string name="catalogue_entry_anal_intercourse_health">Receptive anal intercourse carries the highest mucosal risk of HIV and bacterial/viral STI transmission if barrier protection is not used, because rectal tissue tears easily. Avoid numbing lubricants that mask pain warning signals.</string>
     <string name="catalogue_entry_anal_intercourse_protection">External or internal condoms plus abundant water- or silicone-based lubricant markedly reduce breakage and STI transmission. Never move directly from anal intercourse to vaginal intercourse without removing and replacing the condom and washing thoroughly.</string>
     <string name="catalogue_entry_anal_intercourse_further">Re-check comfort frequently; either partner must stop immediately on pain, tightness, or discomfort.</string>
+
+    <!-- Missing English fallback resources restored for exact locale parity -->
+<string name="catalogue_entry_oral_male_synonyms"></string>
+<string name="catalogue_entry_oral_female_synonyms"></string>
+<string name="catalogue_entry_oral_anal_synonyms"></string>
+<string name="catalogue_entry_oral_other_synonyms"></string>
+<string name="catalogue_entry_vag_penetration_synonyms"></string>
+<string name="catalogue_entry_vag_intercourse_synonyms"></string>
+<string name="catalogue_entry_vag_other_synonyms"></string>
+<string name="catalogue_entry_anal_touching_synonyms"></string>
+<string name="catalogue_entry_anal_fingering_synonyms"></string>
+<string name="catalogue_entry_anal_penetration_synonyms"></string>
+<string name="catalogue_entry_anal_intercourse_synonyms"></string>
 </resources>
