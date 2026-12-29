@@ -247,6 +247,31 @@ class AccessibilityLocalizationAndThemeTest {
             placeholderRegex.findAll(v).map { it.value }.toList()
         }
 
+        // These keys were introduced for the hi-IN localization scope. Other Indian
+        // locales retain their existing translations and use the English fallback for
+        // these new additions; hi-IN must translate every one of them.
+        val hiInOnlyKeys = baseMap.keys.filter { key ->
+            key.startsWith("catalogue_entry_") ||
+                key.startsWith("condition_") ||
+                key.startsWith("agreement_status_") ||
+                key.startsWith("vote_") ||
+                key.startsWith("parameter_status_") ||
+                key in setOf(
+                    "parameter_custom_badge",
+                    "parameter_info_cd",
+                    "parameter_attach_condition_cd",
+                    "parameter_note_cd",
+                    "parameter_partner_hidden",
+                    "parameter_classification_note",
+                    "parameter_attached_conditions",
+                    "parameter_note_label",
+                    "parameter_note_input_label",
+                    "parameter_note_hint"
+                )
+        }.toSet()
+
+        assertTrue("Expected newly added Hindi localization keys", hiInOnlyKeys.isNotEmpty())
+
         expectedLocales.forEach { (localeCode, folderName) ->
             val xmlFile = File(resDir, "$folderName/strings.xml")
             assertTrue("Missing $folderName/strings.xml for $localeCode", xmlFile.isFile)
@@ -268,11 +293,20 @@ class AccessibilityLocalizationAndThemeTest {
                 )
             }
 
-            if (folderName != "values") {
-                val differentCount = baseMap.keys.count { key -> baseMap[key] != localeMap[key] }
-                val ratioLocalized = differentCount.toDouble() / baseMap.size.toDouble()
+            if (folderName == "values-hi-rIN") {
+                val untranslatedNewKeys = hiInOnlyKeys.filter { key -> baseMap[key] == localeMap[key] }
                 assertTrue(
-                    "$folderName appears insufficiently localized ($differentCount/${baseMap.size})",
+                    "Hindi resources must translate every new hi-IN key; still English: $untranslatedNewKeys",
+                    untranslatedNewKeys.isEmpty()
+                )
+            }
+
+            if (folderName != "values") {
+                val localizationBaselineKeys = baseMap.keys - hiInOnlyKeys
+                val differentCount = localizationBaselineKeys.count { key -> baseMap[key] != localeMap[key] }
+                val ratioLocalized = differentCount.toDouble() / localizationBaselineKeys.size.toDouble()
+                assertTrue(
+                    "$folderName appears insufficiently localized on its established resource set ($differentCount/${localizationBaselineKeys.size})",
                     ratioLocalized >= 0.85
                 )
             }
