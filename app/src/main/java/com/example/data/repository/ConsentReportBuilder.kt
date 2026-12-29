@@ -196,9 +196,102 @@ internal object ConsentReportBuilder {
             append("Generated ${format.label} (${format.classificationLabel}). ConsentMate records independently declared preferences and technical events only. Aftercare entries represent stated preferences, not enforceable legal promises. Actual consent remains voluntary, specific, ongoing, and revocable. This report does NOT prove legal identity, age, mental capacity, sobriety, or genuine/continuing consent, and does NOT guarantee legal enforceability or admissibility under Bharatiya Sakshya Adhiniyam (BSA) 2023 Sections 57, 61, or 63 or any other statute.")
         }
 
+        if (ConsentReportLocalization.isHindi(languageCode)) {
+            sections.clear()
+            if (isSimulated) {
+                sections[ConsentReportLocalization.section(0, "Developer Sandbox Watermark", "डेवलपर सैंडबॉक्स चेतावनी", languageCode)] =
+                    "${ConsentReportLocalization.syntheticWatermark(languageCode)} — एकल सत्यापन के लिए डेवलपर परीक्षण मोड में बनाया गया।"
+            }
+            sections[ConsentReportLocalization.section(1, "Participant Declarations", "प्रतिभागियों की घोषणाएँ", languageCode)] = buildString {
+                val localGender = when (profile.gender?.name) {
+                    "MALE" -> "पुरुष"
+                    "FEMALE" -> "महिला"
+                    else -> "उपलब्ध नहीं"
+                }
+                val partnerGender = when (connectionState.partnerSummary?.genderLabel) {
+                    "Male" -> "पुरुष"
+                    "Female" -> "महिला"
+                    else -> connectionState.partnerSummary?.genderLabel ?: "उपलब्ध नहीं"
+                }
+                appendLine("स्थानीय प्रतिभागी: $participantA (आयु: ${profile.calculatedAgeYears() ?: "उपलब्ध नहीं"}, लिंग: $localGender, 18+ स्व-घोषित: ${profile.adultDeclarationConfirmed})")
+                val partner = connectionState.partnerSummary
+                appendLine("साथी प्रतिभागी: $participantB (आयु: ${partner?.calculatedAge ?: "उपलब्ध नहीं"}, लिंग: $partnerGender, 18+ स्व-घोषित: ${partner?.adultDeclared ?: false})")
+                append("घोषणा: नाम, जन्मतिथि, लिंग और घोषणाएँ प्रतिभागियों द्वारा स्वयं बताई गई हैं और सरकार द्वारा सत्यापित नहीं हैं।")
+            }
+            sections[ConsentReportLocalization.section(2, "Session Reference & Confirmation Timestamps", "सत्र संदर्भ और पुष्टि के समय", languageCode)] = buildString {
+                appendLine("सत्र ID: ${currentSession.sessionId} | रिकॉर्ड संस्करण: v${committedVersion.versionNumber} | स्थिति: ${ConsentReportLocalization.session(currentSession.status, languageCode)} | संस्करण निर्माण UTC: ${committedVersion.utcIsoTimestamp}")
+                appendLine("स्थानीय पुष्टि UTC: ${formatUtcMillis(committedVersion.localConfirmTimestampMillis)}")
+                append("साथी की पुष्टि UTC: ${formatUtcMillis(committedVersion.partnerConfirmTimestampMillis)}")
+            }
+            sections[ConsentReportLocalization.section(3, "Joint Selfie Evidence & Hash", "संयुक्त सेल्फ़ी साक्ष्य और हैश", languageCode)] =
+                "डिवाइस पर ML Kit द्वारा पहचाने गए चेहरे: ${selfieState.detectedFaceCount} | स्थानीय स्वीकृति: ${ConsentReportLocalization.approval(selfieState.localDecision, languageCode)} | साथी की स्वीकृति: ${ConsentReportLocalization.approval(selfieState.partnerDecision, languageCode)} | छवि SHA-256: ${selfieState.imageSha256 ?: "संलग्न नहीं"}"
+            sections[ConsentReportLocalization.section(4, "Mutual Confirmations", "पारस्परिक पुष्टियाँ", languageCode)] =
+                "Bluetooth 1:1 लॉक: ${connectionState.isAuthenticated} (SAS: ${connectionState.sasVerificationCode ?: "उपलब्ध नहीं"}) | स्थानीय अंतिम पुष्टि: ${committedVersion.confirmedByLocal} | साथी की अंतिम पुष्टि: ${committedVersion.confirmedByPartner} | डाइजेस्ट मिलान: ${committedVersion.canonicalParameterDigest.take(16)}"
+            sections[ConsentReportLocalization.section(5, "Activity Breakdown & Classifications", "गतिविधियों का विवरण और वर्गीकरण", languageCode)] = buildString {
+                appendLine("सारांश गणना: कुल=${currentParams.size} | आपसी सहमति=$agreed | दोनों द्वारा अस्वीकृत=$withdrawn | प्रतिभागियों में मतभेद=$rejected | अंतिम रूप में अनिर्णीत=$pending")
+                appendLine("व्यक्तिगत चयन: $participantA (सहमत=$localAgreed, असहमत=$localDeclined) | $participantB (सहमत=$partnerAgreed, असहमत=$partnerDeclined)")
+                appendLine("आपसी सहमति वाली गतिविधियाँ (${mutuallyAgreedItems.size}): ${mutuallyAgreedItems.joinToString("; ") { formatActivityCompact(it, languageCode) }.ifBlank { "कोई नहीं" }}")
+                appendLine("दोनों द्वारा अस्वीकृत गतिविधियाँ — असहमति (${mutuallyDeclinedItems.size}): ${mutuallyDeclinedItems.joinToString("; ") { reportActivityTitle(it, languageCode) }.ifBlank { "कोई नहीं" }}")
+                appendLine("प्रतिभागियों में मतभेद — सहमति नहीं (${disagreementItems.size}): ${disagreementItems.joinToString("; ") { "${reportActivityTitle(it, languageCode)} (स्थानीय: ${ConsentReportLocalization.vote(it.localVote, languageCode)}, साथी: ${ConsentReportLocalization.vote(it.partnerVote, languageCode)})" }.ifBlank { "कोई नहीं" }}")
+                appendLine("गतिविधि-विशिष्ट शर्तें (${conditionEntries.size}): ${conditionEntries.joinToString("; ") { (p, c) -> "${reportActivityTitle(p, languageCode)} -> [${ConsentReportLocalization.condition(c.type, languageCode)}: ${c.description} | स्थानीय=${ConsentReportLocalization.acknowledgement(c.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(c.partnerAck, languageCode)}]" }.ifBlank { "कोई नहीं" }}")
+                appendLine("सुरक्षा और गर्भनिरोध चयन (${protectionItems.size}): ${protectionItems.joinToString("; ") { formatActivityCompact(it, languageCode) }.ifBlank { "कोई नहीं" }}")
+                appendLine("कस्टम समझौते (${customItems.size}): ${customItems.joinToString("; ") { "[v${it.versionIntroduced} | ${ConsentReportLocalization.category(it.category, languageCode)}] ${it.title}: '${it.description}' (${ConsentReportLocalization.status(it.status, languageCode)}, स्थानीय=${ConsentReportLocalization.vote(it.localVote, languageCode)}, साथी=${ConsentReportLocalization.vote(it.partnerVote, languageCode)})" }.ifBlank { "कोई नहीं" }}")
+                appendLine("पिछले मसौदों की अनिर्णीत प्रविष्टियाँ (${priorDraftUnresolved.size}): ${priorDraftUnresolved.take(12).joinToString("; ").ifBlank { "कोई नहीं" }}")
+                appendLine("विस्तृत कैटलॉग प्रविष्टियाँ:")
+                currentParams.forEach { p ->
+                    val condSuffix = if (p.conditions.isNotEmpty()) {
+                        " | शर्तें: " + p.conditions.joinToString(", ") { "${ConsentReportLocalization.condition(it.type, languageCode)} (${it.description})" }
+                    } else ""
+                    val customPrefix = if (!p.isStandardCatalogueItem) "[कस्टम] " else ""
+                    appendLine("• $customPrefix[${p.category.number}. ${ConsentReportLocalization.category(p.category, languageCode)}] ${reportActivityTitle(p, languageCode)}: ${reportStatusLabel(p, languageCode)} (स्थानीय: ${ConsentReportLocalization.vote(p.localVote, languageCode)}, साथी: ${ConsentReportLocalization.vote(p.partnerVote, languageCode)})$condSuffix${if (p.note.isNotBlank()) " — टिप्पणी: ${p.note}" else ""}")
+                }
+            }.trimEnd()
+            sections[ConsentReportLocalization.section(6, "Withdrawals, Version Changes & Event History", "वापसी, संस्करण परिवर्तन और घटना इतिहास", languageCode)] = buildString {
+                appendLine("कुल संस्करण परिवर्तन: $versionCount | दर्ज सहमति वापसी: ${withdrawalEvents.size}")
+                appendLine("संस्करण इतिहास:")
+                allVersions.take(12).forEach { v ->
+                    appendLine("• v${v.versionNumber} [${v.utcIsoTimestamp}] ${if (v.isWithdrawalVersion) "[सहमति वापसी] " else ""}${v.changeSummary}")
+                }
+                appendLine("समयरेखा की घटनाएँ:")
+                val eventsText = allEvents
+                    .filter { it.type == TimelineEventType.WITHDRAWAL || it.type == TimelineEventType.PARAMETER || it.type == TimelineEventType.VERSION }
+                    .take(16)
+                    .joinToString("\n") { e -> "[${e.utcIsoTimestamp}] (${ConsentReportLocalization.timeline(e.type, languageCode)}) ${e.title}: ${e.detail}" }
+                append(eventsText.ifBlank { "कोई पैरामीटर संशोधन या सहमति वापसी दर्ज नहीं है।" })
+            }
+            sections[ConsentReportLocalization.section(7, "Location & Time-Integrity Observations", "स्थान और समय-अखंडता संबंधी अवलोकन", languageCode)] = buildString {
+                appendLine("डिवाइस स्थान: ${profile.meetingLatitude}, ${profile.meetingLongitude} (सटीकता: ${profile.locationAccuracyMeters ?: "उपलब्ध नहीं"} मीटर, मॉक संकेतक: ${integrity.mockLocationIndicator})")
+                appendLine("वॉल UTC: ${integrity.utcIsoTimestamp} | समय क्षेत्र: ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
+                appendLine("मोनोटोनिक बीता समय: ${integrity.monotonicElapsedRealtimeMillis} मिलीसेकंड | बूट गणना: ${integrity.bootCount ?: "उपलब्ध नहीं"} | निरंतरता अक्षुण्ण: ${integrity.continuityIntact}")
+                appendLine("GNSS समय: ${integrity.gnssTimeSource} | नेटवर्क समय: ${integrity.networkTimeSource}")
+                appendLine("समय क्षेत्र / स्थान जाँच: ${integrity.timezoneLocationNote}")
+                appendLine("डिवाइसों के बीच घड़ी का अंतर: ${integrity.crossDeviceClockSkewMillis?.let { "$it मिलीसेकंड" } ?: "उपलब्ध नहीं"} | Bluetooth व्यवधान: ${integrity.bluetoothInterruptionCount}")
+                append("रूट संकेतक (केवल सूचनात्मक): ${integrity.rootIndicatorDetails}")
+            }
+            sections[ConsentReportLocalization.section(8, "Device & Application Information", "डिवाइस और ऐप की जानकारी", languageCode)] =
+                "ऐप: ConsentMate ${publisherInfo.versionName} (${publisherInfo.versionCode}) | पैकेज: ${publisherInfo.packageId} | डिवाइस: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} (Android SDK ${android.os.Build.VERSION.SDK_INT})"
+            sections[ConsentReportLocalization.section(9, "Cryptographic Integrity Manifest", "क्रिप्टोग्राफ़िक अखंडता विवरण", languageCode)] = buildString {
+                appendLine("रिकॉर्ड SHA-256: ${committedVersion.recordSha256}")
+                appendLine("पिछले संस्करण का SHA-256: ${committedVersion.previousVersionSha256}")
+                appendLine("कैनोनिकल पैरामीटर डाइजेस्ट: ${committedVersion.canonicalParameterDigest}")
+                appendLine("स्थानीय Keystore ECDSA हस्ताक्षर: ${committedVersion.localSignatureBase64?.take(24) ?: "उपलब्ध नहीं"} (कुंजी: ${committedVersion.localSignerKeySha256?.take(16) ?: deviceKeyMetadata.publicKeySha256Preview})")
+                appendLine("साथी का ECDSA हस्ताक्षर: ${committedVersion.partnerSignatureBase64?.take(24) ?: "लंबित / कोई नहीं"} (कुंजी: ${committedVersion.partnerSignerKeySha256?.take(16) ?: "उपलब्ध नहीं"})")
+                appendLine("हस्ताक्षर का दायरा: डिवाइस हस्ताक्षर केवल संस्करण से जुड़े प्रतिभागी-पुष्टि पेलोड पर लागू होते हैं; वे निर्यात की गई PDF/DOCX/XLSX फ़ाइल के डिजिटल हस्ताक्षर नहीं हैं।")
+                appendLine("सत्यापन का दायरा: प्राप्त होने पर साथी के हस्ताक्षरों की जाँच की जाती है; यह निर्यात संग्रहीत हस्ताक्षर स्थिति दर्ज करता है और किसी हस्ताक्षर का स्वतंत्र पुनःसत्यापन नहीं करता।")
+                append("सॉफ़्टवेयर प्रकाशक APK प्रमाणपत्र SHA-256: ${publisherInfo.apkSigningCertSha256} (${publisherInfo.attestationNote})")
+            }
+            sections[ConsentReportLocalization.section(10, "Legal Scope, Medical & Non-Irrevocability Notice", "कानूनी दायरा, चिकित्सा और गैर-अपरिवर्तनीयता सूचना", languageCode)] = buildString {
+                appendLine("महत्वपूर्ण सूचना: ${ConsentReportLocalization.nonIrrevocableNotice(languageCode)}")
+                appendLine("चिकित्सा और निर्णय क्षमता सूचना: ${ConsentReportLocalization.medicalCapacityNotice(languageCode)}")
+                append("निर्मित प्रारूप: ${ConsentReportLocalization.formatLabel(format, languageCode)} (${ConsentReportLocalization.classification(format, languageCode)}). ConsentMate केवल स्वतंत्र रूप से घोषित प्राथमिकताओं और तकनीकी घटनाओं को दर्ज करता है। देखभाल-पश्चात प्रविष्टियाँ बताई गई प्राथमिकताएँ हैं, कानूनी रूप से लागू किए जा सकने वाले वादे नहीं। वास्तविक सहमति स्वैच्छिक, विशिष्ट, निरंतर और वापस ली जा सकने वाली रहती है। यह रिपोर्ट कानूनी पहचान, आयु, मानसिक क्षमता, नशामुक्ति या वास्तविक / निरंतर सहमति सिद्ध नहीं करती और न ही भारतीय साक्ष्य अधिनियम (BSA) 2023 की धाराओं 57, 61 या 63 अथवा किसी अन्य कानून के अंतर्गत कानूनी प्रवर्तनीयता या स्वीकार्यता की गारंटी देती है।")
+            }
+        }
+
         return ConsentReport(
             id = reportId,
-            title = if (isSimulated) {
+            title = if (ConsentReportLocalization.isHindi(languageCode)) {
+                if (isSimulated) "[कृत्रिम] ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}" else "ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}"
+            } else if (isSimulated) {
                 "[SYNTHETIC] ConsentMate Record v${committedVersion.versionNumber}"
             } else {
                 "ConsentMate Record v${committedVersion.versionNumber}"
