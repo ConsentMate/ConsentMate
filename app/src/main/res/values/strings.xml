@@ -636,4 +636,21 @@
     <!-- Catalogue accessibility actions -->
     <string name="catalogue_category_expand">Expand %1$s</string>
     <string name="catalogue_category_collapse">Collapse %1$s</string>
+
+    <!-- Report centre presentation localization -->
+    <string name="report_localized_scope_title">Point-in-Time Record Scope (Not Universal or Irrevocable Consent)</string>
+    <string name="report_localized_pending_activity">• %1$s: Needs %2$s</string>
+    <string name="report_localized_format_details">%1$s: %2$s. Includes all 10 required sections (declarations, selfie SHA-256, mutual confirmations, parameter &amp; withdrawal history, time/GPS telemetry, integrity manifest, and legal notice).</string>
+    <string name="report_localized_device_key">Participant Device Key (%1$s): %2$s</string>
+    <string name="report_localized_publisher_digest">Software Publisher APK Digest: %1$s...</string>
+    <string name="report_localized_participants">Participants: %1$s</string>
+    <string name="report_localized_agreement_counts">Mutually Agreed: %1$s · Not Mutually Agreed: %2$s · Mutually Declined: %3$s</string>
+    <string name="report_localized_individual_counts">Individual: Local (Agree %1$s, Decline %2$s) | Partner (Agree %3$s, Decline %4$s)</string>
+    <string name="report_localized_other_counts">Conditions: %1$s · Custom Agreements: %2$s · Prior Draft Unresolved: %3$s · Version Changes: %4$s · Withdrawals: %5$s</string>
+    <string name="report_localized_record_sha">Record SHA-256: %1$s...</string>
+    <string name="report_localized_signature_status">Signature Status: %1$s</string>
+    <string name="report_localized_delete_cd">Delete report %1$s</string>
+    <string name="report_localized_synthetic_badge">SYNTHETIC TEST REPORT — NOT VALID EVIDENCE</string>
+    <string name="report_localized_format_primary_chip">PDF (Primary)</string>
+    <string name="report_localized_format_editable_chip">%1$s (Editable)</string>
 </resources>
