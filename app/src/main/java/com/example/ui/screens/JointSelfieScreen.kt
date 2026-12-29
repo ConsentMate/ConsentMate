@@ -234,7 +234,7 @@ fun JointSelfieScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = selfieState.statusMessage,
+                            text = localizedUiText(selfieState.statusMessage),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center
                         )
@@ -395,7 +395,7 @@ fun JointSelfieScreen(
                         }
 
                         if (selfieState.phase == JointSelfiePhase.FACE_CHECK_FAILED) {
-                            AccessibleErrorBanner(message = selfieState.statusMessage)
+                            AccessibleErrorBanner(message = localizedUiText(selfieState.statusMessage))
                         } else {
                             Text(
                                 text = selfieState.statusMessage,
@@ -406,7 +406,7 @@ fun JointSelfieScreen(
 
                         if (selfieState.transferStatusMessage.isNotBlank()) {
                             Text(
-                                text = selfieState.transferStatusMessage,
+                                text = localizedUiText(selfieState.transferStatusMessage),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
