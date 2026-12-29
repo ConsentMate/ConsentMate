@@ -776,4 +776,36 @@
     <string name="catalogue_entry_ngt_legs_synonyms">पैरों को छूना|पिंडली|टखना|पैर</string>
     <string name="catalogue_entry_ngt_other_agreed_areas_synonyms">अन्य सहमत क्षेत्र|पेट|कंधे|कान|सिर की त्वचा</string>
     <string name="catalogue_entry_ngt_other_synonyms">अन्य शारीरिक संपर्क|गैर-जननांग मालिश</string>
+
+    <!-- Hindi education content for genital and manual activity catalogue entries -->
+    <string name="catalogue_entry_gm_genital_touching_definition">बाहरी जननांगों को सीधे या अंतर्वस्त्रों के ऊपर/नीचे हाथों से छूना।</string>
+    <string name="catalogue_entry_gm_genital_touching_explanation">निर्दिष्ट अनुसार कपड़ों के ऊपर या त्वचा से त्वचा संपर्क में बाहरी जननांग, भगांकुर, भगोष्ठ या लिंग/अंडकोश को हाथों से छूना।</string>
+    <string name="catalogue_entry_gm_genital_touching_health">पहले हाथ धोएँ, नाखून काटकर चिकने रखें, और संवेदनशीलता तथा स्नेहन के बारे में सहजता से संवाद करें।</string>
+    <string name="catalogue_entry_gm_genital_touching_protection">हाथों पर मौजूद शारीरिक तरल पदार्थ बाद में दूसरे साथी की श्लेष्मा झिल्ली या आँखों को छूने पर STI रोगजनक पहुँचा सकते हैं; हाथ धोएँ या चाहें तो चिकित्सा-ग्रेड दस्ताने पहनें।</string>
+    <string name="catalogue_entry_gm_genital_touching_further">केवल जननांगों को छूने की सहमति का अर्थ प्रवेश या मौखिक संपर्क की सहमति नहीं है।</string>
+    <string name="catalogue_entry_gm_manual_male_definition">लिंग और/या अंडकोश को हाथों से छूना या उत्तेजित करना।</string>
+    <string name="catalogue_entry_gm_manual_male_explanation">सहमत दबाव और गति के अनुसार लिंग के शाफ्ट, अग्रभाग (ग्लान्स), अग्रचर्म (यदि खतना न हुआ हो) या अंडकोश को हाथों से उत्तेजित करना।</string>
+    <string name="catalogue_entry_gm_manual_male_health">सूखी त्वचा पर पर्याप्त स्नेहन न होने या बहुत तेज़ खींचने से रगड़ या अग्रचर्म में चोट (फ्रेनुलम की चोट) हो सकती है; दर्द होने पर तुरंत बताएँ।</string>
+    <string name="catalogue_entry_gm_manual_male_protection">पूर्व-स्खलन द्रव और वीर्य में HIV तथा अन्य STI हो सकते हैं और योनि-द्वार तक सीधे पहुँचने पर गर्भावस्था हो सकती है। कंडोम या दस्ताने तरल पदार्थ के संपर्क को कम करते हैं।</string>
+    <string name="catalogue_entry_gm_manual_male_further">पानी या सिलिकॉन आधारित स्नेहक आराम बढ़ा सकता है; ऐसे घरेलू साबुन या लोशन से बचें जो संवेदनशील श्लेष्मा में जलन पैदा करें।</string>
+    <string name="catalogue_entry_gm_manual_female_definition">बाहरी जननांग (वल्वा), भगोष्ठ या बाहरी भगांकुर को हाथों से छूना या उत्तेजित करना।</string>
+    <string name="catalogue_entry_gm_manual_female_explanation">वल्वा तथा भगांकुर के सिर/आवरण पर बाहरी हाथ-संपर्क; यह योनि के भीतर उँगली डालने से अलग है।</string>
+    <string name="catalogue_entry_gm_manual_female_health">भगांकुर के ऊतक में तंत्रिका अंत अधिक होते हैं; सूखापन या तेज़ दबाव से जल्दी अतिउत्तेजना हो सकती है। साफ हाथ, चिकने नाखून और स्नेहन सूक्ष्म खरोंचों से बचाते हैं।</string>
+    <string name="catalogue_entry_gm_manual_female_protection">छूने से पहले और जननांग तरल पदार्थों के संपर्क के बाद हाथ धोएँ; चिकित्सा दस्ताने या फिंगर कॉट त्वचा/तरल पदार्थ के संक्रमण को कम कर सकते हैं।</string>
+    <string name="catalogue_entry_gm_manual_female_further">बाहरी उत्तेजना योनि के भीतर प्रवेश से अलग है; दोनों के बारे में अलग-अलग स्पष्ट सहमति लें।</string>
+    <string name="catalogue_entry_gm_mutual_manual_definition">दोनों साथी एक साथ या बारी-बारी से एक-दूसरे के बाहरी जननांगों को हाथों से उत्तेजित करते हैं।</string>
+    <string name="catalogue_entry_gm_mutual_manual_explanation">गति, स्नेहन और संवाद का सम्मान करते हुए पारस्परिक हाथों से उत्तेजना।</string>
+    <string name="catalogue_entry_gm_mutual_manual_health">हाथों की स्वच्छता और नाखूनों के किनारों की जाँच करें; साथियों की श्लेष्मा सतहों के बीच जननांग तरल पदार्थों का परस्पर स्थानांतरण रोकें।</string>
+    <string name="catalogue_entry_gm_mutual_manual_protection">अलग-अलग श्लेष्मा क्षेत्रों को छूने के बीच अलग कंडोम/दस्ताने उपयोग करें या हाथ धोएँ।</string>
+    <string name="catalogue_entry_gm_mutual_manual_further">कोई भी साथी बिना दबाव के किसी भी समय रुक सकता है या गैर-यौन स्नेह पर लौट सकता है।</string>
+    <string name="catalogue_entry_gm_fingering_definition">योनि के भीतर एक या अधिक उँगलियाँ डालना (गुदा संबंधी गतिविधि अलग से सूचीबद्ध है)।</string>
+    <string name="catalogue_entry_gm_fingering_explanation">उँगलियों द्वारा योनि में प्रवेश; गुदा में उँगली डालना श्रेणी 6 में अलग सूचीबद्ध है ताकि साथी उस पर स्वतंत्र निर्णय ले सकें।</string>
+    <string name="catalogue_entry_gm_fingering_health">श्लेष्मा में खरोंच तथा योनि/मूत्र संक्रमण से बचने के लिए कटे और घिसकर चिकने किए नाखून, धुले हाथ तथा पर्याप्त पानी या सिलिकॉन आधारित स्नेहक आवश्यक हैं।</string>
+    <string name="catalogue_entry_gm_fingering_protection">नाइट्राइल दस्ताने/फिंगर कॉट तरल पदार्थ के संपर्क और नाखूनों से जलन को कम करते हैं। अच्छी तरह धोए बिना या दस्ताने बदले बिना उँगलियाँ सीधे गुदा से योनि में कभी न ले जाएँ।</string>
+    <string name="catalogue_entry_gm_fingering_further">तेज़ दर्द, जलन या रक्तस्राव होने पर तुरंत रुकें।</string>
+    <string name="catalogue_entry_gm_other_definition">दोनों प्रतिभागियों द्वारा परस्पर वर्णित जननांगों के अन्य विशिष्ट हाथ-संपर्क अभ्यास।</string>
+    <string name="catalogue_entry_gm_other_explanation">उदाहरण: निर्देशित स्पर्श, बाहरी वाइब्रेटर की सहायता से हाथों का स्पर्श या बिना प्रवेश वाली अंतरंगता।</string>
+    <string name="catalogue_entry_gm_other_health">किसी भी बाहरी उपकरण को उपयोग से पहले और बाद में हल्के साबुन-पानी या निर्माता द्वारा अनुमोदित क्लीनर से साफ करें।</string>
+    <string name="catalogue_entry_gm_other_protection">सुरक्षा अवरोध कवर (जैसे साझा उपकरणों पर कंडोम) का उपयोग करें और बिना धोए उपकरण साझा न करें।</string>
+    <string name="catalogue_entry_gm_other_further">सटीक सीमाएँ शर्तों या श्रेणी 12 की टिप्पणियों में दर्ज करें।</string>
 </resources>
