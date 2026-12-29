@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
