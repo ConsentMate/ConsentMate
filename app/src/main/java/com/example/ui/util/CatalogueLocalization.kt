@@ -1020,7 +1020,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Launcher preset updated to '") -> english.replace("Launcher preset updated to '", "लॉन्चर प्रीसेट अपडेट किया गया: '").replace("'. Android launchers may take several seconds to refresh.", "'। Android लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।")
 
         english.startsWith("Export ") && english.endsWith(" Report") -> "${english.removePrefix("Export ").removeSuffix(" Report")} रिपोर्ट निर्यात करें"
-        english.startsWith("Your consent record cannot be finalised yet.") -> "आपका सहमति रिकॉर्ड अभी अंतिम रूप नहीं दिया जा सकता। दोनों प्रतिभागियों को सूचीबद्ध प्रत्येक गतिविधि के लिए स्वतंत्र रूप से या तो 'सहमत' या 'सहमत नहीं' चुनना होगा।" + english.substringAfter("Do Not Agree.").let { if (it.isBlank()) "" else " लंबित विवरण:" + it.removePrefix(" Outstanding") }
+        english.startsWith("Your consent record cannot be finalised yet.") -> {
+            val outstanding = english.substringAfter(" Outstanding:", "")
+            "आपका सहमति रिकॉर्ड अभी अंतिम रूप नहीं दिया जा सकता। दोनों प्रतिभागियों को सूचीबद्ध प्रत्येक गतिविधि के लिए स्वतंत्र रूप से या तो 'सहमत' या 'सहमत नहीं' चुनना होगा।" + if (outstanding.isBlank()) "" else " लंबित विवरण: $outstanding"
+        }
         english.startsWith("Both participants independently confirmed version v") -> english.replace("Both participants independently confirmed version", "दोनों प्रतिभागियों ने संस्करण की स्वतंत्र रूप से पुष्टि की") .replace(". Reports unlocked.", "। रिपोर्ट उपलब्ध हैं।")
         english.startsWith("Local confirmation signed (v") -> english.replace("Local confirmation signed", "स्थानीय पुष्टि पर हस्ताक्षर किए गए").replace("). Waiting for partner confirmation.", ")। साथी की पुष्टि की प्रतीक्षा है।")
         english.startsWith("Generated watermarked synthetic ") -> english.replace("Generated watermarked synthetic ", "वॉटरमार्क वाली सिंथेटिक ").replace(" (", " (").replace(").", ") बनाई गई।")
