@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedUiTextForLocaleForLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,6 +53,7 @@ import com.example.ui.components.ConsentMateSecondaryButton
 import com.example.ui.components.ConsentMateTopBar
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.LocalAppLanguage
+import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.viewmodel.ConsentMateUiState
 
@@ -85,7 +86,7 @@ fun DeveloperTestDashboardScreen(
     ) {
         ConsentMateTopBar(
             title = localize("Developer Test Dashboard"),
-            subtitle = localizedUiText("Synthetic Solo Testing & Sandbox Controls")
+            subtitle = localize("Synthetic Solo Testing & Sandbox Controls")
         )
 
         Column(
