@@ -278,6 +278,7 @@ private fun EducationSectionBlock(title: String, body: String) {
 
 @Composable
 private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
+    val localizedDiagramDescription = localizedClinicalDiagramDescription(diagramType)
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
@@ -310,7 +311,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
                         MaterialTheme.colorScheme.surfaceContainerLow,
                         RoundedCornerShape(10.dp)
                     )
-                    .semantics { contentDescription = localizedClinicalDiagramDescription(diagramType) },
+                    .semantics { contentDescription = localizedDiagramDescription },
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(
