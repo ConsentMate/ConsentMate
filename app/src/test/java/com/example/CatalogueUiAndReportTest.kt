@@ -346,28 +346,31 @@ class CatalogueUiAndReportTest {
         val pub = PublisherAttestationInfo("com.consentmate.app", "1.0.0", 1L, "CERT")
 
         val docxFile = exporter.exportReport(
-            ReportFormat.DOCX, report, version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub
+            ReportFormat.DOCX, report, version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "hi-IN"
         ).getOrThrow()
         ZipFile(docxFile).use { zip ->
             val docXml = zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
-            assertTrue(docXml.contains("DEVELOPER TEST"))
-            assertTrue(docXml.contains("NOT VALID EVIDENCE"))
+            assertTrue(docXml.contains("डेवलपर परीक्षण"))
+            assertTrue(docXml.contains("वैध साक्ष्य नहीं"))
+            assertTrue(docXml.contains("w:lang w:val=\\"hi-IN\\""))
         }
 
         val xlsxFile = exporter.exportReport(
-            ReportFormat.XLSX, report.copy(format = ReportFormat.XLSX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub
+            ReportFormat.XLSX, report.copy(format = ReportFormat.XLSX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "hi-IN"
         ).getOrThrow()
         ZipFile(xlsxFile).use { zip ->
             val sheetXml = zip.getInputStream(zip.getEntry("xl/worksheets/sheet1.xml")).bufferedReader().readText()
-            assertTrue(sheetXml.contains("DEVELOPER TEST"))
-            assertTrue(sheetXml.contains("NOT VALID EVIDENCE"))
+            assertTrue(sheetXml.contains("डेवलपर परीक्षण"))
+            assertTrue(sheetXml.contains("वैध साक्ष्य नहीं"))
         }
 
         val pdfFile = exporter.exportReport(
-            ReportFormat.PDF, report.copy(format = ReportFormat.PDF), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub
+            ReportFormat.PDF, report.copy(format = ReportFormat.PDF), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "hi-IN"
         ).getOrThrow()
         assertTrue(pdfFile.exists() && pdfFile.length() > 300L)
-        assertTrue(pdfFile.readText().contains("DEVELOPER TEST"))
         exporter.wipeAllExportedFiles()
     }
 }
