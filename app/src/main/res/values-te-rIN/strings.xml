@@ -750,4 +750,29 @@
     <string name="catalogue_entry_ngt_other_health">Avoid vague wording; ensure mutual clarity on pressure, clothing status, and body regions.</string>
     <string name="catalogue_entry_ngt_other_protection">Attach specific boundary conditions if relevant.</string>
     <string name="catalogue_entry_ngt_other_further">Never overrides excluded areas recorded in Category 9.</string>
+
+    <!-- English fallbacks for catalogue related-term display strings -->
+    <string name="catalogue_entry_aff_holding_hands_synonyms">holding hands|interlaced fingers|hand clasp</string>
+    <string name="catalogue_entry_aff_hugging_synonyms">hug|embrace|arms around partner</string>
+    <string name="catalogue_entry_aff_cuddling_synonyms">cuddle|close sitting|affectionate closeness</string>
+    <string name="catalogue_entry_aff_embracing_synonyms">embrace|full hug|holding close</string>
+    <string name="catalogue_entry_aff_forehead_kissing_synonyms">forehead kiss|kiss on forehead</string>
+    <string name="catalogue_entry_aff_cheek_kissing_synonyms">cheek kiss|kiss on cheek</string>
+    <string name="catalogue_entry_aff_neck_kissing_synonyms">neck kiss|kissing the neck</string>
+    <string name="catalogue_entry_aff_lip_kissing_synonyms">lip kiss|closed-mouth kiss</string>
+    <string name="catalogue_entry_aff_french_kissing_synonyms">French kiss|tongue kiss|open-mouth kiss</string>
+    <string name="catalogue_entry_aff_prolonged_kissing_synonyms">long kiss|extended kissing</string>
+    <string name="catalogue_entry_aff_affectionate_touching_synonyms">affectionate touch|gentle stroking|caressing</string>
+    <string name="catalogue_entry_aff_other_synonyms">other affectionate gestures|custom affectionate activity</string>
+    <string name="catalogue_entry_ngt_over_clothing_synonyms">clothed touch|outer clothing|petting over clothes</string>
+    <string name="catalogue_entry_ngt_under_clothing_synonyms">skin to skin touch|under shirt|beneath clothes|direct skin</string>
+    <string name="catalogue_entry_ngt_waist_synonyms">waist|midriff|sides|hips area</string>
+    <string name="catalogue_entry_ngt_back_synonyms">back rub|massage|upper back|lower back|spine</string>
+    <string name="catalogue_entry_ngt_chest_synonyms">chest|pectorals|upper torso|sternum</string>
+    <string name="catalogue_entry_ngt_breasts_synonyms">breast touch|nipples|mammary|bosom</string>
+    <string name="catalogue_entry_ngt_buttocks_synonyms">glutes|hips|rear|buttocks</string>
+    <string name="catalogue_entry_ngt_thighs_synonyms">thigh|inner thigh|outer thigh|upper leg</string>
+    <string name="catalogue_entry_ngt_legs_synonyms">calves|knees|feet|lower legs</string>
+    <string name="catalogue_entry_ngt_other_agreed_areas_synonyms">abdomen|stomach|shoulders|ears|scalp</string>
+    <string name="catalogue_entry_ngt_other_synonyms">physical contact|custom non-genital|body massage</string>
 </resources>
