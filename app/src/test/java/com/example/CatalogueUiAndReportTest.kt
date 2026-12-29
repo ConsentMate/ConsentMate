@@ -353,7 +353,7 @@ class CatalogueUiAndReportTest {
             val docXml = zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
             assertTrue(docXml.contains("डेवलपर परीक्षण"))
             assertTrue(docXml.contains("वैध साक्ष्य नहीं"))
-            assertTrue(docXml.contains("w:lang w:val=\\"hi-IN\\""))
+            assertTrue(docXml.contains("w:lang w:val=\"hi-IN\""))
         }
 
         val xlsxFile = exporter.exportReport(
