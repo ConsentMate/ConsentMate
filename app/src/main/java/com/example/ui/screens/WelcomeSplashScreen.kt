@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -281,7 +282,7 @@ fun WelcomeSplashScreen(
                     ) {
                         Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Developer Mode")
+                        Text(localizedUiText("Developer Mode"))
                     }
                 }
 
