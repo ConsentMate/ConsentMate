@@ -460,6 +460,7 @@ fun ReportCentreScreen(
                 }
             } else {
                 items(uiState.reports, key = { it.id }) { report ->
+                    val shareChooserTitle = localizedUiTextForLocale("Export ${report.format.label} Report", language.localeCode)
                     val isPreservedEarlier = report.versionNumber < uiState.sessionState.currentVersionNumber ||
                         uiState.sessionState.status == SessionLifecycleStatus.WITHDRAWN
                     ReportCard(
