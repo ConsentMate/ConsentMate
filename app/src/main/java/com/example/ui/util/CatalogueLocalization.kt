@@ -267,7 +267,66 @@ fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String {
 
 
 private fun catalogueEntryTextResource(id: String, field: String): Int = when ("$id:$field") {
-
+        "aff-holding-hands:definition" -> R.string.catalogue_entry_aff_holding_hands_definition
+        "aff-holding-hands:explanation" -> R.string.catalogue_entry_aff_holding_hands_explanation
+        "aff-holding-hands:health" -> R.string.catalogue_entry_aff_holding_hands_health
+        "aff-holding-hands:protection" -> R.string.catalogue_entry_aff_holding_hands_protection
+        "aff-holding-hands:further" -> R.string.catalogue_entry_aff_holding_hands_further
+        "aff-hugging:definition" -> R.string.catalogue_entry_aff_hugging_definition
+        "aff-hugging:explanation" -> R.string.catalogue_entry_aff_hugging_explanation
+        "aff-hugging:health" -> R.string.catalogue_entry_aff_hugging_health
+        "aff-hugging:protection" -> R.string.catalogue_entry_aff_hugging_protection
+        "aff-hugging:further" -> R.string.catalogue_entry_aff_hugging_further
+        "aff-cuddling:definition" -> R.string.catalogue_entry_aff_cuddling_definition
+        "aff-cuddling:explanation" -> R.string.catalogue_entry_aff_cuddling_explanation
+        "aff-cuddling:health" -> R.string.catalogue_entry_aff_cuddling_health
+        "aff-cuddling:protection" -> R.string.catalogue_entry_aff_cuddling_protection
+        "aff-cuddling:further" -> R.string.catalogue_entry_aff_cuddling_further
+        "aff-embracing:definition" -> R.string.catalogue_entry_aff_embracing_definition
+        "aff-embracing:explanation" -> R.string.catalogue_entry_aff_embracing_explanation
+        "aff-embracing:health" -> R.string.catalogue_entry_aff_embracing_health
+        "aff-embracing:protection" -> R.string.catalogue_entry_aff_embracing_protection
+        "aff-embracing:further" -> R.string.catalogue_entry_aff_embracing_further
+        "aff-forehead-kissing:definition" -> R.string.catalogue_entry_aff_forehead_kissing_definition
+        "aff-forehead-kissing:explanation" -> R.string.catalogue_entry_aff_forehead_kissing_explanation
+        "aff-forehead-kissing:health" -> R.string.catalogue_entry_aff_forehead_kissing_health
+        "aff-forehead-kissing:protection" -> R.string.catalogue_entry_aff_forehead_kissing_protection
+        "aff-forehead-kissing:further" -> R.string.catalogue_entry_aff_forehead_kissing_further
+        "aff-cheek-kissing:definition" -> R.string.catalogue_entry_aff_cheek_kissing_definition
+        "aff-cheek-kissing:explanation" -> R.string.catalogue_entry_aff_cheek_kissing_explanation
+        "aff-cheek-kissing:health" -> R.string.catalogue_entry_aff_cheek_kissing_health
+        "aff-cheek-kissing:protection" -> R.string.catalogue_entry_aff_cheek_kissing_protection
+        "aff-cheek-kissing:further" -> R.string.catalogue_entry_aff_cheek_kissing_further
+        "aff-neck-kissing:definition" -> R.string.catalogue_entry_aff_neck_kissing_definition
+        "aff-neck-kissing:explanation" -> R.string.catalogue_entry_aff_neck_kissing_explanation
+        "aff-neck-kissing:health" -> R.string.catalogue_entry_aff_neck_kissing_health
+        "aff-neck-kissing:protection" -> R.string.catalogue_entry_aff_neck_kissing_protection
+        "aff-neck-kissing:further" -> R.string.catalogue_entry_aff_neck_kissing_further
+        "aff-lip-kissing:definition" -> R.string.catalogue_entry_aff_lip_kissing_definition
+        "aff-lip-kissing:explanation" -> R.string.catalogue_entry_aff_lip_kissing_explanation
+        "aff-lip-kissing:health" -> R.string.catalogue_entry_aff_lip_kissing_health
+        "aff-lip-kissing:protection" -> R.string.catalogue_entry_aff_lip_kissing_protection
+        "aff-lip-kissing:further" -> R.string.catalogue_entry_aff_lip_kissing_further
+        "aff-french-kissing:definition" -> R.string.catalogue_entry_aff_french_kissing_definition
+        "aff-french-kissing:explanation" -> R.string.catalogue_entry_aff_french_kissing_explanation
+        "aff-french-kissing:health" -> R.string.catalogue_entry_aff_french_kissing_health
+        "aff-french-kissing:protection" -> R.string.catalogue_entry_aff_french_kissing_protection
+        "aff-french-kissing:further" -> R.string.catalogue_entry_aff_french_kissing_further
+        "aff-prolonged-kissing:definition" -> R.string.catalogue_entry_aff_prolonged_kissing_definition
+        "aff-prolonged-kissing:explanation" -> R.string.catalogue_entry_aff_prolonged_kissing_explanation
+        "aff-prolonged-kissing:health" -> R.string.catalogue_entry_aff_prolonged_kissing_health
+        "aff-prolonged-kissing:protection" -> R.string.catalogue_entry_aff_prolonged_kissing_protection
+        "aff-prolonged-kissing:further" -> R.string.catalogue_entry_aff_prolonged_kissing_further
+        "aff-affectionate-touching:definition" -> R.string.catalogue_entry_aff_affectionate_touching_definition
+        "aff-affectionate-touching:explanation" -> R.string.catalogue_entry_aff_affectionate_touching_explanation
+        "aff-affectionate-touching:health" -> R.string.catalogue_entry_aff_affectionate_touching_health
+        "aff-affectionate-touching:protection" -> R.string.catalogue_entry_aff_affectionate_touching_protection
+        "aff-affectionate-touching:further" -> R.string.catalogue_entry_aff_affectionate_touching_further
+        "aff-other:definition" -> R.string.catalogue_entry_aff_other_definition
+        "aff-other:explanation" -> R.string.catalogue_entry_aff_other_explanation
+        "aff-other:health" -> R.string.catalogue_entry_aff_other_health
+        "aff-other:protection" -> R.string.catalogue_entry_aff_other_protection
+        "aff-other:further" -> R.string.catalogue_entry_aff_other_further
     else -> 0
 }
 
