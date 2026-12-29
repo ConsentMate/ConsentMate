@@ -1,7 +1,7 @@
 # ConsentMate — Product Feature & Catalogue Specification
 
 > **Documentation status:** Source-aligned product specification for the current repository implementation.  
-> **Product:** ConsentMate for Android · **Application ID:** `com.consentmate.app`  
+ > **Product:** ConsentMate for Android · **Application ID:** `com.consentmate.app`  
 > **Scope:** Current implemented behaviour, catalogue structure, participant parameters, configuration options and known limitations.  
 > **Source of truth:** The Kotlin domain models and UI implementation linked throughout this document. The detailed per-entry definitions are reproduced in the companion [Full Catalogue Entry Reference](catalogue-entry-reference.md). If implementation and prose ever differ, the current source code and tests take precedence; update both documents in the same change.
 
@@ -299,7 +299,7 @@ The education sheet uses the entry definition and optional diagram metadata. A d
 | `MEDIA_PERMISSION_SEPARATION` | Physical activity permission is separate from photo/audio/video/storage/sharing permission |
 | `CAPACITY_POSTPONEMENT` | Voluntary decision-making and the option to postpone if awareness or voluntariness is in doubt |
 
-## 8. Participant decision parameters and status logic
+## 9. Participant decision parameters and status logic
 
 Each `ConsentParameter` is the live session instance of a catalogue or custom entry. It contains:
 
@@ -341,7 +341,7 @@ A mutually declined item is a resolved record of non-agreement; it is **not** co
 
 The catalogue screen supports category grouping/collapse, category filtering, status filtering, text search (including configured synonyms), entry education, per-item notes, custom-entry creation, condition attachment, progress summaries for each participant, and withdrawal. Progress distinguishes reviewed, resolved, agreed, declined, discuss-first, explicitly-not-decided and not-yet-answered counts. Private selection mode allows a participant to make selections privately before the shared confirmation workflow.
 
-## 9. Conditions attached to a specific activity
+## 10. Conditions attached to a specific activity
 
 A condition is attached to an individual catalogue entry. The condition model records a unique ID, type, specific description, proposer, each participant's acknowledgement state and last-updated timestamp.
 
@@ -368,7 +368,7 @@ A condition description is editable. A custom condition requires at least four a
 
 A condition is resolved only when both local and partner acknowledgements are **Acknowledged**. A pending or declined condition blocks finalisation. A mutually agreed activity with a pending or declined condition is still blocked.
 
-## 10. Custom activity validation
+## 11. Custom activity validation
 
 Custom entries are not silently folded into the fixed catalogue. The validator applies these rules:
 
@@ -380,7 +380,7 @@ Custom entries are not silently folded into the fixed catalogue. The validator a
 
 These checks improve record clarity; they do not determine whether the wording is legally sufficient or whether an activity is safe.
 
-## 11. Strict finalisation gates
+## 12. Strict finalisation gates
 
 The app does not finalise a record merely because the catalogue has been viewed or one participant has selected Agree.
 
@@ -401,7 +401,7 @@ Every listed activity must be independently resolved by both participants as eit
 
 The finalisation notice explicitly states that recorded selections are time-bound declarations, not irrevocable permission or proof of continuing consent. General medical/sexual-health notes are not medical advice; the questionnaire cannot establish sobriety or legal decision-making capacity.
 
-## 12. Joint selfie and dual approval
+## 13. Joint selfie and dual approval
 
 The joint selfie workflow uses the camera and on-device ML Kit face detection. The selfie state tracks phase, session ID, encrypted file path, image SHA-256, capture origin, detected face count, face bounding boxes, local and partner decisions, capture timestamp and status/transfer messages.
 
@@ -416,7 +416,7 @@ The joint selfie workflow uses the camera and on-device ML Kit face detection. T
 
 Access is unlocked only when the phase is Approved by Both, both decisions are Approved, exactly two faces were detected, the image SHA-256 exists and the encrypted image file path exists. This is a workflow gate—not biometric identity or age assurance. The original joint image is part of the peer evidence flow and is transferred to the paired participant.
 
-## 13. Session lifecycle, timeline and version history
+## 14. Session lifecycle, timeline and version history
 
 ### Lifecycle states
 
@@ -447,7 +447,7 @@ A session version stores version number, creation time, change summary, withdraw
 
 The canonical parameter digest incorporates each parameter's ID, category, standard/custom marker, title, description, note, conditions, and participant votes. Version hashes chain to the previous version. These mechanisms support tamper-evidence and traceability, not truth certification.
 
-## 14. Reports and export parameters
+## 15. Reports and export parameters
 
 | Format | MIME type | Role |
 |---|---|---|
@@ -459,13 +459,13 @@ Report metadata can include session/version identifiers, timestamps, record and 
 
 A status such as “both device confirmation signatures recorded” must not be confused with the export file itself being digitally signed. Report integrity metadata does not establish participant identity or make a report legally admissible.
 
-## 15. Time and integrity context
+## 16. Time and integrity context
 
 The time-integrity snapshot can capture wall-clock timestamp, UTC timestamp, timezone ID/offset, monotonic elapsed realtime, device uptime, boot count (when available), Android automatic-time/timezone settings, GNSS/network time observations (when available), timezone/location comparison, cross-device clock skew, discrepancy indicators/reasons, mock-location indicator, Bluetooth interruption count, root-indicator information and continuity status.
 
 These are device/context observations. They are not a certified trusted timestamp, forensic attestation or proof that a device clock/location is truthful. Root indicators are informational; rooted devices are not automatically blocked by that indicator.
 
-## 16. Privacy, storage and data movement
+## 17. Privacy, storage and data movement
 
 - No ConsentMate account or ConsentMate-operated cloud backend is required by the current application.
 - The merged main manifest removes the general Android `INTERNET` permission.
@@ -480,7 +480,7 @@ These are device/context observations. They are not a certified trusted timestam
 
 The app should therefore be described as **offline-first and peer-to-peer**, not as data-free or as preventing all onward disclosure.
 
-## 17. Appearance and discreet-use settings
+## 18. Appearance and discreet-use settings
 
 ### Ten visual themes
 
@@ -553,7 +553,7 @@ The 85% stored default is a product preference value, not a claim that 85% is th
 
 The broader privacy settings model also contains discreet mode, require-lock-on-resume and local retention-days preferences. These controls do not conceal the app from Android system settings or guarantee protection from a person with device access.
 
-## 18. Developer Mode and test scenarios
+## 19. Developer Mode and test scenarios
 
 The developer test dashboard supports controlled scenarios for validating catalogue and workflow gates, including:
 
@@ -564,7 +564,7 @@ The developer test dashboard supports controlled scenarios for validating catalo
 
 Developer sandbox mode uses a separate workspace identity/storage path and is designed to isolate test data from the production workspace. Test output must be labelled as simulated and must never be represented as a real participant session or real-world evidence.
 
-## 19. Important user-facing limitations and risk controls
+## 20. Important user-facing limitations and risk controls
 
 1. **No implied consent:** agreement to one item does not imply agreement to another.
 2. **No continuing consent presumption:** prior agreement does not remove the right to stop or withdraw.
