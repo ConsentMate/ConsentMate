@@ -675,7 +675,7 @@
     <string name="catalogue_entry_aff_embracing_health">Either participant may step back or adjust grip at any moment for breathing comfort or personal space.</string>
     <string name="catalogue_entry_aff_embracing_protection">Standard hygiene applies.</string>
     <string name="catalogue_entry_aff_embracing_further">Often precedes check-ins about mood, pacing, and emotional comfort.</string>
-    <string name="catalogue_entry_aff_forehead_kissing_definition">Light lip contact placed gently on the partner's forehead.</string>
+    <string name="catalogue_entry_aff_forehead_kissing_definition">Light lip contact placed gently on the partner\'s forehead.</string>
     <string name="catalogue_entry_aff_forehead_kissing_explanation">Brief closed-lip touch against the forehead skin.</string>
     <string name="catalogue_entry_aff_forehead_kissing_health">Avoid contact if either participant has an active cold sore (HSV-1 lesion) or contagious respiratory illness.</string>
     <string name="catalogue_entry_aff_forehead_kissing_protection">Avoid kissing any area near active herpes simplex blisters or broken skin.</string>
@@ -690,7 +690,7 @@
     <string name="catalogue_entry_aff_neck_kissing_health">Do not apply suction or biting (hickeys/bruising) unless explicitly discussed and agreed; avoid pressure on the throat or windpipe.</string>
     <string name="catalogue_entry_aff_neck_kissing_protection">Avoid broken skin or active oral lesions. Never restrict breathing.</string>
     <string name="catalogue_entry_aff_neck_kissing_further">Neck sensitivity varies widely; some find it pleasant while others prefer to exclude it completely.</string>
-    <string name="catalogue_entry_aff_lip_kissing_definition">Closed-mouth kissing where both partners' lips meet gently.</string>
+    <string name="catalogue_entry_aff_lip_kissing_definition">Closed-mouth kissing where both partners\' lips meet gently.</string>
     <string name="catalogue_entry_aff_lip_kissing_explanation">Direct lip-to-lip contact without open-mouth tongue involvement.</string>
     <string name="catalogue_entry_aff_lip_kissing_health">Saliva or lip contact can transmit HSV-1 (cold sores) or respiratory infections if symptoms or lesions are present.</string>
     <string name="catalogue_entry_aff_lip_kissing_protection">Postpone lip contact during active cold sore outbreaks or acute illness.</string>
