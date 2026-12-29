@@ -270,10 +270,6 @@ class LocalReportDocumentExporter(
             var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
             var canvas = page.canvas
 
-            var pageNumber = 1
-            var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
-            var canvas = page.canvas
-
             fun makeTextLayout(text: String, paint: Paint, width: Int): StaticLayout =
                 StaticLayout.Builder
                     .obtain(text, 0, text.length, TextPaint(paint), width)
