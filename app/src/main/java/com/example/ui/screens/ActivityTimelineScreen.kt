@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.repository.ConsentReportLocalization
 import com.example.domain.model.ParticipantProfile
 import com.example.domain.model.TimeIntegritySnapshot
 import com.example.domain.model.TimelineEvent
@@ -137,7 +138,7 @@ fun ActivityTimelineScreen(
                         selectedType = if (selectedType == type) null else type
                     },
                     label = {
-                        Text(localizedUiText("${type.label} (${LocaleFormatters.formatInteger(count, language)})"))
+                        Text(localizedUiText("${ConsentReportLocalization.timeline(type, language.localeCode)} (${LocaleFormatters.formatInteger(count, language)})"))
                     },
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
@@ -164,9 +165,9 @@ fun ActivityTimelineScreen(
                 item {
                     EmptyStateCard(
                         icon = Icons.Rounded.History,
-                        title = "No Timeline Events Match Filter",
-                        description = "Clear the filter chip above to view all captured integrity, parameter, and confirmation events.",
-                        actionLabel = if (selectedType != null) "Clear Filter" else null,
+                        title = stringResource(R.string.ui_localized_timeline_empty_title),
+                        description = stringResource(R.string.ui_localized_timeline_empty_desc),
+                        actionLabel = if (selectedType != null) stringResource(R.string.ui_localized_timeline_clear_filter) else null,
                         onActionClick = if (selectedType != null) {
                             { selectedType = null }
                         } else null
@@ -264,13 +265,13 @@ private fun TimeAndLocationIntegrityCard(
                 }
             }
 
-            TelemetryRow("UTC & Timezone", "${integrity.utcIsoTimestamp} · ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
-            TelemetryRow("Monotonic / Uptime", "Elapsed: ${integrity.monotonicElapsedRealtimeMillis} ms · Uptime: ${integrity.uptimeMillis} ms")
-            TelemetryRow("Boot Count & Continuity", "Boot count: ${integrity.bootCount ?: "N/A"} · Continuity intact: ${integrity.continuityIntact}")
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_utc_timezone), "${integrity.utcIsoTimestamp} · ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_monotonic_uptime), stringResource(R.string.ui_localized_timeline_elapsed, integrity.monotonicElapsedRealtimeMillis.toString(), integrity.uptimeMillis.toString()))
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_boot_continuity), stringResource(R.string.ui_localized_timeline_boot_value, integrity.bootCount?.toString() ?: "N/A", integrity.continuityIntact.toString()))
             val gnssSuffix = integrity.gnssTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow("GNSS Time", integrity.gnssTimeSource + gnssSuffix)
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), integrity.gnssTimeSource + gnssSuffix)
             val netSuffix = integrity.networkTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow("Network Time", integrity.networkTimeSource + netSuffix)
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_network_time), integrity.networkTimeSource + netSuffix)
             TelemetryRow(
                 "GPS Coordinates",
                 if (profile.hasLocation) {
@@ -395,8 +396,8 @@ private fun TimelineRowItem(event: TimelineEvent) {
                     StatusPill(
                         label = when {
                             event.hasDiscrepancy -> stringResource(R.string.timeline_discrepancy_pill)
-                            event.isSimulated -> "Simulated"
-                            else -> event.type.label
+                            event.isSimulated -> stringResource(R.string.ui_localized_timeline_simulated)
+                            else -> ConsentReportLocalization.timeline(event.type, LocalAppLanguage.current.localeCode)
                         },
                         containerColor = when {
                             event.hasDiscrepancy -> ext.warningContainer
