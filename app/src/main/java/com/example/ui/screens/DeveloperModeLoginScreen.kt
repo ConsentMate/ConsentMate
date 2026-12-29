@@ -208,7 +208,7 @@ fun DeveloperModeLoginScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             ConsentMateSecondaryButton(
-                text = "Return to Normal Launch",
+                text = stringResource(R.string.ui_localized_developer_return),
                 onClick = onNavigateBack,
                 testTag = "dev_mode_back_button"
             )
