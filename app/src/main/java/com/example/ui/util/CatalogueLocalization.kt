@@ -217,7 +217,9 @@ fun localizedParameterStatusLabel(parameter: ConsentParameter): String = when {
 }
 
 @Composable
-fun localizedClinicalDiagramTitle(type: ClinicalDiagramType): String = stringResource(
+fun localizedClinicalDiagramTitle(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
     when (type) {
         ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_title
         ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_title
@@ -225,12 +227,15 @@ fun localizedClinicalDiagramTitle(type: ClinicalDiagramType): String = stringRes
         ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_title
         ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_title
         ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_title
-        ClinicalDiagramType.NONE -> 0
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
     }
-).let { if (type == ClinicalDiagramType.NONE) "" else it }
+)
+}
 
 @Composable
-fun localizedClinicalDiagramDescription(type: ClinicalDiagramType): String = stringResource(
+fun localizedClinicalDiagramDescription(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
     when (type) {
         ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_desc
         ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_desc
@@ -238,12 +243,15 @@ fun localizedClinicalDiagramDescription(type: ClinicalDiagramType): String = str
         ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_desc
         ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_desc
         ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_desc
-        ClinicalDiagramType.NONE -> 0
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
     }
-).let { if (type == ClinicalDiagramType.NONE) "" else it }
+)
+}
 
 @Composable
-fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String = stringResource(
+fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
     when (type) {
         ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_caption
         ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_caption
@@ -251,6 +259,7 @@ fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String = stringR
         ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_caption
         ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_caption
         ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_caption
-        ClinicalDiagramType.NONE -> 0
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
     }
-).let { if (type == ClinicalDiagramType.NONE) "" else it }
+)
+}
