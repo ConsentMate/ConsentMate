@@ -165,9 +165,8 @@ class ConsentMateScreenshotSetTest {
         awaitTag("session_dashboard_screen")
         awaitTag("nav_tab_dashboard")
 
-        // Return to the workspace and capture every catalogue category.
-        goBack()
-        goBack()
+        // The session dashboard is already the workspace root. Navigate directly
+        // through its visible tab bar; backing out would leave the Compose activity.
         awaitTag("nav_tab_dashboard")
         composeRule.onNodeWithTag("nav_tab_parameters").performClick()
         awaitTag("params_lazy_column")
