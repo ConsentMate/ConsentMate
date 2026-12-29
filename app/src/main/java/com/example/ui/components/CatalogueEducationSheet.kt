@@ -58,6 +58,11 @@ import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedCatalogueDefinition
+import com.example.ui.util.localizedCatalogueExplanation
+import com.example.ui.util.localizedCatalogueHealthSafety
+import com.example.ui.util.localizedCatalogueProtection
+import com.example.ui.util.localizedCatalogueFurtherInformation
 import com.example.ui.util.localizedClinicalDiagramTitle
 import com.example.ui.util.localizedClinicalDiagramDescription
 import com.example.ui.util.localizedClinicalDiagramCaption
@@ -71,6 +76,11 @@ fun CatalogueEducationSheet(
     val ext = LocalConsentMateColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDiagram by remember(entry.id) { mutableStateOf(false) }
+    val localizedDefinition = localizedCatalogueDefinition(entry)
+    val localizedExplanation = localizedCatalogueExplanation(entry)
+    val localizedHealthSafety = localizedCatalogueHealthSafety(entry)
+    val localizedProtection = localizedCatalogueProtection(entry)
+    val localizedFurtherInformation = localizedCatalogueFurtherInformation(entry)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -108,15 +118,15 @@ fun CatalogueEducationSheet(
 
             EducationSectionBlock(
                 title = stringResource(R.string.catalogue_education_definition),
-                body = entry.simpleDefinition
+                body = localizedDefinition
             )
 
             EducationSectionBlock(
                 title = stringResource(R.string.catalogue_education_explanation),
-                body = entry.anatomicalOrPracticalExplanation
+                body = localizedExplanation
             )
 
-            if (entry.healthAndSafetyInfo.isNotBlank()) {
+            if (localizedHealthSafety.isNotBlank()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
@@ -144,7 +154,7 @@ fun CatalogueEducationSheet(
                             )
                         }
                         Text(
-                            text = entry.healthAndSafetyInfo,
+                            text = localizedHealthSafety,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -152,7 +162,7 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.protectionConsiderations.isNotBlank()) {
+            if (localizedProtection.isNotBlank()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = ext.successContainer.copy(alpha = 0.55f),
@@ -180,7 +190,7 @@ fun CatalogueEducationSheet(
                             )
                         }
                         Text(
-                            text = entry.protectionConsiderations,
+                            text = localizedProtection,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -188,10 +198,10 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.furtherInformation.isNotBlank()) {
+            if (localizedFurtherInformation.isNotBlank()) {
                 EducationSectionBlock(
                     title = stringResource(R.string.catalogue_education_further_info),
-                    body = entry.furtherInformation
+                    body = localizedFurtherInformation
                 )
             }
 
