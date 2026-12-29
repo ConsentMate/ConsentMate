@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedUiTextForLocaleForLocale
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -115,6 +115,7 @@ fun JointSelfieScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val ext = LocalConsentMateColors.current
     val language = LocalAppLanguage.current
+    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
     val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
 
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_FRONT) }
@@ -308,7 +309,7 @@ fun JointSelfieScreen(
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         CircularProgressIndicator(color = Color.White)
-                                        Text(text = localizedUiText("Running on-device face detection..."),
+                                        Text(text = localize("Running on-device face detection..."),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = Color.White
                                         )
