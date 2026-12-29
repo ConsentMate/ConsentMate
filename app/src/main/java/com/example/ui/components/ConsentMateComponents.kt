@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.util.localizedUiText
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -845,7 +847,7 @@ fun BrandedLaunchSplashOverlay(
             }
             Image(
                 painter = painterResource(R.drawable.wcag_22_aa_blue),
-                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentDescription = localizedUiText("WCAG 2.2 AA accessibility conformance mark"),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth(0.72f).height(72.dp)
             )
