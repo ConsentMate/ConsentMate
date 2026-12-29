@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.AppLanguage
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
@@ -1015,3 +1016,38 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
 @Composable
 fun localizedUiText(english: String): String =
     localizedUiTextForLocale(english, LocalAppLanguage.current.localeCode)
+
+@Composable
+fun localizedLanguageDropdownLabel(language: AppLanguage): String {
+    if (LocalAppLanguage.current.localeCode != "hi-IN") return language.dropdownLabel
+    return when (language) {
+        AppLanguage.EN_IN -> "अंग्रेज़ी (en-IN)"
+        AppLanguage.SA_IN -> "संस्कृत (sa-IN)"
+        AppLanguage.HI_IN -> "हिन्दी (hi-IN)"
+        AppLanguage.MR_IN -> "मराठी (mr-IN)"
+        AppLanguage.GU_IN -> "ગુજરાતી (gu-IN)"
+        AppLanguage.UR_IN -> "اردو (ur-IN)"
+        AppLanguage.PA_IN -> "ਪੰਜਾਬੀ (pa-IN)"
+        AppLanguage.TA_IN -> "தமிழ் (ta-IN)"
+        AppLanguage.ML_IN -> "മലയാളം (ml-IN)"
+        AppLanguage.KN_IN -> "ಕನ್ನಡ (kn-IN)"
+        AppLanguage.TE_IN -> "తెలుగు (te-IN)"
+        AppLanguage.OR_IN -> "ଓଡ଼ିଆ (or-IN)"
+        AppLanguage.BN_IN -> "বাংলা (bn-IN)"
+    }
+}
+
+fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
+    if (localeCode != "hi-IN") return message
+    return when {
+        message == "Custom activity wording cannot be empty." ->
+            "कस्टम गतिविधि का विवरण खाली नहीं हो सकता।"
+        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
+            "स्पष्ट और विशिष्ट विवरण दर्ज करें (कम-से-कम 4 अक्षर या अंक)।"
+        message == "Custom clarifying description cannot be a vague placeholder." ->
+            "कस्टम स्पष्टीकरण में अस्पष्ट या सामान्य शब्द नहीं हो सकते।"
+        message.contains(" is too ambiguous for a consent record.") ->
+            message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " सहमति रिकॉर्ड के लिए बहुत अस्पष्ट है। कृपया गतिविधि या अपेक्षा का स्पष्ट और विशिष्ट विवरण दें।")
+        else -> message
+    }
+}
