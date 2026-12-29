@@ -1,5 +1,7 @@
 package com.example.data.service
 
+import com.example.data.repository.ConsentReportLocalization
+
 import android.content.Context
 import android.system.Os
 import android.graphics.Color
