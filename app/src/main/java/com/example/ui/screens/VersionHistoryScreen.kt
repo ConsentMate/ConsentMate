@@ -320,7 +320,7 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
             )
 
             if (!version.localSignerKeySha256.isNullOrBlank() || !version.partnerSignerKeySha256.isNullOrBlank()) {
-                Text(text = localizedUiText("ECDSA Keys · Local: ${version.localSignerKeySha256?.take(12) ?: "None"} · Partner: ${version.partnerSignerKeySha256?.take(12) ?: "Pending"}",
+                Text(text = localizedUiText("ECDSA Keys · Local: ${version.localSignerKeySha256?.take(12) ?: "None"} · Partner: ${version.partnerSignerKeySha256?.take(12) ?: "Pending"}"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -356,7 +356,7 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(text = localizedUiText("Preceding Hash: ${if (version.previousVersionSha256 == "GENESIS") "GENESIS (Initial Record)" else "${version.previousVersionSha256.take(24)}..."}",
+                    Text(text = localizedUiText("Preceding Hash: ${if (version.previousVersionSha256 == "GENESIS") "GENESIS (Initial Record)" else "${version.previousVersionSha256.take(24)}..."}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
