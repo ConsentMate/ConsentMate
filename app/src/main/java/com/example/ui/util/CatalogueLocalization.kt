@@ -404,3 +404,36 @@ fun localizedCatalogueProtection(entry: CatalogueEntryDefinition): String =
 @Composable
 fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): String =
     catalogueEntryTextResource(entry.id, "further").let { if (it == 0) entry.furtherInformation else stringResource(it) }
+
+private fun catalogueSynonymsResource(id: String): Int = when (id) {
+        "aff-holding-hands" -> R.string.catalogue_entry_aff_holding_hands_synonyms
+        "aff-hugging" -> R.string.catalogue_entry_aff_hugging_synonyms
+        "aff-cuddling" -> R.string.catalogue_entry_aff_cuddling_synonyms
+        "aff-embracing" -> R.string.catalogue_entry_aff_embracing_synonyms
+        "aff-forehead-kissing" -> R.string.catalogue_entry_aff_forehead_kissing_synonyms
+        "aff-cheek-kissing" -> R.string.catalogue_entry_aff_cheek_kissing_synonyms
+        "aff-neck-kissing" -> R.string.catalogue_entry_aff_neck_kissing_synonyms
+        "aff-lip-kissing" -> R.string.catalogue_entry_aff_lip_kissing_synonyms
+        "aff-french-kissing" -> R.string.catalogue_entry_aff_french_kissing_synonyms
+        "aff-prolonged-kissing" -> R.string.catalogue_entry_aff_prolonged_kissing_synonyms
+        "aff-affectionate-touching" -> R.string.catalogue_entry_aff_affectionate_touching_synonyms
+        "aff-other" -> R.string.catalogue_entry_aff_other_synonyms
+        "ngt-over-clothing" -> R.string.catalogue_entry_ngt_over_clothing_synonyms
+        "ngt-under-clothing" -> R.string.catalogue_entry_ngt_under_clothing_synonyms
+        "ngt-waist" -> R.string.catalogue_entry_ngt_waist_synonyms
+        "ngt-back" -> R.string.catalogue_entry_ngt_back_synonyms
+        "ngt-chest" -> R.string.catalogue_entry_ngt_chest_synonyms
+        "ngt-breasts" -> R.string.catalogue_entry_ngt_breasts_synonyms
+        "ngt-buttocks" -> R.string.catalogue_entry_ngt_buttocks_synonyms
+        "ngt-thighs" -> R.string.catalogue_entry_ngt_thighs_synonyms
+        "ngt-legs" -> R.string.catalogue_entry_ngt_legs_synonyms
+        "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_synonyms
+        "ngt-other" -> R.string.catalogue_entry_ngt_other_synonyms
+    else -> 0
+}
+
+@Composable
+fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
+    val resourceId = catalogueSynonymsResource(entry.id)
+    return if (resourceId == 0) entry.searchSynonyms else stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }
+}
