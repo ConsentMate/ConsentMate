@@ -435,4 +435,30 @@
     <string name="params_reconciliation_waiting">पुनः कनेक्ट हो रहा है (%1$s) — साथी के संस्करण स्नैपशॉट की प्रतीक्षा है।</string>
     <string name="params_status_confirmed">पुष्ट</string>
     <string name="params_status_pending">लंबित</string>
+
+    <!-- Condition editor and mutual acknowledgement localization -->
+    <string name="condition_sheet_title">गतिविधि के साथ शर्त जोड़ें</string>
+    <string name="condition_sheet_body">%1$s — संलग्न शर्तें केवल इसी गतिविधि पर लागू होती हैं और दोनों प्रतिभागियों द्वारा स्वतंत्र समीक्षा आवश्यक है।</string>
+    <string name="condition_type_heading">शर्त का प्रकार</string>
+    <string name="condition_wording_label">शर्त का विशिष्ट विवरण</string>
+    <string name="condition_submit">शर्त जोड़ें और साथी के साथ सिंक करें</string>
+    <string name="condition_ack_pending">समीक्षा लंबित</string>
+    <string name="condition_ack_accepted">स्वीकृत</string>
+    <string name="condition_ack_declined">अस्वीकृत / मतभेद</string>
+    <string name="condition_type_1_label">कंडोम अनिवार्य</string>
+    <string name="condition_type_1_guidance">पूरी गतिविधि के दौरान बाहरी या आंतरिक कंडोम का सही उपयोग अनिवार्य है।</string>
+    <string name="condition_type_2_label">विशिष्ट सुरक्षा अवरोध अनिवार्य</string>
+    <string name="condition_type_2_guidance">श्लेष्म झिल्ली के संपर्क के लिए डेंटल डैम, दस्ताने या अन्य सुरक्षा अवरोध आवश्यक है।</string>
+    <string name="condition_type_3_label">केवल निर्दिष्ट परिस्थितियों में</string>
+    <string name="condition_type_3_guidance">गतिविधि तभी स्वीकार्य है जब दोनों प्रतिभागी बताई गई परिस्थितियों की पुष्टि करें।</string>
+    <string name="condition_type_4_label">फ़ोटोग्राफ़ी निषिद्ध</string>
+    <string name="condition_type_4_guidance">इस गतिविधि के दौरान या इसके आसपास कोई फ़ोटो नहीं ली जा सकती।</string>
+    <string name="condition_type_5_label">ऑडियो या वीडियो रिकॉर्डिंग निषिद्ध</string>
+    <string name="condition_type_5_guidance">किसी भी प्रकार की ऑडियो या वीडियो रिकॉर्डिंग की अनुमति नहीं है।</string>
+    <string name="condition_type_6_label">विशिष्ट शारीरिक सीमा</string>
+    <string name="condition_type_6_guidance">शरीर के किसी विशिष्ट क्षेत्र, दबाव या गति की सीमा लागू है।</string>
+    <string name="condition_type_7_label">विशिष्ट आराम / स्वच्छता आवश्यकता</string>
+    <string name="condition_type_7_guidance">दोनों प्रतिभागियों को बताई गई स्वच्छता, स्नेहन या आराम संबंधी प्रक्रिया का पालन करना होगा।</string>
+    <string name="condition_type_8_label">कस्टम शर्त</string>
+    <string name="condition_type_8_guidance">प्रतिभागी द्वारा निर्धारित शर्त, जिसे दोनों प्रतिभागियों द्वारा स्वतंत्र रूप से स्वीकार करना आवश्यक है।</string>
 </resources>
