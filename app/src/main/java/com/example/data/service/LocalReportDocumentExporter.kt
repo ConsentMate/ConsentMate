@@ -408,24 +408,6 @@ class LocalReportDocumentExporter(
         writeBytesAtomically(file, pdfBytes)
     }
 
-    private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
-        if (text.isBlank()) return listOf("")
-        val words = text.split(" ")
-        val lines = mutableListOf<String>()
-        var current = StringBuilder()
-        for (word in words) {
-            val candidate = if (current.isEmpty()) word else "$current $word"
-            if (paint.measureText(candidate) <= maxWidth) {
-                current = StringBuilder(candidate)
-            } else {
-                if (current.isNotEmpty()) lines.add(current.toString())
-                current = StringBuilder(word)
-            }
-        }
-        if (current.isNotEmpty()) lines.add(current.toString())
-        return lines
-    }
-
     private fun buildDocxBytes(report: ConsentReport, languageCode: String): ByteArray {
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
