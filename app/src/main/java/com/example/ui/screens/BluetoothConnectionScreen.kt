@@ -379,7 +379,7 @@ fun BluetoothConnectionScreen(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(text = localizedUiText("Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating."),
+                        Text(text = stringResource(R.string.ui_localized_bt_sas_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
