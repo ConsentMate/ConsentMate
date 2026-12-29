@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.AgreementStatus
+import com.example.domain.model.ConsentParameter
+import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ConditionType
 import com.example.domain.model.ConditionAckStatus
 
@@ -169,4 +172,45 @@ fun localizedCatalogueEntryName(entry: com.example.domain.model.CatalogueEntryDe
         else -> 0
     }
     return if (resourceId == 0) entry.standardName else stringResource(resourceId)
+}
+
+@Composable
+fun localizedAgreementStatus(status: AgreementStatus): String = stringResource(
+    when (status) {
+        AgreementStatus.AGREED -> R.string.agreement_status_agreed
+        AgreementStatus.NOT_MUTUALLY_AGREED -> R.string.agreement_status_not_agreed
+        AgreementStatus.MUTUALLY_DECLINED -> R.string.agreement_status_declined
+        AgreementStatus.UNRESOLVED -> R.string.agreement_status_unresolved
+    }
+)
+
+@Composable
+fun localizedVoteLabel(vote: ParameterParticipantVote): String = stringResource(
+    when (vote) {
+        ParameterParticipantVote.AGREE -> R.string.vote_agree
+        ParameterParticipantVote.DO_NOT_AGREE -> R.string.vote_do_not_agree
+        ParameterParticipantVote.DISCUSS_FIRST -> R.string.vote_discuss_first
+        ParameterParticipantVote.NOT_DECIDED -> R.string.vote_not_decided
+    }
+)
+
+@Composable
+fun localizedVoteDescription(vote: ParameterParticipantVote): String = stringResource(
+    when (vote) {
+        ParameterParticipantVote.AGREE -> R.string.vote_agree_desc
+        ParameterParticipantVote.DO_NOT_AGREE -> R.string.vote_decline_desc
+        ParameterParticipantVote.DISCUSS_FIRST -> R.string.vote_discuss_desc
+        ParameterParticipantVote.NOT_DECIDED -> R.string.vote_not_decided_desc
+    }
+)
+
+@Composable
+fun localizedParameterStatusLabel(parameter: ConsentParameter): String = when {
+    parameter.status == AgreementStatus.AGREED && parameter.conditions.any { it.hasConflictOrDecline } ->
+        stringResource(R.string.parameter_status_blocked_condition)
+    parameter.status == AgreementStatus.AGREED && parameter.hasUnresolvedOrConflictingConditions ->
+        stringResource(R.string.parameter_status_pending_condition)
+    parameter.status == AgreementStatus.AGREED && parameter.conditions.isNotEmpty() ->
+        stringResource(R.string.parameter_status_with_conditions)
+    else -> localizedAgreementStatus(parameter.status)
 }
