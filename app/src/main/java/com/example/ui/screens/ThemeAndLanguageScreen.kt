@@ -186,7 +186,7 @@ fun ThemeAndLanguageScreen(
                         ) {
                             AppLanguage.entries.forEach { lang ->
                                 DropdownMenuItem(
-                                    text = { Text(lang.dropdownLabel) },
+                                    text = { Text(localizedLanguageDropdownLabel(lang)) },
                                     trailingIcon = if (lang == settings.appLanguage) {
                                         { Icon(Icons.Rounded.CheckCircle, contentDescription = null) }
                                     } else null,
