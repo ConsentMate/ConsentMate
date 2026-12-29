@@ -132,18 +132,23 @@ jobs:
           export CONSENTMATE_RESOLUTION="1080x2400"
           export CONSENTMATE_DENSITY="420"
           export CONSENTMATE_ORIENTATION="portrait"
-          bash scripts/capture-screenshot-set.sh
+          phone_status=0
+          bash scripts/capture-screenshot-set.sh || phone_status=$?
           stop_emulator
           start_emulator "set-3-tablet-hi-IN-warm-ivory-dark" consentmate-tablet
           export CONSENTMATE_SET_ID="set-3-tablet-hi-IN-warm-ivory-dark"
           export CONSENTMATE_RESOLUTION="2560x1600"
           export CONSENTMATE_DENSITY="320"
           export CONSENTMATE_ORIENTATION="landscape"
-          bash scripts/capture-screenshot-set.sh
+          tablet_status=0
+          bash scripts/capture-screenshot-set.sh || tablet_status=$?
           stop_emulator
+          if [ "$phone_status" -ne 0 ] || [ "$tablet_status" -ne 0 ]; then
+            echo "::error::Capture validation failed (phone=$phone_status, tablet=$tablet_status). See uploaded diagnostics; no release ZIP will be packaged."
+            exit 1
+          fi
 
       - name: Package Set 3 phone and tablet captures
-        if: always()
         run: |
           if [ -d gallery-output ]; then
             zip -qr ConsentMate_Set3_Hindi_WarmIvory_Dark_80_Screenshots.zip gallery-output
@@ -153,7 +158,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: consentmate-set-3-hi-IN-warm-ivory-dark-80-screenshots
+          name: consentmate-set-3-hi-IN-warm-ivory-dark-capture-output
           path: |
             ConsentMate_Set3_Hindi_WarmIvory_Dark_80_Screenshots.zip
             gallery-output/
