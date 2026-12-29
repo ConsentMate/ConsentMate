@@ -119,7 +119,7 @@ fun DeveloperTestDashboardScreen(
                             color = ext.warning,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(text = localizedUiText("Production records and real consent workflows are isolated. Use simulation tools below for solo testing."),
+                        Text(text = localize("Production records and real consent workflows are isolated. Use simulation tools below for solo testing."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
