@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.CatalogueEntryDefinition
 import com.example.domain.model.ClinicalDiagramType
+import com.example.data.repository.ConsentReportLocalization
+import com.example.ui.theme.LocalAppLanguage
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
@@ -74,6 +76,7 @@ fun CatalogueEducationSheet(
     onDismiss: () -> Unit
 ) {
     val ext = LocalConsentMateColors.current
+    val language = LocalAppLanguage.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDiagram by remember(entry.id) { mutableStateOf(false) }
     val localizedDefinition = localizedCatalogueDefinition(entry)
@@ -257,7 +260,7 @@ fun CatalogueEducationSheet(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Text(
-                    text = ConsentFinalisationEvaluator.MEDICAL_AND_CAPACITY_NOTICE,
+                    text = ConsentReportLocalization.medicalCapacityNotice(language.localeCode),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(10.dp)
