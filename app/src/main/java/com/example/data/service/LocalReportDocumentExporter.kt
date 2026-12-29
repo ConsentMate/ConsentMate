@@ -270,42 +270,83 @@ class LocalReportDocumentExporter(
             var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
             var canvas = page.canvas
 
-            // Banner on page 1
-            canvas.drawRect(0f, 0f, pageWidth.toFloat(), 96f, headerPaint)
-            canvas.drawText("ConsentMate — ${report.title}", margin, 34f, titlePaint)
-            canvas.drawText(
-                "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}",
-                margin,
-                54f,
-                subtitlePaint
-            )
-            canvas.drawText(
-                if (report.isSimulated) {
-                    ConsentReportLocalization.syntheticWatermark(languageCode)
-                } else if (ConsentReportLocalization.isHindi(languageCode)) {
-                    "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
-                } else {
-                    "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
-                },
-                margin,
-                72f,
-                subtitlePaint
-            )
-            if (report.isSimulated) {
-                canvas.drawText(
-                    if (ConsentReportLocalization.isHindi(languageCode)) "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
-                    else "Recorded Decisions at Relevant Time Only — Synthetic Test Record",
-                    margin,
-                    88f,
-                    subtitlePaint
-                )
+            fun makeTextLayout(text: String, paint: Paint, width: Int): StaticLayout =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, TextPaint(paint), width)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setIncludePad(false)
+                    .build()
+
+            fun drawShapedTextAt(text: String, paint: Paint, x: Float, top: Float, width: Int): Int {
+                val layout = makeTextLayout(text, paint, width)
+                val save = canvas.save()
+                canvas.translate(x, top)
+                layout.draw(canvas)
+                canvas.restoreToCount(save)
+                return layout.height
             }
 
-            var y = 118f
+            fun footerText() =
+                "ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber"
+
+            fun drawFooter() {
+                drawShapedTextAt(footerText(), footerPaint, margin, pageHeight - 38f, maxTextWidth.toInt())
+            }
+
+            // Shape every banner line through StaticLayout so Devanagari conjuncts,
+            // matras, and wrapping are preserved in the PDF header as well as the body.
+            val titleText = "ConsentMate — ${report.title}"
+            val classificationText =
+                "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}"
+            val noticeText = if (report.isSimulated) {
+                ConsentReportLocalization.syntheticWatermark(languageCode)
+            } else if (ConsentReportLocalization.isHindi(languageCode)) {
+                "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
+            } else {
+                "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
+            }
+            val syntheticDetailText = if (report.isSimulated) {
+                if (ConsentReportLocalization.isHindi(languageCode)) {
+                    "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
+                } else {
+                    "Recorded Decisions at Relevant Time Only — Synthetic Test Record"
+                }
+            } else null
+
+            val titleLayout = makeTextLayout(titleText, titlePaint, maxTextWidth.toInt())
+            val classificationLayout = makeTextLayout(classificationText, subtitlePaint, maxTextWidth.toInt())
+            val noticeLayout = makeTextLayout(noticeText, subtitlePaint, maxTextWidth.toInt())
+            val syntheticDetailLayout = syntheticDetailText?.let {
+                makeTextLayout(it, subtitlePaint, maxTextWidth.toInt())
+            }
+
+            var headerY = 10f
+            val titleTop = headerY
+            headerY += titleLayout.height + 3f
+            val classificationTop = headerY
+            headerY += classificationLayout.height + 2f
+            val noticeTop = headerY
+            headerY += noticeLayout.height + 2f
+            val syntheticDetailTop = headerY
+            if (syntheticDetailLayout != null) headerY += syntheticDetailLayout.height + 2f
+            val headerHeight = (headerY + 6f).coerceAtLeast(96f)
+
+            var pageNumber = 1
+            var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+            var canvas = page.canvas
+            canvas.drawRect(0f, 0f, pageWidth.toFloat(), headerHeight, headerPaint)
+            drawShapedTextAt(titleText, titlePaint, margin, titleTop, maxTextWidth.toInt())
+            drawShapedTextAt(classificationText, subtitlePaint, margin, classificationTop, maxTextWidth.toInt())
+            drawShapedTextAt(noticeText, subtitlePaint, margin, noticeTop, maxTextWidth.toInt())
+            syntheticDetailText?.let {
+                drawShapedTextAt(it, subtitlePaint, margin, syntheticDetailTop, maxTextWidth.toInt())
+            }
+
+            var y = headerHeight + 20f
 
             fun ensureSpace(needed: Float) {
                 if (y + needed > pageHeight - 54f) {
-                    canvas.drawText("ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber", margin, pageHeight - 24f, footerPaint)
+                    drawFooter()
                     pdf.finishPage(page)
                     pageNumber++
                     page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
@@ -360,7 +401,7 @@ class LocalReportDocumentExporter(
                 y += 10f
             }
 
-            canvas.drawText("ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber", margin, pageHeight - 24f, footerPaint)
+            drawFooter()
             pdf.finishPage(page)
 
             writeOutputAtomically(file) { output ->
