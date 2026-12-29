@@ -826,7 +826,7 @@ fun ConsentParametersScreen(
                     }
                 }
 
-                if (filtered.isEmpty()) {
+                if (filtered.isEmpty() && selectedCategoryFilter == null) {
                     item(key = "__empty_state__") {
                         EmptyStateCard(
                             icon = Icons.Rounded.Tune,
