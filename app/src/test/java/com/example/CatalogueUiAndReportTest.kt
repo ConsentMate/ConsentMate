@@ -370,7 +370,7 @@ class CatalogueUiAndReportTest {
             ReportFormat.PDF,
             report.copy(
                 format = ReportFormat.PDF,
-                previewSections = listOf("परीक्षण" to "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं")
+                previewSections = mapOf("परीक्षण" to "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं")
             ),
             version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
             languageCode = "hi-IN"
