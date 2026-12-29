@@ -574,4 +574,38 @@
     <string name="parameter_note_label">टिप्पणी: %1$s</string>
     <string name="parameter_note_input_label">साझा स्पष्टीकरण टिप्पणी (पिछली पुष्टि हटाती है)</string>
     <string name="parameter_note_hint">परस्पर सहमत वैकल्पिक संदर्भ</string>
+
+    <!-- Catalogue education diagrams and progress localization -->
+    <string name="catalogue_education_protection">सुरक्षा और व्यक्तिगत सीमाओं संबंधी विचार</string>
+    <string name="catalogue_education_diagram_hide">तटस्थ शैक्षिक चित्र छिपाएँ</string>
+    <string name="catalogue_education_diagram_show">तटस्थ शैक्षिक चित्र दिखाएँ</string>
+    <string name="catalogue_education_related_terms">संबंधित शब्द</string>
+    <string name="catalogue_diagram_affection_title">तटस्थ चित्र: स्पर्श और चुंबन की स्पष्ट सीमाएँ</string>
+    <string name="catalogue_diagram_affection_desc">चित्र में कपड़ों के ऊपर, कपड़ों के नीचे और संवेदनशील शारीरिक क्षेत्रों के संबंध में स्पष्ट सीमाओं की पुष्टि दर्शाई गई है।</string>
+    <string name="catalogue_diagram_affection_caption">शैक्षिक चित्र: किसी एक प्रकार के स्पर्श या चुंबन में सहजता का अर्थ किसी दूसरे प्रकार की अनुमति नहीं है।</string>
+    <string name="catalogue_diagram_oral_title">तटस्थ चित्र: मौखिक सुरक्षा अवरोध और संक्रमण जागरूकता</string>
+    <string name="catalogue_diagram_oral_desc">नैदानिक चित्र में यौन-संचारित संक्रमण का जोखिम घटाने के लिए मौखिक श्लेष्मा और जननांग या गुदा ऊतक के बीच सुरक्षा अवरोध का स्थान दिखाया गया है।</string>
+    <string name="catalogue_diagram_oral_caption">शैक्षिक चित्र: कंडोम या डेंटल डैम तरल पदार्थ और त्वचा-से-श्लेष्मा के सीधे संपर्क को कम करते हैं।</string>
+    <string name="catalogue_diagram_vaginal_title">तटस्थ चित्र: गर्भनिरोध और सुरक्षा अवरोध</string>
+    <string name="catalogue_diagram_vaginal_desc">नैदानिक चित्र में यौन-संचारित संक्रमण और गर्भावस्था का जोखिम घटाने वाले सुरक्षा अवरोधों की तुलना बिना अवरोध वाले गर्भनिरोध से की गई है।</string>
+    <string name="catalogue_diagram_vaginal_caption">शैक्षिक चित्र: हार्मोनल या IUD गर्भनिरोध केवल गर्भावस्था रोकता है; सुरक्षा अवरोध संक्रमण और गर्भावस्था दोनों का जोखिम घटाते हैं।</string>
+    <string name="catalogue_diagram_anal_title">तटस्थ चित्र: गुदा सुरक्षा, स्नेहन और स्वच्छता</string>
+    <string name="catalogue_diagram_anal_desc">नैदानिक सुरक्षा चित्र में संवेदनशील श्लेष्म ऊतक, पानी या सिलिकॉन आधारित स्नेहक, सुरक्षा अवरोध और गुदा तथा योनि संपर्क को अलग रखने का तरीका दर्शाया गया है।</string>
+    <string name="catalogue_diagram_anal_caption">शैक्षिक चित्र: पर्याप्त पानी या सिलिकॉन आधारित स्नेहक और कंडोम का उपयोग करें। गुदा से योनि संपर्क में वस्तु या उँगली ले जाने से पहले उसे धोएँ या सुरक्षा अवरोध बदलें।</string>
+    <string name="catalogue_diagram_media_title">तटस्थ चित्र: गतिविधि की सहमति ≠ मीडिया की सहमति</string>
+    <string name="catalogue_diagram_media_desc">वैचारिक चित्र में शारीरिक अंतरंगता की सहमति और अंतरंग फ़ोटो, ऑडियो, वीडियो, संग्रहण या साझा करने की अनुमति को पूरी तरह अलग दिखाया गया है।</string>
+    <string name="catalogue_diagram_media_caption">शैक्षिक चित्र: अंतरंगता के लिए सहमति फ़ोटो, ऑडियो, वीडियो, संग्रहण या तीसरे पक्ष के साथ साझा करने की अनुमति नहीं देती।</string>
+    <string name="catalogue_diagram_capacity_title">तटस्थ चित्र: सचेत और स्वैच्छिक निर्णय</string>
+    <string name="catalogue_diagram_capacity_desc">चित्र में बिना दबाव के स्वैच्छिक चुनाव, निर्णय क्षमता प्रभावित करने वाले संकेत (शराब, नशीले पदार्थ, थकान) और गतिविधि स्थगित करने का विकल्प दिखाया गया है।</string>
+    <string name="catalogue_diagram_capacity_caption">शैक्षिक चित्र: प्रश्नावली नशामुक्ति या कानूनी निर्णय क्षमता सिद्ध नहीं कर सकती। जागरूकता प्रभावित हो या दबाव हो तो तुरंत स्थगित करें।</string>
+    <string name="catalogue_progress_title">स्वतंत्र समीक्षा की प्रगति</string>
+    <string name="catalogue_progress_notice">प्रगति केवल समीक्षा की पूर्णता दर्शाती है — सहमत, सहमत नहीं, पहले चर्चा करें या अभी निर्णय नहीं चुनना अलग प्रक्रिया है और इससे सहमति स्वतः नहीं मानी जाती।</string>
+    <string name="catalogue_progress_resolved">निर्णीत</string>
+    <string name="catalogue_progress_reviewed">समीक्षित</string>
+    <string name="catalogue_progress_unanswered">अनुत्तरित</string>
+    <string name="catalogue_progress_hidden">निजी चयन मोड में, आपके उत्तर लंबित रहने तक मत-विभाजन छिपा रहता है</string>
+    <string name="catalogue_progress_agreed">सहमत</string>
+    <string name="catalogue_progress_declined">सहमत नहीं</string>
+    <string name="catalogue_progress_discuss">पहले चर्चा करें</string>
+    <string name="catalogue_progress_not_decided">अभी निर्णय नहीं</string>
 </resources>
