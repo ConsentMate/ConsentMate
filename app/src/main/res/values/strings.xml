@@ -851,4 +851,41 @@
     <string name="catalogue_entry_oral_other_health">All oral-genital or oral-anal contact carries potential mucosal STI exposure risks; avoid contact during active oral/genital sores or throat infections.</string>
     <string name="catalogue_entry_oral_other_protection">Discuss barrier protection (condoms/dental dams) and testing status before proceeding.</string>
     <string name="catalogue_entry_oral_other_further">Oral consent does not extend to penetrative intercourse or unagreed acts.</string>
+
+    <!-- Developer, timeline, and Bluetooth screen localization -->
+    <string name="ui_localized_developer_title">Developer Mode</string>
+    <string name="ui_localized_developer_subtitle">Direct Solo Testing Access</string>
+    <string name="ui_localized_developer_disabled_title">Developer Mode Disabled</string>
+    <string name="ui_localized_developer_unavailable">Developer Mode is unavailable in this build.</string>
+    <string name="ui_localized_developer_access_title">Development Convenience Access</string>
+    <string name="ui_localized_developer_access_body">Enter your private 16-digit developer code. It is verified locally and never stored or transmitted. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.</string>
+    <string name="ui_localized_developer_code_heading">16-Digit Developer Access Code</string>
+    <string name="ui_localized_developer_code_label">Access Code</string>
+    <string name="ui_localized_developer_hide_code">Hide code</string>
+    <string name="ui_localized_developer_show_code">Show code</string>
+    <string name="ui_localized_developer_retry_limit">Maximum retry attempts exceeded. Please restart Developer Mode.</string>
+    <string name="ui_localized_developer_verify">Verify Developer Code</string>
+    <string name="ui_localized_developer_incorrect">Incorrect access code. (%1$d attempt(s) remaining)</string>
+    <string name="ui_localized_timeline_empty_title">No Timeline Events Match Filter</string>
+    <string name="ui_localized_timeline_empty_desc">Clear the filter chip above to view all captured integrity, parameter, and confirmation events.</string>
+    <string name="ui_localized_timeline_clear_filter">Clear Filter</string>
+    <string name="ui_localized_timeline_simulated">Simulated</string>
+    <string name="ui_localized_timeline_utc_timezone">UTC &amp; Timezone</string>
+    <string name="ui_localized_timeline_monotonic_uptime">Monotonic / Uptime</string>
+    <string name="ui_localized_timeline_elapsed">Elapsed: %1$s ms · Uptime: %2$s ms</string>
+    <string name="ui_localized_timeline_boot_continuity">Boot Count &amp; Continuity</string>
+    <string name="ui_localized_timeline_boot_value">Boot count: %1$s · Continuity intact: %2$s</string>
+    <string name="ui_localized_timeline_gnss_time">GNSS Time</string>
+    <string name="ui_localized_timeline_network_time">Network Time</string>
+    <string name="ui_localized_timeline_tag">Tag: %1$s</string>
+    <string name="ui_localized_timeline_coords">Coords: %1$.5f°, %2$.5f° (±%3$.0f m) · Tag: %4$s</string>
+    <string name="ui_localized_bt_sas_title">Confirm Mutual Authentication Code</string>
+    <string name="ui_localized_bt_sas_body">Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating.</string>
+    <string name="ui_localized_bt_partner_profile">Partner Profile Summary</string>
+    <string name="ui_localized_bt_adult_declared">18+ Declared</string>
+    <string name="ui_localized_bt_check_age">Check Age</string>
+    <string name="ui_localized_bt_years">%1$s yrs</string>
+    <string name="ui_localized_bt_reported_location">Reported Location: %1$.5f°, %2$.5f° (%3$s)</string>
+    <string name="ui_localized_bt_location_self_declared">Self-declared; not government-verified</string>
+    <string name="ui_localized_bt_installation_id">Installation ID: %1$s</string>
 </resources>
