@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiTextForLocaleForLocale
+import com.example.ui.util.localizedUiTextForLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
