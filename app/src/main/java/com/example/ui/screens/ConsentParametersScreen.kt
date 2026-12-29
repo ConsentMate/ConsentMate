@@ -105,6 +105,7 @@ import com.example.ui.util.LocaleFormatters
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
 import com.example.ui.util.localizedAgreementStatus
+import com.example.ui.util.localizedCustomActivityValidationError
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
 
@@ -344,7 +345,7 @@ fun ConsentParametersScreen(
                     onClick = {
                         val check = CustomActivityValidator.validate(newTitle, newDescription)
                         if (!check.isValid) {
-                            validationError = check.errorMessage
+                            validationError = check.errorMessage?.let { localizedCustomActivityValidationError(it, language.localeCode) }
                         } else {
                             onAddCustomParameter(newCategory, newTitle.trim(), newDescription.trim(), flagDiscussFirst)
                             showAddSheet = false
