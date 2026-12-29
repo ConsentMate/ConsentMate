@@ -327,7 +327,7 @@ class LocalReportDocumentExporter(
                 y += 10f
             }
 
-            canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
+            canvas.drawText("ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber", margin, pageHeight - 24f, footerPaint)
             pdf.finishPage(page)
 
             writeOutputAtomically(file) { output ->
