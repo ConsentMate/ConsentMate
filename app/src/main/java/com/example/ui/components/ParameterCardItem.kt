@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,7 @@ import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.ui.theme.LocalConsentMateColors
+import com.example.ui.util.localizedCategoryTitle
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -103,7 +105,7 @@ fun ParameterItemCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${parameter.category.number}. ${parameter.category.title.uppercase()}",
+                        text = "${parameter.category.number}. ${localizedCategoryTitle(parameter.category).uppercase()}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
