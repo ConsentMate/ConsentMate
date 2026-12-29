@@ -890,7 +890,7 @@ fun ConsentParametersScreen(
                                         }
                                         Icon(
                                             imageVector = if (isCollapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                                            contentDescription = if (isCollapsed) "Expand ${localizedCategoryTitle(category)}" else "Collapse ${localizedCategoryTitle(category)}"
+                                            contentDescription = if (isCollapsed) stringResource(R.string.catalogue_category_expand, localizedCategoryTitle(category)) else stringResource(R.string.catalogue_category_collapse, localizedCategoryTitle(category))
                                         )
                                     }
                                 }
