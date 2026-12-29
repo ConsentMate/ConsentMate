@@ -599,7 +599,7 @@ fun ConsentParametersScreen(
                                         !isBluetoothAuthenticated ->
                                             stringResource(R.string.params_connection_dropped_body)
                                         sessionState.requiresReconciliation ->
-                                            stringResource(R.string.params_reconciliation_waiting, sessionState.reconciliationStatus.label)
+                                            stringResource(R.string.params_reconciliation_waiting, localizedUiText(sessionState.reconciliationStatus.label))
                                         else ->
                                             stringResource(R.string.params_digest_pending_body, sessionState.currentCanonicalParameterDigest.take(12).ifBlank { stringResource(R.string.params_status_pending).uppercase() })
                                     },
