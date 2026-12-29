@@ -3,6 +3,7 @@ package com.example.ui.screens
 import com.example.ui.util.localizedUiText
 import com.example.ui.util.localizedConsentParameterTitle
 import com.example.ui.util.localizedOutstandingParticipants
+import com.example.ui.util.localizedUiTextForLocale
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -481,7 +482,7 @@ fun ReportCentreScreen(
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 context.startActivity(
-                                    Intent.createChooser(sendIntent, "Export ${report.format.label} Report")
+                                    Intent.createChooser(sendIntent, shareChooserTitle)
                                 )
                             }
                         },
