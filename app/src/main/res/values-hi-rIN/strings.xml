@@ -869,4 +869,6 @@
     <string name="ui_localized_bt_installation_id">इंस्टॉलेशन ID: %1$s</string>
 
     <string name="ui_localized_developer_return">सामान्य लॉन्च पर लौटें</string>
+
+    <string name="ui_localized_bt_confirmed_here">यहाँ पुष्टि हो गई — सुरक्षित पेयरिंग पूरी हो रही है</string>
 </resources>
