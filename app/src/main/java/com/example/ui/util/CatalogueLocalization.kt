@@ -412,6 +412,26 @@ private fun catalogueEntryTextResource(id: String, field: String): Int = when ("
         "gm-other:health" -> R.string.catalogue_entry_gm_other_health
         "gm-other:protection" -> R.string.catalogue_entry_gm_other_protection
         "gm-other:further" -> R.string.catalogue_entry_gm_other_further
+        "oral-male:definition" -> R.string.catalogue_entry_oral_male_definition
+        "oral-male:explanation" -> R.string.catalogue_entry_oral_male_explanation
+        "oral-male:health" -> R.string.catalogue_entry_oral_male_health
+        "oral-male:protection" -> R.string.catalogue_entry_oral_male_protection
+        "oral-male:further" -> R.string.catalogue_entry_oral_male_further
+        "oral-female:definition" -> R.string.catalogue_entry_oral_female_definition
+        "oral-female:explanation" -> R.string.catalogue_entry_oral_female_explanation
+        "oral-female:health" -> R.string.catalogue_entry_oral_female_health
+        "oral-female:protection" -> R.string.catalogue_entry_oral_female_protection
+        "oral-female:further" -> R.string.catalogue_entry_oral_female_further
+        "oral-anal:definition" -> R.string.catalogue_entry_oral_anal_definition
+        "oral-anal:explanation" -> R.string.catalogue_entry_oral_anal_explanation
+        "oral-anal:health" -> R.string.catalogue_entry_oral_anal_health
+        "oral-anal:protection" -> R.string.catalogue_entry_oral_anal_protection
+        "oral-anal:further" -> R.string.catalogue_entry_oral_anal_further
+        "oral-other:definition" -> R.string.catalogue_entry_oral_other_definition
+        "oral-other:explanation" -> R.string.catalogue_entry_oral_other_explanation
+        "oral-other:health" -> R.string.catalogue_entry_oral_other_health
+        "oral-other:protection" -> R.string.catalogue_entry_oral_other_protection
+        "oral-other:further" -> R.string.catalogue_entry_oral_other_further
     else -> 0
 }
 
