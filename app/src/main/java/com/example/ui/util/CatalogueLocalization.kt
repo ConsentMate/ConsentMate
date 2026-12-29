@@ -801,7 +801,7 @@ fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): Strin
 @Composable
 fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
     val resourceId = catalogueSynonymsResource(entry.id)
-    return if (resourceId == 0) entry.searchSynonyms else stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }
+    return if (resourceId == 0) entry.searchSynonyms else (entry.searchSynonyms + stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }).distinct()
 }
 
 
