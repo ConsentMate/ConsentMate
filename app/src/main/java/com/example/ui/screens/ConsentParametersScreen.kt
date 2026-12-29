@@ -101,6 +101,8 @@ import com.example.ui.components.focusHighlight
 import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.LocaleFormatters
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCategorySubtitle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -270,7 +272,7 @@ fun ConsentParametersScreen(
                         FilterChip(
                             selected = newCategory == category,
                             onClick = { newCategory = category },
-                            label = { Text("${category.number}. ${category.title}") },
+                            label = { Text("${category.number}. ${localizedCategoryTitle(category)}") },
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
                                 .focusHighlight(RoundedCornerShape(10.dp))
@@ -878,14 +880,14 @@ fun ConsentParametersScreen(
                                                 modifier = Modifier.semantics { heading() }
                                             )
                                             Text(
-                                                text = category.subtitle,
+                                                text = localizedCategorySubtitle(category),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         Icon(
                                             imageVector = if (isCollapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                                            contentDescription = if (isCollapsed) "Expand ${category.title}" else "Collapse ${category.title}"
+                                            contentDescription = if (isCollapsed) "Expand ${localizedCategoryTitle(category)}" else "Collapse ${localizedCategoryTitle(category)}"
                                         )
                                     }
                                 }
