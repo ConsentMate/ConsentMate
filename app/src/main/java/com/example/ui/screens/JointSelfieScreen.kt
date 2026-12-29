@@ -398,7 +398,7 @@ fun JointSelfieScreen(
                             AccessibleErrorBanner(message = localizedUiText(selfieState.statusMessage))
                         } else {
                             Text(
-                                text = selfieState.statusMessage,
+                                text = localizedUiText(selfieState.statusMessage),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
