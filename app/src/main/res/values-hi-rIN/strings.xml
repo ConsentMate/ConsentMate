@@ -808,4 +808,26 @@
     <string name="catalogue_entry_gm_other_health">किसी भी बाहरी उपकरण को उपयोग से पहले और बाद में हल्के साबुन-पानी या निर्माता द्वारा अनुमोदित क्लीनर से साफ करें।</string>
     <string name="catalogue_entry_gm_other_protection">सुरक्षा अवरोध कवर (जैसे साझा उपकरणों पर कंडोम) का उपयोग करें और बिना धोए उपकरण साझा न करें।</string>
     <string name="catalogue_entry_gm_other_further">सटीक सीमाएँ शर्तों या श्रेणी 12 की टिप्पणियों में दर्ज करें।</string>
+
+    <!-- Hindi education content for oral activity catalogue entries -->
+    <string name="catalogue_entry_oral_male_definition">साथी के मुँह, होंठ या जीभ का लिंग या अंडकोश से संपर्क।</string>
+    <string name="catalogue_entry_oral_male_explanation">लिंग या अंडकोश को मुँह से उत्तेजित करना (चिकित्सकीय रूप से इसे कभी-कभी फैलैशियो कहा जाता है)।</string>
+    <string name="catalogue_entry_oral_male_health">HSV, HPV, गोनोरिया, क्लैमाइडिया, सिफलिस और कम सामान्यतः HIV सहित STI, स्खलन न होने पर भी मौखिक रूप से फैल सकते हैं; मसूड़ों से रक्तस्राव, गले के संक्रमण या मुँह के घाव होने पर जोखिम बढ़ता है।</string>
+    <string name="catalogue_entry_oral_male_protection">मौखिक उत्तेजना के दौरान बिना स्नेहक वाला या स्वादयुक्त बाहरी कंडोम उपयोग करने से STI संचरण का जोखिम काफी घटता है। मसूड़ों से सूक्ष्म रक्तस्राव कम करने के लिए मौखिक यौन संपर्क से ठीक पहले ब्रश या फ्लॉस न करें।</string>
+    <string name="catalogue_entry_oral_male_further">स्खलन संबंधी प्राथमिकताओं पर अलग से चर्चा करें (जैसे स्खलन से पहले रुकना या कंडोम पहनना); सुरक्षा अवरोध अनिवार्य हो तो शर्त जोड़ें।</string>
+    <string name="catalogue_entry_oral_female_definition">साथी के मुँह, होंठ या जीभ का वल्वा, भगांकुर या योनि-द्वार से संपर्क।</string>
+    <string name="catalogue_entry_oral_female_explanation">वल्वा को मुँह से उत्तेजित करना (चिकित्सकीय रूप से इसे कनिलिंगस कहा जाता है)।</string>
+    <string name="catalogue_entry_oral_female_health">श्लेष्मा का सीधा संपर्क मौखिक/जननांग HSV, HPV, सिफलिस, गोनोरिया और जीवाणु असंतुलन फैला सकता है। योनि में ज़ोर से हवा न फूँकें।</string>
+    <string name="catalogue_entry_oral_female_protection">डेंटल डैम (या लंबाई में काटकर खोला गया कंडोम/पतला पॉलीयूरेथेन अवरोध) मुँह और वल्वा/योनि के बीच प्रभावी सुरक्षा अवरोध बनाकर STI जोखिम घटाता है।</string>
+    <string name="catalogue_entry_oral_female_further">डेंटल डैम आवश्यक हो तो सुरक्षा अवरोध संबंधी शर्त जोड़ें; दबाव और गति के बारे में सहजता से संवाद करें।</string>
+    <string name="catalogue_entry_oral_anal_definition">साथी के मुँह, होंठ या जीभ का गुदा के बाहरी क्षेत्र से संपर्क।</string>
+    <string name="catalogue_entry_oral_anal_explanation">गुदा के आसपास के बाहरी क्षेत्र को मुँह से उत्तेजित करना (चिकित्सकीय रूप से इसे एनिलिंगस कहा जाता है)।</string>
+    <string name="catalogue_entry_oral_anal_health">इसमें आँतों/मल-मौखिक मार्ग के जीवाणु और परजीवी (जैसे E. coli, Shigella, Giardia), साथ ही हेपेटाइटिस A, HPV, HSV और अन्य STI फैलने का जोखिम अधिक होता है।</string>
+    <string name="catalogue_entry_oral_anal_protection">संपर्क से पहले पूरी स्वच्छता के साथ डेंटल डैम या साबुत सुरक्षा अवरोध का उपयोग करने की प्रबल सलाह दी जाती है; हेपेटाइटिस A/B और HPV टीकाकरण भी चिकित्सकीय सुरक्षा प्रदान करते हैं।</string>
+    <string name="catalogue_entry_oral_anal_further">अच्छी तरह धोए बिना मौखिक-गुदा संपर्क से सीधे मौखिक-योनि संपर्क की ओर न बढ़ें।</string>
+    <string name="catalogue_entry_oral_other_definition">दोनों साथियों द्वारा चर्चा करके सहमत की गई अन्य स्पष्ट रूप से परिभाषित मौखिक यौन गतिविधियाँ।</string>
+    <string name="catalogue_entry_oral_other_explanation">केवल वे विशिष्ट मौखिक गतिविधियाँ जिन्हें दोनों प्रतिभागी समझते हों और स्पष्ट रूप से दर्ज करें।</string>
+    <string name="catalogue_entry_oral_other_health">सभी मौखिक-जननांग या मौखिक-गुदा संपर्क में श्लेष्मा के माध्यम से STI संपर्क का संभावित जोखिम होता है; मुँह/जननांग के सक्रिय घाव या गले का संक्रमण होने पर संपर्क से बचें।</string>
+    <string name="catalogue_entry_oral_other_protection">आगे बढ़ने से पहले सुरक्षा अवरोध (कंडोम/डेंटल डैम) और परीक्षण की स्थिति पर चर्चा करें।</string>
+    <string name="catalogue_entry_oral_other_further">मौखिक गतिविधि की सहमति प्रवेश वाले संभोग या बिना सहमति वाली गतिविधियों पर लागू नहीं होती।</string>
 </resources>
