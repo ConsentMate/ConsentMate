@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
@@ -374,13 +375,11 @@ fun BluetoothConnectionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Confirm Mutual Authentication Code",
+                        Text(text = localizedUiText("Confirm Mutual Authentication Code"),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating.",
+                        Text(text = localizedUiText("Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -548,8 +547,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Partner Profile Summary",
+                Text(text = localizedUiText("Partner Profile Summary"),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -570,8 +568,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
             }
 
             val formattedAge = LocaleFormatters.formatInteger(summary.calculatedAge, language)
-            Text(
-                text = "${summary.displayName} · $formattedAge yrs · ${summary.genderLabel}",
+            Text(text = localizedUiText("${summary.displayName} · $formattedAge yrs · ${summary.genderLabel}"),
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -584,8 +581,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = "Installation ID: ${summary.installationId}",
+            Text(text = localizedUiText("Installation ID: ${summary.installationId}"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary
             )
