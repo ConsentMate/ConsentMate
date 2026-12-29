@@ -610,4 +610,8 @@
 
     <!-- Catalogue education heading -->
     <string name="catalogue_education_health_safety">Health &amp; Safety Information</string>
+
+    <!-- Catalogue accessibility actions -->
+    <string name="catalogue_category_expand">Expand %1$s</string>
+    <string name="catalogue_category_collapse">Collapse %1$s</string>
 </resources>
