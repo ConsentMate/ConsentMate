@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -201,8 +200,6 @@ class ConsentMateScreenshotSetTest {
             awaitTag("params_lazy_column")
             dismissKeyboard()
             // Each category's own explanatory subtitle must be visible in its overview capture.
-            val catalogueList = composeRule.onNodeWithTag("params_lazy_column")
-            catalogueList.performScrollToIndex(0)
             composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true)
                 .performScrollTo()
                 .assertIsDisplayed()
