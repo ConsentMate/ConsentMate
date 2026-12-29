@@ -57,6 +57,7 @@ import com.example.domain.model.ClinicalDiagramType
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCatalogueEntryName
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -97,7 +98,7 @@ fun CatalogueEducationSheet(
             }
 
             Text(
-                text = entry.standardName,
+                text = localizedCatalogueEntryName(entry),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }
             )
