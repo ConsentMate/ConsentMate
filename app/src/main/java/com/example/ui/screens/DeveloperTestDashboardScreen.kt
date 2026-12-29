@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,14 +110,12 @@ fun DeveloperTestDashboardScreen(
                         tint = ext.warning
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "DEVELOPER TEST MODE — SYNTHETIC SANDBOX",
+                        Text(text = localizedUiText("DEVELOPER TEST MODE — SYNTHETIC SANDBOX"),
                             style = MaterialTheme.typography.titleSmall,
                             color = ext.warning,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Production records and real consent workflows are isolated. Use simulation tools below for solo testing.",
+                        Text(text = localizedUiText("Production records and real consent workflows are isolated. Use simulation tools below for solo testing."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -148,13 +147,11 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Quick Solo Setup",
+                    Text(text = localizedUiText("Quick Solo Setup"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens.",
+                    Text(text = localizedUiText("Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -178,13 +175,11 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "12-Category Catalogue Scenario Simulation",
+                    Text(text = localizedUiText("12-Category Catalogue Scenario Simulation"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states.",
+                    Text(text = localizedUiText("Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -205,8 +200,7 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Targeted Scenario Simulation",
+                    Text(text = localizedUiText("Targeted Scenario Simulation"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
@@ -268,13 +262,11 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Report Generation & Watermark Test",
+                    Text(text = localizedUiText("Report Generation & Watermark Test"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE.",
+                    Text(text = localizedUiText("Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -299,8 +291,7 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Sandbox Maintenance",
+                    Text(text = localizedUiText("Sandbox Maintenance"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
