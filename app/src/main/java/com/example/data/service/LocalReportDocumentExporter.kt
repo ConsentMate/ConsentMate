@@ -416,13 +416,13 @@ class LocalReportDocumentExporter(
 
             val bodyXml = buildString {
                 if (report.isSimulated) {
-                    append(docParagraph("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE", bold = true))
+                    append(docParagraph(ConsentReportLocalization.syntheticWatermark(languageCode), bold = true))
                 }
                 append(docParagraph("ConsentMate — ${report.title}", bold = true))
-                append(docParagraph("Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true))
-                append(docParagraph("Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true))
-                append(docParagraph("Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false))
-                append(docParagraph("Record SHA-256: ${report.recordSha256}", bold = false))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)" else "Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) ConsentReportLocalization.nonIrrevocableNotice(languageCode) else "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}" else "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिकॉर्ड SHA-256: ${report.recordSha256}" else "Record SHA-256: ${report.recordSha256}", bold = false))
                 report.previewSections.forEach { (heading, content) ->
                     append(docParagraph("", bold = false))
                     append(docParagraph(heading, bold = true))
