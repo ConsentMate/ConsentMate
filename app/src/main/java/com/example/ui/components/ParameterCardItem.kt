@@ -53,6 +53,8 @@ import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedConditionTypeLabel
+import com.example.ui.util.localizedConditionAckStatus
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -373,7 +375,7 @@ private fun ConditionRowCard(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = condition.type.label,
+                text = localizedConditionTypeLabel(condition.type),
                 style = MaterialTheme.typography.labelLarge,
                 color = border
             )
@@ -382,7 +384,7 @@ private fun ConditionRowCard(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "$localParticipantLabel: ${condition.localAck.label} • $partnerParticipantLabel: ${condition.partnerAck.label}",
+                text = "$localParticipantLabel: ${localizedConditionAckStatus(condition.localAck)} • $partnerParticipantLabel: ${localizedConditionAckStatus(condition.partnerAck)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
