@@ -250,33 +250,26 @@ class AccessibilityLocalizationAndThemeTest {
         // These keys were introduced for the hi-IN localization scope. Other Indian
         // locales retain their existing translations and use the English fallback for
         // these new additions; hi-IN must translate every one of them.
+        val establishedParameterResourceKeys = setOf(
+            "params_title",
+            "params_subtitle",
+            "params_filter_all",
+            "params_locked_selfie",
+            "params_confirm_final_btn",
+            "params_withdraw_btn",
+            "params_withdraw_offline_btn",
+            "params_withdraw_dialog_title",
+            "params_withdraw_dialog_body",
+            "params_withdraw_confirm_btn",
+            "params_add_cd"
+        )
         val hiInOnlyKeys = baseMap.keys.filter { key ->
-            key.startsWith("catalogue_entry_") ||
-                key.startsWith("catalogue_diagram_") ||
-                key.startsWith("catalogue_progress_") ||
+            key.startsWith("catalogue_") ||
                 key.startsWith("condition_") ||
                 key.startsWith("agreement_status_") ||
                 key.startsWith("vote_") ||
-                key.startsWith("parameter_status_") ||
-                key in setOf(
-                    "parameter_custom_badge",
-                    "parameter_info_cd",
-                    "parameter_attach_condition_cd",
-                    "parameter_note_cd",
-                    "parameter_partner_hidden",
-                    "parameter_classification_note",
-                    "parameter_attached_conditions",
-                    "parameter_note_label",
-                    "parameter_note_input_label",
-                    "parameter_note_hint",
-                    "catalogue_education_protection",
-                    "catalogue_education_diagram_hide",
-                    "catalogue_education_diagram_show",
-                    "catalogue_education_related_terms",
-                    "catalogue_education_health_safety",
-                    "catalogue_category_expand",
-                    "catalogue_category_collapse"
-                )
+                key.startsWith("parameter_") ||
+                (key.startsWith("params_") && key !in establishedParameterResourceKeys)
         }.toSet()
 
         assertTrue("Expected newly added Hindi localization keys", hiInOnlyKeys.isNotEmpty())
