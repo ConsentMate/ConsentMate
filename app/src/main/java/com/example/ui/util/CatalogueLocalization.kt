@@ -12,6 +12,8 @@ import com.example.domain.model.ConditionType
 import com.example.domain.model.ConditionAckStatus
 import com.example.domain.model.ClinicalDiagramType
 import com.example.domain.model.CatalogueEntryDefinition
+import com.example.domain.model.OutstandingActivity
+import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.ui.theme.LocalAppLanguage
 
 @Composable
@@ -1051,4 +1053,30 @@ fun localizedCustomActivityValidationError(message: String, localeCode: String):
             message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " सहमति रिकॉर्ड के लिए बहुत अस्पष्ट है। कृपया गतिविधि या अपेक्षा का स्पष्ट और विशिष्ट विवरण दें।")
         else -> message
     }
+}
+
+@Composable
+fun localizedConsentParameterTitle(parameter: ConsentParameter): String {
+    val entry = StandardIntimacyCatalogue.findById(parameter.id)
+    return entry?.let { localizedCatalogueEntryName(it) } ?: parameter.title
+}
+
+@Composable
+fun localizedOutstandingParticipants(
+    item: OutstandingActivity,
+    localLabel: String,
+    partnerLabel: String
+): String {
+    val languageCode = LocalAppLanguage.current.localeCode
+    val parts = buildList {
+        if (item.needsLocalResponse) add("$localLabel (${localizedVoteLabel(item.localVote)})")
+        if (item.needsPartnerResponse) add("$partnerLabel (${localizedVoteLabel(item.partnerVote)})")
+        item.conditionIssueSummary?.takeIf { it.isNotBlank() }?.let {
+            add(localizedUiTextForLocale(it, languageCode))
+        }
+        item.invalidCustomReason?.takeIf { it.isNotBlank() }?.let {
+            add(localizedCustomActivityValidationError(it, languageCode))
+        }
+    }
+    return parts.joinToString(", ")
 }
