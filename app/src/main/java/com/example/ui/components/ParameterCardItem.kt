@@ -55,6 +55,7 @@ import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedConditionTypeLabel
 import com.example.ui.util.localizedConditionAckStatus
+import com.example.ui.util.localizedCatalogueEntryName
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,6 +74,7 @@ fun ParameterItemCard(
     val ext = LocalConsentMateColors.current
     var showNoteEditor by remember(parameter.id) { mutableStateOf(false) }
     val catalogueEntry = remember(parameter.id) { StandardIntimacyCatalogue.findById(parameter.id) }
+    val displayTitle = catalogueEntry?.let { localizedCatalogueEntryName(it) } ?: parameter.title
     val hidePartnerVote = privateSelectionMode && !parameter.hasLocalResponded
 
     val (pillBg, pillFg) = when {
@@ -134,7 +136,7 @@ fun ParameterItemCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Info,
-                                contentDescription = "View educational definition and safety details for ${parameter.title}",
+                                contentDescription = "View educational definition and safety details for ${displayTitle}",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -190,7 +192,7 @@ fun ParameterItemCard(
             }
 
             Text(
-                text = parameter.title,
+                text = displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() }
             )
