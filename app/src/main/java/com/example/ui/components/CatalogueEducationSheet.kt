@@ -58,6 +58,9 @@ import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedClinicalDiagramTitle
+import com.example.ui.util.localizedClinicalDiagramDescription
+import com.example.ui.util.localizedClinicalDiagramCaption
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -134,7 +137,7 @@ fun CatalogueEducationSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Health & Safety Information",
+                                text = stringResource(R.string.catalogue_education_health_safety),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.semantics { heading() }
@@ -170,7 +173,7 @@ fun CatalogueEducationSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Protection & Boundary Considerations",
+                                text = stringResource(R.string.catalogue_education_protection),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = ext.success,
                                 modifier = Modifier.semantics { heading() }
@@ -207,8 +210,8 @@ fun CatalogueEducationSheet(
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(
-                        if (showDiagram) "Hide Neutral Educational Diagram"
-                        else "Show Neutral Educational Diagram"
+                        if (showDiagram) stringResource(R.string.catalogue_education_diagram_hide)
+                        else stringResource(R.string.catalogue_education_diagram_show)
                     )
                 }
 
@@ -220,7 +223,7 @@ fun CatalogueEducationSheet(
             if (entry.searchSynonyms.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Related Terms",
+                        text = stringResource(R.string.catalogue_education_related_terms),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -294,7 +297,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = diagramType.title,
+                text = localizedClinicalDiagramTitle(diagramType),
                 style = MaterialTheme.typography.labelLarge,
                 color = primary,
                 modifier = Modifier.semantics { heading() }
@@ -307,7 +310,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
                         MaterialTheme.colorScheme.surfaceContainerLow,
                         RoundedCornerShape(10.dp)
                     )
-                    .semantics { contentDescription = diagramType.accessibilityDescription },
+                    .semantics { contentDescription = localizedClinicalDiagramDescription(diagramType) },
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(
@@ -431,7 +434,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
                 }
             }
             Text(
-                text = diagramType.caption,
+                text = localizedClinicalDiagramCaption(diagramType),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
