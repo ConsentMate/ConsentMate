@@ -104,6 +104,8 @@ import com.example.ui.util.LocaleFormatters
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
 import com.example.ui.util.localizedAgreementStatus
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCategorySubtitle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
