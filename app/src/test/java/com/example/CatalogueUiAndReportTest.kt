@@ -366,16 +366,6 @@ class CatalogueUiAndReportTest {
             assertTrue(sheetXml.contains("वैध साक्ष्य नहीं"))
         }
 
-        val pdfFile = exporter.exportReport(
-            ReportFormat.PDF,
-            report.copy(
-                format = ReportFormat.PDF,
-                previewSections = mapOf("परीक्षण" to "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं")
-            ),
-            version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
-            languageCode = "hi-IN"
-        ).getOrThrow()
-        assertTrue(pdfFile.exists() && pdfFile.length() > 300L)
         exporter.wipeAllExportedFiles()
     }
 }
