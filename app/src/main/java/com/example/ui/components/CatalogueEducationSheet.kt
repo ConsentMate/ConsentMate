@@ -65,6 +65,7 @@ import com.example.ui.util.localizedCatalogueExplanation
 import com.example.ui.util.localizedCatalogueHealthSafety
 import com.example.ui.util.localizedCatalogueProtection
 import com.example.ui.util.localizedCatalogueFurtherInformation
+import com.example.ui.util.localizedCatalogueSynonyms
 import com.example.ui.util.localizedClinicalDiagramTitle
 import com.example.ui.util.localizedClinicalDiagramDescription
 import com.example.ui.util.localizedClinicalDiagramCaption
@@ -84,6 +85,7 @@ fun CatalogueEducationSheet(
     val localizedHealthSafety = localizedCatalogueHealthSafety(entry)
     val localizedProtection = localizedCatalogueProtection(entry)
     val localizedFurtherInformation = localizedCatalogueFurtherInformation(entry)
+    val localizedRelatedTerms = localizedCatalogueSynonyms(entry)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -233,7 +235,7 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.searchSynonyms.isNotEmpty()) {
+            if (localizedRelatedTerms.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = stringResource(R.string.catalogue_education_related_terms),
@@ -244,7 +246,7 @@ fun CatalogueEducationSheet(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        entry.searchSynonyms.take(8).forEach { term ->
+                        localizedRelatedTerms.take(8).forEach { term ->
                             AssistChip(
                                 onClick = {},
                                 label = { Text(term, style = MaterialTheme.typography.labelSmall) },
