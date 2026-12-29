@@ -297,6 +297,9 @@ fun ThemeAndLanguageScreen(
                 val applied = settings.appTheme == themeId
                 val themeTitle = localizedThemeName(themeId)
                 val themeSubtitle = localizedThemeSubtitle(themeId)
+                val appliedStateLabel = localizedUiText("Applied")
+                val previewingStateLabel = localizedUiText("Previewing")
+                val notSelectedStateLabel = localizedUiText("Not selected")
 
                 Surface(
                     modifier = Modifier
@@ -308,7 +311,7 @@ fun ThemeAndLanguageScreen(
                             onStartThemePreview(themeId)
                         }
                         .semantics(mergeDescendants = true) {
-                            stateDescription = if (applied) "Applied" else if (selected) "Previewing" else "Not selected"
+                            stateDescription = if (applied) appliedStateLabel else if (selected) previewingStateLabel else notSelectedStateLabel
                         }
                         .testTag("theme_card_${themeId.id}"),
                     shape = MaterialTheme.shapes.large,
