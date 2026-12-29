@@ -608,4 +608,7 @@
     <string name="catalogue_progress_declined">सहमत नहीं</string>
     <string name="catalogue_progress_discuss">पहले चर्चा करें</string>
     <string name="catalogue_progress_not_decided">अभी निर्णय नहीं</string>
+
+    <!-- Catalogue education heading -->
+    <string name="catalogue_education_health_safety">स्वास्थ्य और सुरक्षा संबंधी जानकारी</string>
 </resources>
