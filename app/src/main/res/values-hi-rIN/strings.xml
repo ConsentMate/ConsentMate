@@ -546,4 +546,32 @@
     <string name="catalogue_entry_aft_personal_space_name">व्यक्तिगत स्थान</string>
     <string name="catalogue_entry_aft_hygiene_name">स्वच्छता संबंधी प्राथमिकताएँ</string>
     <string name="catalogue_entry_aft_other_name">देखभाल के बाद के अन्य परस्पर चर्चित विकल्प</string>
+
+    <!-- Parameter status, vote, and card labels -->
+    <string name="agreement_status_agreed">आपसी सहमति</string>
+    <string name="agreement_status_not_agreed">आपसी सहमति नहीं</string>
+    <string name="agreement_status_declined">दोनों ने अस्वीकार किया</string>
+    <string name="agreement_status_unresolved">अनिर्णीत / मसौदा</string>
+    <string name="vote_agree">सहमत</string>
+    <string name="vote_do_not_agree">सहमत नहीं</string>
+    <string name="vote_discuss_first">पहले चर्चा करें</string>
+    <string name="vote_not_decided">अभी निर्णय नहीं</string>
+    <string name="vote_agree_desc">मैं इस गतिविधि के लिए सहज हूँ।</string>
+    <string name="vote_decline_desc">मैं इस गतिविधि के लिए सहमति नहीं देता/देती हूँ।</string>
+    <string name="vote_discuss_desc">निर्णय लेने से पहले मुझे और चर्चा चाहिए।</string>
+    <string name="vote_not_decided_desc">मैंने अभी निर्णय नहीं लिया है।</string>
+    <string name="vote_unresolved_suffix">(अनिर्णीत मसौदा)</string>
+    <string name="parameter_status_blocked_condition">शर्तों में मतभेद के कारण अवरुद्ध</string>
+    <string name="parameter_status_pending_condition">शर्तों की समीक्षा लंबित</string>
+    <string name="parameter_status_with_conditions">शर्तों सहित आपसी सहमति</string>
+    <string name="parameter_custom_badge">प्रतिभागी का कस्टम समझौता</string>
+    <string name="parameter_info_cd">%1$s के लिए शैक्षिक परिभाषा और सुरक्षा विवरण देखें</string>
+    <string name="parameter_attach_condition_cd">%1$s के लिए शर्त या सुरक्षा आवश्यकता जोड़ें</string>
+    <string name="parameter_note_cd">%1$s के लिए टिप्पणी जोड़ें या संपादित करें</string>
+    <string name="parameter_partner_hidden">आपका उत्तर चुनने तक छिपा रहेगा</string>
+    <string name="parameter_classification_note">वर्गीकरण टिप्पणी: %1$s सहमति या अनुमति नहीं है।</string>
+    <string name="parameter_attached_conditions">संलग्न शर्तें (%1$s)</string>
+    <string name="parameter_note_label">टिप्पणी: %1$s</string>
+    <string name="parameter_note_input_label">साझा स्पष्टीकरण टिप्पणी (पिछली पुष्टि हटाती है)</string>
+    <string name="parameter_note_hint">परस्पर सहमत वैकल्पिक संदर्भ</string>
 </resources>
