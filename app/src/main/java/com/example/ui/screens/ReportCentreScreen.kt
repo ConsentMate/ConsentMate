@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -138,8 +139,7 @@ fun ReportCentreScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "${report.title} (${report.format.label})",
+                Text(text = localizedUiText("${report.title} (${report.format.label})"),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -516,13 +516,11 @@ private fun ReportCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        text = "${report.title} · ${report.format.label}",
+                    Text(text = localizedUiText("${report.title} · ${report.format.label}"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "${report.id} · ${rememberLocalizedDateTime(report.createdAtMillis)}",
+                    Text(text = localizedUiText("${report.id} · ${rememberLocalizedDateTime(report.createdAtMillis)}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
