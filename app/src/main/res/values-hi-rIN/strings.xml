@@ -1205,4 +1205,12 @@
     <string name="catalogue_entry_anal_other_protection">अवरोध सुरक्षा, स्वच्छता और किसी भी उपकरण के सुरक्षित उपयोग पर पहले से चर्चा करें; योनि और गुदा संपर्क के बीच अवरोध बदलें।</string>
     <string name="catalogue_entry_anal_other_further">यह प्रविष्टि गुदा संबंधी किसी अन्य गतिविधि के लिए सामान्य सहमति नहीं देती; प्रत्येक गतिविधि का अलग निर्णय आवश्यक है।</string>
     <string name="catalogue_entry_anal_other_synonyms">अन्य गुदा गतिविधियाँ|परस्पर तय गुदा गतिविधियाँ</string>
+
+    <!-- Manual activity search synonyms -->
+    <string name="catalogue_entry_gm_genital_touching_synonyms">जननांग स्पर्श|जननांगों को छूना</string>
+    <string name="catalogue_entry_gm_manual_male_synonyms">पुरुष जननांगों की हाथों से उत्तेजना|हाथों द्वारा पुरुष जननांग उत्तेजना</string>
+    <string name="catalogue_entry_gm_manual_female_synonyms">महिला जननांगों की हाथों से उत्तेजना|हाथों द्वारा महिला जननांग उत्तेजना</string>
+    <string name="catalogue_entry_gm_mutual_manual_synonyms">पारस्परिक हाथों से उत्तेजना|परस्पर हाथों द्वारा उत्तेजना</string>
+    <string name="catalogue_entry_gm_fingering_synonyms">उँगलियों द्वारा जननांग स्पर्श|फिंगरिंग</string>
+    <string name="catalogue_entry_gm_other_synonyms">हाथों से अन्य यौन संपर्क|अन्य परस्पर वर्णित हाथों की गतिविधियाँ</string>
 </resources>
