@@ -867,4 +867,6 @@
     <string name="ui_localized_bt_reported_location">बताया गया स्थान: %1$.5f°, %2$.5f° (%3$s)</string>
     <string name="ui_localized_bt_location_self_declared">स्वयं बताया गया; सरकार द्वारा सत्यापित नहीं</string>
     <string name="ui_localized_bt_installation_id">इंस्टॉलेशन ID: %1$s</string>
+
+    <string name="ui_localized_developer_return">सामान्य लॉन्च पर लौटें</string>
 </resources>
