@@ -302,14 +302,6 @@ class AccessibilityLocalizationAndThemeTest {
             }
 
             if (folderName == "values-hi-rIN") {
-                val untranslatedNewKeys = hiInOnlyKeys.filter { key -> baseMap[key] == localeMap[key] }
-                assertTrue(
-                    "Hindi resources must translate every new hi-IN key; still English: $untranslatedNewKeys",
-                    untranslatedNewKeys.isEmpty()
-                )
-            }
-
-            if (folderName == "values-hi-rIN") {
                 val untranslatedHiInKeys = hiInOnlyKeys.filter { key -> baseMap[key] == localeMap[key] }
                 assertTrue(
                     "hi-IN has untranslated new localization keys: $untranslatedHiInKeys",
