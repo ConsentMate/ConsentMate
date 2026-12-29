@@ -393,4 +393,46 @@
     <string name="catalogue_education_explanation">शारीरिक और व्यावहारिक व्याख्या</string>
     <string name="catalogue_education_further_info">अतिरिक्त जानकारी और स्वायत्तता संबंधी टिप्पणी</string>
 
+
+    <!-- Consent parameter screen labels and status messages -->
+    <string name="params_withdraw_reason_label">वैकल्पिक संदर्भ / कारण</string>
+    <string name="params_withdraw_reason_hint">कारण देना आवश्यक नहीं है</string>
+    <string name="params_add_custom_title">कस्टम गतिविधि / समझौता जोड़ें</string>
+    <string name="params_add_custom_desc">कस्टम समझौते श्रेणी 12 में आते हैं (मानक 83 कैटलॉग प्रविष्टियों से अलग रखे जाते हैं)। इनके लिए स्पष्ट, विशिष्ट शब्दावली और दोनों प्रतिभागियों द्वारा स्वतंत्र निर्णय आवश्यक है।</string>
+    <string name="params_category_assignment">श्रेणी चुनें</string>
+    <string name="params_activity_title_label">विशिष्ट गतिविधि या अपेक्षा का शीर्षक</string>
+    <string name="params_activity_title_hint">उदाहरण: संगीत और रोशनी से संबंधित विशिष्ट सीमा</string>
+    <string name="params_activity_scope_label">स्पष्ट व्याख्या और दायरा</string>
+    <string name="params_discuss_first_label">मेरे चयन के लिए प्रारंभ में 'पहले चर्चा करें' के रूप में चिह्नित करें</string>
+    <string name="params_add_custom_submit">कस्टम समझौता जोड़ें और सिंक करें</string>
+    <string name="params_catalogue_subtitle">12-श्रेणी अंतरंगता और सहमति कैटलॉग (%1$s प्रविष्टियाँ)</string>
+    <string name="params_search_hint">गतिविधियाँ, शब्द या विषय खोजें (उदाहरण: कंडोम, मौखिक, फ़ोटो)</string>
+    <string name="params_clear_search_cd">खोज मिटाएँ</string>
+    <string name="params_category_filter_all">सभी 12 श्रेणियाँ</string>
+    <string name="params_live_sync_active">लाइव 1:1 सिंक सक्रिय</string>
+    <string name="params_bt_disconnected">Bluetooth लिंक डिस्कनेक्ट है</string>
+    <string name="params_status_withdrawn">वापस ली गई</string>
+    <string name="params_status_both_confirmed">दोनों ने पुष्टि की</string>
+    <string name="params_status_draft_unresolved">मसौदा / अनिर्णीत</string>
+    <string name="params_status_confirmation_needed">पुष्टि आवश्यक</string>
+    <string name="params_local_confirmed">पुष्ट</string>
+    <string name="params_partner_pending">लंबित</string>
+    <string name="params_finalisation_blocked">अंतिम पुष्टि अवरुद्ध (%1$s शेष)</string>
+    <string name="params_more_unresolved">... और %1$s अतिरिक्त कैटलॉग गतिविधियाँ अनिर्णीत हैं।</string>
+    <string name="params_reconnect">लॉक किए गए साथी से पुनः जुड़ें</string>
+    <string name="params_retry_reconciliation">संस्करण मिलान फिर से प्रयास करें</string>
+    <string name="params_paused_offline">रुका हुआ (ऑफ़लाइन)</string>
+    <string name="params_reconciling">मिलान हो रहा है...</string>
+    <string name="params_resolve_all_first">पहले सभी का निर्णय करें</string>
+    <string name="params_private_selection_title">निजी चयन मोड</string>
+    <string name="params_private_selection_desc">जब तक आप अपना उत्तर नहीं चुनते, तब तक किसी गतिविधि पर साथी का व्यक्तिगत चयन छिपा रहता है।</string>
+    <string name="params_empty_title">कोई मेल खाती कैटलॉग गतिविधि नहीं</string>
+    <string name="params_empty_desc">ऊपर खोज या फ़िल्टर हटाएँ, या + का उपयोग करके श्रेणी 12 का कस्टम समझौता जोड़ें।</string>
+    <string name="params_reset_filters">फ़िल्टर रीसेट करें</string>
+    <string name="params_confirm_withdrawn_body">सहमति तुरंत वापस ले ली गई। पिछली पुष्टियाँ अमान्य हो गई हैं; पहले निर्यात की गई रिपोर्टें सुरक्षित रहती हैं।</string>
+    <string name="params_connection_dropped_body">कनेक्शन टूट गया — साझा संपादन और पुष्टियाँ रोक दी गई हैं। अधूरे चयन एन्क्रिप्टेड मसौदों के रूप में सहेजे रहते हैं और ऑफ़लाइन वापसी उपलब्ध रहती है।</string>
+    <string name="params_digest_pending_body">डाइजेस्ट %1$s। अधूरे चयन एन्क्रिप्टेड मसौदों के रूप में सहेजे जाते हैं; हर बदलाव नया संस्करण बनाता है, जिसकी दोनों प्रतिभागियों से नई पुष्टि आवश्यक है।</string>
+    <string name="params_reconciliation_waiting">पुनः कनेक्ट हो रहा है (%1$s) — साथी के संस्करण स्नैपशॉट की प्रतीक्षा है।</string>
+    <string name="params_status_confirmed">पुष्ट</string>
+    <string name="params_status_pending">लंबित</string>
 </resources>
