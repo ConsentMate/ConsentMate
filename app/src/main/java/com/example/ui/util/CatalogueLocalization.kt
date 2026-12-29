@@ -988,9 +988,58 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         "Cross-Device Clock" to "डिवाइसों के बीच घड़ी",
         "Root Check (Info Only)" to "रूट जाँच (केवल जानकारी)",
         "Start Fresh Active Phase" to "नया सक्रिय चरण शुरू करें",
-        "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र"
+        "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र",
+        "Bluetooth adapter ready to scan or listen." to "Bluetooth अडैप्टर स्कैन या सुनने के लिए तैयार है।",
+        "Bluetooth scan/connect permissions are required." to "Bluetooth स्कैन और कनेक्शन अनुमतियाँ आवश्यक हैं।",
+        "Bluetooth connect permission required." to "Bluetooth कनेक्शन अनुमति आवश्यक है।",
+        "Bluetooth discovery stopped." to "Bluetooth डिवाइस खोज रोक दी गई।",
+        "Listening for one ConsentMate partner connection..." to "एक ConsentMate साथी कनेक्शन की प्रतीक्षा की जा रही है...",
+        "Secure Bluetooth key agreement is unavailable. Pairing was stopped." to "सुरक्षित Bluetooth कुंजी समझौता उपलब्ध नहीं है। पेयरिंग रोक दी गई।",
+        "Your SAS confirmation could not be transmitted. Pairing remains incomplete." to "आपकी SAS पुष्टि भेजी नहीं जा सकी। पेयरिंग अभी अधूरी है।",
+        "Partner session closed." to "साथी का सत्र बंद कर दिया गया।",
+        "Bluetooth security handshake timed out. Reconnect to the same trusted partner." to "Bluetooth सुरक्षा हैंडशेक का समय समाप्त हो गया। उसी विश्वसनीय साथी से फिर कनेक्ट करें।",
+        "Secure pairing did not complete within the allowed time." to "निर्धारित समय में सुरक्षित पेयरिंग पूरी नहीं हुई।",
+        "Bluetooth connection closed before authentication." to "प्रमाणीकरण से पहले Bluetooth कनेक्शन बंद हो गया।",
+        "Verify 6-digit code matches partner's phone." to "पुष्टि करें कि 6-अंकीय कोड साथी के फ़ोन से मेल खाता है।",
+        "Partner does not satisfy the 18+ age requirement. Pairing was stopped." to "साथी 18+ आयु की आवश्यकता पूरी नहीं करता। पेयरिंग रोक दी गई।",
+        "Partner has not independently confirmed the adult declaration. Pairing was stopped." to "साथी ने वयस्क होने की घोषणा की स्वतंत्र पुष्टि नहीं की। पेयरिंग रोक दी गई।",
+        "The secure Bluetooth handshake could not be sent." to "सुरक्षित Bluetooth हैंडशेक भेजा नहीं जा सका।",
+        "The encrypted participant-profile acknowledgement could not be sent." to "एन्क्रिप्टेड प्रतिभागी-प्रोफ़ाइल की पावती भेजी नहीं जा सकी।",
+        "The encrypted participant profile could not be sent. Pairing was stopped." to "एन्क्रिप्टेड प्रतिभागी प्रोफ़ाइल भेजी नहीं जा सकी। पेयरिंग रोक दी गई।",
+        "Partner signing identity is missing or invalid. Secure pairing was stopped." to "साथी की हस्ताक्षर पहचान अनुपलब्ध या अमान्य है। सुरक्षित पेयरिंग रोक दी गई।",
+        "Partner handshake is incomplete or invalid. Secure pairing was stopped." to "साथी का हैंडशेक अधूरा या अमान्य है। सुरक्षित पेयरिंग रोक दी गई।",
+        "Secure Bluetooth key agreement failed. Pairing was stopped." to "सुरक्षित Bluetooth कुंजी समझौता विफल हुआ। पेयरिंग रोक दी गई।",
+        "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "प्राप्त सेल्फ़ी छवि की अखंडता या चेहरा-गणना जाँच में विफल रही। कोई छवि स्वीकार नहीं की गई।",
+        "Received selfie image could not be decoded." to "प्राप्त सेल्फ़ी छवि को डिकोड नहीं किया जा सका।",
+        "Validating partner selfie on this device..." to "इस डिवाइस पर साथी की सेल्फ़ी की जाँच की जा रही है...",
+        "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "साथी ने नई तस्वीर के लिए पिछली सेल्फ़ी हटाई। नई संयुक्त सेल्फ़ी लें।",
+        "Validating captured selfie on this device..." to "इस डिवाइस पर ली गई सेल्फ़ी की जाँच की जा रही है...",
+        "On-device face detection failed. Please retake in clear lighting." to "डिवाइस पर चेहरा पहचानना विफल हुआ। कृपया अच्छी रोशनी में दोबारा सेल्फ़ी लें।",
+        "Captured image is not a valid, integrity-checked JPEG. Please retake the selfie." to "ली गई छवि मान्य और अखंडता-जाँची JPEG नहीं है। कृपया दोबारा सेल्फ़ी लें।",
+        "Position both participants clearly inside the live camera frame." to "कैमरे के लाइव फ़्रेम में दोनों प्रतिभागियों को स्पष्ट रूप से रखें।",
+        "Both participants independently approved the exact same joint selfie." to "दोनों प्रतिभागियों ने उसी संयुक्त सेल्फ़ी को स्वतंत्र रूप से स्वीकृत किया।",
+        "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "स्वीकृति साथी के फ़ोन पर नहीं भेजी गई। फिर से कनेक्ट करके प्रयास करें; इस डिवाइस ने स्वीकृति दर्ज नहीं की है।"
     )
     return exact[english] ?: when {
+        english.startsWith("Connecting to ") && english.endsWith("...") ->
+            "कनेक्ट किया जा रहा है: " + english.removePrefix("Connecting to ").removeSuffix("...")
+        english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") ->
+            "प्रतिभागी हैंडशेक का आदान-प्रदान: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
+        english.startsWith("Connection to ") && english.contains(" dropped. Reconnect to the same partner or close session.") ->
+            english.removePrefix("Connection to ").substringBefore(" dropped.") + " से कनेक्शन टूट गया। उसी साथी से फिर कनेक्ट करें या सत्र बंद करें।"
+        english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") ->
+            english.substringAfter("Detected ").substringBefore(" face(s)") + " चेहरे मिले। आगे बढ़ने से पहले दोनों प्रतिभागियों के चेहरे स्पष्ट रूप से पहचाने जाने चाहिए।"
+        english.startsWith("Partner sent a selfie, but on-device detection found ") ->
+            english.removePrefix("Partner sent a selfie, but on-device detection found ").substringBefore(" face(s)") + " चेहरे मिले। दोनों प्रतिभागियों का दिखाई देना आवश्यक है।"
+        english.startsWith("Partner captured joint selfie (") ->
+            "साथी ने संयुक्त सेल्फ़ी भेजी (" + english.substringAfter("(").substringBefore(" faces detected") + " चेहरे पहचाने गए)। दोनों प्रतिभागियों को इसी छवि को स्वतंत्र रूप से स्वीकृत करना होगा।"
+        english.startsWith("Connection failed: ") ->
+            "कनेक्शन विफल: " + english.removePrefix("Connection failed: ")
+        english.startsWith("Unable to open Bluetooth listener: ") ->
+            "Bluetooth श्रोता शुरू नहीं हो सका: " + english.removePrefix("Unable to open Bluetooth listener: ")
+        english.startsWith("Bluetooth discovery failed: ") ->
+            "Bluetooth डिवाइस खोज विफल: " + english.removePrefix("Bluetooth discovery failed: ")
+        english.startsWith("Developer Mode: ") -> "डेवलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
         english.startsWith("Version ") -> english.replace("Version ", "संस्करण ")
         english.startsWith("Boot #") -> english.replace("Boot #", "बूट #")
         english.startsWith("Elapsed:") -> english.replace("Elapsed:", "बीता समय:")
