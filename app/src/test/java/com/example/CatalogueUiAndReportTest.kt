@@ -367,7 +367,12 @@ class CatalogueUiAndReportTest {
         }
 
         val pdfFile = exporter.exportReport(
-            ReportFormat.PDF, report.copy(format = ReportFormat.PDF), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            ReportFormat.PDF,
+            report.copy(
+                format = ReportFormat.PDF,
+                previewSections = listOf("परीक्षण" to "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं")
+            ),
+            version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
             languageCode = "hi-IN"
         ).getOrThrow()
         assertTrue(pdfFile.exists() && pdfFile.length() > 300L)
