@@ -150,6 +150,7 @@ Never commit production signing keystores, private keys, passwords, tokens, part
 ### Product, privacy and release
 
 - [Product Feature & Catalogue Specification](docs/product-feature-specification.md) — comprehensive feature inventory, all 12 categories, all 83 standard entries and IDs, catalogue field definitions, participant choices, conditions, validation, workflow gates, settings, exports and limitations.
+- [Full Catalogue Entry Reference](docs/catalogue-entry-reference.md) — source-aligned, in-depth definitions and educational metadata for each of the 83 fixed entries, including health/safety notes, protection considerations, synonyms and diagram metadata.
 - [Privacy Policy draft](docs/privacy-policy.md) — app-specific data handling, peer transfers, retention and limitations. It remains subject to publisher/legal review and public hosting.
 - [Google Play Data safety inventory](docs/google-play-data-safety-inventory.md) — engineering data-flow inventory, not a completed Play Console declaration.
 - [Google Play policy risk review](docs/google-play-policy-review.md) — records the unresolved content-policy risk associated with the current catalogue.
