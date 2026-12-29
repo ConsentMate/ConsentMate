@@ -559,7 +559,11 @@ fun SessionDashboardScreen(
                 icon = Icons.Rounded.CameraAlt,
                 title = localizedUiText("Mutual Selfie Confirmation"),
                 subtitle = if (selfieUnlocked) {
-                    "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} faces · Approved by both · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
+                    if (language.localeCode == "hi-IN") {
+                        "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} चेहरे · दोनों प्रतिभागियों ने स्वीकृत किया · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
+                    } else {
+                        "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} faces · Approved by both · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
+                    }
                 } else {
                     localizedUiText("Dual approval required")
                 },
@@ -573,7 +577,11 @@ fun SessionDashboardScreen(
                 icon = Icons.Rounded.Badge,
                 title = localizedUiText("Adult Self-Declaration Status"),
                 subtitle = if (bothAdults) {
-                    "Local (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} yrs) & Partner (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} yrs) self-declared 18+ (not gov-verified)"
+                    if (language.localeCode == "hi-IN") {
+                        "स्थानीय (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} वर्ष) और साथी (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} वर्ष) ने 18+ होने की स्वयं घोषणा की (सरकारी सत्यापन नहीं)"
+                    } else {
+                        "Local (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} yrs) & Partner (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} yrs) self-declared 18+ (not gov-verified)"
+                    }
                 } else {
                     localizedUiText("Both participants must declare 18+ eligibility")
                 },
@@ -610,7 +618,7 @@ fun SessionDashboardScreen(
                 subtitle = buildString {
                     append("${integrity.utcIsoTimestamp} · ${integrity.timezoneOffsetLabel}")
                     integrity.crossDeviceClockSkewMillis?.let { skew ->
-                        append(" · Peer skew ${skew / 1000}s")
+                        append(if (language.localeCode == "hi-IN") " · साथी डिवाइस का समय अंतर ${skew / 1000} सेकंड" else " · Peer skew ${skew / 1000}s")
                     }
                     if (integrity.clockDiscrepancyDetected) {
                         append(" · ${localizedUiText("Discrepancy flagged")}")
@@ -635,9 +643,11 @@ fun SessionDashboardScreen(
                 icon = Icons.Rounded.Tune,
                 title = localizedUiText("Consent Parameters & Final Confirm"),
                 subtitle = if (uiState.finalisationGate.isMutuallyFinalised) {
-                    "Mutually confirmed · ${LocaleFormatters.formatInteger(uiState.parameters.size, language)} parameters synchronized"
+                    if (language.localeCode == "hi-IN") "पारस्परिक पुष्टि पूर्ण · ${LocaleFormatters.formatInteger(uiState.parameters.size, language)} पैरामीटर सिंक किए गए"
+                    else "Mutually confirmed · ${LocaleFormatters.formatInteger(uiState.parameters.size, language)} parameters synchronized"
                 } else {
-                    "$agreedCount mutually agreed, $pendingCount unresolved — mutual confirmation required for reports"
+                    if (language.localeCode == "hi-IN") "$agreedCount परस्पर सहमत, $pendingCount अनसुलझे — रिपोर्ट के लिए पारस्परिक पुष्टि आवश्यक"
+                    else "$agreedCount mutually agreed, $pendingCount unresolved — mutual confirmation required for reports"
                 },
                 badge = localizedUiText(if (uiState.finalisationGate.isMutuallyFinalised) "Confirmed" else "Review"),
                 badgeIsPositive = uiState.finalisationGate.isMutuallyFinalised,
