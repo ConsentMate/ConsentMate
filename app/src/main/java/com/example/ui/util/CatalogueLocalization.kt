@@ -480,6 +480,12 @@ private fun catalogueSynonymsResource(id: String): Int = when (id) {
         "ngt-legs" -> R.string.catalogue_entry_ngt_legs_synonyms
         "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_synonyms
         "ngt-other" -> R.string.catalogue_entry_ngt_other_synonyms
+        "gm-genital-touching" -> R.string.catalogue_entry_gm_genital_touching_synonyms
+        "gm-manual-male" -> R.string.catalogue_entry_gm_manual_male_synonyms
+        "gm-manual-female" -> R.string.catalogue_entry_gm_manual_female_synonyms
+        "gm-mutual-manual" -> R.string.catalogue_entry_gm_mutual_manual_synonyms
+        "gm-fingering" -> R.string.catalogue_entry_gm_fingering_synonyms
+        "gm-other" -> R.string.catalogue_entry_gm_other_synonyms
         "oral-male" -> R.string.catalogue_entry_oral_male_synonyms
         "oral-female" -> R.string.catalogue_entry_oral_female_synonyms
         "oral-anal" -> R.string.catalogue_entry_oral_anal_synonyms
