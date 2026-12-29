@@ -58,14 +58,15 @@ class LocalReportDocumentExporter(
         connectionState: PartnerConnectionState,
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
-        publisherInfo: PublisherAttestationInfo
+        publisherInfo: PublisherAttestationInfo,
+        languageCode: String
     ): Result<File> = runCatching {
         val safeBase = report.id.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val file = resolveConfinedFile("${safeBase}.${format.extension}")
         when (format) {
-            ReportFormat.PDF -> writePdf(file, report)
-            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report))
-            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version))
+            ReportFormat.PDF -> writePdf(file, report, languageCode)
+            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report, languageCode))
+            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version, languageCode))
         }
         file
     }
@@ -225,7 +226,7 @@ class LocalReportDocumentExporter(
         }
     }
 
-    private fun writePdf(file: File, report: ConsentReport) {
+    private fun writePdf(file: File, report: ConsentReport, languageCode: String) {
         val pdf = PdfDocument()
         try {
             val pageWidth = 595
@@ -386,7 +387,7 @@ class LocalReportDocumentExporter(
         return lines
     }
 
-    private fun buildDocxBytes(report: ConsentReport): ByteArray {
+    private fun buildDocxBytes(report: ConsentReport, languageCode: String): ByteArray {
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
             zip.putNextEntry(ZipEntry("[Content_Types].xml"))
@@ -448,7 +449,7 @@ class LocalReportDocumentExporter(
         return "<w:p><w:r>$rPr<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
     }
 
-    private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion): ByteArray {
+    private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion, languageCode: String): ByteArray {
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
             zip.putNextEntry(ZipEntry("[Content_Types].xml"))
