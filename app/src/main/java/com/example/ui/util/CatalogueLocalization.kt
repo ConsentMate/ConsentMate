@@ -382,6 +382,36 @@ private fun catalogueEntryTextResource(id: String, field: String): Int = when ("
         "ngt-other:health" -> R.string.catalogue_entry_ngt_other_health
         "ngt-other:protection" -> R.string.catalogue_entry_ngt_other_protection
         "ngt-other:further" -> R.string.catalogue_entry_ngt_other_further
+        "gm-genital-touching:definition" -> R.string.catalogue_entry_gm_genital_touching_definition
+        "gm-genital-touching:explanation" -> R.string.catalogue_entry_gm_genital_touching_explanation
+        "gm-genital-touching:health" -> R.string.catalogue_entry_gm_genital_touching_health
+        "gm-genital-touching:protection" -> R.string.catalogue_entry_gm_genital_touching_protection
+        "gm-genital-touching:further" -> R.string.catalogue_entry_gm_genital_touching_further
+        "gm-manual-male:definition" -> R.string.catalogue_entry_gm_manual_male_definition
+        "gm-manual-male:explanation" -> R.string.catalogue_entry_gm_manual_male_explanation
+        "gm-manual-male:health" -> R.string.catalogue_entry_gm_manual_male_health
+        "gm-manual-male:protection" -> R.string.catalogue_entry_gm_manual_male_protection
+        "gm-manual-male:further" -> R.string.catalogue_entry_gm_manual_male_further
+        "gm-manual-female:definition" -> R.string.catalogue_entry_gm_manual_female_definition
+        "gm-manual-female:explanation" -> R.string.catalogue_entry_gm_manual_female_explanation
+        "gm-manual-female:health" -> R.string.catalogue_entry_gm_manual_female_health
+        "gm-manual-female:protection" -> R.string.catalogue_entry_gm_manual_female_protection
+        "gm-manual-female:further" -> R.string.catalogue_entry_gm_manual_female_further
+        "gm-mutual-manual:definition" -> R.string.catalogue_entry_gm_mutual_manual_definition
+        "gm-mutual-manual:explanation" -> R.string.catalogue_entry_gm_mutual_manual_explanation
+        "gm-mutual-manual:health" -> R.string.catalogue_entry_gm_mutual_manual_health
+        "gm-mutual-manual:protection" -> R.string.catalogue_entry_gm_mutual_manual_protection
+        "gm-mutual-manual:further" -> R.string.catalogue_entry_gm_mutual_manual_further
+        "gm-fingering:definition" -> R.string.catalogue_entry_gm_fingering_definition
+        "gm-fingering:explanation" -> R.string.catalogue_entry_gm_fingering_explanation
+        "gm-fingering:health" -> R.string.catalogue_entry_gm_fingering_health
+        "gm-fingering:protection" -> R.string.catalogue_entry_gm_fingering_protection
+        "gm-fingering:further" -> R.string.catalogue_entry_gm_fingering_further
+        "gm-other:definition" -> R.string.catalogue_entry_gm_other_definition
+        "gm-other:explanation" -> R.string.catalogue_entry_gm_other_explanation
+        "gm-other:health" -> R.string.catalogue_entry_gm_other_health
+        "gm-other:protection" -> R.string.catalogue_entry_gm_other_protection
+        "gm-other:further" -> R.string.catalogue_entry_gm_other_further
     else -> 0
 }
 
