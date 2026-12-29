@@ -143,6 +143,9 @@ fun ConsentParametersScreen(
     var selectedStatusFilter by remember { mutableStateOf<AgreementStatus?>(null) }
     var selectedCategoryFilter by remember { mutableStateOf<ConsentParameterCategory?>(null) }
     val collapsedCategories = remember { mutableStateMapOf<ConsentParameterCategory, Boolean>() }
+    val localizedSearchTextById = parameters.mapNotNull { param ->
+        StandardIntimacyCatalogue.findById(param.id)?.let { param.id to localizedCatalogueSearchText(it) }
+    }.toMap()
 
     var showAddSheet by remember { mutableStateOf(false) }
     var showWithdrawDialog by remember { mutableStateOf(false) }
@@ -150,11 +153,12 @@ fun ConsentParametersScreen(
     var activeEducationEntry by remember { mutableStateOf<CatalogueEntryDefinition?>(null) }
     var conditionTargetParameter by remember { mutableStateOf<ConsentParameter?>(null) }
 
-    val filtered = remember(parameters, selectedStatusFilter, selectedCategoryFilter, searchQuery) {
+    val filtered = remember(parameters, selectedStatusFilter, selectedCategoryFilter, searchQuery, localizedSearchTextById) {
         parameters.filter { param ->
             val matchesStatus = selectedStatusFilter == null || param.status == selectedStatusFilter
             val matchesCategory = selectedCategoryFilter == null || param.category == selectedCategoryFilter
-            val matchesQuery = StandardIntimacyCatalogue.matchesSearch(param, searchQuery)
+            val matchesQuery = StandardIntimacyCatalogue.matchesSearch(param, searchQuery) ||
+                localizedSearchTextById[param.id]?.contains(searchQuery.trim(), ignoreCase = true) == true
             matchesStatus && matchesCategory && matchesQuery
         }
     }
