@@ -610,7 +610,7 @@ private fun ReportCard(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = stringResource(R.string.report_localized_signature_status, report.signatureStatus.label),
+                        text = stringResource(R.string.report_localized_signature_status, ConsentReportLocalization.signatureStatus(report.signatureStatus, language.localeCode)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
