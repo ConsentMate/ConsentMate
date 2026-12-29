@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -196,20 +197,19 @@ private fun VersionComparisonCard(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = "${stringResource(R.string.versions_compare_title)} (v${fromVersion.versionNumber} vs v${toVersion.versionNumber})",
+                Text(text = localizedUiText("${stringResource(R.string.versions_compare_title)} (v${fromVersion.versionNumber} vs v${toVersion.versionNumber})"),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() }
                 )
             }
 
-            Text("Base Version:", style = MaterialTheme.typography.labelSmall)
+            Text(localizedUiText("Base Version:"), style = MaterialTheme.typography.labelSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ascending.forEach { v ->
                     FilterChip(
                         selected = v.versionNumber == fromVersion.versionNumber,
                         onClick = { onSelectFrom(v.versionNumber) },
-                        label = { Text("v${v.versionNumber}") },
+                        label = { Text(localizedUiText("v${v.versionNumber}")) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -218,13 +218,13 @@ private fun VersionComparisonCard(
                 }
             }
 
-            Text("Compare Against:", style = MaterialTheme.typography.labelSmall)
+            Text(localizedUiText("Compare Against:"), style = MaterialTheme.typography.labelSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ascending.forEach { v ->
                     FilterChip(
                         selected = v.versionNumber == toVersion.versionNumber,
                         onClick = { onSelectTo(v.versionNumber) },
-                        label = { Text("v${v.versionNumber}") },
+                        label = { Text(localizedUiText("v${v.versionNumber}")) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -244,15 +244,13 @@ private fun VersionComparisonCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     if (diffs.isEmpty()) {
-                        Text(
-                            text = "No parameter status differences between v${fromVersion.versionNumber} and v${toVersion.versionNumber} (confirmation or timestamp metadata changed).",
+                        Text(text = localizedUiText("No parameter status differences between v${fromVersion.versionNumber} and v${toVersion.versionNumber} (confirmation or timestamp metadata changed)."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         diffs.forEach { diff ->
-                            Text(
-                                text = "• $diff",
+                            Text(text = localizedUiText("• $diff"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.onGoldContainer
                             )
@@ -281,8 +279,7 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Version v${LocaleFormatters.formatInteger(version.versionNumber, language)}",
+                Text(text = localizedUiText("Version v${LocaleFormatters.formatInteger(version.versionNumber, language)}"),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() }
                 )
@@ -311,21 +308,18 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            Text(
-                text = "${rememberLocalizedDateTime(version.createdAtMillis)} · UTC ${version.utcIsoTimestamp} · Events: ${LocaleFormatters.formatInteger(version.eventSequenceIds.size, language)}",
+            Text(text = localizedUiText("${rememberLocalizedDateTime(version.createdAtMillis)} · UTC ${version.utcIsoTimestamp} · Events: ${LocaleFormatters.formatInteger(version.eventSequenceIds.size, language)}"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Text(
-                text = "Confirmed by Local: ${version.confirmedByLocal}   ·   Partner: ${version.confirmedByPartner}",
+            Text(text = localizedUiText("Confirmed by Local: ${version.confirmedByLocal}   ·   Partner: ${version.confirmedByPartner}"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (!version.localSignerKeySha256.isNullOrBlank() || !version.partnerSignerKeySha256.isNullOrBlank()) {
-                Text(
-                    text = "ECDSA Keys · Local: ${version.localSignerKeySha256?.take(12) ?: "None"} · Partner: ${version.partnerSignerKeySha256?.take(12) ?: "Pending"}",
+                Text(text = localizedUiText("ECDSA Keys · Local: ${version.localSignerKeySha256?.take(12) ?: ")None"} · Partner: ${version.partnerSignerKeySha256?.take(12) ?: "Pending"}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -350,21 +344,18 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        Text(
-                            text = "Record SHA-256: ${version.recordSha256.take(24)}...",
+                        Text(text = localizedUiText("Record SHA-256: ${version.recordSha256.take(24)}..."),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                     if (version.canonicalParameterDigest.isNotBlank()) {
-                        Text(
-                            text = "Param Digest: ${version.canonicalParameterDigest.take(24)}...",
+                        Text(text = localizedUiText("Param Digest: ${version.canonicalParameterDigest.take(24)}..."),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
-                        text = "Preceding Hash: ${if (version.previousVersionSha256 == "GENESIS") "GENESIS (Initial Record)" else "${version.previousVersionSha256.take(24)}..."}",
+                    Text(text = localizedUiText("Preceding Hash: ${if (version.previousVersionSha256 == ")GENESIS") "GENESIS (Initial Record)" else "${version.previousVersionSha256.take(24)}..."}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
