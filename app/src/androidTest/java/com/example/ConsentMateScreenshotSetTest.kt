@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -160,9 +161,17 @@ class ConsentMateScreenshotSetTest {
         // Wait for the asynchronous synthetic profile, peer and selfie setup to
         // finish before opening the real selfie screen.
         awaitTag("dev_full_unlock_ready")
-        // Let the transient Developer Mode success toast clear before documenting
-        // the actual joint-selfie screen.
-        Thread.sleep(5500)
+        // The app presents this feedback through SnackbarHostState. Advance the
+        // Compose test clock (not wall-clock sleep) so the snackbar timeout completes
+        // before any gallery images are captured.
+        composeRule.mainClock.advanceTimeBy(6_000)
+        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(
+                "Developer Mode: Full 1-to-1 session unlocked successfully in isolated sandbox.",
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isEmpty()
+        }
         composeRule.onNodeWithTag("dev_open_joint_selfie").performScrollTo().performClick()
         awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
