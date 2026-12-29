@@ -270,14 +270,14 @@ fun BluetoothConnectionScreen(
                     )
 
                     Text(
-                        text = connectionState.statusMessage,
+                        text = localizedUiText(connectionState.statusMessage),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
 
                     connectionState.errorMessage?.let { err ->
-                        AccessibleErrorBanner(message = err)
+                        AccessibleErrorBanner(message = localizedUiText(err))
                     }
 
                     when (connectionState.adapterStatus) {
