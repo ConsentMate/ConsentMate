@@ -888,4 +888,6 @@
     <string name="ui_localized_bt_reported_location">Reported Location: %1$.5f°, %2$.5f° (%3$s)</string>
     <string name="ui_localized_bt_location_self_declared">Self-declared; not government-verified</string>
     <string name="ui_localized_bt_installation_id">Installation ID: %1$s</string>
+
+    <string name="ui_localized_developer_return">Return to Normal Launch</string>
 </resources>
