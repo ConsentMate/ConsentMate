@@ -775,4 +775,36 @@
     <string name="catalogue_entry_ngt_legs_synonyms">calves|knees|feet|lower legs</string>
     <string name="catalogue_entry_ngt_other_agreed_areas_synonyms">abdomen|stomach|shoulders|ears|scalp</string>
     <string name="catalogue_entry_ngt_other_synonyms">physical contact|custom non-genital|body massage</string>
+
+    <!-- Hindi education content for genital and manual activity catalogue entries -->
+    <string name="catalogue_entry_gm_genital_touching_definition">Direct or over-underwear manual touching of external genital anatomy.</string>
+    <string name="catalogue_entry_gm_genital_touching_explanation">Hands touching the vulva/clitoris/labia or penis/scrotum over clothing or skin-to-skin as specified.</string>
+    <string name="catalogue_entry_gm_genital_touching_health">Wash hands beforehand, keep fingernails trimmed/smooth, and communicate gently about sensitivity and lubrication.</string>
+    <string name="catalogue_entry_gm_genital_touching_protection">Body fluids on hands can transfer STI pathogens if subsequently touching another partner's mucosa or eyes; wash hands or wear medical-grade gloves if desired.</string>
+    <string name="catalogue_entry_gm_genital_touching_further">Genital touching alone does not constitute agreement to penetration or oral contact.</string>
+    <string name="catalogue_entry_gm_manual_male_definition">Using hands to touch or stimulate the penis and/or scrotum.</string>
+    <string name="catalogue_entry_gm_manual_male_explanation">Manual stimulation of the penile shaft, glans, foreskin (if uncircumcised), or scrotum at an agreed pressure and pace.</string>
+    <string name="catalogue_entry_gm_manual_male_health">Insufficient lubrication on dry skin or overly brisk pulling can cause chafing or foreskin tearing (frenulum injury); communicate pain immediately.</string>
+    <string name="catalogue_entry_gm_manual_male_protection">Pre-ejaculate and semen can carry HIV and other STIs and can cause pregnancy if transferred directly to the vaginal opening. Condoms or gloves reduce fluid contact.</string>
+    <string name="catalogue_entry_gm_manual_male_further">Water- or silicone-based lubricant can improve comfort; avoid household soaps/lotions that irritate sensitive mucosa.</string>
+    <string name="catalogue_entry_gm_manual_female_definition">Using hands to touch or stimulate the vulva, labia, or external clitoris.</string>
+    <string name="catalogue_entry_gm_manual_female_explanation">External manual contact on the vulva and clitoral glans/hood; distinct from internal vaginal insertion (fingering).</string>
+    <string name="catalogue_entry_gm_manual_female_health">Clitoral tissue has dense nerve endings and can quickly feel overstimulated if dry or pressed firmly; clean hands, smooth nails, and lubrication prevent micro-abrasions.</string>
+    <string name="catalogue_entry_gm_manual_female_protection">Wash hands before touching and after contact with genital fluids; medical gloves or finger cots can reduce skin/fluid transmission.</string>
+    <string name="catalogue_entry_gm_manual_female_further">External stimulation is distinct from internal vaginal penetration; clarify both separately.</string>
+    <string name="catalogue_entry_gm_mutual_manual_definition">Both partners manually stimulating each other's external genitalia concurrently or in turn.</string>
+    <string name="catalogue_entry_gm_mutual_manual_explanation">Reciprocal hand stimulation respecting pace, lubrication, and communication.</string>
+    <string name="catalogue_entry_gm_mutual_manual_health">Check hand cleanliness, nail edges, and avoid cross-contaminating genital fluids between partners' mucosal surfaces.</string>
+    <string name="catalogue_entry_gm_mutual_manual_protection">Keep separate condoms/gloves or wash hands between touching different mucosal areas.</string>
+    <string name="catalogue_entry_gm_mutual_manual_further">Either partner can pause or switch back to non-sexual affection without pressure.</string>
+    <string name="catalogue_entry_gm_fingering_definition">Insertion of one or more fingers into the vagina (or separately listed, anus).</string>
+    <string name="catalogue_entry_gm_fingering_explanation">Digital vaginal insertion; anal fingering is listed separately under Category 6 so partners can decide independently.</string>
+    <string name="catalogue_entry_gm_fingering_health">Trimmed, filed fingernails, washed hands, and adequate water- or silicone-based lubrication are essential to prevent mucosal scratches and vaginal/urinary infections.</string>
+    <string name="catalogue_entry_gm_fingering_protection">Nitrile gloves/finger cots reduce fluid exposure and nail irritation. Never move fingers directly from the anus into the vagina without washing thoroughly or changing gloves.</string>
+    <string name="catalogue_entry_gm_fingering_further">Stop immediately if sharp pain, stinging, or bleeding occurs.</string>
+    <string name="catalogue_entry_gm_other_definition">Other specific manual genital touch practices mutually described by both participants.</string>
+    <string name="catalogue_entry_gm_other_explanation">E.g., guided touch, external vibrator-assisted manual touch, or non-penetrative intimacy.</string>
+    <string name="catalogue_entry_gm_other_health">Clean any external devices with mild soap and water or manufacturer-approved cleaner before/after use.</string>
+    <string name="catalogue_entry_gm_other_protection">Use barrier covers (e.g., condoms over shared devices) and never share unwashed devices.</string>
+    <string name="catalogue_entry_gm_other_further">Record exact boundaries in conditions or Category 12 notes.</string>
 </resources>
