@@ -751,4 +751,29 @@
     <string name="catalogue_entry_ngt_other_health">अस्पष्ट शब्दों से बचें; दबाव, कपड़ों की स्थिति और शारीरिक क्षेत्रों के बारे में दोनों की समझ स्पष्ट हो।</string>
     <string name="catalogue_entry_ngt_other_protection">आवश्यक होने पर विशिष्ट सीमा संबंधी शर्तें जोड़ें।</string>
     <string name="catalogue_entry_ngt_other_further">श्रेणी 9 में दर्ज निषिद्ध क्षेत्रों को यह कभी निरस्त नहीं करता।</string>
+
+    <!-- Localized related-term display strings; English search synonyms remain canonical -->
+    <string name="catalogue_entry_aff_holding_hands_synonyms">हाथ पकड़ना|उँगलियाँ फँसाना|हाथ थामना</string>
+    <string name="catalogue_entry_aff_hugging_synonyms">गले लगना|आलिंगन|बाँहों में लेना</string>
+    <string name="catalogue_entry_aff_cuddling_synonyms">पास बैठना|स्नेहपूर्ण निकटता|कडलिंग</string>
+    <string name="catalogue_entry_aff_embracing_synonyms">आलिंगन|गले लगाना|पास बाँहों में लेना</string>
+    <string name="catalogue_entry_aff_forehead_kissing_synonyms">माथे पर चुंबन|माथा चूमना</string>
+    <string name="catalogue_entry_aff_cheek_kissing_synonyms">गाल पर चुंबन|गाल चूमना</string>
+    <string name="catalogue_entry_aff_neck_kissing_synonyms">गर्दन पर चुंबन|गर्दन चूमना</string>
+    <string name="catalogue_entry_aff_lip_kissing_synonyms">होंठों पर चुंबन|बंद होंठों का चुंबन</string>
+    <string name="catalogue_entry_aff_french_kissing_synonyms">फ्रेंच किस|जीभ सहित चुंबन|खुले मुँह का चुंबन</string>
+    <string name="catalogue_entry_aff_prolonged_kissing_synonyms">लंबा चुंबन|लगातार चुंबन</string>
+    <string name="catalogue_entry_aff_affectionate_touching_synonyms">स्नेहपूर्ण स्पर्श|कोमल स्पर्श|सहलाना</string>
+    <string name="catalogue_entry_aff_other_synonyms">अन्य स्नेहपूर्ण गतिविधियाँ|स्नेहपूर्ण संकेत</string>
+    <string name="catalogue_entry_ngt_over_clothing_synonyms">कपड़ों के ऊपर स्पर्श|कपड़ों सहित स्पर्श</string>
+    <string name="catalogue_entry_ngt_under_clothing_synonyms">कपड़ों के नीचे स्पर्श|त्वचा से त्वचा का स्पर्श</string>
+    <string name="catalogue_entry_ngt_waist_synonyms">कमर को छूना|कमर पर हाथ रखना</string>
+    <string name="catalogue_entry_ngt_back_synonyms">पीठ सहलाना|पीठ की मालिश|पीठ को छूना</string>
+    <string name="catalogue_entry_ngt_chest_synonyms">छाती को छूना|छाती सहलाना</string>
+    <string name="catalogue_entry_ngt_breasts_synonyms">स्तनों को छूना|स्तन स्पर्श</string>
+    <string name="catalogue_entry_ngt_buttocks_synonyms">नितंबों को छूना|नितंब स्पर्श</string>
+    <string name="catalogue_entry_ngt_thighs_synonyms">जाँघों को छूना|भीतरी जाँघ|बाहरी जाँघ</string>
+    <string name="catalogue_entry_ngt_legs_synonyms">पैरों को छूना|पिंडली|टखना|पैर</string>
+    <string name="catalogue_entry_ngt_other_agreed_areas_synonyms">अन्य सहमत क्षेत्र|पेट|कंधे|कान|सिर की त्वचा</string>
+    <string name="catalogue_entry_ngt_other_synonyms">अन्य शारीरिक संपर्क|गैर-जननांग मालिश</string>
 </resources>
