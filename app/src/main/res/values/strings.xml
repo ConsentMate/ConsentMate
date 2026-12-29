@@ -1206,4 +1206,13 @@
     <string name="catalogue_entry_cap_postpone_protection">Postponing requires zero justification and never invalidates future independent choices.</string>
     <string name="catalogue_entry_cap_postpone_further">Incomplete drafts stay saved securely if participants decide to pause and revisit later.</string>
     <string name="catalogue_entry_cap_postpone_synonyms">reschedule|wait|another time|postpone|not tonight</string>
+
+    <!-- English fallback for manual activity search synonyms -->
+    <string name="catalogue_entry_gm_genital_touching_synonyms">manual genital|external genitalia|vulva|scrotum|hand job</string>
+    <string name="catalogue_entry_gm_manual_male_synonyms">penis stimulation|scrotum|hand stimulation male|handjob</string>
+    <string name="catalogue_entry_gm_manual_female_synonyms">clitoral stimulation|vulva touching|labia|female genitalia</string>
+    <string name="catalogue_entry_gm_mutual_manual_synonyms">mutual masturbation|reciprocal hand stimulation|manual together</string>
+    <string name="catalogue_entry_gm_fingering_synonyms">digital penetration|vaginal fingering|fingers vaginal</string>
+    <string name="catalogue_entry_gm_other_synonyms">custom manual|external toy|guided touch</string>
+
 </resources>
