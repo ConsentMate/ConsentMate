@@ -501,6 +501,16 @@ private fun catalogueSynonymsResource(id: String): Int = when (id) {
         "prot-lubricant" -> R.string.catalogue_entry_prot_lubricant_synonyms
         "prot-latex-allergy" -> R.string.catalogue_entry_prot_latex_allergy_synonyms
         "prot-other" -> R.string.catalogue_entry_prot_other_synonyms
+        "media-ordinary-photos" -> R.string.catalogue_entry_media_ordinary_photos_synonyms
+        "media-intimate-photos" -> R.string.catalogue_entry_media_intimate_photos_synonyms
+        "media-audio" -> R.string.catalogue_entry_media_audio_synonyms
+        "media-video" -> R.string.catalogue_entry_media_video_synonyms
+        "media-storage" -> R.string.catalogue_entry_media_storage_synonyms
+        "media-transfer" -> R.string.catalogue_entry_media_transfer_synonyms
+        "media-third-party" -> R.string.catalogue_entry_media_third_party_synonyms
+        "media-retention" -> R.string.catalogue_entry_media_retention_synonyms
+        "media-deletion" -> R.string.catalogue_entry_media_deletion_synonyms
+        "media-prohibition" -> R.string.catalogue_entry_media_prohibition_synonyms
     else -> 0
 }
 
