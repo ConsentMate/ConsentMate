@@ -317,7 +317,8 @@ class SessionWorkflowIntegrationTest {
             connectionState: PartnerConnectionState,
             selfieState: JointSelfieState,
             deviceKeyMetadata: DeviceKeyMetadata,
-            publisherInfo: PublisherAttestationInfo
+            publisherInfo: PublisherAttestationInfo,
+            languageCode: String
         ): Result<File> = runCatching {
             File(tempDir, "${report.id}.${format.extension}").apply {
                 writeText("Report ${report.id} v${report.versionNumber} sha=${report.recordSha256}")
