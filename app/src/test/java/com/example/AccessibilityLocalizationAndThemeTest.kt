@@ -305,6 +305,14 @@ class AccessibilityLocalizationAndThemeTest {
                 )
             }
 
+            if (folderName == "values-hi-rIN") {
+                val untranslatedHiInKeys = hiInOnlyKeys.filter { key -> baseMap[key] == localeMap[key] }
+                assertTrue(
+                    "hi-IN has untranslated new localization keys: $untranslatedHiInKeys",
+                    untranslatedHiInKeys.isEmpty()
+                )
+            }
+
             if (folderName != "values") {
                 val localizationBaselineKeys = baseMap.keys - hiInOnlyKeys
                 val differentCount = localizationBaselineKeys.count { key -> baseMap[key] != localeMap[key] }
