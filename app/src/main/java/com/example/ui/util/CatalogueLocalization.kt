@@ -793,92 +793,7 @@ fun localizedCatalogueProtection(entry: CatalogueEntryDefinition): String =
 fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): String =
     catalogueEntryTextResource(entry.id, "further").let { if (it == 0) entry.furtherInformation else stringResource(it) }
 
-private fun catalogueSynonymsResource(id: String): Int = when (id) {
-        "aff-holding-hands" -> R.string.catalogue_entry_aff_holding_hands_synonyms
-        "aff-hugging" -> R.string.catalogue_entry_aff_hugging_synonyms
-        "aff-cuddling" -> R.string.catalogue_entry_aff_cuddling_synonyms
-        "aff-embracing" -> R.string.catalogue_entry_aff_embracing_synonyms
-        "aff-forehead-kissing" -> R.string.catalogue_entry_aff_forehead_kissing_synonyms
-        "aff-cheek-kissing" -> R.string.catalogue_entry_aff_cheek_kissing_synonyms
-        "aff-neck-kissing" -> R.string.catalogue_entry_aff_neck_kissing_synonyms
-        "aff-lip-kissing" -> R.string.catalogue_entry_aff_lip_kissing_synonyms
-        "aff-french-kissing" -> R.string.catalogue_entry_aff_french_kissing_synonyms
-        "aff-prolonged-kissing" -> R.string.catalogue_entry_aff_prolonged_kissing_synonyms
-        "aff-affectionate-touching" -> R.string.catalogue_entry_aff_affectionate_touching_synonyms
-        "aff-other" -> R.string.catalogue_entry_aff_other_synonyms
-        "ngt-over-clothing" -> R.string.catalogue_entry_ngt_over_clothing_synonyms
-        "ngt-under-clothing" -> R.string.catalogue_entry_ngt_under_clothing_synonyms
-        "ngt-waist" -> R.string.catalogue_entry_ngt_waist_synonyms
-        "ngt-back" -> R.string.catalogue_entry_ngt_back_synonyms
-        "ngt-chest" -> R.string.catalogue_entry_ngt_chest_synonyms
-        "ngt-breasts" -> R.string.catalogue_entry_ngt_breasts_synonyms
-        "ngt-buttocks" -> R.string.catalogue_entry_ngt_buttocks_synonyms
-        "ngt-thighs" -> R.string.catalogue_entry_ngt_thighs_synonyms
-        "ngt-legs" -> R.string.catalogue_entry_ngt_legs_synonyms
-        "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_synonyms
-        "ngt-other" -> R.string.catalogue_entry_ngt_other_synonyms
-        "gm-genital-touching" -> R.string.catalogue_entry_gm_genital_touching_synonyms
-        "gm-manual-male" -> R.string.catalogue_entry_gm_manual_male_synonyms
-        "gm-manual-female" -> R.string.catalogue_entry_gm_manual_female_synonyms
-        "gm-mutual-manual" -> R.string.catalogue_entry_gm_mutual_manual_synonyms
-        "gm-fingering" -> R.string.catalogue_entry_gm_fingering_synonyms
-        "gm-other" -> R.string.catalogue_entry_gm_other_synonyms
-        "oral-male" -> R.string.catalogue_entry_oral_male_synonyms
-        "oral-female" -> R.string.catalogue_entry_oral_female_synonyms
-        "oral-anal" -> R.string.catalogue_entry_oral_anal_synonyms
-        "oral-other" -> R.string.catalogue_entry_oral_other_synonyms
-        "vag-penetration" -> R.string.catalogue_entry_vag_penetration_synonyms
-        "vag-intercourse" -> R.string.catalogue_entry_vag_intercourse_synonyms
-        "vag-other" -> R.string.catalogue_entry_vag_other_synonyms
-        "anal-touching" -> R.string.catalogue_entry_anal_touching_synonyms
-        "anal-fingering" -> R.string.catalogue_entry_anal_fingering_synonyms
-        "anal-penetration" -> R.string.catalogue_entry_anal_penetration_synonyms
-        "anal-intercourse" -> R.string.catalogue_entry_anal_intercourse_synonyms
-        "prot-male-condom" -> R.string.catalogue_entry_prot_male_condom_synonyms
-        "prot-internal-condom" -> R.string.catalogue_entry_prot_internal_condom_synonyms
-        "prot-other-barrier" -> R.string.catalogue_entry_prot_other_barrier_synonyms
-        "prot-contraceptive" -> R.string.catalogue_entry_prot_contraceptive_synonyms
-        "prot-pregnancy" -> R.string.catalogue_entry_prot_pregnancy_synonyms
-        "prot-sti-testing" -> R.string.catalogue_entry_prot_sti_testing_synonyms
-        "prot-sti-disclosure" -> R.string.catalogue_entry_prot_sti_disclosure_synonyms
-        "prot-lubricant" -> R.string.catalogue_entry_prot_lubricant_synonyms
-        "prot-latex-allergy" -> R.string.catalogue_entry_prot_latex_allergy_synonyms
-        "prot-other" -> R.string.catalogue_entry_prot_other_synonyms
-        "media-ordinary-photos" -> R.string.catalogue_entry_media_ordinary_photos_synonyms
-        "media-intimate-photos" -> R.string.catalogue_entry_media_intimate_photos_synonyms
-        "media-audio" -> R.string.catalogue_entry_media_audio_synonyms
-        "media-video" -> R.string.catalogue_entry_media_video_synonyms
-        "media-storage" -> R.string.catalogue_entry_media_storage_synonyms
-        "media-transfer" -> R.string.catalogue_entry_media_transfer_synonyms
-        "media-third-party" -> R.string.catalogue_entry_media_third_party_synonyms
-        "media-retention" -> R.string.catalogue_entry_media_retention_synonyms
-        "media-deletion" -> R.string.catalogue_entry_media_deletion_synonyms
-        "media-prohibition" -> R.string.catalogue_entry_media_prohibition_synonyms
-        "anal-other" -> R.string.catalogue_entry_anal_other_synonyms
-        "aft-physical-comfort" -> R.string.catalogue_entry_aft_physical_comfort_synonyms
-        "aft-emotional-support" -> R.string.catalogue_entry_aft_emotional_support_synonyms
-        "aft-privacy" -> R.string.catalogue_entry_aft_privacy_synonyms
-        "aft-communication" -> R.string.catalogue_entry_aft_communication_synonyms
-        "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_synonyms
-        "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_synonyms
-        "aft-other" -> R.string.catalogue_entry_aft_other_synonyms
-        "bound-excluded" -> R.string.catalogue_entry_bound_excluded_synonyms
-        "bound-no-touch-areas" -> R.string.catalogue_entry_bound_no_touch_areas_synonyms
-        "bound-physical" -> R.string.catalogue_entry_bound_physical_synonyms
-        "bound-privacy" -> R.string.catalogue_entry_bound_privacy_synonyms
-        "bound-comfort" -> R.string.catalogue_entry_bound_comfort_synonyms
-        "bound-stop-words" -> R.string.catalogue_entry_bound_stop_words_synonyms
-        "bound-nonverbal-stop" -> R.string.catalogue_entry_bound_nonverbal_stop_synonyms
-        "bound-immediate-pause" -> R.string.catalogue_entry_bound_immediate_pause_synonyms
-        "bound-other" -> R.string.catalogue_entry_bound_other_synonyms
-        "cap-alcohol" -> R.string.catalogue_entry_cap_alcohol_synonyms
-        "cap-recreational-drugs" -> R.string.catalogue_entry_cap_recreational_drugs_synonyms
-        "cap-prescription-meds" -> R.string.catalogue_entry_cap_prescription_meds_synonyms
-        "cap-fatigue" -> R.string.catalogue_entry_cap_fatigue_synonyms
-        "cap-voluntary" -> R.string.catalogue_entry_cap_voluntary_synonyms
-        "cap-postpone" -> R.string.catalogue_entry_cap_postpone_synonyms
-    else -> 0
-}
+
 
 @Composable
 fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
@@ -892,9 +807,8 @@ fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
  * been migrated to Android string resources. It is deliberately presentation-only:
  * English source text remains the canonical fallback for every other locale.
  */
-@Composable
-fun localizedUiText(english: String): String {
-    if (LocalAppLanguage.current.localeCode != "hi-IN") return english
+fun localizedUiTextForLocale(english: String, localeCode: String): String {
+    if (localeCode != "hi-IN") return english
     val exact = mapOf(
         "No Timeline Events Match Filter" to "फ़िल्टर से कोई टाइमलाइन घटना मेल नहीं खाती",
         "Clear the filter chip above to view all captured integrity, parameter, and confirmation events." to "अखंडता, पैरामीटर और पुष्टि की सभी दर्ज घटनाएँ देखने के लिए ऊपर दिया गया फ़िल्टर हटाएँ।",
@@ -1061,7 +975,7 @@ fun localizedUiText(english: String): String {
         "Start Fresh Active Phase" to "नया सक्रिय चरण शुरू करें",
         "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र"
     )
-    exact[english] ?: when {
+    return exact[english] ?: when {
         english.startsWith("Version ") -> english.replace("Version ", "संस्करण ")
         english.startsWith("Boot #") -> english.replace("Boot #", "बूट #")
         english.startsWith("Elapsed:") -> english.replace("Elapsed:", "बीता समय:")
@@ -1075,3 +989,8 @@ fun localizedUiText(english: String): String {
         else -> english
     }
 }
+
+
+@Composable
+fun localizedUiText(english: String): String =
+    localizedUiTextForLocale(english, LocalAppLanguage.current.localeCode)
