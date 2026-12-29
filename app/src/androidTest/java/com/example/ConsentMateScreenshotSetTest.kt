@@ -162,7 +162,7 @@ class ConsentMateScreenshotSetTest {
         awaitTag("dev_full_unlock_ready")
         // Let the transient Developer Mode success toast clear before documenting
         // the actual joint-selfie screen.
-        Thread.sleep(2500)
+        Thread.sleep(5500)
         composeRule.onNodeWithTag("dev_open_joint_selfie").performScrollTo().performClick()
         awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
