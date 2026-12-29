@@ -221,7 +221,7 @@ fun SessionDashboardScreen(
                             SessionLifecycleStatus.READY -> Color.White.copy(alpha = 0.16f) to Color.White
                         }
                         StatusPill(
-                            label = uiState.sessionState.status.label,
+                            label = localizedUiText(uiState.sessionState.status.label),
                             containerColor = statusBg,
                             contentColor = statusFg
                         )
@@ -438,7 +438,7 @@ fun SessionDashboardScreen(
                             modifier = Modifier.weight(1f).semantics { heading() }
                         )
                         StatusPill(
-                            label = uiState.pipelineStage.label,
+                            label = localizedUiText(uiState.pipelineStage.label),
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
