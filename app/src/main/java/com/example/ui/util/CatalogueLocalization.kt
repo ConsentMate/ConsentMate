@@ -1095,6 +1095,8 @@ fun localizedOutstandingParticipants(
 
 @Composable
 fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
+    localizedCategoryTitle(entry.category),
+    localizedCategorySubtitle(entry.category),
     localizedCatalogueEntryName(entry),
     localizedCatalogueDefinition(entry),
     localizedCatalogueExplanation(entry),
