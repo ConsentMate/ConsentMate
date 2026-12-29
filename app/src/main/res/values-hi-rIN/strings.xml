@@ -830,4 +830,41 @@
     <string name="catalogue_entry_oral_other_health">सभी मौखिक-जननांग या मौखिक-गुदा संपर्क में श्लेष्मा के माध्यम से STI संपर्क का संभावित जोखिम होता है; मुँह/जननांग के सक्रिय घाव या गले का संक्रमण होने पर संपर्क से बचें।</string>
     <string name="catalogue_entry_oral_other_protection">आगे बढ़ने से पहले सुरक्षा अवरोध (कंडोम/डेंटल डैम) और परीक्षण की स्थिति पर चर्चा करें।</string>
     <string name="catalogue_entry_oral_other_further">मौखिक गतिविधि की सहमति प्रवेश वाले संभोग या बिना सहमति वाली गतिविधियों पर लागू नहीं होती।</string>
+
+    <!-- Developer, timeline, and Bluetooth screen localization -->
+    <string name="ui_localized_developer_title">डेवलपर मोड</string>
+    <string name="ui_localized_developer_subtitle">सीधा एकल परीक्षण प्रवेश</string>
+    <string name="ui_localized_developer_disabled_title">डेवलपर मोड अक्षम है</string>
+    <string name="ui_localized_developer_unavailable">इस बिल्ड में डेवलपर मोड उपलब्ध नहीं है।</string>
+    <string name="ui_localized_developer_access_title">विकास हेतु सुविधा प्रवेश</string>
+    <string name="ui_localized_developer_access_body">अपना निजी 16-अंकीय डेवलपर कोड दर्ज करें। इसकी जाँच स्थानीय रूप से होती है और इसे कभी संग्रहीत या प्रसारित नहीं किया जाता। सिम्युलेटेड सत्र वास्तविक प्रतिभागी रिकॉर्ड से अलग रहते हैं और वैध सहमति साक्ष्य नहीं बना सकते। डेवलपर मोड में प्रवेश करने पर सक्रिय Bluetooth सत्र डिस्कनेक्ट हो जाता है; मौजूदा उत्पादन रिकॉर्ड सुरक्षित रहते हैं।</string>
+    <string name="ui_localized_developer_code_heading">16-अंकीय डेवलपर प्रवेश कोड</string>
+    <string name="ui_localized_developer_code_label">प्रवेश कोड</string>
+    <string name="ui_localized_developer_hide_code">कोड छिपाएँ</string>
+    <string name="ui_localized_developer_show_code">कोड दिखाएँ</string>
+    <string name="ui_localized_developer_retry_limit">अधिकतम पुनःप्रयास पूरे हो गए। कृपया डेवलपर मोड फिर से शुरू करें।</string>
+    <string name="ui_localized_developer_verify">डेवलपर कोड सत्यापित करें</string>
+    <string name="ui_localized_developer_incorrect">प्रवेश कोड गलत है। (शेष प्रयास: %1$d)</string>
+    <string name="ui_localized_timeline_empty_title">फ़िल्टर से मेल खाने वाली कोई समयरेखा घटना नहीं</string>
+    <string name="ui_localized_timeline_empty_desc">सभी दर्ज अखंडता, पैरामीटर और पुष्टि घटनाएँ देखने के लिए ऊपर का फ़िल्टर हटाएँ।</string>
+    <string name="ui_localized_timeline_clear_filter">फ़िल्टर हटाएँ</string>
+    <string name="ui_localized_timeline_simulated">सिम्युलेटेड</string>
+    <string name="ui_localized_timeline_utc_timezone">UTC और समय क्षेत्र</string>
+    <string name="ui_localized_timeline_monotonic_uptime">मोनोटोनिक समय / अपटाइम</string>
+    <string name="ui_localized_timeline_elapsed">बीता समय: %1$s मिलीसेकंड · अपटाइम: %2$s मिलीसेकंड</string>
+    <string name="ui_localized_timeline_boot_continuity">बूट गणना और निरंतरता</string>
+    <string name="ui_localized_timeline_boot_value">बूट गणना: %1$s · निरंतरता अक्षुण्ण: %2$s</string>
+    <string name="ui_localized_timeline_gnss_time">GNSS समय</string>
+    <string name="ui_localized_timeline_network_time">नेटवर्क समय</string>
+    <string name="ui_localized_timeline_tag">टैग: %1$s</string>
+    <string name="ui_localized_timeline_coords">निर्देशांक: %1$.5f°, %2$.5f° (±%3$.0f मीटर) · टैग: %4$s</string>
+    <string name="ui_localized_bt_sas_title">पारस्परिक प्रमाणीकरण कोड की पुष्टि करें</string>
+    <string name="ui_localized_bt_sas_body">प्रमाणीकरण से पहले जाँचें कि यही 6-अंकीय कोड आपके साथी की ConsentMate स्क्रीन पर भी दिखाई दे रहा है।</string>
+    <string name="ui_localized_bt_partner_profile">साथी की प्रोफ़ाइल का सारांश</string>
+    <string name="ui_localized_bt_adult_declared">18+ घोषित</string>
+    <string name="ui_localized_bt_check_age">आयु जाँचें</string>
+    <string name="ui_localized_bt_years">%1$s वर्ष</string>
+    <string name="ui_localized_bt_reported_location">बताया गया स्थान: %1$.5f°, %2$.5f° (%3$s)</string>
+    <string name="ui_localized_bt_location_self_declared">स्वयं बताया गया; सरकार द्वारा सत्यापित नहीं</string>
+    <string name="ui_localized_bt_installation_id">इंस्टॉलेशन ID: %1$s</string>
 </resources>
