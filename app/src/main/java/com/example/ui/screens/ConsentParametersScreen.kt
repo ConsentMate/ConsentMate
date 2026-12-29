@@ -844,7 +844,7 @@ fun ConsentParametersScreen(
                     val grouped = filtered.groupBy { it.category }
                     ConsentParameterCategory.entries.forEach { category ->
                         val catItems = grouped[category].orEmpty()
-                        if (catItems.isNotEmpty()) {
+                        if (catItems.isNotEmpty() || selectedCategoryFilter == category) {
                             val isCollapsed = collapsedCategories[category] == true
                             item(key = "__cat_${category.name}__") {
                                 Surface(
