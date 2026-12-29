@@ -5,6 +5,7 @@ import com.example.domain.model.ApprovalDecision
 import com.example.domain.model.ConditionAckStatus
 import com.example.domain.model.ConditionType
 import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ReportFormat
 import com.example.domain.model.SessionLifecycleStatus
@@ -185,6 +186,17 @@ internal object ConsentReportLocalization {
             TimelineEventType.SESSION -> "सत्र"
             TimelineEventType.REPORT -> "रिपोर्ट"
         }
+
+
+    fun parameterStatus(value: ConsentParameter, languageCode: String): String = when {
+        value.status == AgreementStatus.AGREED && value.conditions.any { it.hasConflictOrDecline } ->
+            if (isHindi(languageCode)) "शर्तों में मतभेद के कारण अवरुद्ध" else "Blocked by Condition Conflict"
+        value.status == AgreementStatus.AGREED && value.hasUnresolvedOrConflictingConditions ->
+            if (isHindi(languageCode)) "शर्तों की समीक्षा लंबित" else "Pending Condition Review"
+        value.status == AgreementStatus.AGREED && value.conditions.isNotEmpty() ->
+            if (isHindi(languageCode)) "शर्तों सहित आपसी सहमति" else "Mutually Agreed (With Conditions)"
+        else -> status(value.status, languageCode)
+    }
 
     fun formatLabel(value: ReportFormat, languageCode: String): String =
         if (!isHindi(languageCode)) value.label else value.label
