@@ -430,12 +430,12 @@ fun JointSelfieScreen(
                                         if (result != null) {
                                             onProcessCapturedSelfie(result.first, result.second)
                                         } else {
-                                            cameraError = localizedUiText("Unable to decode captured camera frame.")
+                                            cameraError = localize("Unable to decode captured camera frame.")
                                         }
                                     }
 
                                     override fun onError(exception: ImageCaptureException) {
-                                        cameraError = localizedUiText(exception.message ?: "Camera capture failed.")
+                                        cameraError = localize(exception.message ?: "Camera capture failed.")
                                     }
                                 }
                             )
