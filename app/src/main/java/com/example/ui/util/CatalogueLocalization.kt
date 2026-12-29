@@ -1068,6 +1068,12 @@ fun localizedConsentParameterTitle(parameter: ConsentParameter): String {
 }
 
 @Composable
+fun localizedConsentParameterTitle(item: OutstandingActivity): String {
+    val entry = StandardIntimacyCatalogue.findById(item.parameterId)
+    return entry?.let { localizedCatalogueEntryName(it) } ?: item.title
+}
+
+@Composable
 fun localizedOutstandingParticipants(
     item: OutstandingActivity,
     localLabel: String,
