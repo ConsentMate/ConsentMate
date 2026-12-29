@@ -547,7 +547,7 @@ fun SessionDashboardScreen(
                 subtitle = if (peerAuthenticated) {
                     "Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}"
                 } else {
-                    uiState.connectionState.statusMessage
+                    localizedUiText(uiState.connectionState.statusMessage)
                 },
                 badge = localizedUiText(if (peerAuthenticated) "Locked 1:1" else "Check Link"),
                 badgeIsPositive = peerAuthenticated,
