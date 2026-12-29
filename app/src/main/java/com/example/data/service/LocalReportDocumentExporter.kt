@@ -519,7 +519,7 @@ class LocalReportDocumentExporter(
                         param.id,
                         ConsentReportLocalization.category(param.category, languageCode),
                         ConsentReportLocalization.activityTitle(param.id, param.title, languageCode),
-                        if (param.status == com.example.domain.model.AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline }) "शर्तों में मतभेद के कारण अवरुद्ध" else ConsentReportLocalization.status(param.status, languageCode),
+                        ConsentReportLocalization.parameterStatus(param, languageCode),
                         ConsentReportLocalization.vote(param.localVote, languageCode),
                         ConsentReportLocalization.vote(param.partnerVote, languageCode),
                         condStr,
