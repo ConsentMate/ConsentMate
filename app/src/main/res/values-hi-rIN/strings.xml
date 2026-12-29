@@ -615,4 +615,21 @@
     <!-- Catalogue accessibility actions -->
     <string name="catalogue_category_expand">%1$s का विस्तार करें</string>
     <string name="catalogue_category_collapse">%1$s को संक्षिप्त करें</string>
+
+    <!-- Report centre presentation localization -->
+    <string name="report_localized_scope_title">समय-विशिष्ट रिकॉर्ड का दायरा (सार्वभौमिक या अपरिवर्तनीय सहमति नहीं)</string>
+    <string name="report_localized_pending_activity">• %1$s: आवश्यक पुष्टि — %2$s</string>
+    <string name="report_localized_format_details">%1$s: %2$s। इसमें सभी 10 आवश्यक अनुभाग शामिल हैं (घोषणाएँ, सेल्फ़ी SHA-256, पारस्परिक पुष्टियाँ, पैरामीटर और वापसी इतिहास, समय/GPS टेलीमेट्री, अखंडता विवरण और कानूनी सूचना)।</string>
+    <string name="report_localized_device_key">प्रतिभागी डिवाइस कुंजी (%1$s): %2$s</string>
+    <string name="report_localized_publisher_digest">सॉफ़्टवेयर प्रकाशक APK डाइजेस्ट: %1$s...</string>
+    <string name="report_localized_participants">प्रतिभागी: %1$s</string>
+    <string name="report_localized_agreement_counts">आपसी सहमति: %1$s · आपसी सहमति नहीं: %2$s · दोनों द्वारा अस्वीकृत: %3$s</string>
+    <string name="report_localized_individual_counts">व्यक्तिगत चयन: स्थानीय (सहमत %1$s, असहमत %2$s) | साथी (सहमत %3$s, असहमत %4$s)</string>
+    <string name="report_localized_other_counts">शर्तें: %1$s · कस्टम समझौते: %2$s · पिछले अनिर्णीत मसौदे: %3$s · संस्करण परिवर्तन: %4$s · सहमति वापसी: %5$s</string>
+    <string name="report_localized_record_sha">रिकॉर्ड SHA-256: %1$s...</string>
+    <string name="report_localized_signature_status">हस्ताक्षर स्थिति: %1$s</string>
+    <string name="report_localized_delete_cd">रिपोर्ट %1$s हटाएँ</string>
+    <string name="report_localized_synthetic_badge">कृत्रिम परीक्षण रिपोर्ट — वैध साक्ष्य नहीं</string>
+    <string name="report_localized_format_primary_chip">PDF (प्राथमिक)</string>
+    <string name="report_localized_format_editable_chip">%1$s (संपादन योग्य)</string>
 </resources>
