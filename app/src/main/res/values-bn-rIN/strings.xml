@@ -607,4 +607,7 @@
     <string name="catalogue_progress_declined">Do Not Agree</string>
     <string name="catalogue_progress_discuss">Discuss First</string>
     <string name="catalogue_progress_not_decided">Not Decided</string>
+
+    <!-- Catalogue education heading -->
+    <string name="catalogue_education_health_safety">Health & Safety Information</string>
 </resources>
