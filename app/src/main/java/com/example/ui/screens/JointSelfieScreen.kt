@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -306,8 +307,7 @@ fun JointSelfieScreen(
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         CircularProgressIndicator(color = Color.White)
-                                        Text(
-                                            text = "Running on-device face detection...",
+                                        Text(text = localizedUiText("Running on-device face detection..."),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = Color.White
                                         )
@@ -370,8 +370,7 @@ fun JointSelfieScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
-                                Text(
-                                    text = "Partner: $partnerName",
+                                Text(text = localizedUiText("Partner: $partnerName"),
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.semantics { heading() }
                                 )
@@ -453,8 +452,7 @@ fun JointSelfieScreen(
                                 modifier = Modifier.semantics { heading() }
                             )
                             selfieState.imageSha256?.let { sha ->
-                                Text(
-                                    text = "Bound Image SHA-256: ${sha.take(24).uppercase()}...",
+                                Text(text = localizedUiText("Bound Image SHA-256: ${sha.take(24).uppercase()}..."),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
