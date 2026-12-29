@@ -272,7 +272,10 @@ class AccessibilityLocalizationAndThemeTest {
                     "catalogue_education_protection",
                     "catalogue_education_diagram_hide",
                     "catalogue_education_diagram_show",
-                    "catalogue_education_related_terms"
+                    "catalogue_education_related_terms",
+                    "catalogue_education_health_safety",
+                    "catalogue_category_expand",
+                    "catalogue_category_collapse"
                 )
         }.toSet()
 
