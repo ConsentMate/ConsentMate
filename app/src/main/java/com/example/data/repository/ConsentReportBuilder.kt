@@ -69,7 +69,8 @@ internal object ConsentReportBuilder {
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
         publisherInfo: PublisherAttestationInfo,
-        isSimulated: Boolean
+        isSimulated: Boolean,
+        languageCode: String = "en-IN"
     ): ConsentReport {
         val currentParams = committedVersion.parameterSnapshot
         val agreed = currentParams.count { it.status == AgreementStatus.AGREED }
