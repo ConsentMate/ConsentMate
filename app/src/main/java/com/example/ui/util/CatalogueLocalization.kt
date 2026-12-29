@@ -1013,7 +1013,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Reconnection detected (") -> english.replace("Reconnection detected (", "पुनः कनेक्शन का पता चला (").replace(") — syncing latest version before unlocking shared edits.", ") — साझा संपादन अनलॉक करने से पहले नवीनतम संस्करण सिंक किया जा रहा है।")
         english.startsWith("Developer Mode: ") -> "डेवलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
         english.startsWith("Added \"") -> english.replaceFirst("Added \"", "जोड़ा गया \"").replace("\" & synced to partner; awaiting mutual resolution & confirmation.", "\" को साथी के साथ सिंक किया गया; पारस्परिक समाधान और पुष्टि की प्रतीक्षा है।")
-        english.startsWith("Attached condition \"") -> english.replaceFirst("Attached condition \"", "संलग्न शर्त \"").replace("\" & synced for independent partner review.", "\" को साथी की स्वतंत्र समीक्षा के लिए सिंक किया गया।")
+        english.startsWith("Attached condition \"") -> {
+            val typeLabel = english.removePrefix("Attached condition \"").substringBefore("\" & synced for independent partner review.")
+            "संलग्न शर्त \"${localizedUiTextForLocale(typeLabel, localeCode)}\" को साथी की स्वतंत्र समीक्षा के लिए सिंक किया गया।"
+        }
         english.startsWith("Launcher preset updated to '") -> english.replace("Launcher preset updated to '", "लॉन्चर प्रीसेट अपडेट किया गया: '").replace("'. Android launchers may take several seconds to refresh.", "'। Android लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।")
 
         english.startsWith("Export ") && english.endsWith(" Report") -> "${english.removePrefix("Export ").removeSuffix(" Report")} रिपोर्ट निर्यात करें"
