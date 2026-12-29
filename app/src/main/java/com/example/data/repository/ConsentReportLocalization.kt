@@ -9,6 +9,7 @@ import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ReportFormat
 import com.example.domain.model.SessionLifecycleStatus
+import com.example.domain.model.SignatureArchitectureStatus
 import com.example.domain.model.TimelineEventType
 
 /**
@@ -200,6 +201,16 @@ internal object ConsentReportLocalization {
 
     fun formatLabel(value: ReportFormat, languageCode: String): String =
         if (!isHindi(languageCode)) value.label else value.label
+
+
+    fun signatureStatus(value: SignatureArchitectureStatus, languageCode: String): String =
+        if (!isHindi(languageCode)) value.label else when (value) {
+            SignatureArchitectureStatus.NOT_YET_SIGNED -> "ढाँचा तैयार — क्रिप्टोग्राफ़िक हस्ताक्षर लंबित"
+            SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "डिवाइस ECDSA कुंजी पंजीकृत — पुष्टि हस्ताक्षर सत्यापित नहीं"
+            SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "साथी की पुष्टि का हस्ताक्षर दर्ज — स्थानीय पुष्टि लंबित"
+            SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "पुष्टि मेटाडेटा अधूरा — हस्ताक्षर स्थिति सत्यापित नहीं"
+            SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "दोनों डिवाइसों की पुष्टि के हस्ताक्षर दर्ज — निर्यात फ़ाइल डिजिटल रूप से हस्ताक्षरित नहीं"
+        }
 
     fun classification(value: ReportFormat, languageCode: String): String =
         if (!isHindi(languageCode)) value.classificationLabel else when (value) {
