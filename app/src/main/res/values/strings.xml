@@ -567,4 +567,32 @@
     <string name="catalogue_entry_aft_personal_space_name">Personal space</string>
     <string name="catalogue_entry_aft_hygiene_name">Hygiene preferences</string>
     <string name="catalogue_entry_aft_other_name">Other mutually discussed aftercare preferences</string>
+
+    <!-- Parameter status, vote, and card labels -->
+    <string name="agreement_status_agreed">Mutually Agreed</string>
+    <string name="agreement_status_not_agreed">Not Mutually Agreed</string>
+    <string name="agreement_status_declined">Mutually Declined</string>
+    <string name="agreement_status_unresolved">Unresolved / Draft</string>
+    <string name="vote_agree">Agree</string>
+    <string name="vote_do_not_agree">Do Not Agree</string>
+    <string name="vote_discuss_first">Discuss First</string>
+    <string name="vote_not_decided">Not Decided</string>
+    <string name="vote_agree_desc">I am comfortable with this activity.</string>
+    <string name="vote_decline_desc">I do not consent to this activity.</string>
+    <string name="vote_discuss_desc">I need further discussion before deciding.</string>
+    <string name="vote_not_decided_desc">I have not made a decision.</string>
+    <string name="vote_unresolved_suffix">(Unresolved Draft)</string>
+    <string name="parameter_status_blocked_condition">Blocked by Condition Conflict</string>
+    <string name="parameter_status_pending_condition">Pending Condition Review</string>
+    <string name="parameter_status_with_conditions">Mutually Agreed (With Conditions)</string>
+    <string name="parameter_custom_badge">CUSTOM PARTICIPANT AGREEMENT</string>
+    <string name="parameter_info_cd">View educational definition and safety details for %1$s</string>
+    <string name="parameter_attach_condition_cd">Attach condition or protection requirement for %1$s</string>
+    <string name="parameter_note_cd">Add or edit note for %1$s</string>
+    <string name="parameter_partner_hidden">Hidden until you select your response</string>
+    <string name="parameter_classification_note">Classification note: %1$s is NOT consent or permission.</string>
+    <string name="parameter_attached_conditions">Attached Conditions (%1$s)</string>
+    <string name="parameter_note_label">Note: %1$s</string>
+    <string name="parameter_note_input_label">Shared Clarifying Note (Clears Prior Confirmation)</string>
+    <string name="parameter_note_hint">Optional context agreed together</string>
 </resources>
