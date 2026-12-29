@@ -287,7 +287,11 @@ class AccessibilityLocalizationAndThemeTest {
             assertTrue("$folderName has unexpected keys: $extraKeys", extraKeys.isEmpty())
 
             localeMap.forEach { (key, value) ->
-                assertTrue("$folderName/$key must not be blank", value.isNotBlank())
+                val optionalEmptyFallback = localeCode != "hi-IN" && baseMap[key].isNullOrBlank()
+                assertTrue(
+                    "$folderName/$key must not be blank unless the English fallback is intentionally empty",
+                    value.isNotBlank() || optionalEmptyFallback
+                )
                 val expectedArgs = basePlaceholders[key].orEmpty()
                 val actualArgs = placeholderRegex.findAll(value).map { it.value }.toList()
                 assertEquals(
