@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiTextForLocaleForLocale
+import com.example.ui.util.localizedUiTextForLocale
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -115,7 +115,6 @@ fun JointSelfieScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val ext = LocalConsentMateColors.current
     val language = LocalAppLanguage.current
-    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
     val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
 
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_FRONT) }
@@ -321,7 +320,7 @@ fun JointSelfieScreen(
                             if (bmp != null) {
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
-                                    contentDescription = localizedUiText("Session joint selfie for independent review"),
+                                    contentDescription = localize("Session joint selfie for independent review"),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
