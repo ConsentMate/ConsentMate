@@ -1,6 +1,12 @@
 package com.example
 
 import android.system.Os
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import java.io.ByteArrayOutputStream
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.data.local.LocalEncryptedStorageManager
@@ -25,6 +31,40 @@ class ExampleInstrumentedTest {
         assertTrue("Welcome logo must resolve", welcomeLogo != null)
         assertTrue("Welcome logo must have valid width", welcomeLogo!!.intrinsicWidth > 0)
         assertTrue("Welcome logo must have valid height", welcomeLogo.intrinsicHeight > 0)
+    }
+
+    /**
+     * Exercises Android's real PDF/Canvas text path on API 24/25 with Devanagari.
+     * Robolectric's PdfDocument shadow does not reliably model native page creation;
+     * this smoke test therefore runs on the emulator instead.
+     */
+    @Test
+    fun nativePdfCanvasAcceptsHindiTextOnLegacyAndroidRuntimes() {
+        val document = PdfDocument()
+        try {
+            val page = document.startPage(
+                PdfDocument.PageInfo.Builder(595, 842, 1).create()
+            )
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 16f
+            }
+            val layout = StaticLayout.Builder
+                .obtain("हिन्दी परीक्षण — सहमति, सुरक्षा और पृष्ठ", 0,
+                    "हिन्दी परीक्षण — सहमति, सुरक्षा और पृष्ठ".length, paint, 500)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setIncludePad(true)
+                .build()
+            layout.draw(page.canvas)
+            document.finishPage(page)
+
+            ByteArrayOutputStream().use { output ->
+                document.writeTo(output)
+                assertTrue("Hindi PDF output must contain a valid document payload", output.size() > 300)
+                assertEquals("%PDF-", output.toByteArray().copyOfRange(0, 5).toString(Charsets.US_ASCII))
+            }
+        } finally {
+            document.close()
+        }
     }
 
     @Test
