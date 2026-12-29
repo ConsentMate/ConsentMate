@@ -103,6 +103,7 @@ import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.LocaleFormatters
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
+import com.example.ui.util.localizedAgreementStatus
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -441,7 +442,7 @@ fun ConsentParametersScreen(
                             selectedStatusFilter = if (selectedStatusFilter == status) null else status
                         },
                         label = {
-                            Text("${status.label} (${LocaleFormatters.formatInteger(count, language)})")
+                            Text("${localizedAgreementStatus(status)} (${LocaleFormatters.formatInteger(count, language)})")
                         },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
