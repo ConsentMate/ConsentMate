@@ -284,7 +284,7 @@ class CatalogueUiAndReportTest {
     }
 
     @Test
-    fun reportExporter_embedsSyntheticWatermarkAcrossPdfDocxAndXlsx() {
+    fun reportExporter_embedsSyntheticWatermarkInDocxAndXlsx() {
         val ctx = RuntimeEnvironment.getApplication()
         val exporter = LocalReportDocumentExporter(ctx)
         exporter.wipeAllExportedFiles()
