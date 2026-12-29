@@ -1195,4 +1195,7 @@
     <string name="catalogue_entry_gm_fingering_synonyms">digital penetration|vaginal fingering|fingers vaginal</string>
     <string name="catalogue_entry_gm_other_synonyms">custom manual|external toy|guided touch</string>
 
+
+    <!-- English fallback for local-only settings notices -->
+
 </resources>
