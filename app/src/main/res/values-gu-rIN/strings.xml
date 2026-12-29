@@ -573,4 +573,38 @@
     <string name="parameter_note_label">Note: %1$s</string>
     <string name="parameter_note_input_label">Shared Clarifying Note (Clears Prior Confirmation)</string>
     <string name="parameter_note_hint">Optional context agreed together</string>
+
+    <!-- Catalogue education diagrams and progress localization -->
+    <string name="catalogue_education_protection">Protection &amp; Boundary Considerations</string>
+    <string name="catalogue_education_diagram_hide">Hide Neutral Educational Diagram</string>
+    <string name="catalogue_education_diagram_show">Show Neutral Educational Diagram</string>
+    <string name="catalogue_education_related_terms">Related Terms</string>
+    <string name="catalogue_diagram_affection_title">Neutral Diagram: Touch &amp; Kissing Clarity</string>
+    <string name="catalogue_diagram_affection_desc">Diagram illustrating explicit boundary check-ins between over-clothing, under-clothing, and sensitive body areas.</string>
+    <string name="catalogue_diagram_affection_caption">Educational schematic: comfort with one form of touch or kissing does not imply permission for another.</string>
+    <string name="catalogue_diagram_oral_title">Neutral Diagram: Oral Barrier &amp; STI Awareness</string>
+    <string name="catalogue_diagram_oral_desc">Clinical diagram showing barrier placement between oral mucosa and genital or anal tissue to reduce STI transmission.</string>
+    <string name="catalogue_diagram_oral_caption">Educational schematic: condoms or dental dams reduce direct fluid and skin-to-mucosa contact.</string>
+    <string name="catalogue_diagram_vaginal_title">Neutral Diagram: Contraception &amp; Barrier Protection</string>
+    <string name="catalogue_diagram_vaginal_desc">Clinical diagram comparing barrier protection that reduces STIs and pregnancy risk with non-barrier contraception.</string>
+    <string name="catalogue_diagram_vaginal_caption">Educational schematic: hormonal or IUD contraception prevents pregnancy only; barriers reduce both STI risk and pregnancy.</string>
+    <string name="catalogue_diagram_anal_title">Neutral Diagram: Anal Safety, Lubrication &amp; Hygiene</string>
+    <string name="catalogue_diagram_anal_desc">Clinical safety diagram showing fragile mucosal tissue, water- or silicone-based lubricant, barrier protection, and separating anal and vaginal contact.</string>
+    <string name="catalogue_diagram_anal_caption">Educational schematic: use ample water- or silicone-based lubricant, condoms, and never transfer objects/fingers from anal to vaginal contact without washing or changing barriers.</string>
+    <string name="catalogue_diagram_media_title">Neutral Diagram: Activity Consent ≠ Media Consent</string>
+    <string name="catalogue_diagram_media_desc">Conceptual diagram showing that physical intimacy consent and intimate photo/audio/video/storage/sharing permissions are strictly separate.</string>
+    <string name="catalogue_diagram_media_caption">Educational schematic: agreeing to intimacy never permits photos, audio, video, storage, or third-party sharing.</string>
+    <string name="catalogue_diagram_capacity_title">Neutral Diagram: Alert, Voluntary Decision-Making</string>
+    <string name="catalogue_diagram_capacity_desc">Diagram showing voluntary uncoerced choice, impairment indicators (alcohol, drugs, fatigue), and the option to postpone.</string>
+    <string name="catalogue_diagram_capacity_caption">Educational schematic: questionnaires cannot prove sobriety or legal capacity; postpone immediately if awareness is impaired or pressure exists.</string>
+    <string name="catalogue_progress_title">Independent Review Progress</string>
+    <string name="catalogue_progress_notice">Progress reflects completion status only — selecting Agree, Do Not Agree, Discuss First, or Not Decided stays strictly separate and never implies consent.</string>
+    <string name="catalogue_progress_resolved">Resolved</string>
+    <string name="catalogue_progress_reviewed">Reviewed</string>
+    <string name="catalogue_progress_unanswered">Unanswered</string>
+    <string name="catalogue_progress_hidden">Vote breakdown hidden in Private Selection Mode while your responses remain in progress</string>
+    <string name="catalogue_progress_agreed">Agreed</string>
+    <string name="catalogue_progress_declined">Do Not Agree</string>
+    <string name="catalogue_progress_discuss">Discuss First</string>
+    <string name="catalogue_progress_not_decided">Not Decided</string>
 </resources>
