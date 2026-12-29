@@ -998,6 +998,15 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Coords:") -> english.replace("Coords:", "निर्देशांक:")
         english.startsWith("Installation ID:") -> english.replace("Installation ID:", "इंस्टॉलेशन ID:")
         english.startsWith("Reported Location:") -> english.replace("Reported Location:", "बताया गया स्थान:")
+        english.startsWith("Partner:") -> english.replace("Partner:", "साथी:")
+        english.startsWith("Bound Image SHA-256:") -> english.replace("Bound Image SHA-256:", "बद्ध छवि SHA-256:")
+        english.startsWith("Session Flow Stage (") -> english.replace("Session Flow Stage (", "सत्र प्रवाह चरण (")
+        english.startsWith("Confirmed by Local:") -> english.replace("Confirmed by Local:", "स्थानीय द्वारा पुष्टि:")
+        english.startsWith("Record SHA-256:") -> english.replace("Record SHA-256:", "रिकॉर्ड SHA-256:")
+        english.startsWith("Param Digest:") -> english.replace("Param Digest:", "पैरामीटर डाइजेस्ट:")
+        english.startsWith("No parameter status differences between") -> english.replace("No parameter status differences between", "इनके बीच पैरामीटर स्थिति में कोई अंतर नहीं है")
+        english.startsWith("Reset:") -> english.replace("Reset:", "रीसेट:")
+        english.startsWith("Consent withdrawn:") -> english.replace("Consent withdrawn:", "सहमति वापस ली गई:")
         else -> english
     }
 }
