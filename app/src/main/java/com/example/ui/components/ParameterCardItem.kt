@@ -57,6 +57,7 @@ import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedConditionTypeLabel
 import com.example.ui.util.localizedConditionAckStatus
 import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedCatalogueDefinition
 import com.example.ui.util.localizedParameterStatusLabel
 import com.example.ui.util.localizedVoteLabel
 import com.example.ui.util.localizedVoteDescription
@@ -80,6 +81,7 @@ fun ParameterItemCard(
     var showNoteEditor by remember(parameter.id) { mutableStateOf(false) }
     val catalogueEntry = remember(parameter.id) { StandardIntimacyCatalogue.findById(parameter.id) }
     val displayTitle = catalogueEntry?.let { localizedCatalogueEntryName(it) } ?: parameter.title
+    val displayDescription = catalogueEntry?.let { localizedCatalogueDefinition(it) } ?: parameter.description
     val hidePartnerVote = privateSelectionMode && !parameter.hasLocalResponded
 
     val (pillBg, pillFg) = when {
@@ -202,7 +204,7 @@ fun ParameterItemCard(
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = parameter.description,
+                text = displayDescription,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
