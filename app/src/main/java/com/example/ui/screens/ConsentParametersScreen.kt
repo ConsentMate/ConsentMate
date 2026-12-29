@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -275,7 +276,7 @@ fun ConsentParametersScreen(
                         FilterChip(
                             selected = newCategory == category,
                             onClick = { newCategory = category },
-                            label = { Text("${category.number}. ${localizedCategoryTitle(category)}") },
+                            label = { Text(localizedUiText("${category.number}. ${localizedCategoryTitle(category)}")) },
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
                                 .focusHighlight(RoundedCornerShape(10.dp))
@@ -444,7 +445,7 @@ fun ConsentParametersScreen(
                             selectedStatusFilter = if (selectedStatusFilter == status) null else status
                         },
                         label = {
-                            Text("${localizedAgreementStatus(status)} (${LocaleFormatters.formatInteger(count, language)})")
+                            Text(localizedUiText("${localizedAgreementStatus(status)} (${LocaleFormatters.formatInteger(count, language)})"))
                         },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
@@ -477,7 +478,7 @@ fun ConsentParametersScreen(
                         onClick = {
                             selectedCategoryFilter = if (selectedCategoryFilter == category) null else category
                         },
-                        label = { Text("${category.number}. ${localizedCategoryTitle(category)} ($count)") },
+                        label = { Text(localizedUiText("${category.number}. ${localizedCategoryTitle(category)} ($count)")) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -580,13 +581,11 @@ fun ConsentParametersScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(
-                                        text = "$localParticipantLabel: ${stringResource(if (sessionState.localParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
+                                    Text(text = localizedUiText("$localParticipantLabel: ${stringResource(if (sessionState.localParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.localParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Text(
-                                        text = "$partnerParticipantLabel: ${stringResource(if (sessionState.partnerParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
+                                    Text(text = localizedUiText("$partnerParticipantLabel: ${stringResource(if (sessionState.partnerParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.partnerParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -646,8 +645,7 @@ fun ConsentParametersScreen(
                                             )
                                             val previewItems = finalisationGate.outstandingActivities.take(12)
                                             previewItems.forEach { item ->
-                                                Text(
-                                                    text = "• ${item.title}: Needs ${item.formatPendingParticipants(localParticipantLabel, partnerParticipantLabel)}",
+                                                Text(text = localizedUiText("• ${item.title}: Needs ${item.formatPendingParticipants(localParticipantLabel, partnerParticipantLabel)}"),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onErrorContainer
                                                 )
@@ -876,8 +874,7 @@ fun ConsentParametersScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "${category.number}. ${localizedCategoryTitle(category)} (${LocaleFormatters.formatInteger(catItems.size, language)})",
+                                            Text(text = localizedUiText("${category.number}. ${localizedCategoryTitle(category)} (${LocaleFormatters.formatInteger(catItems.size, language)})"),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.semantics { heading() }
