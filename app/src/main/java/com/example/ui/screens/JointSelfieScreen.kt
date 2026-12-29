@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedUiText
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
