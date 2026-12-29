@@ -1042,6 +1042,14 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Partner Confirmed Exact Parameter Version v") -> english.replace("Partner Confirmed Exact Parameter Version", "साथी ने सटीक पैरामीटर संस्करण की पुष्टि की")
         english.startsWith("Reconciled Diverged Version -> v") -> english.replace("Reconciled Diverged Version ->", "अलग संस्करण का मिलान किया गया ->")
         english.startsWith("Sandbox Scenario Loaded: ") -> "सैंडबॉक्स परिदृश्य लोड किया गया: " + localizedUiTextForLocale(english.removePrefix("Sandbox Scenario Loaded: "), localeCode)
+        english.startsWith("Local participant selected ") -> english.replace("Local participant selected ", "स्थानीय प्रतिभागी ने चुना ").replace(" (status: ", " (स्थिति: ")
+        english.startsWith("Partner selected ") -> english.replace("Partner selected ", "साथी ने चुना ")
+        english.startsWith("Added under ") -> english.replace("Added under ", "इसके अंतर्गत जोड़ा गया ")
+        english.startsWith("Signed digest ") -> english.replace("Signed digest ", "डाइजेस्ट पर हस्ताक्षर किए गए ")
+        english.startsWith("Generated hardware-backed EC P-256 key ") -> english.replace("Generated hardware-backed EC P-256 key ", "हार्डवेयर-समर्थित EC P-256 कुंजी बनाई गई ")
+        english.startsWith("Ongoing clarity check-in #") -> english.replace("Ongoing clarity check-in #", "निरंतर स्पष्टता चेक-इन #").replace(" logged with UTC & location snapshot.", " UTC और स्थान स्नैपशॉट के साथ दर्ज किया गया।")
+        english.startsWith("Ignored stale partner update for ") -> english.replace("Ignored stale partner update for ", "पुराना साथी अपडेट अनदेखा किया गया: ")
+
 
         else -> english
     }
