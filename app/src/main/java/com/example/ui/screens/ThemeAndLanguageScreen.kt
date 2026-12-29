@@ -168,7 +168,7 @@ fun ThemeAndLanguageScreen(
                         onExpandedChange = { languageDropdownExpanded = !languageDropdownExpanded }
                     ) {
                         OutlinedTextField(
-                            value = settings.appLanguage.dropdownLabel,
+                            value = localizedLanguageDropdownLabel(settings.appLanguage),
                             onValueChange = {},
                             readOnly = true,
                             label = { Text(stringResource(R.string.language_dropdown_label)) },
