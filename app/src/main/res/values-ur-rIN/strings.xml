@@ -983,4 +983,66 @@
 
     <!-- English fallback for protection catalogue education -->
 
+
+    <!-- English fallback for intimate media education -->
+    <string name="catalogue_entry_media_ordinary_photos_definition">Non-intimate, fully clothed everyday photographs taken voluntarily together.</string>
+    <string name="catalogue_entry_media_ordinary_photos_explanation">Standard social or portrait photos with no nudity or sexual content, separate from the mandatory session selfie.</string>
+    <string name="catalogue_entry_media_ordinary_photos_health">Clarify whether photos remain private on one device or may be shared between partners.</string>
+    <string name="catalogue_entry_media_ordinary_photos_protection">Agreeing to ordinary photos NEVER grants permission for intimate photos, audio, or video.</string>
+    <string name="catalogue_entry_media_ordinary_photos_further">App enforces zero hidden background recording.</string>
+    <string name="catalogue_entry_media_ordinary_photos_synonyms">clothed photo|casual picture|selfie together</string>
+    <string name="catalogue_entry_media_intimate_photos_definition">Photographs depicting partial or full nudity or intimate moments.</string>
+    <string name="catalogue_entry_media_intimate_photos_explanation">Captures involving private body areas or intimacy; strictly distinct from consenting to physical intimacy.</string>
+    <string name="catalogue_entry_media_intimate_photos_health">Once captured digitally, images face unauthorized screenshot, cloud backup, or leak risks if devices are lost or shared.</string>
+    <string name="catalogue_entry_media_intimate_photos_protection">Agreeing to physical or sexual activity NEVER implies consent to intimate photographs. Specify strict limits or decline completely.</string>
+    <string name="catalogue_entry_media_intimate_photos_further">Each media item must be resolved independently; Do Not Agree strictly forbids capture.</string>
+    <string name="catalogue_entry_media_intimate_photos_synonyms">nude photos|intimate images|intimate pictures|boudoir</string>
+    <string name="catalogue_entry_media_audio_definition">Capturing voice or ambient sound recordings during any private or intimate interaction.</string>
+    <string name="catalogue_entry_media_audio_explanation">Any microphone capture stored locally or on another device.</string>
+    <string name="catalogue_entry_media_audio_health">Covert audio recording violates privacy and autonomy.</string>
+    <string name="catalogue_entry_media_audio_protection">ConsentMate never performs background audio capture. Recording is prohibited unless both expressly agree.</string>
+    <string name="catalogue_entry_media_audio_further">Even when agreed, sharing or storing audio stays independently restricted.</string>
+    <string name="catalogue_entry_media_audio_synonyms">voice recording|microphone|sound capture|audio tape</string>
+    <string name="catalogue_entry_media_video_definition">Capturing moving video of any affectionate, private, or intimate activity.</string>
+    <string name="catalogue_entry_media_video_explanation">Camera video recording of either participant.</string>
+    <string name="catalogue_entry_media_video_health">High privacy sensitivity; unauthorized sharing or non-consensual distribution is harmful and often unlawful.</string>
+    <string name="catalogue_entry_media_video_protection">Video recording requires explicit, specific, ongoing permission independent of physical consent. ConsentMate runs zero background video capture.</string>
+    <string name="catalogue_entry_media_video_further">Either partner can demand immediate deletion or decline entirely.</string>
+    <string name="catalogue_entry_media_video_synonyms">video|filming|camcorder|intimate video</string>
+    <string name="catalogue_entry_media_storage_definition">Rules governing whether any permitted intimate media may be stored, and where (e.g., encrypted local vault vs. no cloud sync).</string>
+    <string name="catalogue_entry_media_storage_explanation">Specifies whether cloud auto-backup must remain disabled and which device(s) may hold encrypted files.</string>
+    <string name="catalogue_entry_media_storage_health">Automatic cloud photo sync can upload private files unintentionally to linked accounts.</string>
+    <string name="catalogue_entry_media_storage_protection">Prefer \'Do Not Agree\' if no intimate media is allowed at all, or specify strict encryption/no-cloud conditions.</string>
+    <string name="catalogue_entry_media_storage_further">Distinct from capture permission.</string>
+    <string name="catalogue_entry_media_storage_synonyms">cloud backup|local storage|device vault|save photos</string>
+    <string name="catalogue_entry_media_transfer_definition">Whether any agreed media may be sent between the two participants over messaging, Bluetooth, or AirDrop/Nearby Share.</string>
+    <string name="catalogue_entry_media_transfer_explanation">Direct device-to-device transmission exclusively between the two consenting partners.</string>
+    <string name="catalogue_entry_media_transfer_health">Standard messaging servers or unencrypted chats may retain copies on external servers.</string>
+    <string name="catalogue_entry_media_transfer_protection">Permission to take a photo together does NOT automatically permit sending or exporting it.</string>
+    <string name="catalogue_entry_media_transfer_further">Record explicit prohibition or condition if transfer is excluded.</string>
+    <string name="catalogue_entry_media_transfer_synonyms">sending photos|sharing between partners|transfer media</string>
+    <string name="catalogue_entry_media_third_party_definition">Prohibition or strict rule regarding showing, forwarding, posting, or distributing media to anyone else.</string>
+    <string name="catalogue_entry_media_third_party_explanation">Covers friends, group chats, social platforms, cloud albums, or public sites.</string>
+    <string name="catalogue_entry_media_third_party_health">Non-consensual sharing of intimate images causes severe harm and is illegal in many jurisdictions.</string>
+    <string name="catalogue_entry_media_third_party_protection">Default safe stance is \'Do Not Agree\' to any third-party sharing; attach explicit prohibition conditions.</string>
+    <string name="catalogue_entry_media_third_party_further">Neither participant may share images depicting the other without unambiguous separate consent.</string>
+    <string name="catalogue_entry_media_third_party_synonyms">third party sharing|posting online|social media|revenge porn prevention</string>
+    <string name="catalogue_entry_media_retention_definition">Maximum period agreed for keeping any permitted intimate media before deletion.</string>
+    <string name="catalogue_entry_media_retention_explanation">Defined time limit (e.g., view-only, delete same day, or delete upon relationship change).</string>
+    <string name="catalogue_entry_media_retention_health">Shorter retention windows minimize long-term data breach exposure.</string>
+    <string name="catalogue_entry_media_retention_protection">Clarify exact timeframe in notes or select Do Not Agree if no media retention is permitted.</string>
+    <string name="catalogue_entry_media_retention_further">Does not alter mandatory privacy protections or deletion rights.</string>
+    <string name="catalogue_entry_media_retention_synonyms">how long kept|expiry|retention time|delete date</string>
+    <string name="catalogue_entry_media_deletion_definition">Mutual expectation to permanently delete intimate media immediately upon request or if consent is withdrawn.</string>
+    <string name="catalogue_entry_media_deletion_explanation">Prompt deletion from primary gallery, cloud trash/bin, and backups when requested.</string>
+    <string name="catalogue_entry_media_deletion_health">Remember to empty recently-deleted/trash folders when honoring deletion requests.</string>
+    <string name="catalogue_entry_media_deletion_protection">Either participant may request deletion of intimate media depicting them at any time.</string>
+    <string name="catalogue_entry_media_deletion_further">Recorded preference for accountability and transparency.</string>
+    <string name="catalogue_entry_media_deletion_synonyms">erase photos|delete on request|trash removal</string>
+    <string name="catalogue_entry_media_prohibition_definition">Clear mutual rule strictly banning all photography, audio, video, screenshots, or hidden cameras.</string>
+    <string name="catalogue_entry_media_prohibition_explanation">Positive affirmation that phones/cameras remain put away and recording is strictly forbidden.</string>
+    <string name="catalogue_entry_media_prohibition_health">Protects both participants\' privacy, dignity, and psychological safety.</string>
+    <string name="catalogue_entry_media_prohibition_protection">Agreeing to this prohibition bans intimate recording across all activities unless explicitly altered in a new version.</string>
+    <string name="catalogue_entry_media_prohibition_further">Selecting \'Agree\' affirms: \'We explicitly prohibit all intimate recording during this meeting.\'</string>
+    <string name="catalogue_entry_media_prohibition_synonyms">no recording rule|ban cameras|strict no media|phones away</string>
 </resources>
