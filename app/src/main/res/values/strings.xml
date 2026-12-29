@@ -880,7 +880,7 @@
     <string name="ui_localized_timeline_tag">Tag: %1$s</string>
     <string name="ui_localized_timeline_coords">Coords: %1$.5f°, %2$.5f° (±%3$.0f m) · Tag: %4$s</string>
     <string name="ui_localized_bt_sas_title">Confirm Mutual Authentication Code</string>
-    <string name="ui_localized_bt_sas_body">Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating.</string>
+    <string name="ui_localized_bt_sas_body">Check that this exact 6-digit code appears on your partner\'s ConsentMate screen before authenticating.</string>
     <string name="ui_localized_bt_partner_profile">Partner Profile Summary</string>
     <string name="ui_localized_bt_adult_declared">18+ Declared</string>
     <string name="ui_localized_bt_check_age">Check Age</string>

@@ -907,7 +907,7 @@
     <string name="catalogue_entry_vag_intercourse_explanation">लिंग और योनि के बीच प्रवेशात्मक संभोग; प्रजनन क्षमता/गर्भनिरोध के अनुसार अनचाही गर्भावस्था और STI दोनों का जोखिम हो सकता है।</string>
     <string name="catalogue_entry_vag_intercourse_health">अपर्याप्त स्नेहन से घर्षण और श्लेष्म झिल्ली में सूक्ष्म चोट का जोखिम बढ़ता है, जिससे STI की संवेदनशीलता बढ़ सकती है। दर्द, ऐंठन या रक्तस्राव पर खुलकर चर्चा करें और असुविधा होने पर रुकें।</string>
     <string name="catalogue_entry_vag_intercourse_protection">गर्भनिरोध (जैसे हार्मोनल विधियाँ, IUD, आपातकालीन गर्भनिरोध योजना) गर्भावस्था रोकता है; बाहरी/आंतरिक कंडोम गर्भावस्था और STI दोनों से सुरक्षा देते हैं। लेटेक्स कंडोम के साथ जल/सिलिकॉन आधारित स्नेहक उपयोग करें।</string>
-    <string name="catalogue_entry_vag_intercourse_further">किसी प्रतिभागी को कंडोम या अवरोध सुरक्षा आवश्यक हो तो 'Condom Required' शर्त जोड़ें, ताकि पारस्परिक स्वीकृति के बिना सहमति अंतिम न हो।</string>
+    <string name="catalogue_entry_vag_intercourse_further">किसी प्रतिभागी को कंडोम या अवरोध सुरक्षा आवश्यक हो तो \'Condom Required\' शर्त जोड़ें, ताकि पारस्परिक स्वीकृति के बिना सहमति अंतिम न हो।</string>
     <string name="catalogue_entry_vag_intercourse_synonyms">योनि संभोग|लिंग-योनि संभोग</string>
     <string name="catalogue_entry_vag_other_definition">योनि क्षेत्र से संबंधित अन्य विशिष्ट यौन गतिविधियाँ जिन्हें दोनों साथियों ने स्पष्ट रूप से नाम देकर स्वीकार किया हो।</string>
     <string name="catalogue_entry_vag_other_explanation">उदाहरण: कपड़े/अवरोध के ऊपर परस्पर बाहरी रगड़ या स्वच्छ, शरीर-सुरक्षित योनि उपकरण का उपयोग।</string>
@@ -945,7 +945,7 @@
     <string name="catalogue_entry_prot_male_condom_explanation">एक बार उपयोग होने वाली लेटेक्स, पॉलीआइसोप्रीन या पॉलीयूरेथेन की शीथ, जिसे किसी भी श्लेष्म संपर्क से पहले उत्तेजित लिंग पर चढ़ाया जाता है।</string>
     <string name="catalogue_entry_prot_male_condom_health">समाप्ति तिथि और पैकेट की अखंडता जाँचें; पहनने से पहले नोक की हवा निकालें। वीर्यस्खलन के बाद या गुदा, योनि और मौखिक संपर्क के बीच बदलते समय नया कंडोम उपयोग करें।</string>
     <string name="catalogue_entry_prot_male_condom_protection">STI और अनचाही गर्भावस्था दोनों का जोखिम घटाता है। लेटेक्स कंडोम के साथ बेबी ऑयल, वैसलीन या मक्खन जैसे तेल-आधारित स्नेहक कभी न उपयोग करें; केवल जल या सिलिकॉन-आधारित स्नेहक उपयोग करें।</string>
-    <string name="catalogue_entry_prot_male_condom_further">स्वास्थ्य आवश्यकता: किसी प्रतिभागी को बाहरी कंडोम आवश्यक हो तो संबंधित गतिविधियों पर 'कंडोम अनिवार्य' शर्त जोड़ें, ताकि रिकॉर्ड में यह आवश्यकता दर्ज हो।</string>
+    <string name="catalogue_entry_prot_male_condom_further">स्वास्थ्य आवश्यकता: किसी प्रतिभागी को बाहरी कंडोम आवश्यक हो तो संबंधित गतिविधियों पर \'कंडोम अनिवार्य\' शर्त जोड़ें, ताकि रिकॉर्ड में यह आवश्यकता दर्ज हो।</string>
     <string name="catalogue_entry_prot_male_condom_synonyms">बाहरी कंडोम|पुरुष कंडोम|कंडोम उपयोग</string>
     <string name="catalogue_entry_prot_internal_condom_definition">प्रवेश से पहले योनि या गुदा के भीतर आंतरिक (महिला) नाइट्राइल/पॉलीयूरेथेन पाउच डालना।</string>
     <string name="catalogue_entry_prot_internal_condom_explanation">लचीले छल्लों वाला चिकनाईयुक्त मुलायम पाउच, जो योनि या गुदा नलिका की अंदरूनी सतह को ढकता है (गुदा उपयोग में उत्पाद निर्देशानुसार भीतरी छल्ला हटाएँ)।</string>
@@ -1013,7 +1013,7 @@
     <string name="catalogue_entry_media_intimate_photos_explanation">निजी शरीर के अंगों या अंतरंगता को दिखाने वाली तस्वीरें; यह शारीरिक अंतरंगता की सहमति से अलग है।</string>
     <string name="catalogue_entry_media_intimate_photos_health">डिजिटल रूप से कैप्चर होने के बाद डिवाइस खोने या साझा होने पर स्क्रीनशॉट, क्लाउड बैकअप या लीक का जोखिम रहता है।</string>
     <string name="catalogue_entry_media_intimate_photos_protection">शारीरिक या यौन गतिविधि की सहमति का अर्थ अंतरंग तस्वीरों की सहमति कभी नहीं है। सख्त सीमाएँ तय करें या पूरी तरह अस्वीकार करें।</string>
-    <string name="catalogue_entry_media_intimate_photos_further">हर मीडिया मद पर अलग निर्णय आवश्यक है; 'सहमत नहीं' चुनने से कैप्चर निषिद्ध रहता है।</string>
+    <string name="catalogue_entry_media_intimate_photos_further">हर मीडिया मद पर अलग निर्णय आवश्यक है; \'सहमत नहीं\' चुनने से कैप्चर निषिद्ध रहता है।</string>
     <string name="catalogue_entry_media_intimate_photos_synonyms">अंतरंग तस्वीरें|निजी फ़ोटो|नग्नता वाली तस्वीरें</string>
     <string name="catalogue_entry_media_audio_definition">किसी भी निजी या अंतरंग बातचीत के दौरान आवाज़ या आसपास की ध्वनि रिकॉर्ड करना।</string>
     <string name="catalogue_entry_media_audio_explanation">माइक्रोफ़ोन द्वारा कैप्चर की गई कोई भी ध्वनि, चाहे स्थानीय डिवाइस पर या किसी अन्य डिवाइस पर संग्रहित हो।</string>
@@ -1030,7 +1030,7 @@
     <string name="catalogue_entry_media_storage_definition">क्या किसी अनुमत अंतरंग मीडिया को संग्रहित किया जा सकता है और कहाँ (जैसे एन्क्रिप्टेड स्थानीय वॉल्ट या क्लाउड सिंक के बिना) — इसके नियम।</string>
     <string name="catalogue_entry_media_storage_explanation">यह निर्दिष्ट करना कि क्लाउड ऑटो-बैकअप बंद रहेगा या नहीं और किन डिवाइसों पर एन्क्रिप्टेड फ़ाइलें रखी जा सकती हैं।</string>
     <string name="catalogue_entry_media_storage_health">स्वचालित क्लाउड फ़ोटो सिंक निजी फ़ाइलों को अनजाने में जुड़े खातों पर अपलोड कर सकता है।</string>
-    <string name="catalogue_entry_media_storage_protection">यदि अंतरंग मीडिया बिल्कुल अनुमत नहीं है तो 'सहमत नहीं' चुनें; अन्यथा एन्क्रिप्शन और क्लाउड-रहित संग्रहण की सख्त शर्तें तय करें।</string>
+    <string name="catalogue_entry_media_storage_protection">यदि अंतरंग मीडिया बिल्कुल अनुमत नहीं है तो \'सहमत नहीं\' चुनें; अन्यथा एन्क्रिप्शन और क्लाउड-रहित संग्रहण की सख्त शर्तें तय करें।</string>
     <string name="catalogue_entry_media_storage_further">यह कैप्चर की अनुमति से अलग विषय है।</string>
     <string name="catalogue_entry_media_storage_synonyms">अंतरंग मीडिया संग्रहण|मीडिया स्टोरेज|क्लाउड बैकअप</string>
     <string name="catalogue_entry_media_transfer_definition">क्या सहमत मीडिया दोनों प्रतिभागियों के बीच मैसेजिंग, Bluetooth या AirDrop/Nearby Share से भेजा जा सकता है।</string>
@@ -1042,13 +1042,13 @@
     <string name="catalogue_entry_media_third_party_definition">मीडिया को किसी अन्य व्यक्ति को दिखाने, अग्रेषित करने, पोस्ट करने या वितरित करने पर प्रतिबंध या सख्त नियम।</string>
     <string name="catalogue_entry_media_third_party_explanation">इसमें मित्र, समूह चैट, सोशल प्लेटफ़ॉर्म, क्लाउड एल्बम या सार्वजनिक वेबसाइटें शामिल हैं।</string>
     <string name="catalogue_entry_media_third_party_health">अंतरंग तस्वीरों को बिना सहमति साझा करने से गंभीर नुकसान होता है और कई न्यायक्षेत्रों में यह गैर-कानूनी है।</string>
-    <string name="catalogue_entry_media_third_party_protection">तीसरे पक्ष के साथ साझा करने के लिए 'सहमत नहीं' सुरक्षित डिफ़ॉल्ट है; स्पष्ट निषेध शर्तें जोड़ें।</string>
+    <string name="catalogue_entry_media_third_party_protection">तीसरे पक्ष के साथ साझा करने के लिए \'सहमत नहीं\' सुरक्षित डिफ़ॉल्ट है; स्पष्ट निषेध शर्तें जोड़ें।</string>
     <string name="catalogue_entry_media_third_party_further">कोई भी प्रतिभागी दूसरे को दर्शाने वाली तस्वीरें उसकी अलग और स्पष्ट सहमति के बिना साझा न करे।</string>
     <string name="catalogue_entry_media_third_party_synonyms">तीसरे पक्ष के साथ साझा करना|मीडिया वितरण|फ़ोटो अग्रेषित करना</string>
     <string name="catalogue_entry_media_retention_definition">किसी भी अनुमत अंतरंग मीडिया को हटाने से पहले अधिकतम कितने समय तक रखा जा सकता है, इस पर सहमति।</string>
     <string name="catalogue_entry_media_retention_explanation">निर्धारित समय सीमा (जैसे केवल देखने के लिए, उसी दिन हटाना या संबंध बदलने पर हटाना)।</string>
     <string name="catalogue_entry_media_retention_health">कम अवधि तक रखने से लंबे समय में डेटा उल्लंघन का जोखिम घटता है।</string>
-    <string name="catalogue_entry_media_retention_protection">टिप्पणियों में सटीक अवधि स्पष्ट करें या मीडिया संग्रहण की अनुमति न हो तो 'सहमत नहीं' चुनें।</string>
+    <string name="catalogue_entry_media_retention_protection">टिप्पणियों में सटीक अवधि स्पष्ट करें या मीडिया संग्रहण की अनुमति न हो तो \'सहमत नहीं\' चुनें।</string>
     <string name="catalogue_entry_media_retention_further">यह अनिवार्य निजता सुरक्षा या हटाने के अधिकारों को नहीं बदलता।</string>
     <string name="catalogue_entry_media_retention_synonyms">मीडिया रखने की अवधि|संग्रहण अवधि|रिटेंशन अवधि</string>
     <string name="catalogue_entry_media_deletion_definition">अनुरोध होने या सहमति वापस लेने पर अंतरंग मीडिया को स्थायी रूप से हटाने की पारस्परिक अपेक्षा।</string>
@@ -1061,14 +1061,14 @@
     <string name="catalogue_entry_media_prohibition_explanation">यह सकारात्मक पुष्टि कि फ़ोन/कैमरे दूर रखे जाएँगे और रिकॉर्डिंग पूरी तरह निषिद्ध है।</string>
     <string name="catalogue_entry_media_prohibition_health">दोनों प्रतिभागियों की निजता, गरिमा और मानसिक सुरक्षा की रक्षा करता है।</string>
     <string name="catalogue_entry_media_prohibition_protection">इस प्रतिबंध से सभी गतिविधियों के दौरान अंतरंग रिकॉर्डिंग निषिद्ध होती है, जब तक नए संस्करण में इसे स्पष्ट रूप से न बदला जाए।</string>
-    <string name="catalogue_entry_media_prohibition_further">'सहमत' चुनने का अर्थ है: 'हम इस मुलाकात के दौरान सभी अंतरंग रिकॉर्डिंग पर स्पष्ट प्रतिबंध लगाते हैं।'</string>
+    <string name="catalogue_entry_media_prohibition_further">\'सहमत\' चुनने का अर्थ है: \'हम इस मुलाकात के दौरान सभी अंतरंग रिकॉर्डिंग पर स्पष्ट प्रतिबंध लगाते हैं।\'</string>
     <string name="catalogue_entry_media_prohibition_synonyms">रिकॉर्डिंग पर स्पष्ट प्रतिबंध|फ़ोटो और वीडियो निषेध|कोई रिकॉर्डिंग नहीं</string>
 
     <!-- Boundaries and decision-capacity education -->
-    <string name="catalogue_entry_bound_excluded_definition">उन सभी गतिविधियों को स्पष्ट रूप से निषिद्ध घोषित करना जिन्हें 'सहमत नहीं' चुना गया है या सख्त रूप से वर्जित बताया गया है।</string>
+    <string name="catalogue_entry_bound_excluded_definition">उन सभी गतिविधियों को स्पष्ट रूप से निषिद्ध घोषित करना जिन्हें \'सहमत नहीं\' चुना गया है या सख्त रूप से वर्जित बताया गया है।</string>
     <string name="catalogue_entry_bound_excluded_explanation">यह पुष्टि करता है कि कोई भी साथी किसी निषिद्ध गतिविधि के लिए दबाव, मनुहार या प्रयास नहीं करेगा।</string>
     <string name="catalogue_entry_bound_excluded_health">भावनात्मक सुरक्षा को समर्थन देता है और अंतरंगता के दौरान अनुमान लगाने की स्थिति समाप्त करता है।</string>
-    <string name="catalogue_entry_bound_excluded_protection">'सहमत नहीं' चुनी गई मदों का सम्मान करना अनिवार्य है।</string>
+    <string name="catalogue_entry_bound_excluded_protection">\'सहमत नहीं\' चुनी गई मदों का सम्मान करना अनिवार्य है।</string>
     <string name="catalogue_entry_bound_excluded_further">निषिद्ध गतिविधियों को टिप्पणियों या श्रेणी 9 की शर्तों में स्पष्ट रूप से दर्ज करें।</string>
     <string name="catalogue_entry_bound_excluded_synonyms">स्पष्ट रूप से निषिद्ध गतिविधियाँ|निषिद्ध गतिविधियाँ|सख्त सीमाएँ</string>
     <string name="catalogue_entry_bound_no_touch_areas_definition">किसी भी प्रतिभागी द्वारा शरीर के ऐसे विशिष्ट अंग/क्षेत्र तय करना जिन्हें छूना पूरी तरह वर्जित है।</string>
@@ -1095,9 +1095,9 @@
     <string name="catalogue_entry_bound_comfort_protection">जहाँ आवश्यक हो, विशिष्ट स्वच्छता या आराम संबंधी शर्तें जोड़ें।</string>
     <string name="catalogue_entry_bound_comfort_further">पानी, गर्माहट या आराम के लिए प्रतिभागी किसी भी समय विराम ले सकते हैं।</string>
     <string name="catalogue_entry_bound_comfort_synonyms">व्यक्तिगत आराम आवश्यकताएँ|आराम की प्राथमिकताएँ|पर्यावरणीय आराम</string>
-    <string name="catalogue_entry_bound_stop_words_definition">स्पष्ट मौखिक शब्द (जैसे 'रुकें', 'विराम', 'रेड' या 'धीरे') तय करना, जिनसे गतिविधि तुरंत रुक जाए।</string>
+    <string name="catalogue_entry_bound_stop_words_definition">स्पष्ट मौखिक शब्द (जैसे \'रुकें\', \'विराम\', \'रेड\' या \'धीरे\') तय करना, जिनसे गतिविधि तुरंत रुक जाए।</string>
     <string name="catalogue_entry_bound_stop_words_explanation">पहले से तय स्पष्ट शब्द जिन पर बिना बहस या मनाने के तुरंत रुकना आवश्यक है।</string>
-    <string name="catalogue_entry_bound_stop_words_health">साधारण 'रुकें' या 'नहीं' हमेशा सब कुछ तुरंत रोकता है—अस्वीकृति के लिए किसी विशेष कोड शब्द की आवश्यकता नहीं है।</string>
+    <string name="catalogue_entry_bound_stop_words_health">साधारण \'रुकें\' या \'नहीं\' हमेशा सब कुछ तुरंत रोकता है—अस्वीकृति के लिए किसी विशेष कोड शब्द की आवश्यकता नहीं है।</string>
     <string name="catalogue_entry_bound_stop_words_protection">दोनों को याद रहे, इसलिए तय रोकने/धीमा करने वाले शब्द गतिविधि टिप्पणी में लिखें।</string>
     <string name="catalogue_entry_bound_stop_words_further">कोई भी प्रतिभागी किसी भी समय गतिविधि तुरंत रोक सकता है।</string>
     <string name="catalogue_entry_bound_stop_words_synonyms">रोकने के तय शब्द|सेफ वर्ड|विराम संकेत शब्द</string>
@@ -1141,12 +1141,12 @@
     <string name="catalogue_entry_cap_fatigue_explanation">अत्यधिक थकान, नींद की कमी या बीमारी वास्तविक सक्रिय संवाद को कमजोर कर सकती है।</string>
     <string name="catalogue_entry_cap_fatigue_health">सोता हुआ या मुश्किल से जागा व्यक्ति सहमति नहीं दे सकता; स्पष्ट जाग्रत सहमति के बिना नींद की अवस्था में यौन संपर्क स्वीकार्य नहीं है।</string>
     <string name="catalogue_entry_cap_fatigue_protection">कोई साथी उनींदा या थका हो तो विराम लें और आराम करें।</string>
-    <string name="catalogue_entry_cap_fatigue_further">'सहमत' चुनना केवल जाग्रत और सतर्क अंतरंगता की पसंद की पुष्टि करता है।</string>
+    <string name="catalogue_entry_cap_fatigue_further">\'सहमत\' चुनना केवल जाग्रत और सतर्क अंतरंगता की पसंद की पुष्टि करता है।</string>
     <string name="catalogue_entry_cap_fatigue_synonyms">थकान और कम जागरूकता|नींद की कमी|जाग्रत रहने की क्षमता</string>
     <string name="catalogue_entry_cap_voluntary_definition">यह पुष्टि करना कि भागीदारी दबाव, अपराधबोध, धमकी, हेरफेर या संबंध-संबंधी दबाव से पूरी तरह मुक्त है।</string>
     <string name="catalogue_entry_cap_voluntary_explanation">दोनों व्यक्ति वित्तीय, भावनात्मक, आवासीय या सामाजिक दबाव के बिना स्वतंत्र रूप से चुनते हैं।</string>
     <string name="catalogue_entry_cap_voluntary_health">वास्तविक सहमति के लिए बिना प्रतिशोध या क्रोध के डर के हाँ या नहीं कहने की स्वैच्छिक, सूचित क्षमता आवश्यक है।</string>
-    <string name="catalogue_entry_cap_voluntary_protection">सूचना: फ़ोन उपयोग करते समय दबाव महसूस हो तो कोई भी 'सहमत नहीं' चुन सकता है या ऑफ़लाइन तुरंत सहमति वापस ले सकता है।</string>
+    <string name="catalogue_entry_cap_voluntary_protection">सूचना: फ़ोन उपयोग करते समय दबाव महसूस हो तो कोई भी \'सहमत नहीं\' चुन सकता है या ऑफ़लाइन तुरंत सहमति वापस ले सकता है।</string>
     <string name="catalogue_entry_cap_voluntary_further">डिजिटल रिकॉर्ड स्क्रीन के बाहर दबाव न होने का प्रमाण कभी नहीं होता।</string>
     <string name="catalogue_entry_cap_voluntary_synonyms">दबाव के बिना स्वैच्छिक भागीदारी|स्वैच्छिक सहमति|बिना दबाव निर्णय</string>
     <string name="catalogue_entry_cap_postpone_definition">जब जागरूकता, मनोदशा, स्वास्थ्य या स्पष्टता अनिश्चित हो तो अंतरंगता को खुशी से स्थगित या पुनर्निर्धारित करने की साझा प्रतिबद्धता।</string>
