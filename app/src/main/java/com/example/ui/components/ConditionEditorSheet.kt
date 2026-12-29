@@ -47,7 +47,8 @@ fun ConditionEditorSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val language = LocalAppLanguage.current
     var selectedType by remember(parameter.id, language) { mutableStateOf(ConditionType.CONDOM_REQUIRED) }
-    var description by remember(parameter.id, language) { mutableStateOf(localizedConditionGuidance(ConditionType.CONDOM_REQUIRED)) }
+    val defaultGuidance = localizedConditionGuidance(ConditionType.CONDOM_REQUIRED)
+    var description by remember(parameter.id, language) { mutableStateOf(defaultGuidance) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -82,11 +83,12 @@ fun ConditionEditorSheet(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 ConditionType.entries.forEach { condType ->
+                    val conditionGuidance = localizedConditionGuidance(condType)
                     FilterChip(
                         selected = selectedType == condType,
                         onClick = {
                             selectedType = condType
-                            description = localizedConditionGuidance(condType)
+                            description = conditionGuidance
                         },
                         label = { Text(localizedConditionTypeLabel(condType)) },
                         modifier = Modifier
