@@ -611,4 +611,8 @@
 
     <!-- Catalogue education heading -->
     <string name="catalogue_education_health_safety">स्वास्थ्य और सुरक्षा संबंधी जानकारी</string>
+
+    <!-- Catalogue accessibility actions -->
+    <string name="catalogue_category_expand">%1$s का विस्तार करें</string>
+    <string name="catalogue_category_collapse">%1$s को संक्षिप्त करें</string>
 </resources>
