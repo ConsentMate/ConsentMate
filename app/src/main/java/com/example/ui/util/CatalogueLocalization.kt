@@ -11,9 +11,9 @@ fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringR
         ConsentParameterCategory.AFFECTION_ROMANTIC -> R.string.catalogue_category_1_title
         ConsentParameterCategory.NON_GENITAL_TOUCH -> R.string.catalogue_category_2_title
         ConsentParameterCategory.GENITAL_MANUAL -> R.string.catalogue_category_3_title
-        ConsentParameterCategory.ORAL_ACTIVITIES -> R.string.catalogue_category_4_title
-        ConsentParameterCategory.VAGINAL_ACTIVITIES -> R.string.catalogue_category_5_title
-        ConsentParameterCategory.ANAL_ACTIVITIES -> R.string.catalogue_category_6_title
+        ConsentParameterCategory.ORAL_SEXUAL -> R.string.catalogue_category_4_title
+        ConsentParameterCategory.VAGINAL_SEXUAL -> R.string.catalogue_category_5_title
+        ConsentParameterCategory.ANAL_SEXUAL -> R.string.catalogue_category_6_title
         ConsentParameterCategory.PROTECTION_CONTRACEPTION -> R.string.catalogue_category_7_title
         ConsentParameterCategory.INTIMATE_MEDIA -> R.string.catalogue_category_8_title
         ConsentParameterCategory.BOUNDARIES_RESTRICTIONS -> R.string.catalogue_category_9_title
