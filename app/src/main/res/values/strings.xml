@@ -414,4 +414,46 @@
     <string name="catalogue_education_explanation">Anatomical &amp; Practical Explanation</string>
     <string name="catalogue_education_further_info">Further Information &amp; Autonomy Note</string>
 
+
+    <!-- Consent parameter screen labels and status messages -->
+    <string name="params_withdraw_reason_label">Optional Context / Reason</string>
+    <string name="params_withdraw_reason_hint">No justification required</string>
+    <string name="params_add_custom_title">Add Custom Activity / Agreement</string>
+    <string name="params_add_custom_desc">Custom agreements belong to Category 12 (kept separate from the standard 83 catalogue entries) and require specific, unambiguous wording plus independent resolution by both participants.</string>
+    <string name="params_category_assignment">Category Assignment</string>
+    <string name="params_activity_title_label">Specific Activity or Expectation Title</string>
+    <string name="params_activity_title_hint">e.g., Specific music &amp; lighting boundary</string>
+    <string name="params_activity_scope_label">Clear Explanation &amp; Scope</string>
+    <string name="params_discuss_first_label">Flag initially as 'Discuss First' for my selection</string>
+    <string name="params_add_custom_submit">Add &amp; Sync Custom Agreement</string>
+    <string name="params_catalogue_subtitle">12-Category Intimacy &amp; Consent Catalogue (%1$s entries)</string>
+    <string name="params_search_hint">Search activities, terms, or topics (e.g., condom, oral, photo)</string>
+    <string name="params_clear_search_cd">Clear search query</string>
+    <string name="params_category_filter_all">All 12 Categories</string>
+    <string name="params_live_sync_active">Live 1:1 Sync Active</string>
+    <string name="params_bt_disconnected">Bluetooth Link Disconnected</string>
+    <string name="params_status_withdrawn">Withdrawn</string>
+    <string name="params_status_both_confirmed">Both Confirmed</string>
+    <string name="params_status_draft_unresolved">Draft / Unresolved</string>
+    <string name="params_status_confirmation_needed">Confirmation Needed</string>
+    <string name="params_local_confirmed">Confirmed</string>
+    <string name="params_partner_pending">Pending</string>
+    <string name="params_finalisation_blocked">Finalisation Blocked (%1$s Outstanding)</string>
+    <string name="params_more_unresolved">... plus %1$s additional unresolved catalogue items.</string>
+    <string name="params_reconnect">Reconnect to Locked Partner</string>
+    <string name="params_retry_reconciliation">Retry Version Reconciliation</string>
+    <string name="params_paused_offline">Paused (Offline)</string>
+    <string name="params_reconciling">Reconciling...</string>
+    <string name="params_resolve_all_first">Resolve All First</string>
+    <string name="params_private_selection_title">Private Selection Mode</string>
+    <string name="params_private_selection_desc">Hide partner's individual choice on an activity until you select your own response.</string>
+    <string name="params_empty_title">No Catalogue Activities Match</string>
+    <string name="params_empty_desc">Clear the search or filter chips above, or add a Category 12 custom agreement using +.</string>
+    <string name="params_reset_filters">Reset Filters</string>
+    <string name="params_confirm_withdrawn_body">Consent was withdrawn immediately. Prior confirmations are void; earlier exported reports stay preserved.</string>
+    <string name="params_connection_dropped_body">Connection dropped — shared edits &amp; confirmations are paused. Incomplete selections stay saved as encrypted drafts, and offline withdrawal remains enabled.</string>
+    <string name="params_digest_pending_body">Digest %1$s. Incomplete choices stay saved as encrypted drafts; every change creates a new version requiring fresh confirmation from both participants.</string>
+    <string name="params_reconciliation_waiting">Reconnecting (%1$s) — waiting for partner version snapshot.</string>
+    <string name="params_status_confirmed">Confirmed</string>
+    <string name="params_status_pending">Pending</string>
 </resources>
