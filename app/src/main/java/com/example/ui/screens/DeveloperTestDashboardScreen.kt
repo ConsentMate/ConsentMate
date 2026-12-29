@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedUiTextForLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,6 +52,7 @@ import com.example.ui.components.ConsentMatePrimaryButton
 import com.example.ui.components.ConsentMateSecondaryButton
 import com.example.ui.components.ConsentMateTopBar
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.viewmodel.ConsentMateUiState
 
@@ -73,6 +74,8 @@ fun DeveloperTestDashboardScreen(
     onOpenSessionDashboard: () -> Unit
 ) {
     val ext = LocalConsentMateColors.current
+    val language = LocalAppLanguage.current
+    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
     var lastTestResultMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -81,7 +84,7 @@ fun DeveloperTestDashboardScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
-            title = localizedUiText("Developer Test Dashboard"),
+            title = localize("Developer Test Dashboard"),
             subtitle = localizedUiText("Synthetic Solo Testing & Sandbox Controls")
         )
 
@@ -186,7 +189,7 @@ fun DeveloperTestDashboardScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DeveloperCatalogueScenario.entries.forEach { scenario ->
                             ConsentMateSecondaryButton(
-                                text = scenario.label,
+                                text = localize(scenario.label),
                                 onClick = {
                                     onSimulateCatalogueScenario(scenario)
                                     lastTestResultMessage = "${localizedUiText("Applied")}: ${scenario.description}"
