@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -497,8 +498,7 @@ fun ProfileSetupScreen(
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 val tsLabel = locationCapturedAt?.let { rememberLocalizedDateTime(it) } ?: "Just now"
-                                Text(
-                                    text = "Derived from Android ($locationProvider) · $tsLabel",
+                                Text(text = localizedUiText("Derived from Android ($locationProvider) · $tsLabel"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
