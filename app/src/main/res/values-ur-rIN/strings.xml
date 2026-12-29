@@ -980,4 +980,7 @@
 <string name="catalogue_entry_prot_other_protection">Attach concrete protection conditions directly to relevant activities if mandatory.</string>
 <string name="catalogue_entry_prot_other_further">Educational guidance here does not replace individualized clinical advice from a healthcare provider.</string>
 <string name="catalogue_entry_prot_other_synonyms">sexual health|prep|hpv vaccine|hygiene health</string>
+
+    <!-- English fallback for protection catalogue education -->
+
 </resources>
