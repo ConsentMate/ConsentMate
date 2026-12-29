@@ -45,13 +45,13 @@ A successful pairing or cryptographic check does not prove who is holding either
 ### 2. Participant-led session workflow
 
 - Individual participant profiles and self-declarations.
-- A structured catalogue containing **83 standard entries across 12 categories**, including affection, intimacy, protection and related discussion topics.
+- A structured catalogue containing **83 standard entries across 11 populated standard categories**, plus a twelfth category for participant-created custom entries.
 - Explanatory information and participant-specific choices.
 - Custom conditions and notes where supported by the session workflow.
-- Finalisation is limited to **Agree** or **Do Not Agree**. **Discuss** and **Not Decided** remain unresolved and block final report generation.
+- Finalisation is limited to **Agree** or **Do Not Agree**. **Discuss First** and **Not Decided** remain unresolved and block final report generation.
 - Participants retain the ability to pause, renegotiate or withdraw. An unresolved state must not be treated as agreement.
 
-The catalogue is part of the product's existing content. Its entries and categories are not silently omitted or generalised in this repository documentation.
+For the complete category taxonomy, all 83 standard entry names and IDs, catalogue content fields, participant parameters, validation logic, conditions, lifecycle, report metadata, settings and limitations, see the **[Product Feature & Catalogue Specification](docs/product-feature-specification.md)**.
 
 ### 3. Joint selfie and on-device face-count check
 
@@ -149,6 +149,7 @@ Never commit production signing keystores, private keys, passwords, tokens, part
 
 ### Product, privacy and release
 
+- [Product Feature & Catalogue Specification](docs/product-feature-specification.md) — comprehensive feature inventory, all 12 categories, all 83 standard entries and IDs, catalogue field definitions, participant choices, conditions, validation, workflow gates, settings, exports and limitations.
 - [Privacy Policy draft](docs/privacy-policy.md) — app-specific data handling, peer transfers, retention and limitations. It remains subject to publisher/legal review and public hosting.
 - [Google Play Data safety inventory](docs/google-play-data-safety-inventory.md) — engineering data-flow inventory, not a completed Play Console declaration.
 - [Google Play policy risk review](docs/google-play-policy-review.md) — records the unresolved content-policy risk associated with the current catalogue.
