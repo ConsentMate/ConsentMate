@@ -375,7 +375,7 @@ fun BluetoothConnectionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(text = localizedUiText("Confirm Mutual Authentication Code"),
+                        Text(text = stringResource(R.string.ui_localized_bt_sas_title),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
@@ -547,12 +547,12 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = localizedUiText("Partner Profile Summary"),
+                Text(text = stringResource(R.string.ui_localized_bt_partner_profile),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() }
                 )
                 StatusPill(
-                    label = if (summary.adultDeclared && summary.calculatedAge >= 18) "18+ Declared" else "Check Age",
+                    label = if (summary.adultDeclared && summary.calculatedAge >= 18) stringResource(R.string.ui_localized_bt_adult_declared) else stringResource(R.string.ui_localized_bt_check_age),
                     containerColor = if (summary.adultDeclared && summary.calculatedAge >= 18) {
                         ext.successContainer
                     } else {
@@ -568,7 +568,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
             }
 
             val formattedAge = LocaleFormatters.formatInteger(summary.calculatedAge, language)
-            Text(text = localizedUiText("${summary.displayName} · $formattedAge yrs · ${summary.genderLabel}"),
+            Text(text = "${summary.displayName} · ${stringResource(R.string.ui_localized_bt_years, formattedAge)} · ${when (summary.genderLabel) { "Male" -> "पुरुष"; "Female" -> "महिला"; else -> summary.genderLabel }}",
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -576,7 +576,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(text = localizedUiText("Installation ID: ${summary.installationId}"),
+            Text(text = stringResource(R.string.ui_localized_bt_installation_id, summary.installationId),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary
             )
