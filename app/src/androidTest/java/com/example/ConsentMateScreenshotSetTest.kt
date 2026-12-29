@@ -323,6 +323,11 @@ class ConsentMateScreenshotSetTest {
     }
 
     private fun captureCurrent(label: String): String {
+        // Compose can report idle before the platform has presented the newly
+        // navigated frame, especially on large-screen emulator profiles. Allow
+        // one short presentation window so captures cannot retain the prior route.
+        composeRule.waitForIdle()
+        Thread.sleep(750)
         val bitmap = takeScreenshot()
         return saveBitmap(bitmap, label)
     }
