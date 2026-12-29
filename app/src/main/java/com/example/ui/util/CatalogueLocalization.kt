@@ -1016,6 +1016,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Attached condition \"") -> english.replaceFirst("Attached condition \"", "संलग्न शर्त \"").replace("\" & synced for independent partner review.", "\" को साथी की स्वतंत्र समीक्षा के लिए सिंक किया गया।")
         english.startsWith("Launcher preset updated to '") -> english.replace("Launcher preset updated to '", "लॉन्चर प्रीसेट अपडेट किया गया: '").replace("'. Android launchers may take several seconds to refresh.", "'। Android लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।")
 
+        english.startsWith("Export ") && english.endsWith(" Report") -> "${english.removePrefix("Export ").removeSuffix(" Report")} रिपोर्ट निर्यात करें"
         else -> english
     }
 }
