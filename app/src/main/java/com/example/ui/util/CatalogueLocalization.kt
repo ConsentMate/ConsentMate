@@ -1017,6 +1017,20 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Launcher preset updated to '") -> english.replace("Launcher preset updated to '", "लॉन्चर प्रीसेट अपडेट किया गया: '").replace("'. Android launchers may take several seconds to refresh.", "'। Android लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।")
 
         english.startsWith("Export ") && english.endsWith(" Report") -> "${english.removePrefix("Export ").removeSuffix(" Report")} रिपोर्ट निर्यात करें"
+        english.startsWith("Local Response: ") -> "स्थानीय उत्तर: " + english.removePrefix("Local Response: ")
+        english.startsWith("Custom Agreement Added: ") -> "कस्टम समझौता जोड़ा गया: " + english.removePrefix("Custom Agreement Added: ")
+        english.startsWith("Condition Attached: ") -> "शर्त संलग्न की गई: " + english.removePrefix("Condition Attached: ")
+        english.startsWith("Condition Acknowledged: ") -> "शर्त स्वीकार की गई: " + english.removePrefix("Condition Acknowledged: ")
+        english.startsWith("Condition Declined: ") -> "शर्त अस्वीकार की गई: " + english.removePrefix("Condition Declined: ")
+        english.startsWith("Partner Updated Response: ") -> "साथी ने उत्तर अपडेट किया: " + english.removePrefix("Partner Updated Response: ")
+        english.startsWith("Partner Added Custom Agreement: ") -> "साथी ने कस्टम समझौता जोड़ा: " + english.removePrefix("Partner Added Custom Agreement: ")
+        english.startsWith("Partner Attached Condition: ") -> "साथी ने शर्त संलग्न की: " + english.removePrefix("Partner Attached Condition: ")
+        english.startsWith("Partner Updated Condition: ") -> "साथी ने शर्त अपडेट की: " + english.removePrefix("Partner Updated Condition: ")
+        english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replace("Local Participant Confirmed Parameter Version", "स्थानीय प्रतिभागी ने पैरामीटर संस्करण की पुष्टि की")
+        english.startsWith("Partner Confirmed Exact Parameter Version v") -> english.replace("Partner Confirmed Exact Parameter Version", "साथी ने सटीक पैरामीटर संस्करण की पुष्टि की")
+        english.startsWith("Reconciled Diverged Version -> v") -> english.replace("Reconciled Diverged Version ->", "अलग संस्करण का मिलान किया गया ->")
+        english.startsWith("Sandbox Scenario Loaded: ") -> "सैंडबॉक्स परिदृश्य लोड किया गया: " + localizedUiTextForLocale(english.removePrefix("Sandbox Scenario Loaded: "), localeCode)
+
         else -> english
     }
 }
