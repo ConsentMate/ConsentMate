@@ -9,6 +9,7 @@ import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ConditionType
 import com.example.domain.model.ConditionAckStatus
+import com.example.domain.model.ClinicalDiagramType
 
 @Composable
 fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringResource(
@@ -214,3 +215,42 @@ fun localizedParameterStatusLabel(parameter: ConsentParameter): String = when {
         stringResource(R.string.parameter_status_with_conditions)
     else -> localizedAgreementStatus(parameter.status)
 }
+
+@Composable
+fun localizedClinicalDiagramTitle(type: ClinicalDiagramType): String = stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_title
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_title
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_title
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_title
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_title
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_title
+        ClinicalDiagramType.NONE -> 0
+    }
+).let { if (type == ClinicalDiagramType.NONE) "" else it }
+
+@Composable
+fun localizedClinicalDiagramDescription(type: ClinicalDiagramType): String = stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_desc
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_desc
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_desc
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_desc
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_desc
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_desc
+        ClinicalDiagramType.NONE -> 0
+    }
+).let { if (type == ClinicalDiagramType.NONE) "" else it }
+
+@Composable
+fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String = stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_caption
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_caption
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_caption
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_caption
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_caption
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_caption
+        ClinicalDiagramType.NONE -> 0
+    }
+).let { if (type == ClinicalDiagramType.NONE) "" else it }
