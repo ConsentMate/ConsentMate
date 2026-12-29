@@ -60,6 +60,7 @@ import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedCatalogueSynonyms
 import com.example.ui.util.localizedCatalogueDefinition
 import com.example.ui.util.localizedCatalogueExplanation
 import com.example.ui.util.localizedCatalogueHealthSafety
