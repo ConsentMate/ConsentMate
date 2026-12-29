@@ -57,6 +57,7 @@ import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedConditionTypeLabel
 import com.example.ui.util.localizedConditionAckStatus
 import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedUiText
 import com.example.ui.util.localizedCatalogueDefinition
 import com.example.ui.util.localizedParameterStatusLabel
 import com.example.ui.util.localizedVoteLabel
@@ -159,7 +160,7 @@ fun ParameterItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.AddCircleOutline,
-                            contentDescription = "Attach condition or protection requirement for ${parameter.title}",
+                            contentDescription = "${localizedUiText("Attach condition or protection requirement for")} $displayTitle",
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -173,7 +174,7 @@ fun ParameterItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.EditNote,
-                            contentDescription = "Add or edit note for ${parameter.title}",
+                            contentDescription = "${localizedUiText("Add or edit note for")} $displayTitle",
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -409,7 +410,7 @@ private fun ConditionRowCard(
                             .focusHighlight(RoundedCornerShape(10.dp))
                             .testTag("cond_ack_${condition.id}")
                     ) {
-                        Text(if (condition.localAck == ConditionAckStatus.ACKNOWLEDGED) "Acknowledged ✓" else "Acknowledge Condition")
+                        Text(localizedUiText(if (condition.localAck == ConditionAckStatus.ACKNOWLEDGED) "Acknowledged ✓" else "Acknowledge Condition"))
                     }
                     OutlinedButton(
                         onClick = { onRespond(ConditionAckStatus.DECLINED) },
@@ -419,7 +420,7 @@ private fun ConditionRowCard(
                             .testTag("cond_decline_${condition.id}")
                     ) {
                         Text(
-                            if (condition.localAck == ConditionAckStatus.DECLINED) "Declined ✕" else "Decline Condition",
+                            localizedUiText(if (condition.localAck == ConditionAckStatus.DECLINED) "Declined ✕" else "Decline Condition"),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
