@@ -106,6 +106,8 @@ import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
 import com.example.ui.util.localizedAgreementStatus
 import com.example.ui.util.localizedCustomActivityValidationError
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
 import com.example.ui.util.localizedCategoryTitle
 import com.example.ui.util.localizedCategorySubtitle
 
@@ -639,14 +641,14 @@ fun ConsentParametersScreen(
                                                 )
                                             }
                                             Text(
-                                                text = ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE,
+                                                text = localizedUiText(ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Medium,
                                                 color = MaterialTheme.colorScheme.onErrorContainer
                                             )
                                             val previewItems = finalisationGate.outstandingActivities.take(12)
                                             previewItems.forEach { item ->
-                                                Text(text = localizedUiText("• ${item.title}: Needs ${item.formatPendingParticipants(localParticipantLabel, partnerParticipantLabel)}"),
+                                                Text(text = "• ${localizedConsentParameterTitle(item)}: ${localizedUiText("Needs")} ${localizedOutstandingParticipants(item, localParticipantLabel, partnerParticipantLabel)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onErrorContainer
                                                 )
