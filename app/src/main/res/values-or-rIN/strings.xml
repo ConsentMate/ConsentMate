@@ -402,7 +402,7 @@
     <string name="params_activity_title_label">Specific Activity or Expectation Title</string>
     <string name="params_activity_title_hint">e.g., Specific music &amp; lighting boundary</string>
     <string name="params_activity_scope_label">Clear Explanation &amp; Scope</string>
-    <string name="params_discuss_first_label">Flag initially as 'Discuss First' for my selection</string>
+    <string name="params_discuss_first_label">Flag initially as &apos;Discuss First&apos; for my selection</string>
     <string name="params_add_custom_submit">Add &amp; Sync Custom Agreement</string>
     <string name="params_catalogue_subtitle">12-Category Intimacy &amp; Consent Catalogue (%1$s entries)</string>
     <string name="params_search_hint">Search activities, terms, or topics (e.g., condom, oral, photo)</string>
@@ -424,7 +424,7 @@
     <string name="params_reconciling">Reconciling...</string>
     <string name="params_resolve_all_first">Resolve All First</string>
     <string name="params_private_selection_title">Private Selection Mode</string>
-    <string name="params_private_selection_desc">Hide partner's individual choice on an activity until you select your own response.</string>
+    <string name="params_private_selection_desc">Hide partner&apos;s individual choice on an activity until you select your own response.</string>
     <string name="params_empty_title">No Catalogue Activities Match</string>
     <string name="params_empty_desc">Clear the search or filter chips above, or add a Category 12 custom agreement using +.</string>
     <string name="params_reset_filters">Reset Filters</string>
