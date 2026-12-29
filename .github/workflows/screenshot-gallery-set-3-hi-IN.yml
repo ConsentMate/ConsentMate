@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   capture:
-    name: set-3-hi-IN-warm-ivory-light · 80 screenshots
+    name: set-3-hi-IN-warm-ivory-dark · 80 screenshots
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -127,35 +127,35 @@ jobs:
             adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
             wait "$emulator_pid" >/dev/null 2>&1 || true
           }
-          start_emulator "set-3-phone-hi-IN-warm-ivory-light" consentmate-phone
-          export CONSENTMATE_SET_ID="set-3-phone-hi-IN-warm-ivory-light"
+          start_emulator "set-3-phone-hi-IN-warm-ivory-dark" consentmate-phone
+          export CONSENTMATE_SET_ID="set-3-phone-hi-IN-warm-ivory-dark"
           export CONSENTMATE_RESOLUTION="1080x2400"
           export CONSENTMATE_DENSITY="420"
           export CONSENTMATE_ORIENTATION="portrait"
           bash scripts/capture-screenshot-set.sh
           stop_emulator
-          start_emulator "set-3-tablet-hi-IN-warm-ivory-light" consentmate-tablet
-          export CONSENTMATE_SET_ID="set-3-tablet-hi-IN-warm-ivory-light"
+          start_emulator "set-3-tablet-hi-IN-warm-ivory-dark" consentmate-tablet
+          export CONSENTMATE_SET_ID="set-3-tablet-hi-IN-warm-ivory-dark"
           export CONSENTMATE_RESOLUTION="2560x1600"
           export CONSENTMATE_DENSITY="320"
           export CONSENTMATE_ORIENTATION="landscape"
           bash scripts/capture-screenshot-set.sh
           stop_emulator
 
-      - name: Package Set 2 phone and tablet captures
+      - name: Package Set 3 phone and tablet captures
         if: always()
         run: |
           if [ -d gallery-output ]; then
-            zip -qr ConsentMate_Set2_Hindi_WarmIvory_80_Screenshots.zip gallery-output
+            zip -qr ConsentMate_Set3_Hindi_WarmIvory_Dark_80_Screenshots.zip gallery-output
           fi
 
       - name: Upload screenshot set and diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: consentmate-set-3-hi-IN-warm-ivory-light-80-screenshots
+          name: consentmate-set-3-hi-IN-warm-ivory-dark-80-screenshots
           path: |
-            ConsentMate_Set2_Hindi_WarmIvory_80_Screenshots.zip
+            ConsentMate_Set3_Hindi_WarmIvory_Dark_80_Screenshots.zip
             gallery-output/
           if-no-files-found: warn
           retention-days: 14
