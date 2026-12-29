@@ -45,15 +45,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.model.CatalogueEntryDefinition
 import com.example.domain.model.ClinicalDiagramType
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
+import com.example.ui.util.localizedCategoryTitle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -87,7 +90,7 @@ fun CatalogueEducationSheet(
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Category ${entry.category.number}: ${entry.category.title}",
+                    text = stringResource(R.string.catalogue_education_category, entry.category.number, localizedCategoryTitle(entry.category)),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -100,12 +103,12 @@ fun CatalogueEducationSheet(
             )
 
             EducationSectionBlock(
-                title = "Plain-Language Definition",
+                title = stringResource(R.string.catalogue_education_definition),
                 body = entry.simpleDefinition
             )
 
             EducationSectionBlock(
-                title = "Anatomical & Practical Explanation",
+                title = stringResource(R.string.catalogue_education_explanation),
                 body = entry.anatomicalOrPracticalExplanation
             )
 
@@ -183,7 +186,7 @@ fun CatalogueEducationSheet(
 
             if (entry.furtherInformation.isNotBlank()) {
                 EducationSectionBlock(
-                    title = "Further Information & Autonomy Note",
+                    title = stringResource(R.string.catalogue_education_further_info),
                     body = entry.furtherInformation
                 )
             }
