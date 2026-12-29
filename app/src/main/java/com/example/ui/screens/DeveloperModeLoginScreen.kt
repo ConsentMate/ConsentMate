@@ -182,6 +182,11 @@ fun DeveloperModeLoginScreen(
                             )
                         }
 
+                        val incorrectCodeMessage = stringResource(
+                            R.string.ui_localized_developer_incorrect,
+                            (maxAttempts - failedAttempts - 1).coerceAtLeast(0)
+                        )
+
                         ConsentMatePrimaryButton(
                             text = stringResource(R.string.ui_localized_developer_verify),
                             enabled = !isLockedOut && codeInput.length == 16,
