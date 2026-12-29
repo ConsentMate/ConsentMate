@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedLanguageDropdownLabel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -177,7 +178,7 @@ fun PrivacySecuritySettingsScreen(
             SettingsNavigationRow(
                 icon = Icons.Rounded.Palette,
                 title = stringResource(R.string.appearance_locale_title),
-                subtitle = "${localizedThemeName(settings.appTheme)} · ${settings.appLanguage.dropdownLabel}",
+                subtitle = "${localizedThemeName(settings.appTheme)} · ${localizedLanguageDropdownLabel(settings.appLanguage)}",
                 onClick = onOpenThemeAndLanguage,
                 testTag = "settings_nav_theme_language"
             )
@@ -311,7 +312,7 @@ fun PrivacySecuritySettingsScreen(
                                 FilterChip(
                                     selected = settings.launcherPreset == preset,
                                     onClick = { onLauncherPresetChange(preset) },
-                                    label = { Text(preset.label) },
+                                    label = { Text(localizedUiText(preset.label)) },
                                     modifier = Modifier
                                         .defaultMinSize(minHeight = 48.dp)
                                         .testTag("settings_launcher_${preset.id}")
