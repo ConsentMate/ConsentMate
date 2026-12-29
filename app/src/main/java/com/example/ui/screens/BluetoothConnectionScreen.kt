@@ -572,12 +572,7 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = String.format(
-                    Locale.US,
-                    "Reported Location: %.5f°, %.5f° (Self-declared; not government-verified)",
-                    summary.latitude,
-                    summary.longitude
-                ),
+                text = stringResource(R.string.ui_localized_bt_reported_location, summary.latitude, summary.longitude, stringResource(R.string.ui_localized_bt_location_self_declared)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
