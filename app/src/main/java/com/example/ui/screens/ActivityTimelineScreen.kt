@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -136,7 +137,7 @@ fun ActivityTimelineScreen(
                         selectedType = if (selectedType == type) null else type
                     },
                     label = {
-                        Text("${type.label} (${LocaleFormatters.formatInteger(count, language)})")
+                        Text(localizedUiText("${type.label} (${LocaleFormatters.formatInteger(count, language)})"))
                     },
                     modifier = Modifier
                         .defaultMinSize(minHeight = 48.dp)
@@ -439,8 +440,7 @@ private fun TimelineRowItem(event: TimelineEvent) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    Text(
-                        text = "Tag: ${event.verificationTag}",
+                    Text(text = localizedUiText("Tag: ${event.verificationTag}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
