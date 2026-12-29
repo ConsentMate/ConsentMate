@@ -198,6 +198,8 @@ class ConsentMateScreenshotSetTest {
             composeRule.onNodeWithTag(categoryTag, useUnmergedTree = true).performClick()
             awaitTag("params_lazy_column")
             dismissKeyboard()
+            // Each category's own explanatory subtitle must be visible in its overview capture.
+            composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true).assertIsDisplayed()
             val hash = captureCurrent("category-${category.number.toString().padStart(2, '0')}-${category.name.lowercase()}")
             categoryTopHashes[category] = hash
         }
