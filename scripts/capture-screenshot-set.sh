@@ -71,7 +71,7 @@ adb shell dumpsys activity activities > "$OUT/activity-dump.txt" 2>&1 || true
 adb shell dumpsys meminfo com.consentmate.app > "$OUT/app-meminfo.txt" 2>&1 || true
 adb shell ls -la "files/ConsentMateEvidence/$CONSENTMATE_SET_ID" > "$OUT/evidence-directory.txt" 2>&1 || true
 
-if grep -Eq 'FAILURES!!!|INSTRUMENTATION_CODE: -1|There was [1-9][0-9]* failure' "$OUT/instrumentation.log"; then
+if grep -Eq 'FAILURES!!!|There was [1-9][0-9]* failure' "$OUT/instrumentation.log"; then
   test_status=1
 fi
 
