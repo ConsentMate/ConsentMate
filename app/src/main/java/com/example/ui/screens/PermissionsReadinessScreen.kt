@@ -244,7 +244,7 @@ fun PermissionsReadinessScreen(
                                 }
                             }
                             StatusPill(
-                                label = pillLabel,
+                                label = localizedUiText(pillLabel),
                                 containerColor = pillBg,
                                 contentColor = pillFg,
                                 icon = if (item.status == ReadinessStatus.GRANTED) {
