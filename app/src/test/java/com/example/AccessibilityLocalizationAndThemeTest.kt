@@ -621,7 +621,7 @@ class AccessibilityLocalizationAndThemeTest {
         override fun withdrawConsentLocally(reason: String, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState) {}
         override fun refreshIntegritySnapshot(profile: ParticipantProfile, connectionState: PartnerConnectionState) {}
         override fun recordTimelineEvent(type: TimelineEventType, title: String, detail: String, isSimulated: Boolean, hasDiscrepancy: Boolean, verificationTag: String, profile: ParticipantProfile, connectionState: PartnerConnectionState) {}
-        override fun generateReport(format: ReportFormat, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, isSimulated: Boolean): Result<ConsentReport> = Result.failure(IllegalStateException("Unused"))
+        override fun generateReport(format: ReportFormat, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, isSimulated: Boolean, languageCode: String): Result<ConsentReport> = Result.failure(IllegalStateException("Unused"))
         override fun deleteReport(reportId: String) {}
         override fun resetSessionData() {}
         override fun inspectLocalStorage() = LocalStorageInventory()
@@ -637,7 +637,7 @@ class AccessibilityLocalizationAndThemeTest {
     }
 
     private class FakeExporter : ReportDocumentExporter {
-        override fun exportReport(format: ReportFormat, report: ConsentReport, version: SessionRecordVersion, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo): Result<File> = Result.failure(IllegalStateException("Unused"))
+        override fun exportReport(format: ReportFormat, report: ConsentReport, version: SessionRecordVersion, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, languageCode: String): Result<File> = Result.failure(IllegalStateException("Unused"))
         override fun getExportedFile(fileName: String): File? = null
         override fun deleteExportedFile(fileName: String) {}
         override fun wipeAllExportedFiles() {}
