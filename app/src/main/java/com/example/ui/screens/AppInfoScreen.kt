@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -166,8 +167,7 @@ fun AppInfoScreen(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "APK SHA-256: ${publisherInfo.apkSigningCertSha256}\n\n${publisherInfo.attestationNote}",
+                        Text(text = localizedUiText("APK SHA-256: ${publisherInfo.apkSigningCertSha256}\n\n${publisherInfo.attestationNote}"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Justify
