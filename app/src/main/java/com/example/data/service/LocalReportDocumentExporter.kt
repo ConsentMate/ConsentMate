@@ -269,14 +269,16 @@ class LocalReportDocumentExporter(
             canvas.drawRect(0f, 0f, pageWidth.toFloat(), 96f, headerPaint)
             canvas.drawText("ConsentMate — ${report.title}", margin, 34f, titlePaint)
             canvas.drawText(
-                "${report.format.classificationLabel} · ${report.id} · ${report.utcIsoTimestamp}",
+                "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}",
                 margin,
                 54f,
                 subtitlePaint
             )
             canvas.drawText(
                 if (report.isSimulated) {
-                    "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
+                    ConsentReportLocalization.syntheticWatermark(languageCode)
+                } else if (ConsentReportLocalization.isHindi(languageCode)) {
+                    "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
                 } else {
                     "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
                 },
@@ -286,7 +288,8 @@ class LocalReportDocumentExporter(
             )
             if (report.isSimulated) {
                 canvas.drawText(
-                    "Recorded Decisions at Relevant Time Only — Synthetic Test Record",
+                    if (ConsentReportLocalization.isHindi(languageCode)) "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
+                    else "Recorded Decisions at Relevant Time Only — Synthetic Test Record",
                     margin,
                     88f,
                     subtitlePaint
@@ -328,17 +331,18 @@ class LocalReportDocumentExporter(
             writeOutputAtomically(file) { output ->
                 pdf.writeTo(output)
             }
-        } catch (_: IllegalStateException) {
-            writeFallbackAsciiPdf(file, report)
+        } catch (failure: IllegalStateException) {
+            if (ConsentReportLocalization.isHindi(languageCode)) throw failure
+            writeFallbackAsciiPdf(file, report, languageCode)
         } finally {
             pdf.close()
         }
     }
 
-    private fun writeFallbackAsciiPdf(file: File, report: ConsentReport) {
+    private fun writeFallbackAsciiPdf(file: File, report: ConsentReport, languageCode: String) {
         val header = buildList {
             add("ConsentMate - ${report.title}")
-            add("${report.format.classificationLabel} | ${report.id} | ${report.utcIsoTimestamp}")
+            add("${ConsentReportLocalization.classification(report.format, languageCode)} | ${report.id} | ${report.utcIsoTimestamp}")
             if (report.isSimulated) {
                 add("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE")
             }
