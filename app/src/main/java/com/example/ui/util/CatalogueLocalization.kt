@@ -79,3 +79,94 @@ fun localizedConditionAckStatus(status: ConditionAckStatus): String = stringReso
         ConditionAckStatus.DECLINED -> R.string.condition_ack_declined
     }
 )
+
+@Composable
+fun localizedCatalogueEntryName(entry: com.example.domain.model.CatalogueEntryDefinition): String {
+    val resourceId = when (entry.id) {
+        "aff-holding-hands" -> R.string.catalogue_entry_aff_holding_hands_name
+        "aff-hugging" -> R.string.catalogue_entry_aff_hugging_name
+        "aff-cuddling" -> R.string.catalogue_entry_aff_cuddling_name
+        "aff-embracing" -> R.string.catalogue_entry_aff_embracing_name
+        "aff-forehead-kissing" -> R.string.catalogue_entry_aff_forehead_kissing_name
+        "aff-cheek-kissing" -> R.string.catalogue_entry_aff_cheek_kissing_name
+        "aff-neck-kissing" -> R.string.catalogue_entry_aff_neck_kissing_name
+        "aff-lip-kissing" -> R.string.catalogue_entry_aff_lip_kissing_name
+        "aff-french-kissing" -> R.string.catalogue_entry_aff_french_kissing_name
+        "aff-prolonged-kissing" -> R.string.catalogue_entry_aff_prolonged_kissing_name
+        "aff-affectionate-touching" -> R.string.catalogue_entry_aff_affectionate_touching_name
+        "aff-other" -> R.string.catalogue_entry_aff_other_name
+        "ngt-over-clothing" -> R.string.catalogue_entry_ngt_over_clothing_name
+        "ngt-under-clothing" -> R.string.catalogue_entry_ngt_under_clothing_name
+        "ngt-waist" -> R.string.catalogue_entry_ngt_waist_name
+        "ngt-back" -> R.string.catalogue_entry_ngt_back_name
+        "ngt-chest" -> R.string.catalogue_entry_ngt_chest_name
+        "ngt-breasts" -> R.string.catalogue_entry_ngt_breasts_name
+        "ngt-buttocks" -> R.string.catalogue_entry_ngt_buttocks_name
+        "ngt-thighs" -> R.string.catalogue_entry_ngt_thighs_name
+        "ngt-legs" -> R.string.catalogue_entry_ngt_legs_name
+        "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_name
+        "ngt-other" -> R.string.catalogue_entry_ngt_other_name
+        "gm-genital-touching" -> R.string.catalogue_entry_gm_genital_touching_name
+        "gm-manual-male" -> R.string.catalogue_entry_gm_manual_male_name
+        "gm-manual-female" -> R.string.catalogue_entry_gm_manual_female_name
+        "gm-mutual-manual" -> R.string.catalogue_entry_gm_mutual_manual_name
+        "gm-fingering" -> R.string.catalogue_entry_gm_fingering_name
+        "gm-other" -> R.string.catalogue_entry_gm_other_name
+        "oral-male" -> R.string.catalogue_entry_oral_male_name
+        "oral-female" -> R.string.catalogue_entry_oral_female_name
+        "oral-anal" -> R.string.catalogue_entry_oral_anal_name
+        "oral-other" -> R.string.catalogue_entry_oral_other_name
+        "vag-penetration" -> R.string.catalogue_entry_vag_penetration_name
+        "vag-intercourse" -> R.string.catalogue_entry_vag_intercourse_name
+        "vag-other" -> R.string.catalogue_entry_vag_other_name
+        "anal-touching" -> R.string.catalogue_entry_anal_touching_name
+        "anal-fingering" -> R.string.catalogue_entry_anal_fingering_name
+        "anal-penetration" -> R.string.catalogue_entry_anal_penetration_name
+        "anal-intercourse" -> R.string.catalogue_entry_anal_intercourse_name
+        "anal-other" -> R.string.catalogue_entry_anal_other_name
+        "prot-male-condom" -> R.string.catalogue_entry_prot_male_condom_name
+        "prot-internal-condom" -> R.string.catalogue_entry_prot_internal_condom_name
+        "prot-other-barrier" -> R.string.catalogue_entry_prot_other_barrier_name
+        "prot-contraceptive" -> R.string.catalogue_entry_prot_contraceptive_name
+        "prot-pregnancy" -> R.string.catalogue_entry_prot_pregnancy_name
+        "prot-sti-testing" -> R.string.catalogue_entry_prot_sti_testing_name
+        "prot-sti-disclosure" -> R.string.catalogue_entry_prot_sti_disclosure_name
+        "prot-lubricant" -> R.string.catalogue_entry_prot_lubricant_name
+        "prot-latex-allergy" -> R.string.catalogue_entry_prot_latex_allergy_name
+        "prot-other" -> R.string.catalogue_entry_prot_other_name
+        "media-ordinary-photos" -> R.string.catalogue_entry_media_ordinary_photos_name
+        "media-intimate-photos" -> R.string.catalogue_entry_media_intimate_photos_name
+        "media-audio" -> R.string.catalogue_entry_media_audio_name
+        "media-video" -> R.string.catalogue_entry_media_video_name
+        "media-storage" -> R.string.catalogue_entry_media_storage_name
+        "media-transfer" -> R.string.catalogue_entry_media_transfer_name
+        "media-third-party" -> R.string.catalogue_entry_media_third_party_name
+        "media-retention" -> R.string.catalogue_entry_media_retention_name
+        "media-deletion" -> R.string.catalogue_entry_media_deletion_name
+        "media-prohibition" -> R.string.catalogue_entry_media_prohibition_name
+        "bound-excluded" -> R.string.catalogue_entry_bound_excluded_name
+        "bound-no-touch-areas" -> R.string.catalogue_entry_bound_no_touch_areas_name
+        "bound-physical" -> R.string.catalogue_entry_bound_physical_name
+        "bound-privacy" -> R.string.catalogue_entry_bound_privacy_name
+        "bound-comfort" -> R.string.catalogue_entry_bound_comfort_name
+        "bound-stop-words" -> R.string.catalogue_entry_bound_stop_words_name
+        "bound-nonverbal-stop" -> R.string.catalogue_entry_bound_nonverbal_stop_name
+        "bound-immediate-pause" -> R.string.catalogue_entry_bound_immediate_pause_name
+        "bound-other" -> R.string.catalogue_entry_bound_other_name
+        "cap-alcohol" -> R.string.catalogue_entry_cap_alcohol_name
+        "cap-recreational-drugs" -> R.string.catalogue_entry_cap_recreational_drugs_name
+        "cap-prescription-meds" -> R.string.catalogue_entry_cap_prescription_meds_name
+        "cap-fatigue" -> R.string.catalogue_entry_cap_fatigue_name
+        "cap-voluntary" -> R.string.catalogue_entry_cap_voluntary_name
+        "cap-postpone" -> R.string.catalogue_entry_cap_postpone_name
+        "aft-physical-comfort" -> R.string.catalogue_entry_aft_physical_comfort_name
+        "aft-emotional-support" -> R.string.catalogue_entry_aft_emotional_support_name
+        "aft-privacy" -> R.string.catalogue_entry_aft_privacy_name
+        "aft-communication" -> R.string.catalogue_entry_aft_communication_name
+        "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_name
+        "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_name
+        "aft-other" -> R.string.catalogue_entry_aft_other_name
+        else -> 0
+    }
+    return if (resourceId == 0) entry.standardName else stringResource(resourceId)
+}
