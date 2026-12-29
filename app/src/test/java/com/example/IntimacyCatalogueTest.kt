@@ -192,7 +192,8 @@ class IntimacyCatalogueTest {
             connectionState: PartnerConnectionState,
             selfieState: JointSelfieState,
             deviceKeyMetadata: DeviceKeyMetadata,
-            publisherInfo: PublisherAttestationInfo
+            publisherInfo: PublisherAttestationInfo,
+            languageCode: String
         ): Result<File> = runCatching {
             File(dir, "${report.id}.${format.extension}").apply {
                 writeText("${report.title} sim=${report.isSimulated} sha=${report.recordSha256}")
