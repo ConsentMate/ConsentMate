@@ -80,26 +80,29 @@ jobs:
           from pathlib import Path
           p = Path("app/src/androidTest/java/com/example/ConsentMateScreenshotSetTest.kt")
           s = p.read_text()
+          nl = chr(10)
           s = s.replace(
-              "import androidx.compose.ui.test.hasTestTag\\n",
-              "import androidx.compose.ui.test.hasTestTag\\nimport androidx.compose.ui.test.hasText\\n",
+              "import androidx.compose.ui.test.hasTestTag" + nl,
+              "import androidx.compose.ui.test.hasTestTag" + nl +
+              "import androidx.compose.ui.test.hasText" + nl,
           )
-          old = """            // Each category's own explanatory subtitle must be visible in its overview capture.
-            composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true)
-                .performScrollTo()
-                .assertIsDisplayed()
-"""
-          new = """            // LazyColumn items outside the viewport are not composed yet.
-            // Scroll to the category subtitle using the lazy-list item matcher first.
-            val catalogueList = composeRule.onNodeWithTag("params_lazy_column", useUnmergedTree = true)
-            catalogueList.performScrollToNode(hasText(category.subtitle))
-            composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true)
-                .assertIsDisplayed()
-"""
+          old = (
+              "            // Each category's own explanatory subtitle must be visible in its overview capture." + nl +
+              "            composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true)" + nl +
+              "                .performScrollTo()" + nl +
+              "                .assertIsDisplayed()" + nl
+          )
+          new = (
+              "            // LazyColumn items outside the viewport are not composed yet." + nl +
+              "            // Scroll to the category subtitle using the lazy-list item matcher first." + nl +
+              "            val catalogueList = composeRule.onNodeWithTag(\"params_lazy_column\", useUnmergedTree = true)" + nl +
+              "            catalogueList.performScrollToNode(hasText(category.subtitle))" + nl +
+              "            composeRule.onNodeWithText(category.subtitle, useUnmergedTree = true)" + nl +
+              "                .assertIsDisplayed()" + nl
+          )
           if old not in s:
               raise SystemExit("Expected original subtitle capture block was not found; refusing an unsafe patch")
-          s = s.replace(old, new, 1)
-          p.write_text(s)
+          p.write_text(s.replace(old, new, 1))
           print("Applied lazy-list-aware category subtitle targeting")
           PY
 
