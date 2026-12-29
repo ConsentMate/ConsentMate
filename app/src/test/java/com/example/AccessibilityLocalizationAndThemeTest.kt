@@ -252,6 +252,8 @@ class AccessibilityLocalizationAndThemeTest {
         // these new additions; hi-IN must translate every one of them.
         val hiInOnlyKeys = baseMap.keys.filter { key ->
             key.startsWith("catalogue_entry_") ||
+                key.startsWith("catalogue_diagram_") ||
+                key.startsWith("catalogue_progress_") ||
                 key.startsWith("condition_") ||
                 key.startsWith("agreement_status_") ||
                 key.startsWith("vote_") ||
@@ -266,7 +268,11 @@ class AccessibilityLocalizationAndThemeTest {
                     "parameter_attached_conditions",
                     "parameter_note_label",
                     "parameter_note_input_label",
-                    "parameter_note_hint"
+                    "parameter_note_hint",
+                    "catalogue_education_protection",
+                    "catalogue_education_diagram_hide",
+                    "catalogue_education_diagram_show",
+                    "catalogue_education_related_terms"
                 )
         }.toSet()
 
