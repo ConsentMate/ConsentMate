@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedUiTextForLocale
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -115,6 +115,7 @@ fun JointSelfieScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val ext = LocalConsentMateColors.current
     val language = LocalAppLanguage.current
+    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
 
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_FRONT) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -287,7 +288,7 @@ fun JointSelfieScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = localizedUiText(cameraError ?: "Camera unavailable."),
+                                        text = localize(cameraError ?: "Camera unavailable."),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = Color.White,
                                         textAlign = TextAlign.Center
