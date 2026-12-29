@@ -403,7 +403,7 @@
     <string name="params_activity_title_label">विशिष्ट गतिविधि या अपेक्षा का शीर्षक</string>
     <string name="params_activity_title_hint">उदाहरण: संगीत और रोशनी से संबंधित विशिष्ट सीमा</string>
     <string name="params_activity_scope_label">स्पष्ट व्याख्या और दायरा</string>
-    <string name="params_discuss_first_label">मेरे चयन के लिए प्रारंभ में 'पहले चर्चा करें' के रूप में चिह्नित करें</string>
+    <string name="params_discuss_first_label">मेरे चयन के लिए प्रारंभ में “पहले चर्चा करें” के रूप में चिह्नित करें</string>
     <string name="params_add_custom_submit">कस्टम समझौता जोड़ें और सिंक करें</string>
     <string name="params_catalogue_subtitle">12-श्रेणी अंतरंगता और सहमति कैटलॉग (%1$s प्रविष्टियाँ)</string>
     <string name="params_search_hint">गतिविधियाँ, शब्द या विषय खोजें (उदाहरण: कंडोम, मौखिक, फ़ोटो)</string>
