@@ -236,7 +236,16 @@ internal object ConsentReportBuilder {
                 appendLine("गतिविधि-विशिष्ट शर्तें (${conditionEntries.size}): ${conditionEntries.joinToString("; ") { (p, c) -> "${reportActivityTitle(p, languageCode)} -> [${ConsentReportLocalization.condition(c.type, languageCode)}: ${c.description} | स्थानीय=${ConsentReportLocalization.acknowledgement(c.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(c.partnerAck, languageCode)}]" }.ifBlank { "कोई नहीं" }}")
                 appendLine("सुरक्षा और गर्भनिरोध चयन (${protectionItems.size}): ${protectionItems.joinToString("; ") { formatActivityCompact(it, languageCode) }.ifBlank { "कोई नहीं" }}")
                 appendLine("कस्टम समझौते (${customItems.size}): ${customItems.joinToString("; ") { "[v${it.versionIntroduced} | ${ConsentReportLocalization.category(it.category, languageCode)}] ${it.title}: '${it.description}' (${ConsentReportLocalization.status(it.status, languageCode)}, स्थानीय=${ConsentReportLocalization.vote(it.localVote, languageCode)}, साथी=${ConsentReportLocalization.vote(it.partnerVote, languageCode)})" }.ifBlank { "कोई नहीं" }}")
-                appendLine("पिछले मसौदों की अनिर्णीत प्रविष्टियाँ (${priorDraftUnresolved.size}): ${priorDraftUnresolved.take(12).joinToString("; ").ifBlank { "कोई नहीं" }}")
+                val localizedPriorDraftUnresolved = allVersions
+                    .flatMap { ver ->
+                        ver.parameterSnapshot
+                            .filter { !it.localVote.isResolved || !it.partnerVote.isResolved || it.hasUnresolvedOrConflictingConditions }
+                            .map { p ->
+                                "v${ver.versionNumber}: ${reportActivityTitle(p, languageCode)} (स्थानीय: ${ConsentReportLocalization.vote(p.localVote, languageCode)}, साथी: ${ConsentReportLocalization.vote(p.partnerVote, languageCode)})"
+                            }
+                    }
+                    .distinct()
+                appendLine("पिछले मसौदों की अनिर्णीत प्रविष्टियाँ (${localizedPriorDraftUnresolved.size}): ${localizedPriorDraftUnresolved.take(12).joinToString("; ").ifBlank { "कोई नहीं" }}")
                 appendLine("विस्तृत कैटलॉग प्रविष्टियाँ:")
                 currentParams.forEach { p ->
                     val condSuffix = if (p.conditions.isNotEmpty()) {
@@ -325,11 +334,30 @@ internal object ConsentReportBuilder {
         )
     }
 
-    private fun formatActivityCompact(param: ConsentParameter): String {
-        val condSummary = if (param.conditions.isEmpty()) "" else {
-            " [" + param.conditions.joinToString(", ") { "${it.type.label}: ${it.description}" } + "]"
+    private fun reportActivityTitle(param: ConsentParameter, languageCode: String): String =
+        if (param.isStandardCatalogueItem) {
+            ConsentReportLocalization.activityTitle(param.id, param.title, languageCode)
+        } else {
+            param.title
         }
-        return "${param.title}$condSummary"
+
+    private fun reportStatusLabel(param: ConsentParameter, languageCode: String): String = when {
+        param.status == AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline } ->
+            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों में मतभेद के कारण अवरुद्ध" else "Blocked by Condition Conflict"
+        param.status == AgreementStatus.AGREED && param.hasUnresolvedOrConflictingConditions ->
+            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों की समीक्षा लंबित" else "Pending Condition Review"
+        param.status == AgreementStatus.AGREED && param.conditions.isNotEmpty() ->
+            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों सहित आपसी सहमति" else "Mutually Agreed (With Conditions)"
+        else -> ConsentReportLocalization.status(param.status, languageCode)
+    }
+
+    private fun formatActivityCompact(param: ConsentParameter, languageCode: String = "en-IN"): String {
+        val condSummary = if (param.conditions.isEmpty()) "" else {
+            " [" + param.conditions.joinToString(", ") {
+                "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description}"
+            } + "]"
+        }
+        return "${reportActivityTitle(param, languageCode)}$condSummary"
     }
 
     private fun formatUtcMillis(millis: Long?): String {
