@@ -10,6 +10,7 @@ import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.ConditionType
 import com.example.domain.model.ConditionAckStatus
 import com.example.domain.model.ClinicalDiagramType
+import com.example.domain.model.CatalogueEntryDefinition
 
 @Composable
 fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringResource(
@@ -263,3 +264,29 @@ fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String {
     }
 )
 }
+
+
+private fun catalogueEntryTextResource(id: String, field: String): Int = when ("$id:$field") {
+
+    else -> 0
+}
+
+@Composable
+fun localizedCatalogueDefinition(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "definition").let { if (it == 0) entry.simpleDefinition else stringResource(it) }
+
+@Composable
+fun localizedCatalogueExplanation(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "explanation").let { if (it == 0) entry.anatomicalOrPracticalExplanation else stringResource(it) }
+
+@Composable
+fun localizedCatalogueHealthSafety(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "health").let { if (it == 0) entry.healthAndSafetyInfo else stringResource(it) }
+
+@Composable
+fun localizedCatalogueProtection(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "protection").let { if (it == 0) entry.protectionConsiderations else stringResource(it) }
+
+@Composable
+fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "further").let { if (it == 0) entry.furtherInformation else stringResource(it) }
