@@ -232,7 +232,7 @@ fun SessionDashboardScreen(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.95f)
                         ) {
-                            Text(text = localizedUiText("Consent withdrawn: ${uiState.sessionState.withdrawalReason ?: ")No further confirmations active."}",
+                            Text(text = "${localizedUiText("Consent withdrawn:")} ${uiState.sessionState.withdrawalReason ?: localizedUiText("No further confirmations active.")}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(12.dp)
