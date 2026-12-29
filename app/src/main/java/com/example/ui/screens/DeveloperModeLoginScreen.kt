@@ -72,8 +72,8 @@ fun DeveloperModeLoginScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
-            title = "Developer Mode",
-            subtitle = "Direct Solo Testing Access",
+            title = stringResource(R.string.ui_localized_developer_title),
+            subtitle = stringResource(R.string.ui_localized_developer_subtitle),
             onNavigateBack = onNavigateBack
         )
 
@@ -151,7 +151,7 @@ fun DeveloperModeLoginScreen(
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             trailingIcon = {
                                 val image = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility
-                                val description = if (passwordVisible) "Hide code" else "Show code"
+                                val description = if (passwordVisible) stringResource(R.string.ui_localized_developer_hide_code) else stringResource(R.string.ui_localized_developer_show_code)
                                 IconButton(
                                     onClick = { passwordVisible = !passwordVisible },
                                     modifier = Modifier
@@ -183,14 +183,14 @@ fun DeveloperModeLoginScreen(
                         }
 
                         ConsentMatePrimaryButton(
-                            text = "Verify Developer Code",
+                            text = stringResource(R.string.ui_localized_developer_verify),
                             enabled = !isLockedOut && codeInput.length == 16,
                             onClick = {
                                 if (DeveloperModeConfig.isAccessCodeValid(codeInput)) {
                                     onLoginSuccess()
                                 } else {
                                     failedAttempts++
-                                    errorMessage = "Incorrect access code. (${(maxAttempts - failedAttempts).coerceAtLeast(0)} attempt(s) remaining)"
+                                    errorMessage = incorrectCodeMessage
                                 }
                             },
                             icon = Icons.Rounded.Lock,
