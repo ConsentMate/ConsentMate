@@ -451,6 +451,7 @@ fun ConsentParametersScreen(
 
             // Category Filter Row
             LazyRow(
+                modifier = Modifier.testTag("category_filter_row"),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
