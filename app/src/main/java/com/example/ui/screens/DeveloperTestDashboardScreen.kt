@@ -81,8 +81,8 @@ fun DeveloperTestDashboardScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
-            title = "Developer Test Dashboard",
-            subtitle = "Synthetic Solo Testing & Sandbox Controls"
+            title = localizedUiText("Developer Test Dashboard"),
+            subtitle = localizedUiText("Synthetic Solo Testing & Sandbox Controls")
         )
 
         Column(
@@ -156,16 +156,16 @@ fun DeveloperTestDashboardScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     ConsentMatePrimaryButton(
-                        text = "Simulate Full 1-to-1 Unlock",
+                        text = localizedUiText("Simulate Full 1-to-1 Unlock"),
                         onClick = {
                             onSimulateFullUnlock()
-                            lastTestResultMessage = "Passed: Full session unlocked with synthetic participant and confirmed selfie."
+                            lastTestResultMessage = localizedUiText("Passed: Full session unlocked with synthetic participant and confirmed selfie.")
                         },
                         icon = Icons.Rounded.LockOpen,
                         testTag = "dev_sim_full_unlock"
                     )
                     ConsentMateSecondaryButton(
-                        text = "Open Session Dashboard",
+                        text = localizedUiText("Open Session Dashboard"),
                         onClick = onOpenSessionDashboard,
                         icon = Icons.Rounded.Shield,
                         testTag = "dev_open_dashboard"
@@ -189,7 +189,7 @@ fun DeveloperTestDashboardScreen(
                                 text = scenario.label,
                                 onClick = {
                                     onSimulateCatalogueScenario(scenario)
-                                    lastTestResultMessage = "Applied: ${scenario.description}"
+                                    lastTestResultMessage = "${localizedUiText("Applied")}: ${scenario.description}"
                                 },
                                 testTag = "dev_scenario_${scenario.name.lowercase()}"
                             )
@@ -209,50 +209,50 @@ fun DeveloperTestDashboardScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ConsentMateSecondaryButton(
-                            text = "Test Underage Rejection",
+                            text = localizedUiText("Test Underage Rejection"),
                             onClick = {
                                 onSimulateUnderageProfile()
-                                lastTestResultMessage = "Passed: Underage profile (17 yrs) correctly blocked by eligibility rules."
+                                lastTestResultMessage = localizedUiText("Passed: Underage profile (17 yrs) correctly blocked by eligibility rules.")
                             },
                             testTag = "dev_sim_underage"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test GPS Mock Flag",
+                            text = localizedUiText("Test GPS Mock Flag"),
                             onClick = {
                                 onSimulateGpsMock()
-                                lastTestResultMessage = "Passed: Mock location indicator and accuracy telemetry recorded."
+                                lastTestResultMessage = localizedUiText("Passed: Mock location indicator and accuracy telemetry recorded.")
                             },
                             testTag = "dev_sim_gps_mock"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Bluetooth Drop",
+                            text = localizedUiText("Test Bluetooth Drop"),
                             onClick = {
                                 onSimulateBluetoothDrop()
-                                lastTestResultMessage = "Passed: Bluetooth link dropped; shared edits paused safely."
+                                lastTestResultMessage = localizedUiText("Passed: Bluetooth link dropped; shared edits paused safely.")
                             },
                             testTag = "dev_sim_bt_drop"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Selfie Rejection",
+                            text = localizedUiText("Test Selfie Rejection"),
                             onClick = {
                                 onSimulateSelfieReject()
-                                lastTestResultMessage = "Passed: Selfie rejected; approvals invalidated."
+                                lastTestResultMessage = localizedUiText("Passed: Selfie rejected; approvals invalidated.")
                             },
                             testTag = "dev_sim_selfie_reject"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Version Conflict",
+                            text = localizedUiText("Test Version Conflict"),
                             onClick = {
                                 onSimulateConflict()
-                                lastTestResultMessage = "Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced."
+                                lastTestResultMessage = localizedUiText("Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced.")
                             },
                             testTag = "dev_sim_conflict"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Immediate Withdrawal",
+                            text = localizedUiText("Test Immediate Withdrawal"),
                             onClick = {
                                 onSimulateImmediateWithdrawal()
-                                lastTestResultMessage = "Passed: Consent withdrawn immediately offline."
+                                lastTestResultMessage = localizedUiText("Passed: Consent withdrawn immediately offline.")
                             },
                             testTag = "dev_sim_withdrawal"
                         )
@@ -273,7 +273,7 @@ fun DeveloperTestDashboardScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ReportFormat.entries.forEach { fmt ->
                             ConsentMateSecondaryButton(
-                                text = "Gen ${fmt.label} Report",
+                                text = "${fmt.label} ${localizedUiText("Report Generate")}",
                                 onClick = {
                                     onGenerateSyntheticReport(fmt)
                                     lastTestResultMessage = if (uiState.finalisationGate.isMutuallyFinalised) {
@@ -296,16 +296,16 @@ fun DeveloperTestDashboardScreen(
                         modifier = Modifier.semantics { heading() }
                     )
                     ConsentMateSecondaryButton(
-                        text = "Reset Test Environment Only",
+                        text = localizedUiText("Reset Test Environment Only"),
                         onClick = {
                             onResetTestEnvironment()
-                            lastTestResultMessage = "Reset: Cleared synthetic test records without affecting production data."
+                            lastTestResultMessage = localizedUiText("Reset: Cleared synthetic test records without affecting production data.")
                         },
                         icon = Icons.Rounded.Refresh,
                         testTag = "dev_reset_sandbox"
                     )
                     ConsentMateSecondaryButton(
-                        text = "Exit Developer Mode",
+                        text = localizedUiText("Exit Developer Mode"),
                         onClick = onExitDeveloperMode,
                         icon = Icons.Rounded.ExitToApp,
                         testTag = "dev_exit_button"

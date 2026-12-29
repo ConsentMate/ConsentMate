@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedAgreementStatus
 import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -178,8 +179,8 @@ private fun VersionComparisonCard(
         val a = fromMap[id]
         val b = toMap[id]
         when {
-            a == null && b != null -> "Added '${b.title}' (${b.status.label})"
-            a != null && b == null -> "Removed '${a.title}'"
+            a == null && b != null -> "${localizedUiText("Added")}: ${b.title} (${localizedAgreementStatus(b.status)})"
+            a != null && b == null -> "${localizedUiText("Removed")}: ${a.title}"
             a != null && b != null && (a.status != b.status || a.localVote != b.localVote || a.partnerVote != b.partnerVote || a.note != b.note) ->
                 "'${b.title}': ${a.status.label} -> ${b.status.label} (Local: ${b.localVote.label}, Partner: ${b.partnerVote.label})"
             else -> null
@@ -285,10 +286,10 @@ private fun VersionEntryCard(version: SessionRecordVersion) {
                 )
                 StatusPill(
                     label = when {
-                        version.isWithdrawalVersion -> "Withdrawal"
-                        version.confirmedByLocal && version.confirmedByPartner -> "Both Confirmed"
-                        version.confirmedByLocal || version.confirmedByPartner -> "Partial Confirm"
-                        else -> "Modified"
+                        version.isWithdrawalVersion -> localizedUiText("Withdrawal")
+                        version.confirmedByLocal && version.confirmedByPartner -> localizedUiText("Both Confirmed")
+                        version.confirmedByLocal || version.confirmedByPartner -> localizedUiText("Partial Confirm")
+                        else -> localizedUiText("Modified")
                     },
                     containerColor = when {
                         version.isWithdrawalVersion -> MaterialTheme.colorScheme.errorContainer

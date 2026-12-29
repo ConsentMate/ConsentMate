@@ -252,15 +252,15 @@ fun BluetoothConnectionScreen(
                     }
 
                     val (phaseLabel, phaseBg, phaseFg) = when (connectionState.phase) {
-                        ConnectionPhase.IDLE -> Triple("Ready", MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-                        ConnectionPhase.SCANNING -> Triple("Scanning Nearby", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
-                        ConnectionPhase.LISTENING -> Triple("Hosting 1-to-1 Listener", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+                        ConnectionPhase.IDLE -> Triple(localizedUiText("Ready"), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+                        ConnectionPhase.SCANNING -> Triple(localizedUiText("Scanning Nearby"), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
+                        ConnectionPhase.LISTENING -> Triple(localizedUiText("Hosting 1-to-1 Listener"), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
                         ConnectionPhase.CONNECTING,
-                        ConnectionPhase.HANDSHAKING -> Triple("Handshaking...", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
-                        ConnectionPhase.AWAITING_SAS_CONFIRMATION -> Triple("Verify 6-Digit Code", ext.warningContainer, ext.warning)
-                        ConnectionPhase.AUTHENTICATED -> Triple("Authenticated · 1-to-1 Locked", ext.successContainer, ext.success)
-                        ConnectionPhase.DISCONNECTED_RECOVERABLE -> Triple("Disconnected (Recoverable)", ext.warningContainer, ext.warning)
-                        ConnectionPhase.ERROR -> Triple("Connection Error", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
+                        ConnectionPhase.HANDSHAKING -> Triple(localizedUiText("Handshaking..."), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
+                        ConnectionPhase.AWAITING_SAS_CONFIRMATION -> Triple(localizedUiText("Verify 6-Digit Code"), ext.warningContainer, ext.warning)
+                        ConnectionPhase.AUTHENTICATED -> Triple(localizedUiText("Authenticated · 1-to-1 Locked"), ext.successContainer, ext.success)
+                        ConnectionPhase.DISCONNECTED_RECOVERABLE -> Triple(localizedUiText("Disconnected (Recoverable)"), ext.warningContainer, ext.warning)
+                        ConnectionPhase.ERROR -> Triple(localizedUiText("Connection Error"), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
                     }
 
                     StatusPill(
@@ -283,7 +283,7 @@ fun BluetoothConnectionScreen(
                     when (connectionState.adapterStatus) {
                         BluetoothAdapterStatus.UNAVAILABLE -> {
                             AccessibleErrorBanner(
-                                message = "This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios."
+                                message = localizedUiText("This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios.")
                             )
                         }
                         BluetoothAdapterStatus.AVAILABLE_DISABLED -> {

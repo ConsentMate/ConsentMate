@@ -109,12 +109,12 @@ fun SessionDashboardScreen(
     val discreet = uiState.privacySettings.discreetModeEnabled
     val selfName = when {
         discreet && uiState.profile.discreetAlias.isNotBlank() -> uiState.profile.discreetAlias
-        discreet -> "Participant A"
+        discreet -> localizedUiText("Participant A")
         uiState.profile.displayName.isNotBlank() -> uiState.profile.displayName
-        else -> "Local Participant"
+        else -> localizedUiText("Local Participant")
     }
     val partnerName = if (discreet && uiState.connectionState.isAuthenticated) {
-        "Authenticated Partner (Masked)"
+        localizedUiText("Authenticated Partner (Masked)")
     } else {
         uiState.sessionState.partnerDisplayName
     }
@@ -133,7 +133,7 @@ fun SessionDashboardScreen(
     val currentVersionLabel = if (uiState.sessionState.currentVersionNumber > 0) {
         "v${LocaleFormatters.formatInteger(uiState.sessionState.currentVersionNumber, language)}"
     } else {
-        "Uncommitted"
+        localizedUiText("Uncommitted")
     }
 
     if (showEndDialog) {
@@ -207,7 +207,7 @@ fun SessionDashboardScreen(
                             Text(
                                 text = uiState.sessionState.lastCheckInMillis?.let {
                                     "Last check-in: ${rememberLocalizedDateTime(it)}"
-                                } ?: "Verified 1-to-1 session workspace",
+                                } ?: localizedUiText("Verified 1-to-1 session workspace"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.84f)
                             )
@@ -390,7 +390,7 @@ fun SessionDashboardScreen(
                                 Text(
                                     when (uiState.sessionState.status) {
                                         SessionLifecycleStatus.PAUSED -> stringResource(R.string.dash_resume_btn)
-                                        SessionLifecycleStatus.WITHDRAWN -> "Start Fresh Active Phase"
+                                        SessionLifecycleStatus.WITHDRAWN -> localizedUiText("Start Fresh Active Phase")
                                         else -> stringResource(R.string.dash_begin_btn)
                                     }
                                 )
@@ -506,7 +506,7 @@ fun SessionDashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 DashboardStatTile(
-                    label = "Agreed",
+                    label = localizedUiText("Agreed"),
                     value = LocaleFormatters.formatInteger(agreedCount, language),
                     accentColor = ext.success,
                     onClick = onOpenParameters,
@@ -514,7 +514,7 @@ fun SessionDashboardScreen(
                     modifier = Modifier.weight(1f)
                 )
                 DashboardStatTile(
-                    label = "Unresolved",
+                    label = localizedUiText("Unresolved"),
                     value = LocaleFormatters.formatInteger(pendingCount, language),
                     accentColor = MaterialTheme.colorScheme.primary,
                     onClick = onOpenParameters,
@@ -522,7 +522,7 @@ fun SessionDashboardScreen(
                     modifier = Modifier.weight(1f)
                 )
                 DashboardStatTile(
-                    label = "Not Agreed",
+                    label = localizedUiText("Not Agreed"),
                     value = LocaleFormatters.formatInteger(rejectedCount, language),
                     accentColor = ext.warning,
                     onClick = onOpenParameters,
@@ -530,7 +530,7 @@ fun SessionDashboardScreen(
                     modifier = Modifier.weight(1f)
                 )
                 DashboardStatTile(
-                    label = "Declined",
+                    label = localizedUiText("Declined"),
                     value = LocaleFormatters.formatInteger(withdrawnCount, language),
                     accentColor = MaterialTheme.colorScheme.error,
                     onClick = onOpenParameters,
@@ -543,13 +543,13 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.Bluetooth,
-                title = "Bluetooth Connection Status",
+                title = localizedUiText("Bluetooth Connection Status"),
                 subtitle = if (peerAuthenticated) {
                     "Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}"
                 } else {
                     uiState.connectionState.statusMessage
                 },
-                badge = if (peerAuthenticated) "Locked 1:1" else "Check Link",
+                badge = localizedUiText(if (peerAuthenticated) "Locked 1:1" else "Check Link"),
                 badgeIsPositive = peerAuthenticated,
                 onClick = onOpenBluetooth,
                 testTag = "dashboard_link_bluetooth"
@@ -557,13 +557,13 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.CameraAlt,
-                title = "Mutual Selfie Confirmation",
+                title = localizedUiText("Mutual Selfie Confirmation"),
                 subtitle = if (selfieUnlocked) {
                     "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} faces · Approved by both · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
                 } else {
-                    "Dual approval required"
+                    localizedUiText("Dual approval required")
                 },
-                badge = if (selfieUnlocked) "Approved" else "Locked",
+                badge = localizedUiText(if (selfieUnlocked) "Approved" else "Locked"),
                 badgeIsPositive = selfieUnlocked,
                 onClick = onOpenJointSelfie,
                 testTag = "dashboard_link_selfie"
@@ -571,19 +571,19 @@ fun SessionDashboardScreen(
 
             DashboardStatusRow(
                 icon = Icons.Rounded.Badge,
-                title = "Adult Self-Declaration Status",
+                title = localizedUiText("Adult Self-Declaration Status"),
                 subtitle = if (bothAdults) {
                     "Local (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} yrs) & Partner (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} yrs) self-declared 18+ (not gov-verified)"
                 } else {
-                    "Both participants must declare 18+ eligibility"
+                    localizedUiText("Both participants must declare 18+ eligibility")
                 },
-                badge = if (bothAdults) "Both 18+" else "Incomplete",
+                badge = localizedUiText(if (bothAdults) "Both 18+" else "Incomplete"),
                 isPositive = bothAdults
             )
 
             DashboardStatusRow(
                 icon = Icons.Rounded.LocationOn,
-                title = "Location Capture Status",
+                title = localizedUiText("Location Capture Status"),
                 subtitle = if (uiState.profile.hasLocation) {
                     String.format(
                         Locale.US,
@@ -591,35 +591,35 @@ fun SessionDashboardScreen(
                         uiState.profile.meetingLatitude,
                         uiState.profile.meetingLongitude,
                         uiState.profile.locationAccuracyMeters ?: 0f,
-                        if (integrity.mockLocationIndicator) "Mock flag detected" else "No mock indicator"
+                        if (integrity.mockLocationIndicator) localizedUiText("Mock flag detected") else localizedUiText("No mock indicator")
                     )
                 } else {
-                    "Device coordinates missing"
+                    localizedUiText("Device coordinates missing")
                 },
                 badge = when {
-                    !uiState.profile.hasLocation -> "Missing"
-                    integrity.mockLocationIndicator -> "Mock Flag"
-                    else -> "Captured"
+                    !uiState.profile.hasLocation -> localizedUiText("Missing")
+                    integrity.mockLocationIndicator -> localizedUiText("Mock Flag")
+                    else -> localizedUiText("Captured")
                 },
                 isPositive = uiState.profile.hasLocation && !integrity.mockLocationIndicator
             )
 
             DashboardLinkRow(
                 icon = Icons.Rounded.AccessTime,
-                title = "Time-Integrity Status",
+                title = localizedUiText("Time-Integrity Status"),
                 subtitle = buildString {
                     append("${integrity.utcIsoTimestamp} · ${integrity.timezoneOffsetLabel}")
                     integrity.crossDeviceClockSkewMillis?.let { skew ->
                         append(" · Peer skew ${skew / 1000}s")
                     }
                     if (integrity.clockDiscrepancyDetected) {
-                        append(" · Discrepancy flagged")
+                        append(" · ${localizedUiText("Discrepancy flagged")}")
                     }
                 },
                 badge = if (!integrity.clockDiscrepancyDetected && integrity.continuityIntact) {
-                    "Consistent"
+                    localizedUiText("Consistent")
                 } else {
-                    "Inspect"
+                    localizedUiText("Inspect")
                 },
                 badgeIsPositive = !integrity.clockDiscrepancyDetected && integrity.continuityIntact,
                 onClick = {
@@ -633,13 +633,13 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.Tune,
-                title = "Consent Parameters & Final Confirm",
+                title = localizedUiText("Consent Parameters & Final Confirm"),
                 subtitle = if (uiState.finalisationGate.isMutuallyFinalised) {
                     "Mutually confirmed · ${LocaleFormatters.formatInteger(uiState.parameters.size, language)} parameters synchronized"
                 } else {
                     "$agreedCount mutually agreed, $pendingCount unresolved — mutual confirmation required for reports"
                 },
-                badge = if (uiState.finalisationGate.isMutuallyFinalised) "Confirmed" else "Review",
+                badge = localizedUiText(if (uiState.finalisationGate.isMutuallyFinalised) "Confirmed" else "Review"),
                 badgeIsPositive = uiState.finalisationGate.isMutuallyFinalised,
                 onClick = onOpenParameters,
                 testTag = "dashboard_link_parameters"
@@ -647,9 +647,9 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.History,
-                title = "Time & Location Integrity Timeline",
+                title = localizedUiText("Time & Location Integrity Timeline"),
                 subtitle = "${LocaleFormatters.formatInteger(uiState.timelineEvents.size, language)} recorded events with UTC, monotonic & GPS telemetry",
-                badge = "View",
+                badge = localizedUiText("View"),
                 badgeIsPositive = false,
                 onClick = onOpenTimeline,
                 testTag = "dashboard_link_timeline"
@@ -657,9 +657,9 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.CompareArrows,
-                title = "Immutable Version History",
+                title = localizedUiText("Immutable Version History"),
                 subtitle = if (uiState.recordVersions.isEmpty()) {
-                    "No committed versions yet"
+                    localizedUiText("No committed versions yet")
                 } else {
                     "${LocaleFormatters.formatInteger(uiState.recordVersions.size, language)} hash-chained version(s) · Chain ${if (uiState.isRecordChainValid) "intact" else "broken"}"
                 },
@@ -671,9 +671,9 @@ fun SessionDashboardScreen(
 
             DashboardLinkRow(
                 icon = Icons.Rounded.Description,
-                title = "Report Centre (PDF / DOCX / XLSX)",
+                title = localizedUiText("Report Centre (PDF / DOCX / XLSX)"),
                 subtitle = "${LocaleFormatters.formatInteger(uiState.reports.size, language)} exported report(s) · Requires final mutual confirmation",
-                badge = "Open",
+                badge = localizedUiText("Open"),
                 badgeIsPositive = false,
                 onClick = onOpenReports,
                 testTag = "dashboard_link_reports"

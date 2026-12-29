@@ -284,16 +284,16 @@ private fun TimeAndLocationIntegrityCard(
                         integrity.mockLocationIndicator
                     )
                 } else {
-                    "Not yet captured"
+                    localizedUiText("Not yet captured")
                 }
             )
-            TelemetryRow("Timezone / Location", integrity.timezoneLocationNote)
+            TelemetryRow(localizedUiText("Timezone / Location"), integrity.timezoneLocationNote)
             TelemetryRow(
-                "Cross-Device Clock",
+                localizedUiText("Cross-Device Clock"),
                 integrity.crossDeviceClockSkewMillis?.let { "${it} ms vs partner · BT interruptions: ${integrity.bluetoothInterruptionCount}" }
                     ?: "Pair partner to compare clocks · BT interruptions: ${integrity.bluetoothInterruptionCount}"
             )
-            TelemetryRow("Root Check (Info Only)", integrity.rootIndicatorDetails)
+            TelemetryRow(localizedUiText("Root Check (Info Only)"), integrity.rootIndicatorDetails)
 
             Surface(
                 shape = MaterialTheme.shapes.small,
@@ -421,7 +421,7 @@ private fun TimelineRowItem(event: TimelineEvent) {
                 Text(
                     text = buildString {
                         append("UTC: ${event.utcIsoTimestamp.ifBlank { "N/A" }}")
-                        append(" · Monotonic: ${event.monotonicElapsedMillis} ms")
+                        append(" · ${localizedUiText("Monotonic")}: ${event.monotonicElapsedMillis} ms")
                         event.bootCount?.let { append(" · Boot #$it") }
                     },
                     style = MaterialTheme.typography.labelSmall,
@@ -431,7 +431,7 @@ private fun TimelineRowItem(event: TimelineEvent) {
                     Text(
                         text = String.format(
                             Locale.US,
-                            "Coords: %.5f°, %.5f° (±%.0f m) · Tag: %s",
+                            localizedUiText("Coords: %.5f°, %.5f° (±%.0f m) · Tag: %s"),
                             event.latitude,
                             event.longitude,
                             event.locationAccuracyMeters ?: 0f,

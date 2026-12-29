@@ -279,7 +279,7 @@ fun ReportCentreScreen(
                                 modifier = Modifier.weight(1f).semantics { heading() }
                             )
                             StatusPill(
-                                label = if (canGenerateReport) "Unlocked" else "Mutual Confirm Required",
+                                label = localizedUiText(if (canGenerateReport) "Unlocked" else "Mutual Confirm Required"),
                                 containerColor = if (canGenerateReport) ext.successContainer else MaterialTheme.colorScheme.errorContainer,
                                 contentColor = if (canGenerateReport) ext.success else MaterialTheme.colorScheme.error
                             )
@@ -395,11 +395,11 @@ fun ReportCentreScreen(
                             }
                             StatusPill(
                                 label = when (liveSignatureStatus) {
-                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "Both Device Confirmations Recorded"
-                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "Local Device Key / Signature Unverified"
-                                    SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "Partner Signature Recorded / Unverified"
-                                    SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "Signature Metadata Incomplete"
-                                    SignatureArchitectureStatus.NOT_YET_SIGNED -> "Keystore Pending"
+                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> localizedUiText("Both Device Confirmations Recorded")
+                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> localizedUiText("Local Device Key / Signature Unverified")
+                                    SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> localizedUiText("Partner Signature Recorded / Unverified")
+                                    SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> localizedUiText("Signature Metadata Incomplete")
+                                    SignatureArchitectureStatus.NOT_YET_SIGNED -> localizedUiText("Keystore Pending")
                                 },
                                 containerColor = if (liveSignatureStatus == SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES) {
                                     ext.successContainer
@@ -559,7 +559,7 @@ private fun ReportCard(
                 )
                 if (isPreservedEarlierVersion) {
                     StatusPill(
-                        label = "Preserved Earlier v${LocaleFormatters.formatInteger(report.versionNumber, language)}",
+                        label = "${localizedUiText("Preserved Earlier")} v${LocaleFormatters.formatInteger(report.versionNumber, language)}",
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )

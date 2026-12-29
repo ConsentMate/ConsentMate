@@ -287,7 +287,7 @@ fun JointSelfieScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = cameraError ?: "Camera unavailable.",
+                                        text = localizedUiText(cameraError ?: "Camera unavailable."),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = Color.White,
                                         textAlign = TextAlign.Center
@@ -319,7 +319,7 @@ fun JointSelfieScreen(
                             if (bmp != null) {
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
-                                    contentDescription = "Session joint selfie for independent review",
+                                    contentDescription = localizedUiText("Session joint selfie for independent review"),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -429,12 +429,12 @@ fun JointSelfieScreen(
                                         if (result != null) {
                                             onProcessCapturedSelfie(result.first, result.second)
                                         } else {
-                                            cameraError = "Unable to decode captured camera frame."
+                                            cameraError = localizedUiText("Unable to decode captured camera frame.")
                                         }
                                     }
 
                                     override fun onError(exception: ImageCaptureException) {
-                                        cameraError = exception.message ?: "Camera capture failed."
+                                        cameraError = localizedUiText(exception.message ?: "Camera capture failed.")
                                     }
                                 }
                             )
@@ -570,9 +570,9 @@ private fun DecisionBadgeColumn(
 ) {
     val ext = LocalConsentMateColors.current
     val (text, bg, fg) = when (decision) {
-        ApprovalDecision.PENDING -> Triple("Pending", MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-        ApprovalDecision.APPROVED -> Triple("Approved", ext.successContainer, ext.success)
-        ApprovalDecision.REJECTED -> Triple("Rejected", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
+        ApprovalDecision.PENDING -> Triple(localizedUiText("Pending"), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+        ApprovalDecision.APPROVED -> Triple(localizedUiText("Approved"), ext.successContainer, ext.success)
+        ApprovalDecision.REJECTED -> Triple(localizedUiText("Rejected"), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
     }
     Column(
         modifier = modifier,
