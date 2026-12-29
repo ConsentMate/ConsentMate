@@ -1,6 +1,9 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedCatalogueSearchText
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
