@@ -519,6 +519,21 @@ private fun catalogueSynonymsResource(id: String): Int = when (id) {
         "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_synonyms
         "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_synonyms
         "aft-other" -> R.string.catalogue_entry_aft_other_synonyms
+        "bound-excluded" -> R.string.catalogue_entry_bound_excluded_synonyms
+        "bound-no-touch-areas" -> R.string.catalogue_entry_bound_no_touch_areas_synonyms
+        "bound-physical" -> R.string.catalogue_entry_bound_physical_synonyms
+        "bound-privacy" -> R.string.catalogue_entry_bound_privacy_synonyms
+        "bound-comfort" -> R.string.catalogue_entry_bound_comfort_synonyms
+        "bound-stop-words" -> R.string.catalogue_entry_bound_stop_words_synonyms
+        "bound-nonverbal-stop" -> R.string.catalogue_entry_bound_nonverbal_stop_synonyms
+        "bound-immediate-pause" -> R.string.catalogue_entry_bound_immediate_pause_synonyms
+        "bound-other" -> R.string.catalogue_entry_bound_other_synonyms
+        "cap-alcohol" -> R.string.catalogue_entry_cap_alcohol_synonyms
+        "cap-recreational-drugs" -> R.string.catalogue_entry_cap_recreational_drugs_synonyms
+        "cap-prescription-meds" -> R.string.catalogue_entry_cap_prescription_meds_synonyms
+        "cap-fatigue" -> R.string.catalogue_entry_cap_fatigue_synonyms
+        "cap-voluntary" -> R.string.catalogue_entry_cap_voluntary_synonyms
+        "cap-postpone" -> R.string.catalogue_entry_cap_postpone_synonyms
     else -> 0
 }
 
