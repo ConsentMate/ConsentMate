@@ -7,6 +7,9 @@ import android.system.Os
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.DeviceKeyMetadata
 import com.example.domain.model.JointSelfieState
@@ -311,18 +314,48 @@ class LocalReportDocumentExporter(
                 }
             }
 
+            fun drawShapedParagraph(text: String, paint: Paint) {
+                if (text.isEmpty()) {
+                    ensureSpace(16f)
+                    y += 14f
+                    return
+                }
+                val textPaint = TextPaint(paint)
+                val layout = StaticLayout.Builder
+                    .obtain(text, 0, text.length, textPaint, maxTextWidth.toInt())
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setIncludePad(false)
+                    .build()
+
+                for (lineIndex in 0 until layout.lineCount) {
+                    val lineTop = layout.getLineTop(lineIndex)
+                    val lineBottom = layout.getLineBottom(lineIndex)
+                    val lineHeight = (lineBottom - lineTop).toFloat().coerceAtLeast(14f)
+                    ensureSpace(lineHeight + 1f)
+
+                    // Draw the complete shaped paragraph through a one-line clip. This
+                    // preserves Devanagari shaping while allowing page breaks between lines.
+                    val save = canvas.save()
+                    canvas.translate(margin, y - lineTop)
+                    canvas.clipRect(
+                        0f,
+                        lineTop.toFloat(),
+                        maxTextWidth,
+                        lineBottom.toFloat()
+                    )
+                    layout.draw(canvas)
+                    canvas.restoreToCount(save)
+                    y += lineHeight
+                }
+            }
+
             report.previewSections.forEach { (heading, content) ->
-                ensureSpace(44f)
-                canvas.drawText(heading, margin, y, sectionTitlePaint)
-                y += 16f
+                ensureSpace(20f)
+                drawShapedParagraph(heading, sectionTitlePaint)
+                y += 4f
 
                 content.split("\n").forEach { paragraph ->
-                    val wrapped = wrapText(paragraph, bodyPaint, maxTextWidth)
-                    wrapped.forEach { line ->
-                        ensureSpace(16f)
-                        canvas.drawText(line, margin, y, bodyPaint)
-                        y += 14f
-                    }
+                    drawShapedParagraph(paragraph, bodyPaint)
                 }
                 y += 10f
             }
