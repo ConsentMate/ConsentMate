@@ -414,7 +414,7 @@ private fun TimelineRowItem(event: TimelineEvent) {
 
                 Text(text = localizedUiText(event.title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = event.detail,
+                    text = localizedUiText(event.detail),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
