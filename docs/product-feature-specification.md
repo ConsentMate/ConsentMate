@@ -1,7 +1,7 @@
 # ConsentMate — Product Feature & Catalogue Specification
 
 > **Documentation status:** Source-aligned product specification for the current repository implementation.  
- > **Product:** ConsentMate for Android · **Application ID:** `com.consentmate.app`  
+> **Product:** ConsentMate for Android · **Application ID:** `com.consentmate.app`  
 > **Scope:** Current implemented behaviour, catalogue structure, participant parameters, configuration options and known limitations.  
 > **Source of truth:** The Kotlin domain models and UI implementation linked throughout this document. The detailed per-entry definitions are reproduced in the companion [Full Catalogue Entry Reference](catalogue-entry-reference.md). If implementation and prose ever differ, the current source code and tests take precedence; update both documents in the same change.
 
