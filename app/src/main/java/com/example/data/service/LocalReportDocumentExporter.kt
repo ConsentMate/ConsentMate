@@ -418,18 +418,18 @@ class LocalReportDocumentExporter(
 
             val bodyXml = buildString {
                 if (report.isSimulated) {
-                    append(docParagraph(ConsentReportLocalization.syntheticWatermark(languageCode), bold = true))
+                    append(docParagraph(ConsentReportLocalization.syntheticWatermark(languageCode), bold = true, languageCode = languageCode))
                 }
-                append(docParagraph("ConsentMate — ${report.title}", bold = true))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)" else "Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) ConsentReportLocalization.nonIrrevocableNotice(languageCode) else "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}" else "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिकॉर्ड SHA-256: ${report.recordSha256}" else "Record SHA-256: ${report.recordSha256}", bold = false))
+                append(docParagraph("ConsentMate — ${report.title}", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)" else "Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) ConsentReportLocalization.nonIrrevocableNotice(languageCode) else "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}" else "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिकॉर्ड SHA-256: ${report.recordSha256}" else "Record SHA-256: ${report.recordSha256}", bold = false, languageCode = languageCode))
                 report.previewSections.forEach { (heading, content) ->
-                    append(docParagraph("", bold = false))
-                    append(docParagraph(heading, bold = true))
+                    append(docParagraph("", bold = false, languageCode = languageCode))
+                    append(docParagraph(heading, bold = true, languageCode = languageCode))
                     content.split("\n").forEach { line ->
-                        append(docParagraph(line, bold = false))
+                        append(docParagraph(line, bold = false, languageCode = languageCode))
                     }
                 }
             }
@@ -449,10 +449,19 @@ class LocalReportDocumentExporter(
         return baos.toByteArray()
     }
 
-    private fun docParagraph(text: String, bold: Boolean): String {
+    private fun docParagraph(text: String, bold: Boolean, languageCode: String): String {
         val escaped = xmlEscape(text)
-        val rPr = if (bold) "<w:rPr><w:b/></w:rPr>" else ""
-        return "<w:p><w:r>$rPr<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
+        val languageProperty = if (ConsentReportLocalization.isHindi(languageCode)) {
+            "<w:lang w:val=\"hi-IN\"/>"
+        } else {
+            ""
+        }
+        val runProperties = if (bold || languageProperty.isNotEmpty()) {
+            "<w:rPr>" + languageProperty + (if (bold) "<w:b/>" else "") + "</w:rPr>"
+        } else {
+            ""
+        }
+        return "<w:p><w:r>$runProperties<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
     }
 
     private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion, languageCode: String): ByteArray {
