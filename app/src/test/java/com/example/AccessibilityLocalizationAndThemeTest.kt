@@ -270,6 +270,7 @@ class AccessibilityLocalizationAndThemeTest {
                 key.startsWith("vote_") ||
                 key.startsWith("parameter_") ||
                 key.startsWith("report_localized_") ||
+                key.startsWith("ui_localized_") ||
                 (key.startsWith("params_") && key !in establishedParameterResourceKeys)
         }.toSet()
 
