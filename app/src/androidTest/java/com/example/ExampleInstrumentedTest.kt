@@ -191,7 +191,7 @@ class ExampleInstrumentedTest {
         val exporter = com.example.data.service.LocalReportDocumentExporter(context)
         val output = File(context.cacheDir, "consentmate-hi-${UUID.randomUUID()}.pdf")
         val repeatedHindi = ("यह एक कृत्रिम परीक्षण अनुच्छेद है। देवनागरी अक्षरों, मात्राओं, संयुक्ताक्षरों, " +
-            "लंबे विवरण और पृष्ठ-विभाजन की जाँच की जा रही है। ").repeat(24)
+            "लंबे विवरण और पृष्ठ-विभाजन की जाँच की जा रही है। ").repeat(80)
         val report = ConsentReport(
             id = "hi-pdf-instrumentation-${UUID.randomUUID()}",
             title = "हिन्दी सहमति रिपोर्ट — बहुपृष्ठ परीक्षण",
