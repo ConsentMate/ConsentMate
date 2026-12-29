@@ -500,28 +500,28 @@ class LocalReportDocumentExporter(
 
             val rows = mutableListOf<List<String>>()
             if (report.isSimulated) {
-                rows.add(listOf("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"))
+                rows.add(listOf(ConsentReportLocalization.syntheticWatermark(languageCode)))
             }
-            rows.add(listOf("ConsentMate Record Export", report.format.classificationLabel, report.id, report.utcIsoTimestamp))
-            rows.add(listOf("Scope Notice", "Recorded selections represent decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent."))
-            rows.add(listOf("Section", "Detail / Content"))
+            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "ConsentMate रिकॉर्ड निर्यात" else "ConsentMate Record Export", ConsentReportLocalization.classification(report.format, languageCode), report.id, report.utcIsoTimestamp))
+            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "दायरा सूचना" else "Scope Notice", ConsentReportLocalization.nonIrrevocableNotice(languageCode)))
+            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("अनुभाग", "विवरण / सामग्री") else listOf("Section", "Detail / Content"))
             report.previewSections.forEach { (section, body) ->
                 rows.add(listOf(section, body.replace("\n", " | ")))
             }
             rows.add(listOf(""))
-            rows.add(listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
+            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("पैरामीटर ID", "श्रेणी", "शीर्षक", "संयुक्त स्थिति", "स्थानीय चयन", "साथी का चयन", "शर्तें", "टिप्पणी") else listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
             version.parameterSnapshot.forEach { param ->
                 val condStr = param.conditions.joinToString("; ") {
-                    "${it.type.label}: ${it.description} (Local=${it.localAck.label}, Partner=${it.partnerAck.label})"
+                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (स्थानीय=${ConsentReportLocalization.acknowledgement(it.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode)})"
                 }
                 rows.add(
                     listOf(
                         param.id,
-                        param.category.title,
-                        param.title,
-                        param.statusLabelWithConditions,
-                        param.localVote.label,
-                        param.partnerVote.label,
+                        ConsentReportLocalization.category(param.category, languageCode),
+                        ConsentReportLocalization.activityTitle(param.id, param.title, languageCode),
+                        if (param.status == com.example.domain.model.AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline }) "शर्तों में मतभेद के कारण अवरुद्ध" else ConsentReportLocalization.status(param.status, languageCode),
+                        ConsentReportLocalization.vote(param.localVote, languageCode),
+                        ConsentReportLocalization.vote(param.partnerVote, languageCode),
                         condStr,
                         param.note
                     )
