@@ -1002,6 +1002,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Installation ID:") -> english.replace("Installation ID:", "इंस्टॉलेशन ID:")
         english.startsWith("Reported Location:") -> english.replace("Reported Location:", "बताया गया स्थान:")
         english.startsWith("Partner:") -> english.replace("Partner:", "साथी:")
+        english.startsWith("ECDSA Keys · Local:") -> english.replace("ECDSA Keys · Local:", "ECDSA कुंजियाँ · स्थानीय:")
+        english.startsWith("Preceding Hash:") -> english.replace("Preceding Hash:", "पूर्ववर्ती हैश:").replace("GENESIS (Initial Record)", "GENESIS (प्रारंभिक रिकॉर्ड)")
+        english.contains(" · UTC ") && english.contains(" · Events: ") -> english.replace(" · UTC ", " · UTC ").replace(" · Events:", " · घटनाएँ:")
+
         english.startsWith("Bound Image SHA-256:") -> english.replace("Bound Image SHA-256:", "बद्ध छवि SHA-256:")
         english.startsWith("Session Flow Stage (") -> english.replace("Session Flow Stage (", "सत्र प्रवाह चरण (")
         english.startsWith("Confirmed by Local:") -> english.replace("Confirmed by Local:", "स्थानीय द्वारा पुष्टि:")
