@@ -88,11 +88,11 @@ fun DeveloperModeLoginScreen(
             if (!isDevAllowed) {
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(text = localizedUiText("Developer Mode Disabled"),
+                        Text(text = stringResource(R.string.ui_localized_developer_disabled_title),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(text = localizedUiText("Developer Mode is unavailable in this build."),
+                        Text(text = stringResource(R.string.ui_localized_developer_unavailable),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -115,12 +115,12 @@ fun DeveloperModeLoginScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.defaultMinSize(minWidth = 32.dp, minHeight = 32.dp)
                         )
-                        Text(text = localizedUiText("Development Convenience Access"),
+                        Text(text = stringResource(R.string.ui_localized_developer_access_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(text = localizedUiText("Enter your private 16-digit developer code. It is verified locally and never stored or transmitted. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved."),
+                        Text(text = stringResource(R.string.ui_localized_developer_access_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -130,7 +130,7 @@ fun DeveloperModeLoginScreen(
 
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text(text = localizedUiText("16-Digit Developer Access Code"),
+                        Text(text = stringResource(R.string.ui_localized_developer_code_heading),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.semantics { heading() }
                         )
@@ -143,7 +143,7 @@ fun DeveloperModeLoginScreen(
                                     errorMessage = null
                                 }
                             },
-                            label = { Text(localizedUiText("Access Code")) },
+                            label = { Text(stringResource(R.string.ui_localized_developer_code_label)) },
                             placeholder = { Text(localizedUiText("••••••••••••••••")) },
                             singleLine = true,
                             enabled = !isLockedOut,
@@ -176,7 +176,7 @@ fun DeveloperModeLoginScreen(
                         }
 
                         if (isLockedOut) {
-                            Text(text = localizedUiText("Maximum retry attempts exceeded. Please restart Developer Mode."),
+                            Text(text = stringResource(R.string.ui_localized_developer_retry_limit),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
