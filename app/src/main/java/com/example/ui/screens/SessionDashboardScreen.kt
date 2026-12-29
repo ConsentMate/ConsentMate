@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -196,8 +197,7 @@ fun SessionDashboardScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Text(
-                                text = "$selfName & $partnerName",
+                            Text(text = localizedUiText("$selfName & $partnerName"),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color.White,
                                 maxLines = 2,
@@ -232,8 +232,7 @@ fun SessionDashboardScreen(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.95f)
                         ) {
-                            Text(
-                                text = "Consent withdrawn: ${uiState.sessionState.withdrawalReason ?: "No further confirmations active."}",
+                            Text(text = localizedUiText("Consent withdrawn: ${uiState.sessionState.withdrawalReason ?: ")No further confirmations active."}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.padding(12.dp)
@@ -434,8 +433,7 @@ fun SessionDashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Session Flow Stage (${LocaleFormatters.formatInteger(uiState.pipelineStage.stepNumber, language)}/${LocaleFormatters.formatInteger(7, language)})",
+                        Text(text = localizedUiText("Session Flow Stage (${LocaleFormatters.formatInteger(uiState.pipelineStage.stepNumber, language)}/${LocaleFormatters.formatInteger(7, language)})"),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f).semantics { heading() }
                         )
@@ -445,8 +443,7 @@ fun SessionDashboardScreen(
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
-                    Text(
-                        text = "Profile Ready -> Bluetooth 1:1 -> Fresh Selfie -> Mutual Image Approval -> Parameters Unlocked -> Mutual Version Confirm -> Report Available",
+                    Text(text = localizedUiText("Profile Ready -> Bluetooth 1:1 -> Fresh Selfie -> Mutual Image Approval -> Parameters Unlocked -> Mutual Version Confirm -> Report Available"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -467,8 +464,7 @@ fun SessionDashboardScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.semantics { heading() }
                             )
-                            Text(
-                                text = "${LocaleFormatters.formatInteger(uiState.evidenceCompletedChecks, language)} of ${LocaleFormatters.formatInteger(uiState.evidenceTotalChecks, language)} session milestones recorded",
+                            Text(text = localizedUiText("${LocaleFormatters.formatInteger(uiState.evidenceCompletedChecks, language)} of ${LocaleFormatters.formatInteger(uiState.evidenceTotalChecks, language)} session milestones recorded"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
