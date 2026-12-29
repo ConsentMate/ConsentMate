@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.ConditionType
+import com.example.domain.model.ConditionAckStatus
 
 @Composable
 fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringResource(
@@ -38,5 +40,42 @@ fun localizedCategorySubtitle(category: ConsentParameterCategory): String = stri
         ConsentParameterCategory.SUBSTANCE_CAPACITY -> R.string.catalogue_category_10_subtitle
         ConsentParameterCategory.AFTERCARE_PREFERENCES -> R.string.catalogue_category_11_subtitle
         ConsentParameterCategory.CUSTOM_AGREEMENTS -> R.string.catalogue_category_12_subtitle
+    }
+)
+
+@Composable
+fun localizedConditionTypeLabel(type: ConditionType): String = stringResource(
+    when (type) {
+        ConditionType.CONDOM_REQUIRED -> R.string.condition_type_1_label
+        ConditionType.BARRIER_PROTECTION_REQUIRED -> R.string.condition_type_2_label
+        ConditionType.SPECIFIC_CIRCUMSTANCES -> R.string.condition_type_3_label
+        ConditionType.NO_PHOTOGRAPHY -> R.string.condition_type_4_label
+        ConditionType.NO_RECORDING -> R.string.condition_type_5_label
+        ConditionType.PHYSICAL_BOUNDARY -> R.string.condition_type_6_label
+        ConditionType.COMFORT_HYGIENE -> R.string.condition_type_7_label
+        ConditionType.CUSTOM_CONDITION -> R.string.condition_type_8_label
+    }
+)
+
+@Composable
+fun localizedConditionGuidance(type: ConditionType): String = stringResource(
+    when (type) {
+        ConditionType.CONDOM_REQUIRED -> R.string.condition_type_1_guidance
+        ConditionType.BARRIER_PROTECTION_REQUIRED -> R.string.condition_type_2_guidance
+        ConditionType.SPECIFIC_CIRCUMSTANCES -> R.string.condition_type_3_guidance
+        ConditionType.NO_PHOTOGRAPHY -> R.string.condition_type_4_guidance
+        ConditionType.NO_RECORDING -> R.string.condition_type_5_guidance
+        ConditionType.PHYSICAL_BOUNDARY -> R.string.condition_type_6_guidance
+        ConditionType.COMFORT_HYGIENE -> R.string.condition_type_7_guidance
+        ConditionType.CUSTOM_CONDITION -> R.string.condition_type_8_guidance
+    }
+)
+
+@Composable
+fun localizedConditionAckStatus(status: ConditionAckStatus): String = stringResource(
+    when (status) {
+        ConditionAckStatus.PENDING -> R.string.condition_ack_pending
+        ConditionAckStatus.ACKNOWLEDGED -> R.string.condition_ack_accepted
+        ConditionAckStatus.DECLINED -> R.string.condition_ack_declined
     }
 )
