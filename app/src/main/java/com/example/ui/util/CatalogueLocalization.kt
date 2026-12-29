@@ -801,7 +801,7 @@ fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): Strin
 @Composable
 fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
     val resourceId = catalogueSynonymsResource(entry.id)
-    return if (resourceId == 0) entry.searchSynonyms else (entry.searchSynonyms + stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }).distinct()
+    return if (resourceId == 0) entry.searchSynonyms else stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }
 }
 
 
@@ -1092,3 +1092,14 @@ fun localizedOutstandingParticipants(
     }
     return parts.joinToString(", ")
 }
+
+@Composable
+fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
+    localizedCatalogueEntryName(entry),
+    localizedCatalogueDefinition(entry),
+    localizedCatalogueExplanation(entry),
+    localizedCatalogueHealthSafety(entry),
+    localizedCatalogueProtection(entry),
+    localizedCatalogueFurtherInformation(entry),
+    localizedCatalogueSynonyms(entry).joinToString(" ")
+).joinToString(" ")
