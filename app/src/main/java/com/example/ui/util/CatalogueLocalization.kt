@@ -11,6 +11,7 @@ import com.example.domain.model.ConditionType
 import com.example.domain.model.ConditionAckStatus
 import com.example.domain.model.ClinicalDiagramType
 import com.example.domain.model.CatalogueEntryDefinition
+import com.example.ui.theme.LocalAppLanguage
 
 @Composable
 fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringResource(
@@ -486,4 +487,164 @@ private fun catalogueSynonymsResource(id: String): Int = when (id) {
 fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
     val resourceId = catalogueSynonymsResource(entry.id)
     return if (resourceId == 0) entry.searchSynonyms else stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }
+}
+
+
+/**
+ * Hindi presentation fallback for legacy Compose literals that have not yet
+ * been migrated to Android string resources. It is deliberately presentation-only:
+ * English source text remains the canonical fallback for every other locale.
+ */
+@Composable
+fun localizedUiText(english: String): String {
+    if (LocalAppLanguage.current.localeCode != "hi-IN") return english
+    val exact = mapOf(
+        "No Timeline Events Match Filter" to "फ़िल्टर से कोई टाइमलाइन घटना मेल नहीं खाती",
+        "Clear the filter chip above to view all captured integrity, parameter, and confirmation events." to "अखंडता, पैरामीटर और पुष्टि की सभी दर्ज घटनाएँ देखने के लिए ऊपर दिया गया फ़िल्टर हटाएँ।",
+        "Monotonic / Uptime" to "मोनोटोनिक समय / अपटाइम",
+        "Elapsed:" to "बीता समय:",
+        "Uptime:" to "अपटाइम:",
+        "Boot Count & Continuity" to "बूट गणना और निरंतरता",
+        "Boot count:" to "बूट गणना:",
+        "Continuity intact:" to "निरंतरता अक्षुण्ण:",
+        "Network Time" to "नेटवर्क समय",
+        "Not yet captured" to "अभी दर्ज नहीं किया गया",
+        "Timezone / Location" to "समय क्षेत्र / स्थान",
+        "Cross-Device Clock" to "डिवाइसों के बीच घड़ी",
+        "Root Check (Info Only)" to "रूट जाँच (केवल जानकारी)",
+        "Simulated" to "सिम्युलेटेड",
+        "Tag:" to "टैग:",
+        "Coords:" to "निर्देशांक:",
+        "Mock flag:" to "नकली स्थान संकेत:",
+        "Boot #" to "बूट #",
+        "Verify 6-Digit Code" to "6-अंकीय कोड सत्यापित करें",
+        "Authenticated · 1-to-1 Locked" to "प्रमाणित · 1-से-1 लॉक",
+        "Disconnected (Recoverable)" to "डिस्कनेक्ट हुआ (पुनः कनेक्ट किया जा सकता है)",
+        "Confirm Mutual Authentication Code" to "पारस्परिक प्रमाणीकरण कोड की पुष्टि करें",
+        "Confirmed Here — Completing Secure Pairing" to "यहाँ पुष्टि हुई — सुरक्षित पेयरिंग पूरी की जा रही है",
+        "Partner Profile Summary" to "साथी की प्रोफ़ाइल का सारांश",
+        "18+ Declared" to "18+ होने की घोषणा",
+        "Check Age" to "आयु जाँचें",
+        "Reported Location:" to "बताया गया स्थान:",
+        "Self-declared; not government-verified" to "स्व-घोषित; सरकारी रूप से सत्यापित नहीं",
+        "Installation ID:" to "इंस्टॉलेशन ID:",
+        "Developer Mode" to "डेवलपर मोड",
+        "Direct Solo Testing Access" to "प्रत्यक्ष एकल परीक्षण पहुँच",
+        "Developer Mode Disabled" to "डेवलपर मोड अक्षम है",
+        "Developer Mode is unavailable in this build." to "इस बिल्ड में डेवलपर मोड उपलब्ध नहीं है।",
+        "Development Convenience Access" to "विकास परीक्षण की सुविधा",
+        "16-Digit Developer Access Code" to "16-अंकीय डेवलपर एक्सेस कोड",
+        "Access Code" to "एक्सेस कोड",
+        "Hide code" to "कोड छिपाएँ",
+        "Show code" to "कोड दिखाएँ",
+        "Maximum retry attempts exceeded. Please restart Developer Mode." to "अधिकतम पुनः प्रयास सीमा पूरी हो गई। कृपया डेवलपर मोड फिर से शुरू करें।",
+        "Verify Developer Code" to "डेवलपर कोड सत्यापित करें",
+        "Return to Normal Launch" to "सामान्य लॉन्च पर लौटें",
+        "Developer Test Dashboard" to "डेवलपर परीक्षण डैशबोर्ड",
+        "Synthetic Solo Testing & Sandbox Controls" to "सिंथेटिक एकल परीक्षण और सैंडबॉक्स नियंत्रण",
+        "DEVELOPER TEST MODE — SYNTHETIC SANDBOX" to "डेवलपर परीक्षण मोड — सिंथेटिक सैंडबॉक्स",
+        "Production records and real consent workflows are isolated. Use simulation tools below for solo testing." to "प्रोडक्शन रिकॉर्ड और वास्तविक सहमति प्रक्रियाएँ अलग रखी गई हैं। एकल परीक्षण के लिए नीचे दिए गए सिमुलेशन टूल का उपयोग करें।",
+        "Quick Solo Setup" to "त्वरित एकल सेटअप",
+        "Simulate Full 1-to-1 Unlock" to "पूर्ण 1-से-1 अनलॉक का सिमुलेशन करें",
+        "Open Session Dashboard" to "सत्र डैशबोर्ड खोलें",
+        "Targeted Scenario Simulation" to "लक्षित परिदृश्य सिमुलेशन",
+        "Test Underage Rejection" to "नाबालिग अस्वीकृति का परीक्षण",
+        "Test Selfie Rejection" to "सेल्फ़ी अस्वीकृति का परीक्षण",
+        "Test Version Conflict" to "संस्करण टकराव का परीक्षण",
+        "Test Immediate Withdrawal" to "तत्काल वापसी का परीक्षण",
+        "Report Generation & Watermark Test" to "रिपोर्ट निर्माण और वॉटरमार्क परीक्षण",
+        "Sandbox Maintenance" to "सैंडबॉक्स रखरखाव",
+        "Reset Test Environment Only" to "केवल परीक्षण वातावरण रीसेट करें",
+        "Exit Developer Mode" to "डेवलपर मोड से बाहर निकलें",
+        "Unlocked" to "अनलॉक",
+        "Mutual Confirm Required" to "पारस्परिक पुष्टि आवश्यक",
+        "Both Device Confirmations Recorded" to "दोनों डिवाइस की पुष्टियाँ दर्ज हैं",
+        "Local Device Key / Signature Unverified" to "स्थानीय डिवाइस कुंजी / हस्ताक्षर असत्यापित",
+        "Partner Signature Recorded / Unverified" to "साथी का हस्ताक्षर दर्ज / असत्यापित",
+        "Signature Metadata Incomplete" to "हस्ताक्षर मेटाडेटा अधूरा",
+        "Keystore Pending" to "कीस्टोर लंबित",
+        "Participant A" to "प्रतिभागी A",
+        "Local Participant" to "स्थानीय प्रतिभागी",
+        "Authenticated Partner (Masked)" to "प्रमाणित साथी (छिपा हुआ)",
+        "Uncommitted" to "अभी प्रतिबद्ध नहीं",
+        "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र",
+        "No further confirmations active." to "आगे की कोई पुष्टि सक्रिय नहीं है।",
+        "Reconnection detected" to "पुनः कनेक्शन का पता चला",
+        "Start Fresh Active Phase" to "नया सक्रिय चरण शुरू करें",
+        "No Version Yet" to "अभी कोई संस्करण नहीं",
+        "Parameters mutually resolved & confirmed for report export." to "रिपोर्ट निर्यात के लिए पैरामीटर परस्पर सुलझाए और पुष्ट किए गए हैं।",
+        "Agreed" to "सहमत",
+        "Unresolved" to "अनिर्णीत",
+        "Not Agreed" to "सहमत नहीं",
+        "Declined" to "अस्वीकृत",
+        "Locked 1:1" to "1:1 लॉक",
+        "Check Link" to "लिंक जाँचें",
+        "Mutual Selfie Confirmation" to "संयुक्त सेल्फ़ी पुष्टि",
+        "Dual approval required" to "दोहरी स्वीकृति आवश्यक",
+        "Approved" to "स्वीकृत",
+        "Locked" to "लॉक",
+        "Adult Self-Declaration Status" to "वयस्क होने की स्व-घोषणा स्थिति",
+        "Both participants must declare 18+ eligibility" to "दोनों प्रतिभागियों को 18+ पात्रता घोषित करनी होगी",
+        "Both 18+" to "दोनों 18+",
+        "Incomplete" to "अधूरा",
+        "Location Capture Status" to "स्थान कैप्चर स्थिति",
+        "Mock flag detected" to "नकली स्थान संकेत मिला",
+        "No mock indicator" to "नकली स्थान संकेत नहीं",
+        "Device coordinates missing" to "डिवाइस निर्देशांक उपलब्ध नहीं",
+        "Missing" to "अनुपलब्ध",
+        "Mock Flag" to "नकली स्थान संकेत",
+        "Captured" to "दर्ज",
+        "Time-Integrity Status" to "समय-अखंडता स्थिति",
+        "Discrepancy flagged" to "विसंगति चिह्नित",
+        "Consistent" to "संगत",
+        "Inspect" to "जाँचें",
+        "Consent Parameters & Final Confirm" to "सहमति पैरामीटर और अंतिम पुष्टि",
+        "mutually agreed" to "परस्पर सहमत",
+        "unresolved" to "अनिर्णीत",
+        "mutual confirmation required for reports" to "रिपोर्ट के लिए पारस्परिक पुष्टि आवश्यक है",
+        "Confirmed" to "पुष्ट",
+        "Review" to "समीक्षा",
+        "Time & Location Integrity Timeline" to "समय और स्थान अखंडता टाइमलाइन",
+        "View" to "देखें",
+        "Immutable Version History" to "अपरिवर्तनीय संस्करण इतिहास",
+        "No committed versions yet" to "अभी तक कोई संस्करण प्रतिबद्ध नहीं हुआ",
+        "Open" to "खोलें",
+        "Base Version:" to "आधार संस्करण:",
+        "Compare Against:" to "इससे तुलना करें:",
+        "No parameter status differences between" to "इनके बीच पैरामीटर स्थिति में कोई अंतर नहीं है",
+        "Withdrawal" to "वापसी",
+        "Both Confirmed" to "दोनों ने पुष्टि की",
+        "Partial Confirm" to "आंशिक पुष्टि",
+        "Modified" to "संशोधित",
+        "Confirmed by Local:" to "स्थानीय द्वारा पुष्टि:",
+        "Param Digest:" to "पैरामीटर डाइजेस्ट:",
+        "Preceding Hash:" to "पिछला हैश:",
+        "GENESIS (Initial Record)" to "GENESIS (प्रारंभिक रिकॉर्ड)",
+        "Session joint selfie for independent review" to "स्वतंत्र समीक्षा के लिए संयुक्त सत्र सेल्फ़ी",
+        "Camera unavailable." to "कैमरा उपलब्ध नहीं है।",
+        "Running on-device face detection..." to "डिवाइस पर चेहरे की पहचान चल रही है...",
+        "Unable to decode captured camera frame." to "कैप्चर किए गए कैमरा फ़्रेम को डिकोड नहीं किया जा सका।",
+        "Camera capture failed." to "कैमरा कैप्चर विफल हुआ।",
+        "Partner:" to "साथी:",
+        "WCAG 2.2 AA accessibility conformance mark" to "WCAG 2.2 AA अभिगम्यता लक्ष्य चिह्न",
+        "Independent Cyber Litigation Advisor" to "स्वतंत्र साइबर मुकदमा सलाहकार",
+        "Independent Cyber Security Advisor" to "स्वतंत्र साइबर सुरक्षा सलाहकार",
+        "Bluetooth Connection Status" to "Bluetooth कनेक्शन स्थिति",
+        "Report Centre (PDF / DOCX / XLSX)" to "रिपोर्ट केंद्र (PDF / DOCX / XLSX)",
+        "Access Code" to "एक्सेस कोड",
+        "Developer Test Mode" to "डेवलपर परीक्षण मोड"
+    )
+    exact[english] ?: when {
+        english.startsWith("Version ") -> english.replace("Version ", "संस्करण ")
+        english.startsWith("Boot #") -> english.replace("Boot #", "बूट #")
+        english.startsWith("Elapsed:") -> english.replace("Elapsed:", "बीता समय:")
+        english.startsWith("Uptime:") -> english.replace("Uptime:", "अपटाइम:")
+        english.startsWith("Boot count:") -> english.replace("Boot count:", "बूट गणना:")
+        english.startsWith("Continuity intact:") -> english.replace("Continuity intact:", "निरंतरता अक्षुण्ण:")
+        english.startsWith("Tag:") -> english.replace("Tag:", "टैग:")
+        english.startsWith("Coords:") -> english.replace("Coords:", "निर्देशांक:")
+        english.startsWith("Installation ID:") -> english.replace("Installation ID:", "इंस्टॉलेशन ID:")
+        english.startsWith("Reported Location:") -> english.replace("Reported Location:", "बताया गया स्थान:")
+        else -> english
+    }
 }
