@@ -10,6 +10,8 @@ import java.io.ByteArrayOutputStream
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.data.local.LocalEncryptedStorageManager
+import com.example.domain.model.ConsentReport
+import com.example.domain.model.ReportFormat
 import java.io.File
 import java.util.UUID
 import org.junit.Assert.assertEquals
@@ -174,6 +176,62 @@ class ExampleInstrumentedTest {
             )
         } finally {
             directory.deleteRecursively()
+        }
+    }
+
+
+    /**
+     * Exercises the actual ConsentMate PDF report renderer with long Hindi content.
+     * This is intentionally an instrumentation test: the Android PdfDocument backend
+     * is not faithfully represented by the Robolectric shadow used in local unit tests.
+     */
+    @Test
+    fun consentMatePdfExporterRendersMultipageHindiReport() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+        val output = File(context.cacheDir, "consentmate-hi-${UUID.randomUUID()}.pdf")
+        val repeatedHindi = ("यह एक कृत्रिम परीक्षण अनुच्छेद है। देवनागरी अक्षरों, मात्राओं, संयुक्ताक्षरों, " +
+            "लंबे विवरण और पृष्ठ-विभाजन की जाँच की जा रही है। ").repeat(24)
+        val report = ConsentReport(
+            id = "hi-pdf-instrumentation-${UUID.randomUUID()}",
+            title = "हिन्दी सहमति रिपोर्ट — बहुपृष्ठ परीक्षण",
+            format = ReportFormat.PDF,
+            createdAtMillis = System.currentTimeMillis(),
+            utcIsoTimestamp = "2026-12-30T00:00:00Z",
+            sessionId = "synthetic-hi-session",
+            versionNumber = 1,
+            recordSha256 = "a".repeat(64),
+            previousVersionSha256 = "0".repeat(64),
+            participantsSummary = "कृत्रिम परीक्षण प्रतिभागी",
+            agreedCount = 1,
+            pendingCount = 0,
+            rejectedCount = 0,
+            withdrawnCount = 0,
+            timelineCount = 1,
+            selfieSha256Preview = "b".repeat(16),
+            previewSections = linkedMapOf(
+                "डेवलपर परीक्षण चेतावनी" to "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं।",
+                "हिन्दी रिपोर्ट सामग्री" to repeatedHindi,
+                "कानूनी दायरा" to "यह रिपोर्ट कानूनी पहचान, आयु, मानसिक क्षमता या वास्तविक सहमति का प्रमाण नहीं है।"
+            ),
+            isSimulated = true
+        )
+
+        try {
+            val writePdf = exporter.javaClass
+                .getDeclaredMethod("writePdf", File::class.java, ConsentReport::class.java, String::class.java)
+                .apply { isAccessible = true }
+            writePdf.invoke(exporter, output, report, "hi-IN")
+
+            assertTrue("Hindi PDF must be created", output.isFile)
+            assertTrue("Hindi PDF must contain a non-empty document", output.length() > 700L)
+            val bytes = output.readBytes()
+            assertEquals("%PDF-", bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII))
+            val pdfStructure = bytes.toString(Charsets.ISO_8859_1)
+            val pageObjects = Regex("/Type\\s*/Page\\b").findAll(pdfStructure).count()
+            assertTrue("Long Hindi report should paginate to multiple PDF pages", pageObjects >= 2)
+        } finally {
+            output.delete()
         }
     }
 
