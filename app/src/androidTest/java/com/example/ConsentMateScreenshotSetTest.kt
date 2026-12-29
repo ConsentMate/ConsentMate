@@ -3,6 +3,7 @@ package com.example
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -112,6 +113,8 @@ class ConsentMateScreenshotSetTest {
             .performClick()
         awaitTag("legal_disclaimer_screen")
         awaitTag("legal_continue_button")
+        composeRule.onNodeWithTag("legal_disclaimer_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("legal_continue_button").assertIsDisplayed()
         captureCurrent("onboarding-01-legal-disclaimer")
 
         composeRule.onNodeWithTag("legal_ack_record_checkbox").performScrollTo().performClick()
@@ -160,6 +163,8 @@ class ConsentMateScreenshotSetTest {
         composeRule.onNodeWithTag("dev_open_joint_selfie").performScrollTo().performClick()
         awaitTag("joint_selfie_screen")
         awaitAnyTag("selfie_continue_button", "selfie_capture_button", "selfie_approve_button")
+        composeRule.onNodeWithTag("joint_selfie_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("selfie_continue_button").assertIsDisplayed()
         captureCurrent("onboarding-05-joint-selfie")
         composeRule.onNodeWithTag("selfie_continue_button").performClick()
         awaitTag("session_dashboard_screen")
