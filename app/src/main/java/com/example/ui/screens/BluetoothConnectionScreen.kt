@@ -412,7 +412,7 @@ fun BluetoothConnectionScreen(
                             }
                         } else {
                             StatusPill(
-                                label = "Confirmed Here — Completing Secure Pairing",
+                                label = stringResource(R.string.ui_localized_bt_confirmed_here),
                                 containerColor = ext.successContainer,
                                 contentColor = ext.success
                             )
