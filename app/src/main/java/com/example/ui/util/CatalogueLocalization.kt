@@ -327,6 +327,61 @@ private fun catalogueEntryTextResource(id: String, field: String): Int = when ("
         "aff-other:health" -> R.string.catalogue_entry_aff_other_health
         "aff-other:protection" -> R.string.catalogue_entry_aff_other_protection
         "aff-other:further" -> R.string.catalogue_entry_aff_other_further
+        "ngt-over-clothing:definition" -> R.string.catalogue_entry_ngt_over_clothing_definition
+        "ngt-over-clothing:explanation" -> R.string.catalogue_entry_ngt_over_clothing_explanation
+        "ngt-over-clothing:health" -> R.string.catalogue_entry_ngt_over_clothing_health
+        "ngt-over-clothing:protection" -> R.string.catalogue_entry_ngt_over_clothing_protection
+        "ngt-over-clothing:further" -> R.string.catalogue_entry_ngt_over_clothing_further
+        "ngt-under-clothing:definition" -> R.string.catalogue_entry_ngt_under_clothing_definition
+        "ngt-under-clothing:explanation" -> R.string.catalogue_entry_ngt_under_clothing_explanation
+        "ngt-under-clothing:health" -> R.string.catalogue_entry_ngt_under_clothing_health
+        "ngt-under-clothing:protection" -> R.string.catalogue_entry_ngt_under_clothing_protection
+        "ngt-under-clothing:further" -> R.string.catalogue_entry_ngt_under_clothing_further
+        "ngt-waist:definition" -> R.string.catalogue_entry_ngt_waist_definition
+        "ngt-waist:explanation" -> R.string.catalogue_entry_ngt_waist_explanation
+        "ngt-waist:health" -> R.string.catalogue_entry_ngt_waist_health
+        "ngt-waist:protection" -> R.string.catalogue_entry_ngt_waist_protection
+        "ngt-waist:further" -> R.string.catalogue_entry_ngt_waist_further
+        "ngt-back:definition" -> R.string.catalogue_entry_ngt_back_definition
+        "ngt-back:explanation" -> R.string.catalogue_entry_ngt_back_explanation
+        "ngt-back:health" -> R.string.catalogue_entry_ngt_back_health
+        "ngt-back:protection" -> R.string.catalogue_entry_ngt_back_protection
+        "ngt-back:further" -> R.string.catalogue_entry_ngt_back_further
+        "ngt-chest:definition" -> R.string.catalogue_entry_ngt_chest_definition
+        "ngt-chest:explanation" -> R.string.catalogue_entry_ngt_chest_explanation
+        "ngt-chest:health" -> R.string.catalogue_entry_ngt_chest_health
+        "ngt-chest:protection" -> R.string.catalogue_entry_ngt_chest_protection
+        "ngt-chest:further" -> R.string.catalogue_entry_ngt_chest_further
+        "ngt-breasts:definition" -> R.string.catalogue_entry_ngt_breasts_definition
+        "ngt-breasts:explanation" -> R.string.catalogue_entry_ngt_breasts_explanation
+        "ngt-breasts:health" -> R.string.catalogue_entry_ngt_breasts_health
+        "ngt-breasts:protection" -> R.string.catalogue_entry_ngt_breasts_protection
+        "ngt-breasts:further" -> R.string.catalogue_entry_ngt_breasts_further
+        "ngt-buttocks:definition" -> R.string.catalogue_entry_ngt_buttocks_definition
+        "ngt-buttocks:explanation" -> R.string.catalogue_entry_ngt_buttocks_explanation
+        "ngt-buttocks:health" -> R.string.catalogue_entry_ngt_buttocks_health
+        "ngt-buttocks:protection" -> R.string.catalogue_entry_ngt_buttocks_protection
+        "ngt-buttocks:further" -> R.string.catalogue_entry_ngt_buttocks_further
+        "ngt-thighs:definition" -> R.string.catalogue_entry_ngt_thighs_definition
+        "ngt-thighs:explanation" -> R.string.catalogue_entry_ngt_thighs_explanation
+        "ngt-thighs:health" -> R.string.catalogue_entry_ngt_thighs_health
+        "ngt-thighs:protection" -> R.string.catalogue_entry_ngt_thighs_protection
+        "ngt-thighs:further" -> R.string.catalogue_entry_ngt_thighs_further
+        "ngt-legs:definition" -> R.string.catalogue_entry_ngt_legs_definition
+        "ngt-legs:explanation" -> R.string.catalogue_entry_ngt_legs_explanation
+        "ngt-legs:health" -> R.string.catalogue_entry_ngt_legs_health
+        "ngt-legs:protection" -> R.string.catalogue_entry_ngt_legs_protection
+        "ngt-legs:further" -> R.string.catalogue_entry_ngt_legs_further
+        "ngt-other-agreed-areas:definition" -> R.string.catalogue_entry_ngt_other_agreed_areas_definition
+        "ngt-other-agreed-areas:explanation" -> R.string.catalogue_entry_ngt_other_agreed_areas_explanation
+        "ngt-other-agreed-areas:health" -> R.string.catalogue_entry_ngt_other_agreed_areas_health
+        "ngt-other-agreed-areas:protection" -> R.string.catalogue_entry_ngt_other_agreed_areas_protection
+        "ngt-other-agreed-areas:further" -> R.string.catalogue_entry_ngt_other_agreed_areas_further
+        "ngt-other:definition" -> R.string.catalogue_entry_ngt_other_definition
+        "ngt-other:explanation" -> R.string.catalogue_entry_ngt_other_explanation
+        "ngt-other:health" -> R.string.catalogue_entry_ngt_other_health
+        "ngt-other:protection" -> R.string.catalogue_entry_ngt_other_protection
+        "ngt-other:further" -> R.string.catalogue_entry_ngt_other_further
     else -> 0
 }
 
