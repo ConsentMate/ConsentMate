@@ -890,4 +890,6 @@
     <string name="ui_localized_bt_installation_id">Installation ID: %1$s</string>
 
     <string name="ui_localized_developer_return">Return to Normal Launch</string>
+
+    <string name="ui_localized_bt_confirmed_here">Confirmed Here — Completing Secure Pairing</string>
 </resources>
