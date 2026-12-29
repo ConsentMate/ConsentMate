@@ -270,6 +270,10 @@ class LocalReportDocumentExporter(
             var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
             var canvas = page.canvas
 
+            var pageNumber = 1
+            var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+            var canvas = page.canvas
+
             fun makeTextLayout(text: String, paint: Paint, width: Int): StaticLayout =
                 StaticLayout.Builder
                     .obtain(text, 0, text.length, TextPaint(paint), width)
@@ -331,9 +335,6 @@ class LocalReportDocumentExporter(
             if (syntheticDetailLayout != null) headerY += syntheticDetailLayout.height + 2f
             val headerHeight = (headerY + 6f).coerceAtLeast(96f)
 
-            var pageNumber = 1
-            var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
-            var canvas = page.canvas
             canvas.drawRect(0f, 0f, pageWidth.toFloat(), headerHeight, headerPaint)
             drawShapedTextAt(titleText, titlePaint, margin, titleTop, maxTextWidth.toInt())
             drawShapedTextAt(classificationText, subtitlePaint, margin, classificationTop, maxTextWidth.toInt())
