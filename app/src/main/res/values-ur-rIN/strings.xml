@@ -362,4 +362,34 @@
     <string name="contact_email_value">ای میل پتہ: cyber.litigation.advisor@gmail.com</string>
     <string name="contact_phone_value">فون: +91 9664332984</string>
     <string name="contact_website_value">ویب سائٹ: https://linktr.ee/ertapanjatakia</string>
+
+    <!-- Shared English fallbacks for new catalogue resource identifiers -->
+    <string name="catalogue_category_1_title">Affection &amp; Romantic Intimacy</string>
+    <string name="catalogue_category_1_subtitle">Non-sexual and affectionate gestures, embracing, and kissing</string>
+    <string name="catalogue_category_2_title">Non-Genital Physical Touching</string>
+    <string name="catalogue_category_2_subtitle">Physical touch preferences over or under clothing across body areas</string>
+    <string name="catalogue_category_3_title">Genital &amp; Manual Sexual Activities</string>
+    <string name="catalogue_category_3_subtitle">Direct manual stimulation preferences using clear anatomical terms</string>
+    <string name="catalogue_category_4_title">Oral Sexual Activities</string>
+    <string name="catalogue_category_4_subtitle">Oral stimulation preferences with neutral explanations and STI guidance</string>
+    <string name="catalogue_category_5_title">Vaginal Sexual Activities</string>
+    <string name="catalogue_category_5_subtitle">Contraception, pregnancy prevention, STI prevention, barrier, and lubrication info</string>
+    <string name="catalogue_category_6_title">Anal Sexual Activities</string>
+    <string name="catalogue_category_6_subtitle">Lubrication, barrier, hygiene, injury prevention, and stopping on pain</string>
+    <string name="catalogue_category_7_title">Sexual Protection &amp; Contraception</string>
+    <string name="catalogue_category_7_subtitle">Condoms, internal barriers, contraception, STI testing/disclosure, allergies</string>
+    <string name="catalogue_category_8_title">Intimate Media &amp; Recording</string>
+    <string name="catalogue_category_8_subtitle">Independent media, storage, transfer, deletion, and recording prohibitions</string>
+    <string name="catalogue_category_9_title">Personal Boundaries &amp; Restrictions</string>
+    <string name="catalogue_category_9_subtitle">Excluded acts, no-touch areas, stop words, non-verbal pause signals</string>
+    <string name="catalogue_category_10_title">Substance Use &amp; Decision Capacity</string>
+    <string name="catalogue_category_10_subtitle">Alcohol, medications, fatigue, voluntary choice, and postponement</string>
+    <string name="catalogue_category_11_title">Aftercare &amp; Post-Intimacy</string>
+    <string name="catalogue_category_11_subtitle">Comfort, emotional support, privacy, personal space, and hygiene preferences</string>
+    <string name="catalogue_category_12_title">Custom Activities &amp; Agreements</string>
+    <string name="catalogue_category_12_subtitle">Participant-entered expectations stored separately from standard entries</string>
+    <string name="catalogue_education_category">Category %1$d: %2$s</string>
+    <string name="catalogue_education_definition">Plain-Language Definition</string>
+    <string name="catalogue_education_explanation">Anatomical &amp; Practical Explanation</string>
+    <string name="catalogue_education_further_info">Further Information &amp; Autonomy Note</string>
 </resources>
