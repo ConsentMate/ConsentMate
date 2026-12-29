@@ -3,7 +3,7 @@
 > **Documentation status:** Source-aligned product specification for the current repository implementation.  
 > **Product:** ConsentMate for Android · **Application ID:** `com.consentmate.app`  
 > **Scope:** Current implemented behaviour, catalogue structure, participant parameters, configuration options and known limitations.  
-> **Source of truth:** The Kotlin domain models and UI implementation linked throughout this document. If implementation and prose ever differ, the current source code and tests take precedence; update this document in the same change.
+> **Source of truth:** The Kotlin domain models and UI implementation linked throughout this document. The detailed per-entry definitions are reproduced in the companion [Full Catalogue Entry Reference](catalogue-entry-reference.md). If implementation and prose ever differ, the current source code and tests take precedence; update both documents in the same change.
 
 ## 1. Product purpose and boundaries
 
@@ -261,7 +261,11 @@ The stable IDs below are implementation identifiers used for persistence, synchr
 
 Custom entries are created by participants and are kept separate from the 83 fixed standard entries. A custom entry has a participant-supplied title and optional clarifying description, is assigned to the custom category in the standard workflow, and receives its own stable record ID/version history when added. Custom text must not be vague or ambiguous.
 
-## 7. What is documented for every catalogue entry
+## 7. Full per-entry educational and metadata reference
+
+The complete source-authored content for every one of the 83 fixed entries—including each simple definition, anatomical/practical explanation, health and safety information, protection considerations, further information, search synonyms, diagram type, catalogue version, active flag and protection-highlight flag—is published in the companion **[Full Catalogue Entry Reference](catalogue-entry-reference.md)**. That reference is maintained as a separate file so each entry can be read and audited in full without making this product-wide specification unwieldy.
+
+## 8. What is documented for every catalogue entry
 
 Every standard `CatalogueEntryDefinition` contains the following fields. These are the entry-level content parameters, not the participant's vote:
 
@@ -519,13 +523,20 @@ English (India) is the default language in the current model. Non-English legal/
 
 | Setting | Current parameter / behaviour |
 |---|---|
-| Text scale | 50%–200%, in 5% increments; system font scale can be used when no override is selected |
+| Theme mode | System / Light / Dark; default System |
+| Theme | One of ten themes; default ConsentMate Navy |
+| Language | One of thirteen locales; default English (India) |
+| Text scale | 50%–200%, in 5% increments; default explicit override 85%; system font scale can be used when no override is selected |
 | Default explicit scale | 85% in the current preference model |
 | High contrast | Toggle for higher-contrast surfaces/borders |
 | Reduced motion | Toggle to reduce non-essential motion |
 | Always show status labels | Text labels remain visible alongside status indicators |
 | Enhanced focus outlines | Stronger keyboard/switch focus visibility |
-| Screen-capture protection | Toggle for sensitive screens |
+| Screen-capture protection | Toggle for sensitive screens; default off |
+| Discreet mode | Local preference; default off |
+| Require lock on resume | Local preference; default off |
+| Local retention period | Default 30 days; configurable through the privacy settings UI |
+| Launcher appearance | Default / Personal Notes / Wellness Log |
 | Theme mode | System / Light / Dark |
 | Theme | One of ten themes above |
 | Language | One of thirteen locales above |
@@ -566,7 +577,7 @@ Developer sandbox mode uses a separate workspace identity/storage path and is de
 9. **No remote deletion:** a peer/export recipient may retain copies after local deletion or withdrawal.
 10. **Store-policy gate:** the detailed catalogue has an unresolved Google Play content-policy risk documented separately. Engineering completion and signed APK/AAB artifacts do not establish Play approval.
 
-## 20. Source-code map
+## 21. Source-code map
 
 The following implementation files are the primary source references for this specification:
 
@@ -575,6 +586,7 @@ The following implementation files are the primary source references for this sp
 | `domain/model/ConsentCatalogueModels.kt` | Category definitions, catalogue entry schema, conditions, diagrams, custom validation and progress summary |
 | `domain/model/StandardIntimacyCatalogue.kt` | Standard catalogue entries for categories 1–6 |
 | `domain/model/StandardIntimacyCatalogueExtended.kt` | Standard catalogue entries for categories 7–11 |
+| `docs/catalogue-entry-reference.md` | Full per-entry source-aligned definitions, safety/protection notes, synonyms and metadata for all 83 standard entries |
 | `domain/model/ConsentModels.kt` | Profiles, votes, parameter/session models, lifecycle, finalisation, reports, themes, languages and accessibility settings |
 | `domain/model/ConsentValidationService.kt` | Profile/custom/condition validation, finalisation evaluation and canonical digest |
 | `ui/screens/ConsentParametersScreen.kt` | Catalogue screen, search/filter, participant choices, custom entries, progress and withdrawal UI |
@@ -589,7 +601,7 @@ The following implementation files are the primary source references for this sp
 | `data/service/MlKitFaceDetectionService.kt` | On-device face-count detection |
 | `data/service/LocalReportDocumentExporter.kt` | Local PDF/DOCX/XLSX export |
 
-## 21. Change-control rule for future development
+## 22. Change-control rule for future development
 
 Whenever a feature, catalogue category, standard entry, participant parameter, validation rule, report field, privacy data flow, accessibility option or user-visible setting changes:
 
