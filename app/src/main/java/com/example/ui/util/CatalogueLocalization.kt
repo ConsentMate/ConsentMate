@@ -1343,6 +1343,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Confirmed by Local: ") -> english.replaceFirst("Confirmed by Local:", "स्थानिक पुष्टी:").replace("Partner:", "भागीदार पुष्टी:")
             english.startsWith("Param Digest: ") -> "घटक डायजेस्ट: " + english.removePrefix("Param Digest: ")
             english.startsWith("• ") -> "• " + localizedUiTextForLocale(english.removePrefix("• "), localeCode)
+            english.startsWith("Generated ") && english.contains(" Report (v") -> "अहवाल तयार केला: " + english.removePrefix("Generated ").replace(" Report (v", " अहवाल (v")
             english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
