@@ -173,6 +173,9 @@ class AccessibilityLocalizationAndThemeTest {
         assertEquals("हातात हात धरणे", ConsentReportLocalization.activityTitle(
             "aff-holding-hands", "Holding hands", "mr-IN"
         ))
+        assertEquals("स्नेह आणि प्रेमळ जवळीक", ConsentReportLocalization.category(
+            ConsentParameterCategory.AFFECTION_ROMANTIC, "mr-IN"
+        ))
         assertEquals("मी सहमत आहे", ConsentReportLocalization.vote(ParameterParticipantVote.AGREE, "mr-IN"))
         assertTrue(ConsentReportLocalization.nonIrrevocableNotice("mr-IN").any { it in '\u0900'..'\u097F' })
         assertEquals("स्वयंचलित नेटवर्क वेळ सुरू आहे", ConsentReportLocalization.systemText("Automatic network time enabled", "mr-IN"))
