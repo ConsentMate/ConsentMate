@@ -80,7 +80,7 @@ def main():
             )
         if missing or extra or mismatched or untranslated or missing_kannada_script:
             errors.append((directory.name, missing, extra, mismatched))
-            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}, untranslated_English={untranslated}, missing_Kannada_script={missing_kannada_script}")
+            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}, untranslated_English={untranslated}, missing_{script_label}_script={missing_kannada_script}")
         else:
             print(f"PASS {directory.name}: {len(translated)} strings; keys/placeholders match" + ("; all non-empty values are Kannada-localized" if directory.name == "values-kn-rIN" else ""))
 
