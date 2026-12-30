@@ -160,7 +160,21 @@ class AccessibilityLocalizationAndThemeTest {
             "Partner does not satisfy the 18+ age requirement. Pairing was stopped.",
             "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state.",
             "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
-            "Both participants independently approved the exact same joint selfie."
+            "Both participants independently approved the exact same joint selfie.",
+            "Passed: Full session unlocked with synthetic participant and confirmed selfie.",
+            "12-Category Catalogue Scenario Simulation",
+            "Applied",
+            "Passed: Underage profile (17 yrs) correctly blocked by eligibility rules.",
+            "Test GPS Mock Flag",
+            "Passed: Mock location indicator and accuracy telemetry recorded.",
+            "Test Bluetooth Drop",
+            "Passed: Bluetooth link dropped; shared edits paused safely.",
+            "Passed: Selfie rejected; approvals invalidated.",
+            "Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced.",
+            "Passed: Consent withdrawn immediately offline.",
+            "Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE.",
+            "Report Generate",
+            "Reset: Cleared synthetic test records without affecting production data."
         )
         dynamicMessages.forEach { source ->
             val localized = localizedUiTextForLocale(source, "mr-IN")
