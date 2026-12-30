@@ -239,6 +239,12 @@ class MarathiLocalizationCoverageTest {
         val localizedGenericLabels = localizedUiTextForLocale(genericLabels, "mr-IN")
         assertTrue(localizedGenericLabels.contains("सहभागी अ (तुम्ही) (निर्णय बाकी)"))
         assertTrue(localizedGenericLabels.contains("प्रमाणित भागीदार (सहमत)"))
+        val conditionDetails = "$base Outstanding: Boundary [Local (Not Decided), Partner (Agree), Condition awaiting mutual review: Condom Required]."
+        val localizedConditionDetails = localizedUiTextForLocale(conditionDetails, "mr-IN")
+        assertTrue(localizedConditionDetails.contains("अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: कंडोम आवश्यक"))
+        val customDetails = "$base Outstanding: Custom title [Local (Not Decided), Partner (Not Decided), 'stuff' is too ambiguous for a consent record. Describe the specific activity or expectation clearly.]."
+        val localizedCustomDetails = localizedUiTextForLocale(customDetails, "mr-IN")
+        assertTrue(localizedCustomDetails.contains("stuff हे संमती नोंदीसाठी खूप संदिग्ध आहे"))
     }
 
     @Test
