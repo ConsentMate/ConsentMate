@@ -46,6 +46,7 @@ import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.SelfieConfirmationRepository
 import com.example.domain.repository.SettingsRepository
 import com.example.ui.theme.ThemeCatalog
+import com.example.ui.util.localizedUiTextForLocale
 import com.example.ui.theme.WcagContrastChecker
 import com.example.ui.viewmodel.ConsentMateViewModel
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +81,36 @@ class AccessibilityLocalizationAndThemeTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `dynamic timeline and session feedback are localized in Hindi`() {
+        val messages = listOf(
+            "Legal & Identity Disclosures Accepted",
+            "Encrypted Local Profile Saved",
+            "SAS Pairing Code Confirmed Locally",
+            "Partner Session Disconnected",
+            "Joint Selfie Approval Sent",
+            "Joint Selfie Rejected Locally",
+            "Device Signing Key Ready in Android Keystore",
+            "Simulated GPS Mock Flag",
+            "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed.",
+            "Both participants independently confirmed version v3. Reports unlocked.",
+            "Local confirmation signed (v4). Waiting for partner confirmation.",
+            "Generated watermarked synthetic PDF (consent-report.pdf)."
+        )
+        messages.forEach { english ->
+            val hindi = localizedUiTextForLocale(english, "hi-IN")
+            assertTrue("Expected Hindi translation for: $english", hindi != english)
+            assertTrue("Expected Devanagari output for: $english", hindi.any { it in '\u0900'..'\u097F' })
+            assertEquals("Non-Hindi locales must retain source text", english, localizedUiTextForLocale(english, "en-IN"))
+        }
+
+        val profileDetail = localizedUiTextForLocale(
+            "Saved self-declared 18+ profile & coordinates (acc: 12 m) in Android Keystore storage.",
+            "hi-IN"
+        )
+        assertTrue(profileDetail.contains("12 मीटर"))
     }
 
     @Test
