@@ -489,11 +489,11 @@ fun SessionDashboardScreen(
                     )
 
                     Text(
-                        text = if (uiState.finalisationGate.isMutuallyFinalised) {
+                        text = localizedUiText(if (uiState.finalisationGate.isMutuallyFinalised) {
                             "Parameters mutually resolved & confirmed for report export. ${ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE}"
                         } else {
                             uiState.finalisationGate.summaryMessage
-                        },
+                        }),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
