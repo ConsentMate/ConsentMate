@@ -136,6 +136,14 @@ class AccessibilityLocalizationAndThemeTest {
         ))
         assertEquals("ಒಪ್ಪುತ್ತೇನೆ", ConsentReportLocalization.vote(ParameterParticipantVote.AGREE, "kn-IN"))
         assertTrue(ConsentReportLocalization.nonIrrevocableNotice("kn-IN").any { it in '\u0C80'..'\u0CFF' })
+        val rootDetails = ConsentReportLocalization.systemText(
+            "Build tags contain test-keys; Root binary indicator detected (2 path). Recorded for transparency only — device access is NOT restricted.",
+            "kn-IN"
+        )
+        assertTrue(rootDetails.contains("ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ"))
+        assertTrue(rootDetails.contains("ರೂಟ್ ಬೈನರಿ ಸೂಚಕ"))
+        assertFalse(rootDetails.contains("Build tags contain test-keys"))
+        assertEquals("ಸ್ವಯಂಚಾಲಿತ ನೆಟ್‌ವರ್ಕ್ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ", ConsentReportLocalization.systemText("Automatic network time enabled", "kn-IN"))
     }
 
     @Test
