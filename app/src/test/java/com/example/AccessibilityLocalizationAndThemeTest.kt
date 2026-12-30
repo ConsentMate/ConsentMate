@@ -172,6 +172,12 @@ class AccessibilityLocalizationAndThemeTest {
         assertTrue(ConsentReportLocalization.nonIrrevocableNotice("mr-IN").any { it in '\u0900'..'\u097F' })
         assertEquals("स्वयंचलित नेटवर्क वेळ सुरू आहे", ConsentReportLocalization.systemText("Automatic network time enabled", "mr-IN"))
         assertEquals("प्रलंबित", localizedUiTextForLocale("Pending", "mr-IN"))
+        assertEquals("1. सहभागी व्यक्तींची घोषणापत्रे", ConsentReportLocalization.section(
+            1, "Participant Declarations", "Participant Declarations", "mr-IN"
+        ))
+        assertTrue(localizedUiTextForLocale("Local Participant: Alex (Age: 30)", "mr-IN").startsWith("स्थानिक सहभागी:"))
+        assertEquals("मराठी (mr-IN)", localizedLanguageDropdownLabel(AppLanguage.MR_IN))
+
     }
 
     @Test
