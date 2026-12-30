@@ -351,10 +351,10 @@ internal object ConsentReportBuilder {
                 appendLine("ಸಾಧನದ ಸ್ಥಳ: " + profile.meetingLatitude + ", " + profile.meetingLongitude + " (ನಿಖರತೆ: " + (profile.locationAccuracyMeters ?: "ಲಭ್ಯವಿಲ್ಲ") + " ಮೀಟರ್, ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ: " + integrity.mockLocationIndicator + ")")
                 appendLine("ಗೋಡೆಗಡಿಯಾರದ UTC: " + integrity.utcIsoTimestamp + " | ಸಮಯ ವಲಯ: " + integrity.timezoneId + " (" + integrity.timezoneOffsetLabel + ")")
                 appendLine("ಮೋನೋಟೋನಿಕ್ ಕಳೆದ ಸಮಯ: " + integrity.monotonicElapsedRealtimeMillis + " ಮಿಲಿಸೆಕೆಂಡ್ | ಬೂಟ್ ಎಣಿಕೆ: " + (integrity.bootCount ?: "ಲಭ್ಯವಿಲ್ಲ") + " | ನಿರಂತರತೆ ಅಖಂಡವಾಗಿದೆ: " + integrity.continuityIntact)
-                appendLine("GNSS ಸಮಯ: " + integrity.gnssTimeSource + " | ನೆಟ್‌ವರ್ಕ್ ಸಮಯ: " + integrity.networkTimeSource)
-                appendLine("ಸಮಯ ವಲಯ / ಸ್ಥಳ ಪರಿಶೀಲನೆ: " + integrity.timezoneLocationNote)
+                appendLine("GNSS ಸಮಯ: " + ConsentReportLocalization.systemText(integrity.gnssTimeSource, languageCode) + " | ನೆಟ್‌ವರ್ಕ್ ಸಮಯ: " + ConsentReportLocalization.systemText(integrity.networkTimeSource, languageCode))
+                appendLine("ಸಮಯ ವಲಯ / ಸ್ಥಳ ಪರಿಶೀಲನೆ: " + ConsentReportLocalization.systemText(integrity.timezoneLocationNote, languageCode))
                 appendLine("ಸಾಧನಗಳ ನಡುವಿನ ಗಡಿಯಾರದ ವ್ಯತ್ಯಾಸ: " + (integrity.crossDeviceClockSkewMillis?.let { "$it ಮಿಲಿಸೆಕೆಂಡ್" } ?: "ಲಭ್ಯವಿಲ್ಲ") + " | Bluetooth ಅಡಚಣೆಗಳು: " + integrity.bluetoothInterruptionCount)
-                append("ರೂಟ್ ಸೂಚಕ (ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ): " + integrity.rootIndicatorDetails)
+                append("ರೂಟ್ ಸೂಚಕ (ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ): " + ConsentReportLocalization.systemText(integrity.rootIndicatorDetails, languageCode))
             }
             sections[ConsentReportLocalization.section(8, "Device & Application Information", "", languageCode)] =
                 "ಆ್ಯಪ್: ConsentMate " + publisherInfo.versionName + " (" + publisherInfo.versionCode + ") | ಪ್ಯಾಕೇಜ್: " + publisherInfo.packageId + " | ಸಾಧನ: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " (Android SDK " + android.os.Build.VERSION.SDK_INT + ")"
@@ -366,7 +366,7 @@ internal object ConsentReportBuilder {
                 appendLine("ಪಾಲುದಾರರ ECDSA ಸಹಿ: " + (committedVersion.partnerSignatureBase64?.take(24) ?: "ಬಾಕಿ ಇದೆ / ಇಲ್ಲ") + " (ಕೀ: " + (committedVersion.partnerSignerKeySha256?.take(16) ?: "ಲಭ್ಯವಿಲ್ಲ") + ")")
                 appendLine("ಸಹಿಯ ವ್ಯಾಪ್ತಿ: ಸಾಧನದ ಸಹಿಗಳು ಆವೃತ್ತಿಗೆ ಸಂಬಂಧಿಸಿದ ಭಾಗವಹಿಸುವವರ ದೃಢೀಕರಣ ಪೇಲೋಡ್‌ಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತವೆ; ಅವು ರಫ್ತು ಮಾಡಿದ PDF/DOCX/XLSX ಫೈಲ್‌ನ ಡಿಜಿಟಲ್ ಸಹಿಗಳಲ್ಲ.")
                 appendLine("ಪರಿಶೀಲನೆಯ ವ್ಯಾಪ್ತಿ: ಸ್ವೀಕರಿಸಿದಾಗ ಪಾಲುದಾರರ ಸಹಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ; ಈ ರಫ್ತು ಸಂಗ್ರಹಿತ ಸಹಿ ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸುತ್ತದೆ ಮತ್ತು ಯಾವುದೇ ಸಹಿಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಮರುಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.")
-                append("ಸಾಫ್ಟ್‌ವೇರ್ ಪ್ರಕಾಶಕರ APK ಪ್ರಮಾಣಪತ್ರ SHA-256: " + publisherInfo.apkSigningCertSha256 + " (" + publisherInfo.attestationNote + ")")
+                append("ಸಾಫ್ಟ್‌ವೇರ್ ಪ್ರಕಾಶಕರ APK ಪ್ರಮಾಣಪತ್ರ SHA-256: " + publisherInfo.apkSigningCertSha256 + " (" + ConsentReportLocalization.systemText(publisherInfo.attestationNote, languageCode) + ")")
             }
             sections[ConsentReportLocalization.section(10, "Legal Scope, Medical & Non-Irrevocability Notice", "", languageCode)] = buildString {
                 appendLine("ಮುಖ್ಯ ಸೂಚನೆ: " + ConsentReportLocalization.nonIrrevocableNotice(languageCode))
