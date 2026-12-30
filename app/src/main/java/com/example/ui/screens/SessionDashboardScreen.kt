@@ -561,6 +561,8 @@ fun SessionDashboardScreen(
                 subtitle = if (selfieUnlocked) {
                     if (language.localeCode == "hi-IN") {
                         "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} चेहरे · दोनों प्रतिभागियों ने स्वीकृत किया · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
+                    } else if (language.localeCode == "kn-IN") {
+                        "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} ಮುಖಗಳು · ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಅನುಮೋದಿಸಿದ್ದಾರೆ · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
                     } else {
                         "${LocaleFormatters.formatInteger(uiState.selfieState.detectedFaceCount, language)} faces · Approved by both · ${uiState.selfieState.imageSha256?.take(12)?.uppercase() ?: ""}"
                     }
@@ -579,6 +581,8 @@ fun SessionDashboardScreen(
                 subtitle = if (bothAdults) {
                     if (language.localeCode == "hi-IN") {
                         "स्थानीय (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} वर्ष) और साथी (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} वर्ष) ने 18+ होने की स्वयं घोषणा की (सरकारी सत्यापन नहीं)"
+                    } else if (language.localeCode == "kn-IN") {
+                        "ಸ್ಥಳೀಯ (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} ವರ್ಷ) ಮತ್ತು ಪಾಲುದಾರರು (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} ವರ್ಷ) 18+ ಎಂದು ಸ್ವಯಂ ಘೋಷಿಸಿದ್ದಾರೆ (ಸರ್ಕಾರಿ ಪರಿಶೀಲನೆ ಇಲ್ಲ)"
                     } else {
                         "Local (${LocaleFormatters.formatInteger(uiState.profile.calculatedAgeYears() ?: 0, language)} yrs) & Partner (${LocaleFormatters.formatInteger(uiState.connectionState.partnerSummary?.calculatedAge ?: 0, language)} yrs) self-declared 18+ (not gov-verified)"
                     }
