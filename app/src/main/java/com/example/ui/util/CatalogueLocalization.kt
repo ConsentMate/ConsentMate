@@ -1373,6 +1373,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: ")
             english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n")
             english.startsWith("Partner: ") -> "भागीदार: " + localizedUiTextForLocale(english.removePrefix("Partner: "), localeCode)
+            english.endsWith(" (You)") -> english.removeSuffix(" (You)") + " (तुम्ही)"
             english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: ")
             english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (").replace("Just now", "आत्ताच")
             english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage (")
