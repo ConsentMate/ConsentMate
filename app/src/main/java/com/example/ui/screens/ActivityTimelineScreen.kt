@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedMarathiIntegrityReasonForUi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -290,8 +291,11 @@ private fun TimeAndLocationIntegrityCard(
             TelemetryRow(localizedUiText("Timezone / Location"), ConsentReportLocalization.systemText(integrity.timezoneLocationNote, language.localeCode))
             TelemetryRow(
                 localizedUiText("Cross-Device Clock"),
-                integrity.crossDeviceClockSkewMillis?.let { "${it} ms vs partner · BT interruptions: ${integrity.bluetoothInterruptionCount}" }
-                    ?: "Pair partner to compare clocks · BT interruptions: ${integrity.bluetoothInterruptionCount}"
+                integrity.crossDeviceClockSkewMillis?.let {
+                    "${LocaleFormatters.formatInteger(it, language)} ms ${localizedUiText("vs partner")} · " +
+                        "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
+                } ?: "${localizedUiText("Pair partner to compare clocks")} · " +
+                    "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
             )
             TelemetryRow(localizedUiText("Root Check (Info Only)"), ConsentReportLocalization.systemText(integrity.rootIndicatorDetails, language.localeCode))
 
