@@ -2244,21 +2244,24 @@ fun localizedOutstandingParticipants(
 }
 
 @Composable
+fun localizedMarathiIntegrityReasonForUi(reason: String, localeCode: String): String =
+    if (localeCode == "mr-IN") localizedMarathiIntegrityReason(reason) else reason
+
 private fun localizedMarathiIntegrityReason(reason: String): String {
     var localized = reason
-    localized = localized.replace(Regex("Wall clock drifted (\\\\d+)s relative to monotonic elapsed time\\\\.")) { match ->
+    localized = localized.replace(Regex("Wall clock drifted (\\d+)s relative to monotonic elapsed time\\.")) { match ->
         "घड्याळ आणि मोनोटोनिक गेलेल्या वेळेत ${match.groupValues[1]} सेकंदांचा फरक आढळला."
     }
-    localized = localized.replace(Regex("Android reported (\\\\d+) system clock change event\\\\(s\\\\) during session\\\\.")) { match ->
+    localized = localized.replace(Regex("Android reported (\\d+) system clock change event\\(s\\) during session\\.")) { match ->
         "या सत्रादरम्यान Android ने प्रणाली घड्याळातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
     }
-    localized = localized.replace(Regex("Android reported (\\\\d+) timezone change event\\\\(s\\\\) during session\\\\.")) { match ->
+    localized = localized.replace(Regex("Android reported (\\d+) timezone change event\\(s\\) during session\\.")) { match ->
         "या सत्रादरम्यान Android ने वेळ क्षेत्रातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
     }
-    localized = localized.replace(Regex("Device boot count changed during session \\\\(([^)]*) -> ([^)]*)\\\\)\\\\.")) { match ->
+    localized = localized.replace(Regex("Device boot count changed during session \\(([^)]*) -> ([^)]*)\\)\\.")) { match ->
         "सत्रादरम्यान डिव्हाइसचा बूट क्रमांक बदलला (${match.groupValues[1]} → ${match.groupValues[2]})."
     }
-    localized = localized.replace(Regex("Cross-device clock difference is (-?\\\\d+)s\\\\.")) { match ->
+    localized = localized.replace(Regex("Cross-device clock difference is (-?\\d+)s\\.")) { match ->
         "डिव्हाइसांमधील घड्याळात ${match.groupValues[1]} सेकंदांचा फरक आहे."
     }
     localized = localized.replace(
