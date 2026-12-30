@@ -443,7 +443,9 @@ internal object ConsentReportLocalization {
                 "ಇದು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರದ ಪರಿಶೀಲನೆ; ರೂಟ್ ಮಾಡಿದ ಸಾಧನಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ."
             value == "Build tags contain test-keys" -> "ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ test-keys ಇವೆ"
             value.startsWith("Root binary indicator detected (") ->
-                value.replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (").replace(" path)", " ಮಾರ್ಗ)")
+                value.replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (")
+                    .replace(" path)", " ಮಾರ್ಗ)")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". ಪಾರದರ್ಶಕತೆಗಾಗಿ ಮಾತ್ರ ದಾಖಲಿಸಲಾಗಿದೆ — ಸಾಧನ ಪ್ರವೇಶವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ.")
             value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
                 value.replace("Build tags contain test-keys", "ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ test-keys ಇವೆ")
                     .replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (")
