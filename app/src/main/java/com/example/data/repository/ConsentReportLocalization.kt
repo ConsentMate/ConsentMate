@@ -423,6 +423,35 @@ internal object ConsentReportLocalization {
         else -> "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
     }
 
+    fun systemText(value: String, languageCode: String): String {
+        if (!isKannada(languageCode)) return value
+        return when {
+            value == "Unavailable" -> "ಲಭ್ಯವಿಲ್ಲ"
+            value == "Location required to evaluate solar timezone alignment." ->
+                "ಸೌರ ಸಮಯ ವಲಯ ಹೊಂದಾಣಿಕೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧನದ ಸ್ಥಳ ಅಗತ್ಯ."
+            value == "Informational check only; rooted devices are not blocked." ->
+                "ಇದು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರದ ಪರಿಶೀಲನೆ; ರೂಟ್ ಮಾಡಿದ ಸಾಧನಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ."
+            value == "Identifies software build only. Developer does NOT witness, verify, or certify participant identity or interaction truth." ->
+                "ಇದು ಸಾಫ್ಟ್‌ವೇರ್ ಬಿಲ್ಡ್ ಅನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ. ಡೆವಲಪರ್ ಭಾಗವಹಿಸುವವರ ಗುರುತು ಅಥವಾ ಸಂವಹನದ ಸತ್ಯತೆಯನ್ನು ವೀಕ್ಷಿಸುವುದಿಲ್ಲ, ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಪ್ರಮಾಣೀಕರಿಸುವುದಿಲ್ಲ."
+            value.startsWith("Timezone (") && value.contains(" aligns within normal political/solar bounds for ") -> {
+                val zone = value.substringAfter("Timezone (").substringBefore(")")
+                val longitude = value.substringAfter("for ").substringBefore("°")
+                "ಸಮಯ ವಲಯ ($zone) $longitude° ರೇಖಾಂಶದ ಸಾಮಾನ್ಯ ರಾಜಕೀಯ/ಸೌರ ಮಿತಿಗಳೊಳಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ."
+            }
+            value.startsWith("Timezone (") && value.contains(" differs by ") -> {
+                val zone = value.substringAfter("Timezone (").substringBefore(")")
+                val difference = value.substringAfter("differs by ").substringBefore(" from")
+                val longitude = value.substringAfter("(").substringAfter("(", "").substringBefore("°")
+                "ಸಮಯ ವಲಯ ($zone) ಸೌರ ರೇಖಾಂಶದ ಅಂದಾಜಿಗಿಂತ $difference ವ್ಯತ್ಯಾಸ ಹೊಂದಿದೆ ($longitude°)."
+            }
+            value.startsWith("Root indicators detected:") ->
+                value.replace("Root indicators detected:", "ರೂಟ್ ಸೂಚಕಗಳು ಪತ್ತೆಯಾಗಿವೆ:")
+            value.startsWith("No root indicators detected") ->
+                value.replace("No root indicators detected", "ಯಾವುದೇ ರೂಟ್ ಸೂಚಕಗಳು ಪತ್ತೆಯಾಗಿಲ್ಲ")
+            else -> value
+        }
+    }
+
     fun section(number: Int, english: String, hindi: String, languageCode: String): String {
         val kannada = mapOf(
             "Developer Sandbox Watermark" to "ಡೆವಲಪರ್ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಎಚ್ಚರಿಕೆ",
