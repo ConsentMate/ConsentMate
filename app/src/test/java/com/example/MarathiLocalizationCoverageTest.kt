@@ -22,6 +22,7 @@ class MarathiLocalizationCoverageTest {
         assertEquals("डेव्हलपर मोड", localizedUiTextForLocale("Developer Mode", "mr-IN"))
         assertEquals("अहवाल तयार करा", localizedUiTextForLocale("Report Generate", "mr-IN"))
         assertEquals("चेहरे आढळले", localizedUiTextForLocale("Faces Detected", "mr-IN"))
+        assertEquals("PackageManager कडून माहिती उपलब्ध नाही", localizedUiTextForLocale("Unavailable from PackageManager", "mr-IN"))
         assertEquals(
             "अहवाल तयार करता आला नाही.",
             localizedUiTextForLocale("Unable to generate report.", "mr-IN")
