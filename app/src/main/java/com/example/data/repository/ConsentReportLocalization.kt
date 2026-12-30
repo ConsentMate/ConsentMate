@@ -591,7 +591,31 @@ internal object ConsentReportLocalization {
 
     fun systemText(value: String, languageCode: String): String {
         if (!isKannada(languageCode) && !isMarathi(languageCode)) return value
-        if (isMarathi(languageCode)) return when {\n            value == "Unavailable" -> "उपलब्ध नाही"\n            value == "Unavailable on this device/API" -> "या डिव्हाइस/API वर उपलब्ध नाही"\n            value == "No active GNSS time lock" -> "सक्रिय GNSS वेळ लॉक नाही"\n            value == "Automatic network time enabled" -> "स्वयंचलित नेटवर्क वेळ सुरू आहे"\n            value == "Automatic time disabled" -> "स्वयंचलित वेळ बंद आहे"\n            value == "Automatic network time disabled" -> "स्वयंचलित नेटवर्क वेळ बंद आहे"\n            value == "Capture device location to evaluate timezone alignment." -> "वेळ क्षेत्रातील सुसंगती तपासण्यासाठी डिव्हाइसचे स्थान नोंदवा."\n            value == "Location required to evaluate solar timezone alignment." -> "सौर वेळ क्षेत्रातील सुसंगती तपासण्यासाठी स्थान आवश्यक आहे."\n            value == "Build tags contain test-keys" -> "बिल्ड टॅगमध्ये test-keys आहेत"\n            value.startsWith("Root indicators detected:") -> value.replace("Root indicators detected:", "रूट निर्देशक आढळले:")\n            value.startsWith("No root indicators detected") -> value.replace("No root indicators detected", "कोणतेही रूट निर्देशक आढळले नाहीत")\n            else -> value\n        }\n        return when {
+        if (isMarathi(languageCode)) return when {
+            value == "Unavailable" -> "उपलब्ध नाही"
+            value == "Unavailable on this device/API" -> "या डिव्हाइस/API वर उपलब्ध नाही"
+            value == "Android SystemClock GNSS" -> "Android SystemClock GNSS (उपग्रह वेळ)"
+            value == "No active GNSS time lock" -> "सक्रिय GNSS वेळ लॉक नाही"
+            value == "Automatic network time enabled" -> "स्वयंचलित नेटवर्क वेळ सुरू आहे"
+            value == "Automatic time disabled" -> "स्वयंचलित वेळ बंद आहे"
+            value == "Android SystemClock Network Time" -> "Android SystemClock नेटवर्क वेळ"
+            value == "Network time enabled (no recent sync fix)" -> "नेटवर्क वेळ सुरू आहे (अलीकडील समक्रमण उपलब्ध नाही)"
+            value == "Automatic network time disabled" -> "स्वयंचलित नेटवर्क वेळ बंद आहे"
+            value == "Capture device location to evaluate timezone alignment." -> "वेळ क्षेत्रातील सुसंगती तपासण्यासाठी डिव्हाइसचे स्थान नोंदवा."
+            value == "Location required to evaluate solar timezone alignment." -> "सौर वेळ क्षेत्रातील सुसंगती तपासण्यासाठी स्थान आवश्यक आहे."
+            value == "Informational check only; rooted devices are not blocked." ||
+                value == "No common root indicators observed (informational check only; rooted devices are never blocked)." ->
+                "ही केवळ माहितीसाठी तपासणी आहे; रूट केलेली डिव्हाइस अवरोधित केली जात नाहीत."
+            value == "Build tags contain test-keys" -> "बिल्ड टॅगमध्ये test-keys आहेत"
+            value.startsWith("Root binary indicator detected (") ->
+                value.replace("Root binary indicator detected (", "रूट बायनरी निर्देशक आढळला (")
+                    .replace(" path)", " मार्ग)")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठीच नोंदवले; डिव्हाइसचा प्रवेश अवरोधित केलेला नाही.")
+            value.startsWith("Root indicators detected:") -> value.replace("Root indicators detected:", "रूट निर्देशक आढळले:")
+            value.startsWith("No root indicators detected") -> value.replace("No root indicators detected", "कोणतेही रूट निर्देशक आढळले नाहीत")
+            else -> value
+        }
+        return when {
             value == "Unavailable" -> "ಲಭ್ಯವಿಲ್ಲ"
             value == "Unavailable on this device/API" -> "ಈ ಸಾಧನ/API ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ"
             value == "Android SystemClock GNSS" -> "Android SystemClock GNSS (ಉಪಗ್ರಹ ಸಮಯ)"
