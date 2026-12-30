@@ -399,6 +399,70 @@ internal object ConsentReportBuilder {
                 }
                 localizedSections[localizedHeading] = localizedBody
             }
+            // Rebuild detailed catalogue rows from typed fields so interpolated labels
+            // are localized independently while participant-authored notes remain intact.
+            val activityHeading = ConsentReportLocalization.section(
+                5, "Activity Breakdown & Classifications", "Activity Breakdown & Classifications", languageCode
+            )
+            localizedSections[activityHeading]?.let { activityBody ->
+                val detailMarker = "सूचीतील सविस्तर नोंदी:"
+                val summary = activityBody.substringBefore(detailMarker).trimEnd()
+                val detailRows = currentParams.joinToString("\n") { parameter ->
+                    val customPrefix = if (parameter.isStandardCatalogueItem) "" else "[सानुकूल] "
+                    val conditionSuffix = if (parameter.conditions.isNotEmpty()) {
+                        " | अटी: " + parameter.conditions.joinToString(", ") { condition ->
+                            "${ConsentReportLocalization.condition(condition.type, languageCode)} (${condition.description}; स्थानिक: ${ConsentReportLocalization.acknowledgement(condition.localAck, languageCode)}, भागीदार: ${ConsentReportLocalization.acknowledgement(condition.partnerAck, languageCode)})"
+                        }
+                    } else ""
+                    val noteSuffix = if (parameter.note.isNotBlank()) " — नोंद: ${parameter.note}" else ""
+                    "• $customPrefix[${parameter.category.number}. ${ConsentReportLocalization.category(parameter.category, languageCode)}] " +
+                        "${reportActivityTitle(parameter, languageCode)}: ${reportStatusLabel(parameter, languageCode)} " +
+                        "(स्थानिक: ${ConsentReportLocalization.vote(parameter.localVote, languageCode)}, " +
+                        "भागीदार: ${ConsentReportLocalization.vote(parameter.partnerVote, languageCode)})" +
+                        conditionSuffix + noteSuffix
+                }
+                localizedSections[activityHeading] = "$summary\n$detailMarker\n$detailRows"
+            }
+
+            // Timeline rows contain generated English event titles/details. Localize each
+            // typed field independently rather than translating the timestamped composite.
+            val historyHeading = ConsentReportLocalization.section(
+                6, "Withdrawals, Version Changes & Event History", "Withdrawals, Version Changes & Event History", languageCode
+            )
+            localizedSections[historyHeading]?.let { historyBody ->
+                val timelineMarker = "कालरेषेवरील घटना:"
+                val historyPrefix = historyBody.substringBefore(timelineMarker).trimEnd()
+                val localizedVersionLines = historyPrefix.lineSequence().map { line ->
+                    if (line.startsWith("• v")) {
+                        val timestampEnd = line.indexOf("] ")
+                        if (timestampEnd >= 0) {
+                            val beforeSummary = line.substring(0, timestampEnd + 2)
+                            var summary = line.substring(timestampEnd + 2)
+                            val withdrawalMarker = "[WITHDRAWAL] "
+                            val withdrawalPrefix = if (summary.startsWith(withdrawalMarker)) {
+                                summary = summary.removePrefix(withdrawalMarker)
+                                "[संमती-माघार] "
+                            } else ""
+                            beforeSummary + withdrawalPrefix + localizedUiTextForLocale(summary, languageCode)
+                        } else localizedUiTextForLocale(line, languageCode)
+                    } else localizedUiTextForLocale(line, languageCode)
+                }.joinToString("\n")
+                val localizedEvents = allEvents
+                    .filter {
+                        it.type == TimelineEventType.WITHDRAWAL ||
+                            it.type == TimelineEventType.PARAMETER ||
+                            it.type == TimelineEventType.VERSION
+                    }
+                    .take(16)
+                    .joinToString("\n") { event ->
+                        "[${event.utcIsoTimestamp}] (${ConsentReportLocalization.timeline(event.type, languageCode)}) " +
+                            "${localizedUiTextForLocale(event.title, languageCode)}: " +
+                            localizedUiTextForLocale(event.detail, languageCode)
+                    }
+                    .ifBlank { "घटकांमध्ये बदल किंवा संमती माघारी नोंदवलेली नाही." }
+                localizedSections[historyHeading] = "$localizedVersionLines\n$timelineMarker\n$localizedEvents"
+            }
+
             sections.clear()
             sections.putAll(localizedSections)
         }
