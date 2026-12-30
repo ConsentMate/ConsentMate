@@ -1078,7 +1078,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         english.startsWith("Blocked extra participant connection attempt (") && english.endsWith(").") ->
             "अतिरिक्त प्रतिभागी के कनेक्शन प्रयास को अवरुद्ध किया गया (" + english.substringAfter("(").removeSuffix(").") + ")।"
         english.startsWith("Saved self-declared 18+ profile & coordinates (acc: ") ->
-            "स्व-घोषित 18+ प्रोफ़ाइल और निर्देशांक Android Keystore संग्रहण में सहेजे गए (सटीकता: " + english.substringAfter("(acc: ").substringBefore(") in Android Keystore storage.") + " मीटर)।"
+            "स्व-घोषित 18+ प्रोफ़ाइल और निर्देशांक Android Keystore संग्रहण में सहेजे गए (सटीकता: " + english.substringAfter("(acc: ").substringBefore(") in Android Keystore storage.").removeSuffix(" m").removeSuffix("m").trim() + " मीटर)।"
         english.startsWith("Both participants independently confirmed version v") ->
             "दोनों प्रतिभागियों ने संस्करण " + english.substringAfter("version v").substringBefore(". Reports unlocked.") + " की स्वतंत्र रूप से पुष्टि की। रिपोर्ट उपलब्ध हैं।"
         english.startsWith("Local confirmation signed (v") ->
