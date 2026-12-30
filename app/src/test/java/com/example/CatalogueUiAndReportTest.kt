@@ -39,6 +39,7 @@ import com.example.ui.screens.DeveloperTestDashboardScreen
 import com.example.ui.theme.ConsentMateTheme
 import com.example.ui.viewmodel.ConsentMateUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
