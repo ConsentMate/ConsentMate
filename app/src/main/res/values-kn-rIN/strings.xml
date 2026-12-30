@@ -616,21 +616,21 @@
     <string name="catalogue_category_collapse">%1$s ಸಂಕುಚಿಸಿ</string>
 
     <!-- Report centre presentation localization -->
-    <string name="report_localized_scope_title">Point-in-Time Record Scope (Not Universal or Irrevocable Consent)</string>
-    <string name="report_localized_pending_activity">• %1$s: Needs %2$s</string>
-    <string name="report_localized_format_details">%1$s: %2$s. Includes all 10 required sections (declarations, selfie SHA-256, mutual confirmations, parameter &amp; withdrawal history, time/GPS telemetry, integrity manifest, and legal notice).</string>
-    <string name="report_localized_device_key">Participant Device Key (%1$s): %2$s</string>
-    <string name="report_localized_publisher_digest">Software Publisher APK Digest: %1$s...</string>
-    <string name="report_localized_participants">Participants: %1$s</string>
-    <string name="report_localized_agreement_counts">Mutually Agreed: %1$s · Not Mutually Agreed: %2$s · Mutually Declined: %3$s</string>
-    <string name="report_localized_individual_counts">Individual: Local (Agree %1$s, Decline %2$s) | Partner (Agree %3$s, Decline %4$s)</string>
-    <string name="report_localized_other_counts">Conditions: %1$s · Custom Agreements: %2$s · Prior Draft Unresolved: %3$s · Version Changes: %4$s · Withdrawals: %5$s</string>
-    <string name="report_localized_record_sha">Record SHA-256: %1$s...</string>
-    <string name="report_localized_signature_status">Signature Status: %1$s</string>
-    <string name="report_localized_delete_cd">Delete report %1$s</string>
-    <string name="report_localized_synthetic_badge">SYNTHETIC TEST REPORT — NOT VALID EVIDENCE</string>
-    <string name="report_localized_format_primary_chip">PDF (Primary)</string>
-    <string name="report_localized_format_editable_chip">%1$s (Editable)</string>
+    <string name="report_localized_scope_title">ನಿರ್ದಿಷ್ಟ ಸಮಯದ ದಾಖಲೆ ವ್ಯಾಪ್ತಿ (ಸಾರ್ವತ್ರಿಕ ಅಥವಾ ಹಿಂಪಡೆಯಲಾಗದ ಒಪ್ಪಿಗೆಯಲ್ಲ)</string>
+    <string name="report_localized_pending_activity">• %1$s: %2$s ಅಗತ್ಯವಿದೆ</string>
+    <string name="report_localized_format_details">%1$s: %2$s. ಘೋಷಣೆಗಳು, ಸೆಲ್ಫಿ SHA-256, ಪರಸ್ಪರ ದೃಢೀಕರಣಗಳು, ಅಂಶ ಮತ್ತು ಹಿಂಪಡೆಯುವಿಕೆ ಇತಿಹಾಸ, ಸಮಯ/GPS ಟೆಲಿಮೆಟ್ರಿ, ಸಮಗ್ರತಾ ವಿವರಪಟ್ಟಿ ಮತ್ತು ಕಾನೂನು ಸೂಚನೆ ಸೇರಿದಂತೆ ಅಗತ್ಯವಿರುವ ಎಲ್ಲಾ 10 ವಿಭಾಗಗಳನ್ನು ಒಳಗೊಂಡಿದೆ.</string>
+    <string name="report_localized_device_key">ಭಾಗವಹಿಸುವವರ ಸಾಧನ ಕೀ (%1$s): %2$s</string>
+    <string name="report_localized_publisher_digest">ಸಾಫ್ಟ್‌ವೇರ್ ಪ್ರಕಾಶಕರ APK ಡೈಜೆಸ್ಟ್: %1$s...</string>
+    <string name="report_localized_participants">ಭಾಗವಹಿಸುವವರು: %1$s</string>
+    <string name="report_localized_agreement_counts">ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ: %1$s · ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ ಇಲ್ಲ: %2$s · ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದಾರೆ: %3$s</string>
+    <string name="report_localized_individual_counts">ವೈಯಕ್ತಿಕ: ಸ್ಥಳೀಯ (ಒಪ್ಪಿಗೆ %1$s, ನಿರಾಕರಣೆ %2$s) | ಪಾಲುದಾರ (ಒಪ್ಪಿಗೆ %3$s, ನಿರಾಕರಣೆ %4$s)</string>
+    <string name="report_localized_other_counts">ಷರತ್ತುಗಳು: %1$s · ಕಸ್ಟಮ್ ಒಪ್ಪಂದಗಳು: %2$s · ಹಿಂದಿನ ಇತ್ಯರ್ಥವಾಗದ ಕರಡುಗಳು: %3$s · ಆವೃತ್ತಿ ಬದಲಾವಣೆಗಳು: %4$s · ಹಿಂಪಡೆಯುವಿಕೆಗಳು: %5$s</string>
+    <string name="report_localized_record_sha">ದಾಖಲೆ SHA-256: %1$s...</string>
+    <string name="report_localized_signature_status">ಸಹಿ ಸ್ಥಿತಿ: %1$s</string>
+    <string name="report_localized_delete_cd">ವರದಿ %1$s ಅಳಿಸಿ</string>
+    <string name="report_localized_synthetic_badge">ಕೃತಕ ಪರೀಕ್ಷಾ ವರದಿ — ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ</string>
+    <string name="report_localized_format_primary_chip">PDF (ಪ್ರಾಥಮಿಕ)</string>
+    <string name="report_localized_format_editable_chip">%1$s (ಸಂಪಾದಿಸಬಹುದಾದ)</string>
 
     <!-- Hindi education content for affection and romantic intimacy catalogue entries -->
     <string name="catalogue_entry_aff_holding_hands_definition">ಬೆರಳುಗಳನ್ನು ಒಂದಕ್ಕೊಂದು ಹೆಣೆದು ಅಥವಾ ಕೈಗಳನ್ನು ಮೃದುವಾಗಿ ಹಿಡಿದು ಪ್ರೀತಿಯನ್ನು ವ್ಯಕ್ತಪಡಿಸುವ ಸೌಮ್ಯ ಕ್ರಿಯೆ.</string>
@@ -831,45 +831,45 @@
     <string name="catalogue_entry_oral_other_further">ಮೌಖಿಕ ಸಂಪರ್ಕಕ್ಕೆ ನೀಡಿದ ಒಪ್ಪಿಗೆ ಪ್ರವೇಶಾತ್ಮಕ ಸಂಭೋಗ ಅಥವಾ ಒಪ್ಪದ ಇತರ ಕ್ರಿಯೆಗಳಿಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ.</string>
 
     <!-- Developer, timeline, and Bluetooth screen localization -->
-    <string name="ui_localized_developer_title">Developer Mode</string>
-    <string name="ui_localized_developer_subtitle">Direct Solo Testing Access</string>
-    <string name="ui_localized_developer_disabled_title">Developer Mode Disabled</string>
-    <string name="ui_localized_developer_unavailable">Developer Mode is unavailable in this build.</string>
-    <string name="ui_localized_developer_access_title">Development Convenience Access</string>
-    <string name="ui_localized_developer_access_body">Enter your private 16-digit developer code. It is verified locally and never stored or transmitted. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.</string>
-    <string name="ui_localized_developer_code_heading">16-Digit Developer Access Code</string>
-    <string name="ui_localized_developer_code_label">Access Code</string>
-    <string name="ui_localized_developer_hide_code">Hide code</string>
-    <string name="ui_localized_developer_show_code">Show code</string>
-    <string name="ui_localized_developer_retry_limit">Maximum retry attempts exceeded. Please restart Developer Mode.</string>
-    <string name="ui_localized_developer_verify">Verify Developer Code</string>
-    <string name="ui_localized_developer_incorrect">Incorrect access code. (%1$d attempt(s) remaining)</string>
-    <string name="ui_localized_timeline_empty_title">No Timeline Events Match Filter</string>
-    <string name="ui_localized_timeline_empty_desc">Clear the filter chip above to view all captured integrity, parameter, and confirmation events.</string>
-    <string name="ui_localized_timeline_clear_filter">Clear Filter</string>
-    <string name="ui_localized_timeline_simulated">Simulated</string>
-    <string name="ui_localized_timeline_utc_timezone">UTC &amp; Timezone</string>
-    <string name="ui_localized_timeline_monotonic_uptime">Monotonic / Uptime</string>
-    <string name="ui_localized_timeline_elapsed">Elapsed: %1$s ms · Uptime: %2$s ms</string>
-    <string name="ui_localized_timeline_boot_continuity">Boot Count &amp; Continuity</string>
-    <string name="ui_localized_timeline_boot_value">Boot count: %1$s · Continuity intact: %2$s</string>
-    <string name="ui_localized_timeline_gnss_time">GNSS Time</string>
-    <string name="ui_localized_timeline_network_time">Network Time</string>
-    <string name="ui_localized_timeline_tag">Tag: %1$s</string>
-    <string name="ui_localized_timeline_coords">Coords: %1$.5f°, %2$.5f° (±%3$.0f m) · Tag: %4$s</string>
-    <string name="ui_localized_bt_sas_title">Confirm Mutual Authentication Code</string>
-    <string name="ui_localized_bt_sas_body">Check that this exact 6-digit code appears on your partner\'s ConsentMate screen before authenticating.</string>
-    <string name="ui_localized_bt_partner_profile">Partner Profile Summary</string>
-    <string name="ui_localized_bt_adult_declared">18+ Declared</string>
-    <string name="ui_localized_bt_check_age">Check Age</string>
-    <string name="ui_localized_bt_years">%1$s yrs</string>
-    <string name="ui_localized_bt_reported_location">Reported Location: %1$.5f°, %2$.5f° (%3$s)</string>
-    <string name="ui_localized_bt_location_self_declared">Self-declared; not government-verified</string>
-    <string name="ui_localized_bt_installation_id">Installation ID: %1$s</string>
+    <string name="ui_localized_developer_title">ಡೆವಲಪರ್ ಮೋಡ್</string>
+    <string name="ui_localized_developer_subtitle">ನೇರ ವೈಯಕ್ತಿಕ ಪರೀಕ್ಷಾ ಪ್ರವೇಶ</string>
+    <string name="ui_localized_developer_disabled_title">ಡೆವಲಪರ್ ಮೋಡ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ</string>
+    <string name="ui_localized_developer_unavailable">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಡೆವಲಪರ್ ಮೋಡ್ ಲಭ್ಯವಿಲ್ಲ.</string>
+    <string name="ui_localized_developer_access_title">ಅಭಿವೃದ್ಧಿ ಪರೀಕ್ಷಾ ಪ್ರವೇಶ</string>
+    <string name="ui_localized_developer_access_body">ನಿಮ್ಮ ಖಾಸಗಿ 16-ಅಂಕಿಯ ಡೆವಲಪರ್ ಕೋಡ್ ನಮೂದಿಸಿ. ಇದನ್ನು ಸ್ಥಳೀಯವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ; ಎಂದಿಗೂ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಅಥವಾ ರವಾನಿಸುವುದಿಲ್ಲ. ಸಿಮ್ಯುಲೇಟೆಡ್ ಸೆಷನ್‌ಗಳನ್ನು ನೈಜ ಭಾಗವಹಿಸುವವರ ದಾಖಲೆಗಳಿಂದ ಪ್ರತ್ಯೇಕಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಮಾನ್ಯ ಒಪ್ಪಿಗೆ ಸಾಕ್ಷ್ಯವನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಡೆವಲಪರ್ ಮೋಡ್‌ಗೆ ಪ್ರವೇಶಿಸಿದಾಗ ಸಕ್ರಿಯ Bluetooth ಸೆಷನ್ ಕಡಿತಗೊಳ್ಳುತ್ತದೆ; ಈಗಿರುವ ಉತ್ಪಾದನಾ ದಾಖಲೆಗಳು ಸುರಕ್ಷಿತವಾಗಿರುತ್ತವೆ.</string>
+    <string name="ui_localized_developer_code_heading">16-ಅಂಕಿಯ ಡೆವಲಪರ್ ಪ್ರವೇಶ ಕೋಡ್</string>
+    <string name="ui_localized_developer_code_label">ಪ್ರವೇಶ ಕೋಡ್</string>
+    <string name="ui_localized_developer_hide_code">ಕೋಡ್ ಮರೆಮಾಡಿ</string>
+    <string name="ui_localized_developer_show_code">ಕೋಡ್ ತೋರಿಸಿ</string>
+    <string name="ui_localized_developer_retry_limit">ಗರಿಷ್ಠ ಮರುಪ್ರಯತ್ನಗಳ ಮಿತಿ ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಡೆವಲಪರ್ ಮೋಡ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ.</string>
+    <string name="ui_localized_developer_verify">ಡೆವಲಪರ್ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="ui_localized_developer_incorrect">ತಪ್ಪಾದ ಪ್ರವೇಶ ಕೋಡ್. (ಇನ್ನೂ %1$d ಪ್ರಯತ್ನ(ಗಳು) ಉಳಿದಿವೆ)</string>
+    <string name="ui_localized_timeline_empty_title">ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದುವ ಕಾಲರೇಖೆ ಘಟನೆಗಳಿಲ್ಲ</string>
+    <string name="ui_localized_timeline_empty_desc">ದಾಖಲಿಸಿದ ಎಲ್ಲಾ ಸಮಗ್ರತೆ, ಅಂಶ ಮತ್ತು ದೃಢೀಕರಣ ಘಟನೆಗಳನ್ನು ನೋಡಲು ಮೇಲಿನ ಫಿಲ್ಟರ್ ಆಯ್ಕೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.</string>
+    <string name="ui_localized_timeline_clear_filter">ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="ui_localized_timeline_simulated">ಸಿಮ್ಯುಲೇಟೆಡ್</string>
+    <string name="ui_localized_timeline_utc_timezone">UTC ಮತ್ತು ಸಮಯ ವಲಯ</string>
+    <string name="ui_localized_timeline_monotonic_uptime">ಮೋನೋಟೋನಿಕ್ ಸಮಯ / ಅಪ್‌ಟೈಮ್</string>
+    <string name="ui_localized_timeline_elapsed">ಕಳೆದ ಸಮಯ: %1$s ಮಿ.ಸೆ. · ಅಪ್‌ಟೈಮ್: %2$s ಮಿ.ಸೆ.</string>
+    <string name="ui_localized_timeline_boot_continuity">ಬೂಟ್ ಎಣಿಕೆ ಮತ್ತು ನಿರಂತರತೆ</string>
+    <string name="ui_localized_timeline_boot_value">ಬೂಟ್ ಎಣಿಕೆ: %1$s · ನಿರಂತರತೆ ಅಖಂಡವಾಗಿದೆ: %2$s</string>
+    <string name="ui_localized_timeline_gnss_time">GNSS ಸಮಯ</string>
+    <string name="ui_localized_timeline_network_time">ನೆಟ್‌ವರ್ಕ್ ಸಮಯ</string>
+    <string name="ui_localized_timeline_tag">ಟ್ಯಾಗ್: %1$s</string>
+    <string name="ui_localized_timeline_coords">ನಿರ್ದೇಶಾಂಕಗಳು: %1$.5f°, %2$.5f° (±%3$.0f ಮೀ.) · ಟ್ಯಾಗ್: %4$s</string>
+    <string name="ui_localized_bt_sas_title">ಪರಸ್ಪರ ದೃಢೀಕರಣ ಕೋಡ್ ಖಚಿತಪಡಿಸಿ</string>
+    <string name="ui_localized_bt_sas_body">ದೃಢೀಕರಿಸುವ ಮೊದಲು ಇದೇ 6-ಅಂಕಿಯ ಕೋಡ್ ನಿಮ್ಮ ಪಾಲುದಾರರ ConsentMate ಪರದೆಯಲ್ಲಿಯೂ ಕಾಣಿಸುತ್ತಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="ui_localized_bt_partner_profile">ಪಾಲುದಾರರ ಪ್ರೊಫೈಲ್ ಸಾರಾಂಶ</string>
+    <string name="ui_localized_bt_adult_declared">18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು ಎಂದು ಘೋಷಿಸಲಾಗಿದೆ</string>
+    <string name="ui_localized_bt_check_age">ವಯಸ್ಸು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="ui_localized_bt_years">%1$s ವರ್ಷಗಳು</string>
+    <string name="ui_localized_bt_reported_location">ವರದಿ ಮಾಡಿದ ಸ್ಥಳ: %1$.5f°, %2$.5f° (%3$s)</string>
+    <string name="ui_localized_bt_location_self_declared">ಸ್ವಯಂ-ಘೋಷಿತ; ಸರ್ಕಾರದಿಂದ ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ</string>
+    <string name="ui_localized_bt_installation_id">ಸ್ಥಾಪನಾ ID: %1$s</string>
 
-    <string name="ui_localized_developer_return">Return to Normal Launch</string>
+    <string name="ui_localized_developer_return">ಸಾಮಾನ್ಯ ಆರಂಭಕ್ಕೆ ಹಿಂತಿರುಗಿ</string>
 
-    <string name="ui_localized_bt_confirmed_here">Confirmed Here — Completing Secure Pairing</string>
+    <string name="ui_localized_bt_confirmed_here">ಇಲ್ಲಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ — ಸುರಕ್ಷಿತ ಜೋಡಣೆ ಪೂರ್ಣಗೊಳ್ಳುತ್ತಿದೆ</string>
 
     <!-- English fallback for oral, vaginal and anal education -->
     <string name="catalogue_entry_oral_male_synonyms"></string>
