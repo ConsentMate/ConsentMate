@@ -830,7 +830,7 @@ fun ConsentParametersScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = ConsentReportLocalization.medicalCapacityNotice(language.localeCode),
+                                    text = if (language.localeCode == "mr-IN") ConsentReportLocalization.medicalCapacityNotice(language.localeCode) else ConsentFinalisationEvaluator.MEDICAL_AND_CAPACITY_NOTICE,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
