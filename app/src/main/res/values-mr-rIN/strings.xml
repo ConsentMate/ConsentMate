@@ -572,65 +572,65 @@
     <string name="parameter_attached_conditions">जोडलेल्या अटी</string>
     <string name="parameter_note_label">पर्यायी नोंद</string>
     <string name="parameter_note_input_label">नोंद लिहा</string>
-    <string name="parameter_note_hint">Optional context agreed together</string>
+    <string name="parameter_note_hint">पर्यायी नोंद लिहा. कारण देणे बंधनकारक नाही.</string>
 
     <!-- Catalogue education diagrams and progress localization -->
-    <string name="catalogue_education_protection">Protection &amp; Boundary Considerations</string>
-    <string name="catalogue_education_diagram_hide">Hide Neutral Educational Diagram</string>
-    <string name="catalogue_education_diagram_show">Show Neutral Educational Diagram</string>
-    <string name="catalogue_education_related_terms">Related Terms</string>
-    <string name="catalogue_diagram_affection_title">Neutral Diagram: Touch &amp; Kissing Clarity</string>
-    <string name="catalogue_diagram_affection_desc">Diagram illustrating explicit boundary check-ins between over-clothing, under-clothing, and sensitive body areas.</string>
-    <string name="catalogue_diagram_affection_caption">Educational schematic: comfort with one form of touch or kissing does not imply permission for another.</string>
-    <string name="catalogue_diagram_oral_title">Neutral Diagram: Oral Barrier &amp; STI Awareness</string>
-    <string name="catalogue_diagram_oral_desc">Clinical diagram showing barrier placement between oral mucosa and genital or anal tissue to reduce STI transmission.</string>
-    <string name="catalogue_diagram_oral_caption">Educational schematic: condoms or dental dams reduce direct fluid and skin-to-mucosa contact.</string>
-    <string name="catalogue_diagram_vaginal_title">Neutral Diagram: Contraception &amp; Barrier Protection</string>
-    <string name="catalogue_diagram_vaginal_desc">Clinical diagram comparing barrier protection that reduces STIs and pregnancy risk with non-barrier contraception.</string>
-    <string name="catalogue_diagram_vaginal_caption">Educational schematic: hormonal or IUD contraception prevents pregnancy only; barriers reduce both STI risk and pregnancy.</string>
-    <string name="catalogue_diagram_anal_title">Neutral Diagram: Anal Safety, Lubrication &amp; Hygiene</string>
-    <string name="catalogue_diagram_anal_desc">Clinical safety diagram showing fragile mucosal tissue, water- or silicone-based lubricant, barrier protection, and separating anal and vaginal contact.</string>
-    <string name="catalogue_diagram_anal_caption">Educational schematic: use ample water- or silicone-based lubricant, condoms, and never transfer objects/fingers from anal to vaginal contact without washing or changing barriers.</string>
-    <string name="catalogue_diagram_media_title">Neutral Diagram: Activity Consent ≠ Media Consent</string>
-    <string name="catalogue_diagram_media_desc">Conceptual diagram showing that physical intimacy consent and intimate photo/audio/video/storage/sharing permissions are strictly separate.</string>
-    <string name="catalogue_diagram_media_caption">Educational schematic: agreeing to intimacy never permits photos, audio, video, storage, or third-party sharing.</string>
-    <string name="catalogue_diagram_capacity_title">Neutral Diagram: Alert, Voluntary Decision-Making</string>
-    <string name="catalogue_diagram_capacity_desc">Diagram showing voluntary uncoerced choice, impairment indicators (alcohol, drugs, fatigue), and the option to postpone.</string>
-    <string name="catalogue_diagram_capacity_caption">Educational schematic: questionnaires cannot prove sobriety or legal capacity; postpone immediately if awareness is impaired or pressure exists.</string>
-    <string name="catalogue_progress_title">Independent Review Progress</string>
-    <string name="catalogue_progress_notice">Progress reflects completion status only — selecting Agree, Do Not Agree, Discuss First, or Not Decided stays strictly separate and never implies consent.</string>
-    <string name="catalogue_progress_resolved">Resolved</string>
-    <string name="catalogue_progress_reviewed">Reviewed</string>
-    <string name="catalogue_progress_unanswered">Unanswered</string>
-    <string name="catalogue_progress_hidden">Vote breakdown hidden in Private Selection Mode while your responses remain in progress</string>
-    <string name="catalogue_progress_agreed">Agreed</string>
-    <string name="catalogue_progress_declined">Do Not Agree</string>
-    <string name="catalogue_progress_discuss">Discuss First</string>
-    <string name="catalogue_progress_not_decided">Not Decided</string>
+    <string name="catalogue_education_protection">संरक्षणविषयक विचार</string>
+    <string name="catalogue_education_diagram_hide">आकृती लपवा</string>
+    <string name="catalogue_education_diagram_show">आकृती दाखवा</string>
+    <string name="catalogue_education_related_terms">संबंधित संज्ञा</string>
+    <string name="catalogue_diagram_affection_title">स्नेहपूर्ण स्पर्श क्षेत्रे</string>
+    <string name="catalogue_diagram_affection_desc">स्पर्शाबाबतच्या पसंती आणि वैयक्तिक मर्यादा</string>
+    <string name="catalogue_diagram_affection_caption">प्रत्येक शरीरभागासाठी स्वतंत्र संमती आवश्यक आहे.</string>
+    <string name="catalogue_diagram_oral_title">मुखमैथुनातील अडथळा-आधारित संरक्षण</string>
+    <string name="catalogue_diagram_oral_desc">मुखमैथुनादरम्यान संरक्षणाचे पर्याय</string>
+    <string name="catalogue_diagram_oral_caption">संरक्षणाबाबतची पसंती आधी स्पष्ट करा.</string>
+    <string name="catalogue_diagram_vaginal_title">योनीसंबंधित गर्भनिरोध आणि अडथळा संरक्षण</string>
+    <string name="catalogue_diagram_vaginal_desc">गर्भनिरोध आणि संसर्ग प्रतिबंधाचे पर्याय</string>
+    <string name="catalogue_diagram_vaginal_caption">गर्भनिरोध आणि संसर्ग प्रतिबंध या स्वतंत्र बाबी आहेत.</string>
+    <string name="catalogue_diagram_anal_title">गुदसंबंधित स्वच्छता आणि सुरक्षितता</string>
+    <string name="catalogue_diagram_anal_desc">स्वच्छता, आराम आणि संरक्षणविषयक विचार</string>
+    <string name="catalogue_diagram_anal_caption">आराम, स्वच्छता आणि थांबण्याचे संकेत याबाबत चर्चा करा.</string>
+    <string name="catalogue_diagram_media_title">माध्यम नोंदणीसाठी स्वतंत्र संमती</string>
+    <string name="catalogue_diagram_media_desc">छायाचित्र, ध्वनी, व्हिडिओ, संचयन आणि सामायिकरण यांसाठी स्वतंत्र परवानगी</string>
+    <string name="catalogue_diagram_media_caption">एका प्रकारच्या नोंदीची संमती इतर प्रकारांना लागू होत नाही.</string>
+    <string name="catalogue_diagram_capacity_title">निर्णयक्षमता आणि स्वेच्छेने सहभाग</string>
+    <string name="catalogue_diagram_capacity_desc">निर्णय घेण्याच्या क्षमतेवर परिणाम करणारे घटक</string>
+    <string name="catalogue_diagram_capacity_caption">दबाव किंवा निर्णयक्षमता कमी असल्यास कृती थांबवा.</string>
+    <string name="catalogue_progress_title">संमती नोंद प्रगती</string>
+    <string name="catalogue_progress_notice">अंतिम नोंद तयार करण्यापूर्वी सर्व आवश्यक बाबींची पूर्तता करा.</string>
+    <string name="catalogue_progress_resolved">निराकरण झाले</string>
+    <string name="catalogue_progress_reviewed">पुनरावलोकन झाले</string>
+    <string name="catalogue_progress_unanswered">उत्तर दिलेले नाही</string>
+    <string name="catalogue_progress_hidden">भागीदाराची निवड अद्याप लपवलेली आहे</string>
+    <string name="catalogue_progress_agreed">सहमत</string>
+    <string name="catalogue_progress_declined">असहमत</string>
+    <string name="catalogue_progress_discuss">आधी चर्चा करा</string>
+    <string name="catalogue_progress_not_decided">निर्णय घेतलेला नाही</string>
 
     <!-- Catalogue education heading -->
-    <string name="catalogue_education_health_safety">Health &amp; Safety Information</string>
+    <string name="catalogue_education_health_safety">आरोग्य आणि सुरक्षितता</string>
 
     <!-- Catalogue accessibility actions -->
-    <string name="catalogue_category_expand">Expand %1$s</string>
-    <string name="catalogue_category_collapse">Collapse %1$s</string>
+    <string name="catalogue_category_expand">वर्ग उघडा</string>
+    <string name="catalogue_category_collapse">वर्ग बंद करा</string>
 
     <!-- Report centre presentation localization -->
-    <string name="report_localized_scope_title">Point-in-Time Record Scope (Not Universal or Irrevocable Consent)</string>
-    <string name="report_localized_pending_activity">• %1$s: Needs %2$s</string>
-    <string name="report_localized_format_details">%1$s: %2$s. Includes all 10 required sections (declarations, selfie SHA-256, mutual confirmations, parameter &amp; withdrawal history, time/GPS telemetry, integrity manifest, and legal notice).</string>
-    <string name="report_localized_device_key">Participant Device Key (%1$s): %2$s</string>
-    <string name="report_localized_publisher_digest">Software Publisher APK Digest: %1$s...</string>
-    <string name="report_localized_participants">Participants: %1$s</string>
-    <string name="report_localized_agreement_counts">Mutually Agreed: %1$s · Not Mutually Agreed: %2$s · Mutually Declined: %3$s</string>
-    <string name="report_localized_individual_counts">Individual: Local (Agree %1$s, Decline %2$s) | Partner (Agree %3$s, Decline %4$s)</string>
-    <string name="report_localized_other_counts">Conditions: %1$s · Custom Agreements: %2$s · Prior Draft Unresolved: %3$s · Version Changes: %4$s · Withdrawals: %5$s</string>
-    <string name="report_localized_record_sha">Record SHA-256: %1$s...</string>
-    <string name="report_localized_signature_status">Signature Status: %1$s</string>
-    <string name="report_localized_delete_cd">Delete report %1$s</string>
-    <string name="report_localized_synthetic_badge">SYNTHETIC TEST REPORT — NOT VALID EVIDENCE</string>
-    <string name="report_localized_format_primary_chip">PDF (Primary)</string>
-    <string name="report_localized_format_editable_chip">%1$s (Editable)</string>
+    <string name="report_localized_scope_title">अहवालाची व्याप्ती</string>
+    <string name="report_localized_pending_activity">प्रलंबित कृती</string>
+    <string name="report_localized_format_details">अहवाल स्वरूपाचा तपशील</string>
+    <string name="report_localized_device_key">डिव्हाइस स्वाक्षरी की</string>
+    <string name="report_localized_publisher_digest">प्रकाशक डाइजेस्ट</string>
+    <string name="report_localized_participants">सहभागी व्यक्ती</string>
+    <string name="report_localized_agreement_counts">संमतीची एकूण संख्या</string>
+    <string name="report_localized_individual_counts">वैयक्तिक निवडींची संख्या</string>
+    <string name="report_localized_other_counts">इतर नोंदींची संख्या</string>
+    <string name="report_localized_record_sha">नोंद SHA-256</string>
+    <string name="report_localized_signature_status">स्वाक्षरी स्थिती</string>
+    <string name="report_localized_delete_cd">अहवाल हटवा</string>
+    <string name="report_localized_synthetic_badge">कृत्रिम चाचणी</string>
+    <string name="report_localized_format_primary_chip">प्राथमिक पुरावा स्वरूप</string>
+    <string name="report_localized_format_editable_chip">संपादनयोग्य प्रत</string>
 
     <!-- Hindi education content for affection and romantic intimacy catalogue entries -->
     <string name="catalogue_entry_aff_holding_hands_definition">Interlacing fingers or clasping hands together in a gentle, affectionate gesture.</string>
