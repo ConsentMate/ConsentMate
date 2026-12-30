@@ -1114,10 +1114,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                 english.replace("Generated ", "ರಚಿಸಲಾಗಿದೆ: ").replace(" Report (", " ವರದಿ (").replace(").", ")")
             english.startsWith("Export ") && english.endsWith(" Report") ->
                 english.removePrefix("Export ").removeSuffix(" Report") + " ವರದಿ ರಫ್ತುಮಾಡಿ"
-            english.startsWith("Added \\"") ->
-                english.replaceFirst("Added \\"", "ಸೇರಿಸಲಾಗಿದೆ \\"").replace("\\" & synced to partner; awaiting mutual resolution & confirmation.", "\\" ಪಾಲುದಾರರೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ; ಪರಸ್ಪರ ಇತ್ಯರ್ಥ ಮತ್ತು ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ.")
-            english.startsWith("Attached condition \\"") ->
-                "ಸೇರಿಸಿದ ಷರತ್ತು: " + english.removePrefix("Attached condition \\"").substringBefore("\\" & synced for independent partner review.")
+            english.startsWith("Added \"") ->
+                english.replaceFirst("Added \"", "ಸೇರಿಸಲಾಗಿದೆ \"").replace("\" & synced to partner; awaiting mutual resolution & confirmation.", "\" ಪಾಲುದಾರರೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ; ಪರಸ್ಪರ ಇತ್ಯರ್ಥ ಮತ್ತು ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ.")
+            english.startsWith("Attached condition \"") ->
+                "ಸೇರಿಸಿದ ಷರತ್ತು: " + english.removePrefix("Attached condition \"").substringBefore("\" & synced for independent partner review.")
             else -> english
         }
     }
