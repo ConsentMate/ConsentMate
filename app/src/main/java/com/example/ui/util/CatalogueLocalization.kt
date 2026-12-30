@@ -1074,6 +1074,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         "Both participants independently approved the exact same joint selfie." to "दोनों प्रतिभागियों ने उसी संयुक्त सेल्फ़ी को स्वतंत्र रूप से स्वीकृत किया।",
         "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "स्वीकृति साथी के फ़ोन पर नहीं भेजी गई। फिर से कनेक्ट करके प्रयास करें; इस डिवाइस ने स्वीकृति दर्ज नहीं की है।"
     )
+    return exact[english] ?: when {
         english.startsWith("Blocked extra participant connection attempt (") && english.endsWith(").") ->
             "अतिरिक्त प्रतिभागी के कनेक्शन प्रयास को अवरुद्ध किया गया (" + english.substringAfter("(").removeSuffix(").") + ")।"
         english.startsWith("Saved self-declared 18+ profile & coordinates (acc: ") ->
@@ -1088,7 +1089,6 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.removePrefix("Generated ").substringBefore(" (") + " रिपोर्ट बनाई गई (" + english.substringAfter(" (").removeSuffix(").") + ")।"
         english.startsWith("Launcher preset updated to '") ->
             "लॉन्चर प्रीसेट अपडेट किया गया: '" + english.substringAfter("Launcher preset updated to '").substringBefore("'. Android launchers") + "'। Android लॉन्चर को अपडेट होने में कुछ सेकंड लग सकते हैं।"
-    return exact[english] ?: when {
         english.startsWith("Connecting to ") && english.endsWith("...") ->
             "कनेक्ट किया जा रहा है: " + english.removePrefix("Connecting to ").removeSuffix("...")
         english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") ->
