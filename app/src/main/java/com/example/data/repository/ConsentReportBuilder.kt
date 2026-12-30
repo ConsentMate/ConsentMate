@@ -517,7 +517,7 @@ internal object ConsentReportBuilder {
 
     private fun reportStatusLabel(param: ConsentParameter, languageCode: String): String = when {
         param.status == AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline } ->
-            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों में मतभेद के कारण अवरುದ್ಧ"; else -> "Blocked by Condition Conflict" }
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों में मतभेद के कारण अवरುದ್ಧ"; else -> ConsentReportLocalization.conditionConflictStatus(languageCode) }
         param.status == AgreementStatus.AGREED && param.hasUnresolvedOrConflictingConditions ->
             when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ"; ConsentReportLocalization.isMarathi(languageCode) -> "अटींचे पुनरावलोकन प्रलंबित"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों की समीक्षा लंबित"; else -> "Pending Condition Review" }
         param.status == AgreementStatus.AGREED && param.conditions.isNotEmpty() ->
