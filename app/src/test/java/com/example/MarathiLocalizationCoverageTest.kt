@@ -218,6 +218,7 @@ class MarathiLocalizationCoverageTest {
         assertEquals("GPS स्थान-निर्देशांक", localizedUiTextForLocale("GPS Coordinates", "mr-IN"))
         assertEquals("होय", localizedUiTextForLocale("Yes", "mr-IN"))
         assertEquals("नाही", localizedUiTextForLocale("No", "mr-IN"))
+        assertEquals("आत्ताच", localizedUiTextForLocale("Just now", "mr-IN"))
     }
 
     @Test
