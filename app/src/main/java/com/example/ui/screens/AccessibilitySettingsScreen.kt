@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -368,7 +369,7 @@ fun AccessibilitySettingsScreen(
             }
             Image(
                 painter = painterResource(R.drawable.wcag_22_aa_blue),
-                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentDescription = localizedUiText("WCAG 2.2 AA accessibility conformance mark"),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().height(80.dp)
             )

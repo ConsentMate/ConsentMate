@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiTextForLocale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import com.example.ui.components.ConsentMatePrimaryButton
 import com.example.ui.components.ConsentMateSecondaryButton
 import com.example.ui.components.ConsentMateTopBar
 import com.example.ui.components.StatusPill
+import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.viewmodel.ConsentMateUiState
 
@@ -72,6 +74,8 @@ fun DeveloperTestDashboardScreen(
     onOpenSessionDashboard: () -> Unit
 ) {
     val ext = LocalConsentMateColors.current
+    val language = LocalAppLanguage.current
+    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
     var lastTestResultMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -80,8 +84,8 @@ fun DeveloperTestDashboardScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
-            title = "Developer Test Dashboard",
-            subtitle = "Synthetic Solo Testing & Sandbox Controls"
+            title = localize("Developer Test Dashboard"),
+            subtitle = localize("Synthetic Solo Testing & Sandbox Controls")
         )
 
         Column(
@@ -109,14 +113,12 @@ fun DeveloperTestDashboardScreen(
                         tint = ext.warning
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "DEVELOPER TEST MODE — SYNTHETIC SANDBOX",
+                        Text(text = localize("DEVELOPER TEST MODE — SYNTHETIC SANDBOX"),
                             style = MaterialTheme.typography.titleSmall,
                             color = ext.warning,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Production records and real consent workflows are isolated. Use simulation tools below for solo testing.",
+                        Text(text = localize("Production records and real consent workflows are isolated. Use simulation tools below for solo testing."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -148,27 +150,25 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Quick Solo Setup",
+                    Text(text = localize("Quick Solo Setup"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens.",
+                    Text(text = localize("Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     ConsentMatePrimaryButton(
-                        text = "Simulate Full 1-to-1 Unlock",
+                        text = localize("Simulate Full 1-to-1 Unlock"),
                         onClick = {
                             onSimulateFullUnlock()
-                            lastTestResultMessage = "Passed: Full session unlocked with synthetic participant and confirmed selfie."
+                            lastTestResultMessage = localize("Passed: Full session unlocked with synthetic participant and confirmed selfie.")
                         },
                         icon = Icons.Rounded.LockOpen,
                         testTag = "dev_sim_full_unlock"
                     )
                     ConsentMateSecondaryButton(
-                        text = "Open Session Dashboard",
+                        text = localize("Open Session Dashboard"),
                         onClick = onOpenSessionDashboard,
                         icon = Icons.Rounded.Shield,
                         testTag = "dev_open_dashboard"
@@ -178,23 +178,21 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "12-Category Catalogue Scenario Simulation",
+                    Text(text = localize("12-Category Catalogue Scenario Simulation"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states.",
+                    Text(text = localize("Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         DeveloperCatalogueScenario.entries.forEach { scenario ->
                             ConsentMateSecondaryButton(
-                                text = scenario.label,
+                                text = localize(scenario.label),
                                 onClick = {
                                     onSimulateCatalogueScenario(scenario)
-                                    lastTestResultMessage = "Applied: ${scenario.description}"
+                                    lastTestResultMessage = "${localize("Applied")}: ${scenario.description}"
                                 },
                                 testTag = "dev_scenario_${scenario.name.lowercase()}"
                             )
@@ -205,8 +203,7 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Targeted Scenario Simulation",
+                    Text(text = localize("Targeted Scenario Simulation"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
@@ -215,50 +212,50 @@ fun DeveloperTestDashboardScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ConsentMateSecondaryButton(
-                            text = "Test Underage Rejection",
+                            text = localize("Test Underage Rejection"),
                             onClick = {
                                 onSimulateUnderageProfile()
-                                lastTestResultMessage = "Passed: Underage profile (17 yrs) correctly blocked by eligibility rules."
+                                lastTestResultMessage = localize("Passed: Underage profile (17 yrs) correctly blocked by eligibility rules.")
                             },
                             testTag = "dev_sim_underage"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test GPS Mock Flag",
+                            text = localize("Test GPS Mock Flag"),
                             onClick = {
                                 onSimulateGpsMock()
-                                lastTestResultMessage = "Passed: Mock location indicator and accuracy telemetry recorded."
+                                lastTestResultMessage = localize("Passed: Mock location indicator and accuracy telemetry recorded.")
                             },
                             testTag = "dev_sim_gps_mock"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Bluetooth Drop",
+                            text = localize("Test Bluetooth Drop"),
                             onClick = {
                                 onSimulateBluetoothDrop()
-                                lastTestResultMessage = "Passed: Bluetooth link dropped; shared edits paused safely."
+                                lastTestResultMessage = localize("Passed: Bluetooth link dropped; shared edits paused safely.")
                             },
                             testTag = "dev_sim_bt_drop"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Selfie Rejection",
+                            text = localize("Test Selfie Rejection"),
                             onClick = {
                                 onSimulateSelfieReject()
-                                lastTestResultMessage = "Passed: Selfie rejected; approvals invalidated."
+                                lastTestResultMessage = localize("Passed: Selfie rejected; approvals invalidated.")
                             },
                             testTag = "dev_sim_selfie_reject"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Version Conflict",
+                            text = localize("Test Version Conflict"),
                             onClick = {
                                 onSimulateConflict()
-                                lastTestResultMessage = "Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced."
+                                lastTestResultMessage = localize("Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced.")
                             },
                             testTag = "dev_sim_conflict"
                         )
                         ConsentMateSecondaryButton(
-                            text = "Test Immediate Withdrawal",
+                            text = localize("Test Immediate Withdrawal"),
                             onClick = {
                                 onSimulateImmediateWithdrawal()
-                                lastTestResultMessage = "Passed: Consent withdrawn immediately offline."
+                                lastTestResultMessage = localize("Passed: Consent withdrawn immediately offline.")
                             },
                             testTag = "dev_sim_withdrawal"
                         )
@@ -268,20 +265,18 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Report Generation & Watermark Test",
+                    Text(text = localize("Report Generation & Watermark Test"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE.",
+                    Text(text = localize("Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ReportFormat.entries.forEach { fmt ->
                             ConsentMateSecondaryButton(
-                                text = "Gen ${fmt.label} Report",
+                                text = "${fmt.label} ${localize("Report Generate")}",
                                 onClick = {
                                     onGenerateSyntheticReport(fmt)
                                     lastTestResultMessage = if (uiState.finalisationGate.isMutuallyFinalised) {
@@ -299,22 +294,21 @@ fun DeveloperTestDashboardScreen(
 
             ConsentMateCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Sandbox Maintenance",
+                    Text(text = localize("Sandbox Maintenance"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
                     ConsentMateSecondaryButton(
-                        text = "Reset Test Environment Only",
+                        text = localize("Reset Test Environment Only"),
                         onClick = {
                             onResetTestEnvironment()
-                            lastTestResultMessage = "Reset: Cleared synthetic test records without affecting production data."
+                            lastTestResultMessage = localize("Reset: Cleared synthetic test records without affecting production data.")
                         },
                         icon = Icons.Rounded.Refresh,
                         testTag = "dev_reset_sandbox"
                     )
                     ConsentMateSecondaryButton(
-                        text = "Exit Developer Mode",
+                        text = localize("Exit Developer Mode"),
                         onClick = onExitDeveloperMode,
                         icon = Icons.Rounded.ExitToApp,
                         testTag = "dev_exit_button"

@@ -1834,7 +1834,8 @@ class LocalConsentSessionRepository(
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
         publisherInfo: PublisherAttestationInfo,
-        isSimulated: Boolean
+        isSimulated: Boolean,
+        languageCode: String
     ): Result<ConsentReport> {
         val currentSession = _sessionState.value
         val versionsSnapshot = _recordVersions.value
@@ -1883,7 +1884,8 @@ class LocalConsentSessionRepository(
             selfieState = selfieState,
             deviceKeyMetadata = deviceKeyMetadata,
             publisherInfo = publisherInfo,
-            isSimulated = effectiveSimulated
+            isSimulated = effectiveSimulated,
+            languageCode = languageCode
         )
 
         val exportResult = reportExporter.exportReport(
@@ -1894,7 +1896,8 @@ class LocalConsentSessionRepository(
             connectionState = connectionState,
             selfieState = selfieState,
             deviceKeyMetadata = deviceKeyMetadata,
-            publisherInfo = publisherInfo
+            publisherInfo = publisherInfo,
+            languageCode = languageCode
         )
 
         return exportResult.map { file ->

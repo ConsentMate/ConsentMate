@@ -38,11 +38,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.model.ActivityCondition
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.CatalogueEntryDefinition
@@ -51,6 +53,16 @@ import com.example.domain.model.ConsentParameter
 import com.example.domain.model.ParameterParticipantVote
 import com.example.domain.model.StandardIntimacyCatalogue
 import com.example.ui.theme.LocalConsentMateColors
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedConditionTypeLabel
+import com.example.ui.util.localizedConditionAckStatus
+import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedCatalogueDefinition
+import com.example.ui.util.localizedParameterStatusLabel
+import com.example.ui.util.localizedVoteLabel
+import com.example.ui.util.localizedVoteDescription
+import com.example.ui.util.localizedAgreementStatus
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -69,6 +81,8 @@ fun ParameterItemCard(
     val ext = LocalConsentMateColors.current
     var showNoteEditor by remember(parameter.id) { mutableStateOf(false) }
     val catalogueEntry = remember(parameter.id) { StandardIntimacyCatalogue.findById(parameter.id) }
+    val displayTitle = catalogueEntry?.let { localizedCatalogueEntryName(it) } ?: parameter.title
+    val displayDescription = catalogueEntry?.let { localizedCatalogueDefinition(it) } ?: parameter.description
     val hidePartnerVote = privateSelectionMode && !parameter.hasLocalResponded
 
     val (pillBg, pillFg) = when {
@@ -103,13 +117,13 @@ fun ParameterItemCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${parameter.category.number}. ${parameter.category.title.uppercase()}",
+                        text = "${parameter.category.number}. ${localizedCategoryTitle(parameter.category).uppercase()}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                     if (!parameter.isStandardCatalogueItem) {
                         Text(
-                            text = "CUSTOM PARTICIPANT AGREEMENT",
+                            text = stringResource(R.string.parameter_custom_badge),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = ext.goldAccent
@@ -130,7 +144,7 @@ fun ParameterItemCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Info,
-                                contentDescription = "View educational definition and safety details for ${parameter.title}",
+                                contentDescription = stringResource(R.string.parameter_info_cd, displayTitle),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -146,7 +160,7 @@ fun ParameterItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.AddCircleOutline,
-                            contentDescription = "Attach condition or protection requirement for ${parameter.title}",
+                            contentDescription = "${localizedUiText("Attach condition or protection requirement for")} $displayTitle",
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -160,7 +174,7 @@ fun ParameterItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.EditNote,
-                            contentDescription = "Add or edit note for ${parameter.title}",
+                            contentDescription = "${localizedUiText("Add or edit note for")} $displayTitle",
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -173,7 +187,7 @@ fun ParameterItemCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 StatusPill(
-                    label = parameter.statusLabelWithConditions,
+                    label = localizedParameterStatusLabel(parameter),
                     containerColor = pillBg,
                     contentColor = pillFg,
                     icon = if (parameter.status == AgreementStatus.MUTUALLY_DECLINED ||
@@ -186,12 +200,12 @@ fun ParameterItemCard(
             }
 
             Text(
-                text = parameter.title,
+                text = displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = parameter.description,
+                text = displayDescription,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -202,15 +216,15 @@ fun ParameterItemCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "$localParticipantLabel: ${parameter.localVote.label}",
+                    text = "$localParticipantLabel: ${localizedVoteLabel(parameter.localVote)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = if (hidePartnerVote) {
-                        "$partnerParticipantLabel: Hidden until you select your response"
+                        "$partnerParticipantLabel: ${stringResource(R.string.parameter_partner_hidden)}"
                     } else {
-                        "$partnerParticipantLabel: ${parameter.partnerVote.label}"
+                        "$partnerParticipantLabel: ${localizedVoteLabel(parameter.partnerVote)}"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (hidePartnerVote) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
@@ -222,7 +236,7 @@ fun ParameterItemCard(
                 parameter.status == AgreementStatus.MUTUALLY_DECLINED
             ) {
                 Text(
-                    text = "Classification note: ${parameter.status.label} is NOT consent or permission.",
+                    text = stringResource(R.string.parameter_classification_note, localizedAgreementStatus(parameter.status)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -277,12 +291,12 @@ fun ParameterItemCard(
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = vote.label + if (vote.isUnresolved) " (Unresolved Draft)" else "",
+                                    text = localizedVoteLabel(vote) + if (vote.isUnresolved) " " + stringResource(R.string.vote_unresolved_suffix) else "",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (isSelected) selectedFg else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = vote.description,
+                                    text = localizedVoteDescription(vote),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (isSelected) selectedFg.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -305,7 +319,7 @@ fun ParameterItemCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Attached Conditions (${parameter.conditions.size})",
+                            text = stringResource(R.string.parameter_attached_conditions, parameter.conditions.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -324,7 +338,7 @@ fun ParameterItemCard(
 
             if (parameter.note.isNotBlank() && !showNoteEditor) {
                 Text(
-                    text = "Note: ${parameter.note}",
+                    text = stringResource(R.string.parameter_note_label, parameter.note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -334,8 +348,8 @@ fun ParameterItemCard(
                 OutlinedTextField(
                     value = parameter.note,
                     onValueChange = onNoteChange,
-                    label = { Text("Shared Clarifying Note (Clears Prior Confirmation)") },
-                    placeholder = { Text("Optional context agreed together") },
+                    label = { Text(stringResource(R.string.parameter_note_input_label)) },
+                    placeholder = { Text(stringResource(R.string.parameter_note_hint)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -371,7 +385,7 @@ private fun ConditionRowCard(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = condition.type.label,
+                text = localizedConditionTypeLabel(condition.type),
                 style = MaterialTheme.typography.labelLarge,
                 color = border
             )
@@ -380,7 +394,7 @@ private fun ConditionRowCard(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "$localParticipantLabel: ${condition.localAck.label} • $partnerParticipantLabel: ${condition.partnerAck.label}",
+                text = "$localParticipantLabel: ${localizedConditionAckStatus(condition.localAck)} • $partnerParticipantLabel: ${localizedConditionAckStatus(condition.partnerAck)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -396,7 +410,7 @@ private fun ConditionRowCard(
                             .focusHighlight(RoundedCornerShape(10.dp))
                             .testTag("cond_ack_${condition.id}")
                     ) {
-                        Text(if (condition.localAck == ConditionAckStatus.ACKNOWLEDGED) "Acknowledged ✓" else "Acknowledge Condition")
+                        Text(localizedUiText(if (condition.localAck == ConditionAckStatus.ACKNOWLEDGED) "Acknowledged ✓" else "Acknowledge Condition"))
                     }
                     OutlinedButton(
                         onClick = { onRespond(ConditionAckStatus.DECLINED) },
@@ -406,7 +420,7 @@ private fun ConditionRowCard(
                             .testTag("cond_decline_${condition.id}")
                     ) {
                         Text(
-                            if (condition.localAck == ConditionAckStatus.DECLINED) "Declined ✕" else "Decline Condition",
+                            localizedUiText(if (condition.localAck == ConditionAckStatus.DECLINED) "Declined ✕" else "Decline Condition"),
                             color = MaterialTheme.colorScheme.error
                         )
                     }

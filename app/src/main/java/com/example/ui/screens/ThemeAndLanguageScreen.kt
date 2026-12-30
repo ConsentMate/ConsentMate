@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedLanguageDropdownLabel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -166,7 +168,7 @@ fun ThemeAndLanguageScreen(
                         onExpandedChange = { languageDropdownExpanded = !languageDropdownExpanded }
                     ) {
                         OutlinedTextField(
-                            value = settings.appLanguage.dropdownLabel,
+                            value = localizedLanguageDropdownLabel(settings.appLanguage),
                             onValueChange = {},
                             readOnly = true,
                             label = { Text(stringResource(R.string.language_dropdown_label)) },
@@ -185,7 +187,7 @@ fun ThemeAndLanguageScreen(
                         ) {
                             AppLanguage.entries.forEach { lang ->
                                 DropdownMenuItem(
-                                    text = { Text(lang.dropdownLabel) },
+                                    text = { Text(localizedLanguageDropdownLabel(lang)) },
                                     trailingIcon = if (lang == settings.appLanguage) {
                                         { Icon(Icons.Rounded.CheckCircle, contentDescription = null) }
                                     } else null,
@@ -295,6 +297,9 @@ fun ThemeAndLanguageScreen(
                 val applied = settings.appTheme == themeId
                 val themeTitle = localizedThemeName(themeId)
                 val themeSubtitle = localizedThemeSubtitle(themeId)
+                val appliedStateLabel = localizedUiText("Applied")
+                val previewingStateLabel = localizedUiText("Previewing")
+                val notSelectedStateLabel = localizedUiText("Not selected")
 
                 Surface(
                     modifier = Modifier
@@ -306,7 +311,7 @@ fun ThemeAndLanguageScreen(
                             onStartThemePreview(themeId)
                         }
                         .semantics(mergeDescendants = true) {
-                            stateDescription = if (applied) "Applied" else if (selected) "Previewing" else "Not selected"
+                            stateDescription = if (applied) appliedStateLabel else if (selected) previewingStateLabel else notSelectedStateLabel
                         }
                         .testTag("theme_card_${themeId.id}"),
                     shape = MaterialTheme.shapes.large,

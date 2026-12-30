@@ -45,15 +45,31 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.model.CatalogueEntryDefinition
 import com.example.domain.model.ClinicalDiagramType
+import com.example.data.repository.ConsentReportLocalization
+import com.example.ui.theme.LocalAppLanguage
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.ui.theme.LocalConsentMateColors
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCatalogueEntryName
+import com.example.ui.util.localizedCatalogueSynonyms
+import com.example.ui.util.localizedCatalogueDefinition
+import com.example.ui.util.localizedCatalogueExplanation
+import com.example.ui.util.localizedCatalogueHealthSafety
+import com.example.ui.util.localizedCatalogueProtection
+import com.example.ui.util.localizedCatalogueFurtherInformation
+import com.example.ui.util.localizedCatalogueSynonyms
+import com.example.ui.util.localizedClinicalDiagramTitle
+import com.example.ui.util.localizedClinicalDiagramDescription
+import com.example.ui.util.localizedClinicalDiagramCaption
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -62,8 +78,15 @@ fun CatalogueEducationSheet(
     onDismiss: () -> Unit
 ) {
     val ext = LocalConsentMateColors.current
+    val language = LocalAppLanguage.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDiagram by remember(entry.id) { mutableStateOf(false) }
+    val localizedDefinition = localizedCatalogueDefinition(entry)
+    val localizedExplanation = localizedCatalogueExplanation(entry)
+    val localizedHealthSafety = localizedCatalogueHealthSafety(entry)
+    val localizedProtection = localizedCatalogueProtection(entry)
+    val localizedFurtherInformation = localizedCatalogueFurtherInformation(entry)
+    val localizedRelatedTerms = localizedCatalogueSynonyms(entry)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -87,29 +110,29 @@ fun CatalogueEducationSheet(
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Category ${entry.category.number}: ${entry.category.title}",
+                    text = stringResource(R.string.catalogue_education_category, entry.category.number, localizedCategoryTitle(entry.category)),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Text(
-                text = entry.standardName,
+                text = localizedCatalogueEntryName(entry),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }
             )
 
             EducationSectionBlock(
-                title = "Plain-Language Definition",
-                body = entry.simpleDefinition
+                title = stringResource(R.string.catalogue_education_definition),
+                body = localizedDefinition
             )
 
             EducationSectionBlock(
-                title = "Anatomical & Practical Explanation",
-                body = entry.anatomicalOrPracticalExplanation
+                title = stringResource(R.string.catalogue_education_explanation),
+                body = localizedExplanation
             )
 
-            if (entry.healthAndSafetyInfo.isNotBlank()) {
+            if (localizedHealthSafety.isNotBlank()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
@@ -130,14 +153,14 @@ fun CatalogueEducationSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Health & Safety Information",
+                                text = stringResource(R.string.catalogue_education_health_safety),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.semantics { heading() }
                             )
                         }
                         Text(
-                            text = entry.healthAndSafetyInfo,
+                            text = localizedHealthSafety,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -145,7 +168,7 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.protectionConsiderations.isNotBlank()) {
+            if (localizedProtection.isNotBlank()) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = ext.successContainer.copy(alpha = 0.55f),
@@ -166,14 +189,14 @@ fun CatalogueEducationSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Protection & Boundary Considerations",
+                                text = stringResource(R.string.catalogue_education_protection),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = ext.success,
                                 modifier = Modifier.semantics { heading() }
                             )
                         }
                         Text(
-                            text = entry.protectionConsiderations,
+                            text = localizedProtection,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -181,10 +204,10 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.furtherInformation.isNotBlank()) {
+            if (localizedFurtherInformation.isNotBlank()) {
                 EducationSectionBlock(
-                    title = "Further Information & Autonomy Note",
-                    body = entry.furtherInformation
+                    title = stringResource(R.string.catalogue_education_further_info),
+                    body = localizedFurtherInformation
                 )
             }
 
@@ -203,8 +226,8 @@ fun CatalogueEducationSheet(
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(
-                        if (showDiagram) "Hide Neutral Educational Diagram"
-                        else "Show Neutral Educational Diagram"
+                        if (showDiagram) stringResource(R.string.catalogue_education_diagram_hide)
+                        else stringResource(R.string.catalogue_education_diagram_show)
                     )
                 }
 
@@ -213,10 +236,10 @@ fun CatalogueEducationSheet(
                 }
             }
 
-            if (entry.searchSynonyms.isNotEmpty()) {
+            if (localizedRelatedTerms.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Related Terms",
+                        text = stringResource(R.string.catalogue_education_related_terms),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -224,7 +247,7 @@ fun CatalogueEducationSheet(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        entry.searchSynonyms.take(8).forEach { term ->
+                        localizedRelatedTerms.take(8).forEach { term ->
                             AssistChip(
                                 onClick = {},
                                 label = { Text(term, style = MaterialTheme.typography.labelSmall) },
@@ -240,7 +263,7 @@ fun CatalogueEducationSheet(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Text(
-                    text = ConsentFinalisationEvaluator.MEDICAL_AND_CAPACITY_NOTICE,
+                    text = ConsentReportLocalization.medicalCapacityNotice(language.localeCode),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(10.dp)
@@ -271,6 +294,7 @@ private fun EducationSectionBlock(title: String, body: String) {
 
 @Composable
 private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
+    val localizedDiagramDescription = localizedClinicalDiagramDescription(diagramType)
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
@@ -290,7 +314,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = diagramType.title,
+                text = localizedClinicalDiagramTitle(diagramType),
                 style = MaterialTheme.typography.labelLarge,
                 color = primary,
                 modifier = Modifier.semantics { heading() }
@@ -303,7 +327,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
                         MaterialTheme.colorScheme.surfaceContainerLow,
                         RoundedCornerShape(10.dp)
                     )
-                    .semantics { contentDescription = diagramType.accessibilityDescription },
+                    .semantics { contentDescription = localizedDiagramDescription },
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(
@@ -427,7 +451,7 @@ private fun NeutralClinicalDiagramCard(diagramType: ClinicalDiagramType) {
                 }
             }
             Text(
-                text = diagramType.caption,
+                text = localizedClinicalDiagramCaption(diagramType),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

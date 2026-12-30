@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -229,7 +230,7 @@ fun PermissionsReadinessScreen(
                                 )
                                 Column {
                                     Text(
-                                        text = item.title,
+                                        text = localizedUiText(item.title),
                                         style = MaterialTheme.typography.titleMedium,
                                         modifier = Modifier.semantics { heading() }
                                     )
@@ -243,7 +244,7 @@ fun PermissionsReadinessScreen(
                                 }
                             }
                             StatusPill(
-                                label = pillLabel,
+                                label = localizedUiText(pillLabel),
                                 containerColor = pillBg,
                                 contentColor = pillFg,
                                 icon = if (item.status == ReadinessStatus.GRANTED) {
@@ -255,7 +256,7 @@ fun PermissionsReadinessScreen(
                         }
 
                         Text(
-                            text = item.rationale,
+                            text = localizedUiText(item.rationale),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -271,12 +272,12 @@ fun PermissionsReadinessScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
-                                    text = item.hardwareDetail,
+                                    text = localizedUiText(item.hardwareDetail),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = item.systemNote,
+                                    text = localizedUiText(item.systemNote),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

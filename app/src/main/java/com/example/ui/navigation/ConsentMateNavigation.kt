@@ -1,5 +1,7 @@
 package com.example.ui.navigation
 
+import com.example.ui.util.localizedUiText
+
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -186,9 +188,10 @@ fun ConsentMateAppShell(viewModel: ConsentMateViewModel) {
     val currentDestination = backStackEntry?.destination
     val currentRoute = currentDestination?.route
     val snackbarHostState = remember { SnackbarHostState() }
+    val localizedFeedbackMessage = uiState.latestFeedbackMessage?.let { localizedUiText(it) }
 
-    LaunchedEffect(uiState.latestFeedbackMessage) {
-        val msg = uiState.latestFeedbackMessage
+    LaunchedEffect(localizedFeedbackMessage) {
+        val msg = localizedFeedbackMessage
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
             viewModel.clearFeedbackMessage()

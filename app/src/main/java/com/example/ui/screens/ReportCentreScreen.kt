@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
+import com.example.ui.util.localizedUiTextForLocale
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +66,7 @@ import androidx.core.content.FileProvider
 import com.example.R
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.data.repository.ConsentReportBuilder
+import com.example.data.repository.ConsentReportLocalization
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.ReportFormat
 import com.example.domain.model.SessionLifecycleStatus
@@ -137,13 +142,12 @@ fun ReportCentreScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = "${report.title} (${report.format.label})",
+                Text(text = localizedUiText("${report.title} (${report.format.label})"),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() }
                 )
                 StatusPill(
-                    label = report.format.classificationLabel,
+                    label = ConsentReportLocalization.classification(report.format, language.localeCode),
                     containerColor = if (report.format == ReportFormat.PDF) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
@@ -247,13 +251,13 @@ fun ReportCentreScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "Point-in-Time Record Scope (Not Universal or Irrevocable Consent)",
+                            text = stringResource(R.string.report_localized_scope_title),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE,
+                            text = ConsentReportLocalization.nonIrrevocableNotice(language.localeCode),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
@@ -278,7 +282,7 @@ fun ReportCentreScreen(
                                 modifier = Modifier.weight(1f).semantics { heading() }
                             )
                             StatusPill(
-                                label = if (canGenerateReport) "Unlocked" else "Mutual Confirm Required",
+                                label = localizedUiText(if (canGenerateReport) "Unlocked" else "Mutual Confirm Required"),
                                 containerColor = if (canGenerateReport) ext.successContainer else MaterialTheme.colorScheme.errorContainer,
                                 contentColor = if (canGenerateReport) ext.success else MaterialTheme.colorScheme.error
                             )
@@ -308,7 +312,7 @@ fun ReportCentreScreen(
                                 if (gate.outstandingActivities.isNotEmpty()) {
                                     gate.outstandingActivities.forEach { item ->
                                         Text(
-                                            text = "• ${item.title}: Needs ${item.formatPendingParticipants(uiState.privacyAwareLocalLabel, uiState.privacyAwarePartnerLabel)}",
+                                            text = stringResource(R.string.report_localized_pending_activity, localizedConsentParameterTitle(item), localizedOutstandingParticipants(item, uiState.privacyAwareLocalLabel, uiState.privacyAwarePartnerLabel)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.error
                                         )
@@ -324,7 +328,7 @@ fun ReportCentreScreen(
                                     onClick = { selectedFormat = fmt },
                                     label = {
                                         Text(
-                                            if (fmt == ReportFormat.PDF) "PDF (Primary)" else "${fmt.label} (Editable)"
+                                            if (fmt == ReportFormat.PDF) stringResource(R.string.report_localized_format_primary_chip) else stringResource(R.string.report_localized_format_editable_chip, fmt.label)
                                         )
                                     },
                                     modifier = Modifier
@@ -336,7 +340,7 @@ fun ReportCentreScreen(
                         }
 
                         Text(
-                            text = "${selectedFormat.label}: ${selectedFormat.classificationLabel}. Includes all 10 required sections (declarations, selfie SHA-256, mutual confirmations, parameter & withdrawal history, time/GPS telemetry, integrity manifest, and legal notice).",
+                            text = stringResource(R.string.report_localized_format_details, selectedFormat.label, ConsentReportLocalization.classification(selectedFormat, language.localeCode)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -394,11 +398,11 @@ fun ReportCentreScreen(
                             }
                             StatusPill(
                                 label = when (liveSignatureStatus) {
-                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "Both Device Confirmations Recorded"
-                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "Local Device Key / Signature Unverified"
-                                    SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "Partner Signature Recorded / Unverified"
-                                    SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "Signature Metadata Incomplete"
-                                    SignatureArchitectureStatus.NOT_YET_SIGNED -> "Keystore Pending"
+                                    SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> localizedUiText("Both Device Confirmations Recorded")
+                                    SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> localizedUiText("Local Device Key / Signature Unverified")
+                                    SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> localizedUiText("Partner Signature Recorded / Unverified")
+                                    SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> localizedUiText("Signature Metadata Incomplete")
+                                    SignatureArchitectureStatus.NOT_YET_SIGNED -> localizedUiText("Keystore Pending")
                                 },
                                 containerColor = if (liveSignatureStatus == SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES) {
                                     ext.successContainer
@@ -414,11 +418,11 @@ fun ReportCentreScreen(
                         }
 
                         Text(
-                            text = "Participant Device Key (${uiState.deviceKeyMetadata.algorithm}): ${uiState.deviceKeyMetadata.publicKeySha256Preview}",
+                            text = stringResource(R.string.report_localized_device_key, uiState.deviceKeyMetadata.algorithm, uiState.deviceKeyMetadata.publicKeySha256Preview),
                             style = MaterialTheme.typography.bodySmall
                         )
                         Text(
-                            text = "Software Publisher APK Digest: ${uiState.publisherInfo.apkSigningCertSha256.take(28)}...",
+                            text = stringResource(R.string.report_localized_publisher_digest, uiState.publisherInfo.apkSigningCertSha256.take(28)),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -456,6 +460,7 @@ fun ReportCentreScreen(
                 }
             } else {
                 items(uiState.reports, key = { it.id }) { report ->
+                    val shareChooserTitle = localizedUiTextForLocale("Export ${report.format.label} Report", language.localeCode)
                     val isPreservedEarlier = report.versionNumber < uiState.sessionState.currentVersionNumber ||
                         uiState.sessionState.status == SessionLifecycleStatus.WITHDRAWN
                     ReportCard(
@@ -478,7 +483,7 @@ fun ReportCentreScreen(
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 context.startActivity(
-                                    Intent.createChooser(sendIntent, "Export ${report.format.label} Report")
+                                    Intent.createChooser(sendIntent, shareChooserTitle)
                                 )
                             }
                         },
@@ -515,13 +520,11 @@ private fun ReportCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(
-                        text = "${report.title} · ${report.format.label}",
+                    Text(text = localizedUiText("${report.title} · ${report.format.label}"),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
-                    Text(
-                        text = "${report.id} · ${rememberLocalizedDateTime(report.createdAtMillis)}",
+                    Text(text = localizedUiText("${report.id} · ${rememberLocalizedDateTime(report.createdAtMillis)}"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -535,7 +538,7 @@ private fun ReportCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete report ${report.id}",
+                        contentDescription = stringResource(R.string.report_localized_delete_cd, report.id),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -560,14 +563,14 @@ private fun ReportCard(
                 )
                 if (isPreservedEarlierVersion) {
                     StatusPill(
-                        label = "Preserved Earlier v${LocaleFormatters.formatInteger(report.versionNumber, language)}",
+                        label = "${localizedUiText("Preserved Earlier")} v${LocaleFormatters.formatInteger(report.versionNumber, language)}",
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (report.isSimulated) {
                     StatusPill(
-                        label = "SYNTHETIC TEST REPORT — NOT VALID EVIDENCE",
+                        label = stringResource(R.string.report_localized_synthetic_badge),
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.error
                     )
@@ -575,7 +578,7 @@ private fun ReportCard(
             }
 
             Text(
-                text = "Participants: ${report.participantsSummary}",
+                text = stringResource(R.string.report_localized_participants, report.participantsSummary),
                 style = MaterialTheme.typography.bodyMedium
             )
 
@@ -590,26 +593,26 @@ private fun ReportCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Mutually Agreed: ${LocaleFormatters.formatInteger(report.agreedCount, language)} · Not Mutually Agreed: ${LocaleFormatters.formatInteger(report.rejectedCount, language)} · Mutually Declined: ${LocaleFormatters.formatInteger(report.withdrawnCount, language)}",
+                        text = stringResource(R.string.report_localized_agreement_counts, LocaleFormatters.formatInteger(report.agreedCount, language), LocaleFormatters.formatInteger(report.rejectedCount, language), LocaleFormatters.formatInteger(report.withdrawnCount, language)),
                         style = MaterialTheme.typography.labelMedium
                     )
                     Text(
-                        text = "Individual: Local (Agree ${LocaleFormatters.formatInteger(report.localAgreedCount, language)}, Decline ${LocaleFormatters.formatInteger(report.localDeclinedCount, language)}) | Partner (Agree ${LocaleFormatters.formatInteger(report.partnerAgreedCount, language)}, Decline ${LocaleFormatters.formatInteger(report.partnerDeclinedCount, language)})",
+                        text = stringResource(R.string.report_localized_individual_counts, LocaleFormatters.formatInteger(report.localAgreedCount, language), LocaleFormatters.formatInteger(report.localDeclinedCount, language), LocaleFormatters.formatInteger(report.partnerAgreedCount, language), LocaleFormatters.formatInteger(report.partnerDeclinedCount, language)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Conditions: ${LocaleFormatters.formatInteger(report.activeConditionCount, language)} · Custom Agreements: ${LocaleFormatters.formatInteger(report.customAgreementCount, language)} · Prior Draft Unresolved: ${LocaleFormatters.formatInteger(report.unresolvedDraftHistoryCount, language)} · Version Changes: ${LocaleFormatters.formatInteger(report.versionChangeCount, language)} · Withdrawals: ${LocaleFormatters.formatInteger(report.withdrawalEventCount, language)}",
+                        text = stringResource(R.string.report_localized_other_counts, LocaleFormatters.formatInteger(report.activeConditionCount, language), LocaleFormatters.formatInteger(report.customAgreementCount, language), LocaleFormatters.formatInteger(report.unresolvedDraftHistoryCount, language), LocaleFormatters.formatInteger(report.versionChangeCount, language), LocaleFormatters.formatInteger(report.withdrawalEventCount, language)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "Record SHA-256: ${report.recordSha256.take(20)}...",
+                        text = stringResource(R.string.report_localized_record_sha, report.recordSha256.take(20)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Signature Status: ${report.signatureStatus.label}",
+                        text = stringResource(R.string.report_localized_signature_status, ConsentReportLocalization.signatureStatus(report.signatureStatus, language.localeCode)),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

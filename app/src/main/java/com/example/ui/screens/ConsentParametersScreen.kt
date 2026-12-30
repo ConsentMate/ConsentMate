@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedCatalogueSearchText
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +105,14 @@ import com.example.ui.components.focusHighlight
 import com.example.ui.theme.LocalAppLanguage
 import com.example.ui.theme.LocalConsentMateColors
 import com.example.ui.util.LocaleFormatters
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCategorySubtitle
+import com.example.ui.util.localizedAgreementStatus
+import com.example.ui.util.localizedCustomActivityValidationError
+import com.example.ui.util.localizedConsentParameterTitle
+import com.example.ui.util.localizedOutstandingParticipants
+import com.example.ui.util.localizedCategoryTitle
+import com.example.ui.util.localizedCategorySubtitle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -134,6 +146,9 @@ fun ConsentParametersScreen(
     var selectedStatusFilter by remember { mutableStateOf<AgreementStatus?>(null) }
     var selectedCategoryFilter by remember { mutableStateOf<ConsentParameterCategory?>(null) }
     val collapsedCategories = remember { mutableStateMapOf<ConsentParameterCategory, Boolean>() }
+    val localizedSearchTextById = parameters.mapNotNull { param ->
+        StandardIntimacyCatalogue.findById(param.id)?.let { param.id to localizedCatalogueSearchText(it) }
+    }.toMap()
 
     var showAddSheet by remember { mutableStateOf(false) }
     var showWithdrawDialog by remember { mutableStateOf(false) }
@@ -141,11 +156,12 @@ fun ConsentParametersScreen(
     var activeEducationEntry by remember { mutableStateOf<CatalogueEntryDefinition?>(null) }
     var conditionTargetParameter by remember { mutableStateOf<ConsentParameter?>(null) }
 
-    val filtered = remember(parameters, selectedStatusFilter, selectedCategoryFilter, searchQuery) {
+    val filtered = remember(parameters, selectedStatusFilter, selectedCategoryFilter, searchQuery, localizedSearchTextById) {
         parameters.filter { param ->
             val matchesStatus = selectedStatusFilter == null || param.status == selectedStatusFilter
             val matchesCategory = selectedCategoryFilter == null || param.category == selectedCategoryFilter
-            val matchesQuery = StandardIntimacyCatalogue.matchesSearch(param, searchQuery)
+            val matchesQuery = StandardIntimacyCatalogue.matchesSearch(param, searchQuery) ||
+                localizedSearchTextById[param.id]?.contains(searchQuery.trim(), ignoreCase = true) == true
             matchesStatus && matchesCategory && matchesQuery
         }
     }
@@ -188,8 +204,8 @@ fun ConsentParametersScreen(
                     OutlinedTextField(
                         value = withdrawReason,
                         onValueChange = { withdrawReason = it },
-                        label = { Text("Optional Context / Reason") },
-                        placeholder = { Text("No justification required") },
+                        label = { Text(stringResource(R.string.params_withdraw_reason_label)) },
+                        placeholder = { Text(stringResource(R.string.params_withdraw_reason_hint)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("withdraw_reason_input")
@@ -244,17 +260,17 @@ fun ConsentParametersScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Add Custom Activity / Agreement",
+                    text = stringResource(R.string.params_add_custom_title),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    text = "Custom agreements belong to Category 12 (kept separate from the standard 83 catalogue entries) and require specific, unambiguous wording plus independent resolution by both participants.",
+                    text = stringResource(R.string.params_add_custom_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Text("Category Assignment", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.params_category_assignment), style = MaterialTheme.typography.titleSmall)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -270,7 +286,7 @@ fun ConsentParametersScreen(
                         FilterChip(
                             selected = newCategory == category,
                             onClick = { newCategory = category },
-                            label = { Text("${category.number}. ${category.title}") },
+                            label = { Text(localizedUiText("${category.number}. ${localizedCategoryTitle(category)}")) },
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
                                 .focusHighlight(RoundedCornerShape(10.dp))
@@ -284,8 +300,8 @@ fun ConsentParametersScreen(
                         newTitle = it
                         validationError = null
                     },
-                    label = { Text("Specific Activity or Expectation Title") },
-                    placeholder = { Text("e.g., Specific music & lighting boundary") },
+                    label = { Text(stringResource(R.string.params_activity_title_label)) },
+                    placeholder = { Text(stringResource(R.string.params_activity_title_hint)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -298,7 +314,7 @@ fun ConsentParametersScreen(
                         newDescription = it
                         validationError = null
                     },
-                    label = { Text("Clear Explanation & Scope") },
+                    label = { Text(stringResource(R.string.params_activity_scope_label)) },
                     minLines = 2,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -319,7 +335,7 @@ fun ConsentParametersScreen(
                         modifier = Modifier.testTag("add_param_discuss_checkbox")
                     )
                     Text(
-                        text = "Flag initially as 'Discuss First' for my selection",
+                        text = stringResource(R.string.params_discuss_first_label),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -334,11 +350,11 @@ fun ConsentParametersScreen(
                 }
 
                 ConsentMatePrimaryButton(
-                    text = "Add & Sync Custom Agreement",
+                    text = stringResource(R.string.params_add_custom_submit),
                     onClick = {
                         val check = CustomActivityValidator.validate(newTitle, newDescription)
                         if (!check.isValid) {
-                            validationError = check.errorMessage
+                            validationError = check.errorMessage?.let { localizedCustomActivityValidationError(it, language.localeCode) }
                         } else {
                             onAddCustomParameter(newCategory, newTitle.trim(), newDescription.trim(), flagDiscussFirst)
                             showAddSheet = false
@@ -381,13 +397,13 @@ fun ConsentParametersScreen(
         ) {
             ConsentMateTopBar(
                 title = stringResource(R.string.params_title),
-                subtitle = "12-Category Intimacy & Consent Catalogue (${parameters.size} entries)"
+                subtitle = stringResource(R.string.params_catalogue_subtitle, LocaleFormatters.formatInteger(parameters.size, language))
             )
 
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search activities, terms, or topics (e.g., condom, oral, photo)") },
+                placeholder = { Text(stringResource(R.string.params_search_hint)) },
                 leadingIcon = {
                     Icon(Icons.Rounded.Search, contentDescription = null)
                 },
@@ -397,7 +413,7 @@ fun ConsentParametersScreen(
                             onClick = { searchQuery = "" },
                             modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         ) {
-                            Icon(Icons.Rounded.Clear, contentDescription = "Clear search query")
+                            Icon(Icons.Rounded.Clear, contentDescription = stringResource(R.string.params_clear_search_cd))
                         }
                     }
                 },
@@ -439,7 +455,7 @@ fun ConsentParametersScreen(
                             selectedStatusFilter = if (selectedStatusFilter == status) null else status
                         },
                         label = {
-                            Text("${status.label} (${LocaleFormatters.formatInteger(count, language)})")
+                            Text(localizedUiText("${localizedAgreementStatus(status)} (${LocaleFormatters.formatInteger(count, language)})"))
                         },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
@@ -458,7 +474,7 @@ fun ConsentParametersScreen(
                     FilterChip(
                         selected = selectedCategoryFilter == null,
                         onClick = { selectedCategoryFilter = null },
-                        label = { Text("All 12 Categories") },
+                        label = { Text(stringResource(R.string.params_category_filter_all)) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -472,7 +488,7 @@ fun ConsentParametersScreen(
                         onClick = {
                             selectedCategoryFilter = if (selectedCategoryFilter == category) null else category
                         },
-                        label = { Text("${category.number}. ${category.title} ($count)") },
+                        label = { Text(localizedUiText("${category.number}. ${localizedCategoryTitle(category)} ($count)")) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -545,17 +561,17 @@ fun ConsentParametersScreen(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = if (isBluetoothAuthenticated) "Live 1:1 Sync Active" else "Bluetooth Link Disconnected",
+                                            text = stringResource(if (isBluetoothAuthenticated) R.string.params_live_sync_active else R.string.params_bt_disconnected),
                                             style = MaterialTheme.typography.labelLarge,
                                             modifier = Modifier.semantics { heading() }
                                         )
                                     }
                                     StatusPill(
                                         label = when {
-                                            isWithdrawn -> "Withdrawn"
-                                            finalisationGate.isMutuallyFinalised -> "Both Confirmed"
-                                            finalisationGate.outstandingActivities.isNotEmpty() -> "Draft / Unresolved"
-                                            else -> "Confirmation Needed"
+                                            isWithdrawn -> stringResource(R.string.params_status_withdrawn)
+                                            finalisationGate.isMutuallyFinalised -> stringResource(R.string.params_status_both_confirmed)
+                                            finalisationGate.outstandingActivities.isNotEmpty() -> stringResource(R.string.params_status_draft_unresolved)
+                                            else -> stringResource(R.string.params_status_confirmation_needed)
                                         },
                                         containerColor = when {
                                             isWithdrawn -> MaterialTheme.colorScheme.errorContainer
@@ -575,13 +591,11 @@ fun ConsentParametersScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(
-                                        text = "$localParticipantLabel: ${if (sessionState.localParametersConfirmed) "Confirmed" else "Pending"}",
+                                    Text(text = localizedUiText("$localParticipantLabel: ${stringResource(if (sessionState.localParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.localParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Text(
-                                        text = "$partnerParticipantLabel: ${if (sessionState.partnerParametersConfirmed) "Confirmed" else "Pending"}",
+                                    Text(text = localizedUiText("$partnerParticipantLabel: ${stringResource(if (sessionState.partnerParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}"),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.partnerParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -590,13 +604,13 @@ fun ConsentParametersScreen(
                                 Text(
                                     text = when {
                                         isWithdrawn ->
-                                            "Consent was withdrawn immediately. Prior confirmations are void; earlier exported reports stay preserved."
+                                            stringResource(R.string.params_confirm_withdrawn_body)
                                         !isBluetoothAuthenticated ->
-                                            "Connection dropped — shared edits & confirmations are paused. Incomplete selections stay saved as encrypted drafts, and offline withdrawal remains enabled."
+                                            stringResource(R.string.params_connection_dropped_body)
                                         sessionState.requiresReconciliation ->
-                                            "Reconnecting (${sessionState.reconciliationStatus.label}) — waiting for partner version snapshot."
+                                            stringResource(R.string.params_reconciliation_waiting, localizedUiText(sessionState.reconciliationStatus.label))
                                         else ->
-                                            "Digest ${sessionState.currentCanonicalParameterDigest.take(12).ifBlank { "PENDING" }}. Incomplete choices stay saved as encrypted drafts; every change creates a new version requiring fresh confirmation from both participants."
+                                            stringResource(R.string.params_digest_pending_body, sessionState.currentCanonicalParameterDigest.take(12).ifBlank { stringResource(R.string.params_status_pending).uppercase() })
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (!isBluetoothAuthenticated || sessionState.requiresReconciliation) ext.warning else MaterialTheme.colorScheme.onSurfaceVariant
@@ -627,22 +641,21 @@ fun ConsentParametersScreen(
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                                 Text(
-                                                    text = "Finalisation Blocked (${finalisationGate.outstandingActivities.size} Outstanding)",
+                                                    text = stringResource(R.string.params_finalisation_blocked, LocaleFormatters.formatInteger(finalisationGate.outstandingActivities.size, language)),
                                                     style = MaterialTheme.typography.labelLarge,
                                                     color = MaterialTheme.colorScheme.onErrorContainer,
                                                     modifier = Modifier.semantics { heading() }
                                                 )
                                             }
                                             Text(
-                                                text = ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE,
+                                                text = localizedUiText(ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Medium,
                                                 color = MaterialTheme.colorScheme.onErrorContainer
                                             )
                                             val previewItems = finalisationGate.outstandingActivities.take(12)
                                             previewItems.forEach { item ->
-                                                Text(
-                                                    text = "• ${item.title}: Needs ${item.formatPendingParticipants(localParticipantLabel, partnerParticipantLabel)}",
+                                                Text(text = "• ${localizedConsentParameterTitle(item)}: ${localizedUiText("Needs")} ${localizedOutstandingParticipants(item, localParticipantLabel, partnerParticipantLabel)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onErrorContainer
                                                 )
@@ -650,7 +663,7 @@ fun ConsentParametersScreen(
                                             val remainingCount = finalisationGate.outstandingActivities.size - previewItems.size
                                             if (remainingCount > 0) {
                                                 Text(
-                                                    text = "... plus $remainingCount additional unresolved catalogue items.",
+                                                    text = stringResource(R.string.params_more_unresolved, LocaleFormatters.formatInteger(remainingCount, language)),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -669,7 +682,7 @@ fun ConsentParametersScreen(
                                             .focusHighlight(RoundedCornerShape(24.dp))
                                             .testTag("params_reconnect_button")
                                     ) {
-                                        Text("Reconnect to Locked Partner")
+                                        Text(stringResource(R.string.params_reconnect))
                                     }
                                 } else if (sessionState.requiresReconciliation && !isWithdrawn) {
                                     OutlinedButton(
@@ -680,7 +693,7 @@ fun ConsentParametersScreen(
                                             .focusHighlight(RoundedCornerShape(24.dp))
                                             .testTag("params_reconcile_button")
                                     ) {
-                                        Text("Retry Version Reconciliation")
+                                        Text(stringResource(R.string.params_retry_reconciliation))
                                     }
                                 }
 
@@ -713,10 +726,10 @@ fun ConsentParametersScreen(
                                         Spacer(modifier = Modifier.size(6.dp))
                                         Text(
                                             when {
-                                                !isBluetoothAuthenticated -> "Paused (Offline)"
-                                                sessionState.requiresReconciliation -> "Reconciling..."
-                                                sessionState.localParametersConfirmed -> "Confirmed"
-                                                !finalisationGate.canConfirmLocally -> "Resolve All First"
+                                                !isBluetoothAuthenticated -> stringResource(R.string.params_paused_offline)
+                                                sessionState.requiresReconciliation -> stringResource(R.string.params_reconciling)
+                                                sessionState.localParametersConfirmed -> stringResource(R.string.params_status_confirmed)
+                                                !finalisationGate.canConfirmLocally -> stringResource(R.string.params_resolve_all_first)
                                                 else -> stringResource(R.string.params_confirm_final_btn)
                                             }
                                         )
@@ -775,11 +788,11 @@ fun ConsentParametersScreen(
                                     )
                                     Column {
                                         Text(
-                                            text = "Private Selection Mode",
+                                            text = stringResource(R.string.params_private_selection_title),
                                             style = MaterialTheme.typography.titleSmall
                                         )
                                         Text(
-                                            text = "Hide partner's individual choice on an activity until you select your own response.",
+                                            text = stringResource(R.string.params_private_selection_desc),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -829,9 +842,9 @@ fun ConsentParametersScreen(
                     item(key = "__empty_state__") {
                         EmptyStateCard(
                             icon = Icons.Rounded.Tune,
-                            title = "No Catalogue Activities Match",
-                            description = "Clear the search or filter chips above, or add a Category 12 custom agreement using +.",
-                            actionLabel = "Reset Filters",
+                            title = stringResource(R.string.params_empty_title),
+                            description = stringResource(R.string.params_empty_desc),
+                            actionLabel = stringResource(R.string.params_reset_filters),
                             onActionClick = {
                                 selectedStatusFilter = null
                                 selectedCategoryFilter = null
@@ -871,21 +884,20 @@ fun ConsentParametersScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = "${category.number}. ${category.title} (${catItems.size})",
+                                            Text(text = localizedUiText("${category.number}. ${localizedCategoryTitle(category)} (${LocaleFormatters.formatInteger(catItems.size, language)})"),
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.semantics { heading() }
                                             )
                                             Text(
-                                                text = category.subtitle,
+                                                text = localizedCategorySubtitle(category),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
                                         Icon(
                                             imageVector = if (isCollapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                                            contentDescription = if (isCollapsed) "Expand ${category.title}" else "Collapse ${category.title}"
+                                            contentDescription = if (isCollapsed) stringResource(R.string.catalogue_category_expand, localizedCategoryTitle(category)) else stringResource(R.string.catalogue_category_collapse, localizedCategoryTitle(category))
                                         )
                                     }
                                 }

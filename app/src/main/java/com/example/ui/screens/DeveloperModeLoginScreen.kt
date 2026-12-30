@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,8 +72,8 @@ fun DeveloperModeLoginScreen(
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         ConsentMateTopBar(
-            title = "Developer Mode",
-            subtitle = "Direct Solo Testing Access",
+            title = stringResource(R.string.ui_localized_developer_title),
+            subtitle = stringResource(R.string.ui_localized_developer_subtitle),
             onNavigateBack = onNavigateBack
         )
 
@@ -87,13 +88,11 @@ fun DeveloperModeLoginScreen(
             if (!isDevAllowed) {
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "Developer Mode Disabled",
+                        Text(text = stringResource(R.string.ui_localized_developer_disabled_title),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Developer Mode is unavailable in this build.",
+                        Text(text = stringResource(R.string.ui_localized_developer_unavailable),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -116,14 +115,12 @@ fun DeveloperModeLoginScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.defaultMinSize(minWidth = 32.dp, minHeight = 32.dp)
                         )
-                        Text(
-                            text = "Development Convenience Access",
+                        Text(text = stringResource(R.string.ui_localized_developer_access_title),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Enter your private 16-digit developer code. It is verified locally and never stored or transmitted. Simulated sessions are isolated from real participant records and cannot create valid consent evidence. Entering Developer Mode disconnects any active Bluetooth session; existing production records are preserved.",
+                        Text(text = stringResource(R.string.ui_localized_developer_access_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -133,8 +130,7 @@ fun DeveloperModeLoginScreen(
 
                 ConsentMateCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text(
-                            text = "16-Digit Developer Access Code",
+                        Text(text = stringResource(R.string.ui_localized_developer_code_heading),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.semantics { heading() }
                         )
@@ -147,15 +143,15 @@ fun DeveloperModeLoginScreen(
                                     errorMessage = null
                                 }
                             },
-                            label = { Text("Access Code") },
-                            placeholder = { Text("••••••••••••••••") },
+                            label = { Text(stringResource(R.string.ui_localized_developer_code_label)) },
+                            placeholder = { Text(localizedUiText("••••••••••••••••")) },
                             singleLine = true,
                             enabled = !isLockedOut,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             trailingIcon = {
                                 val image = if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility
-                                val description = if (passwordVisible) "Hide code" else "Show code"
+                                val description = if (passwordVisible) stringResource(R.string.ui_localized_developer_hide_code) else stringResource(R.string.ui_localized_developer_show_code)
                                 IconButton(
                                     onClick = { passwordVisible = !passwordVisible },
                                     modifier = Modifier
@@ -180,22 +176,26 @@ fun DeveloperModeLoginScreen(
                         }
 
                         if (isLockedOut) {
-                            Text(
-                                text = "Maximum retry attempts exceeded. Please restart Developer Mode.",
+                            Text(text = stringResource(R.string.ui_localized_developer_retry_limit),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
 
+                        val incorrectCodeMessage = stringResource(
+                            R.string.ui_localized_developer_incorrect,
+                            (maxAttempts - failedAttempts - 1).coerceAtLeast(0)
+                        )
+
                         ConsentMatePrimaryButton(
-                            text = "Verify Developer Code",
+                            text = stringResource(R.string.ui_localized_developer_verify),
                             enabled = !isLockedOut && codeInput.length == 16,
                             onClick = {
                                 if (DeveloperModeConfig.isAccessCodeValid(codeInput)) {
                                     onLoginSuccess()
                                 } else {
                                     failedAttempts++
-                                    errorMessage = "Incorrect access code. (${(maxAttempts - failedAttempts).coerceAtLeast(0)} attempt(s) remaining)"
+                                    errorMessage = incorrectCodeMessage
                                 }
                             },
                             icon = Icons.Rounded.Lock,
@@ -208,7 +208,7 @@ fun DeveloperModeLoginScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             ConsentMateSecondaryButton(
-                text = "Return to Normal Launch",
+                text = stringResource(R.string.ui_localized_developer_return),
                 onClick = onNavigateBack,
                 testTag = "dev_mode_back_button"
             )

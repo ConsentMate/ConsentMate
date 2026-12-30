@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedUiText
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -114,6 +116,7 @@ fun JointSelfieScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val ext = LocalConsentMateColors.current
     val language = LocalAppLanguage.current
+    val localize: (String) -> String = { localizedUiTextForLocale(it, language.localeCode) }
 
     var lensFacing by remember { mutableIntStateOf(CameraSelector.LENS_FACING_FRONT) }
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -231,7 +234,7 @@ fun JointSelfieScreen(
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = selfieState.statusMessage,
+                            text = localizedUiText(selfieState.statusMessage),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center
                         )
@@ -286,7 +289,7 @@ fun JointSelfieScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = cameraError ?: "Camera unavailable.",
+                                        text = localize(cameraError ?: "Camera unavailable."),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = Color.White,
                                         textAlign = TextAlign.Center
@@ -306,8 +309,7 @@ fun JointSelfieScreen(
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         CircularProgressIndicator(color = Color.White)
-                                        Text(
-                                            text = "Running on-device face detection...",
+                                        Text(text = localize("Running on-device face detection..."),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = Color.White
                                         )
@@ -319,7 +321,7 @@ fun JointSelfieScreen(
                             if (bmp != null) {
                                 Image(
                                     bitmap = bmp.asImageBitmap(),
-                                    contentDescription = "Session joint selfie for independent review",
+                                    contentDescription = localize("Session joint selfie for independent review"),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -370,15 +372,14 @@ fun JointSelfieScreen(
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
-                                Text(
-                                    text = "Partner: $partnerName",
+                                Text(text = localizedUiText("Partner: $partnerName"),
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.semantics { heading() }
                                 )
                             }
                             if (selfieState.detectedFaceCount > 0) {
                                 StatusPill(
-                                    label = "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} Faces Detected",
+                                    label = if (language.localeCode == "hi-IN") "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} चेहरे पहचाने गए" else "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} Faces Detected",
                                     containerColor = if (selfieState.detectedFaceCount >= 2) {
                                         ext.successContainer
                                     } else {
@@ -394,10 +395,10 @@ fun JointSelfieScreen(
                         }
 
                         if (selfieState.phase == JointSelfiePhase.FACE_CHECK_FAILED) {
-                            AccessibleErrorBanner(message = selfieState.statusMessage)
+                            AccessibleErrorBanner(message = localizedUiText(selfieState.statusMessage))
                         } else {
                             Text(
-                                text = selfieState.statusMessage,
+                                text = localizedUiText(selfieState.statusMessage),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -405,7 +406,7 @@ fun JointSelfieScreen(
 
                         if (selfieState.transferStatusMessage.isNotBlank()) {
                             Text(
-                                text = selfieState.transferStatusMessage,
+                                text = localizedUiText(selfieState.transferStatusMessage),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -430,12 +431,12 @@ fun JointSelfieScreen(
                                         if (result != null) {
                                             onProcessCapturedSelfie(result.first, result.second)
                                         } else {
-                                            cameraError = "Unable to decode captured camera frame."
+                                            cameraError = localize("Unable to decode captured camera frame.")
                                         }
                                     }
 
                                     override fun onError(exception: ImageCaptureException) {
-                                        cameraError = exception.message ?: "Camera capture failed."
+                                        cameraError = localize(exception.message ?: "Camera capture failed.")
                                     }
                                 }
                             )
@@ -453,8 +454,7 @@ fun JointSelfieScreen(
                                 modifier = Modifier.semantics { heading() }
                             )
                             selfieState.imageSha256?.let { sha ->
-                                Text(
-                                    text = "Bound Image SHA-256: ${sha.take(24).uppercase()}...",
+                                Text(text = localizedUiText("Bound Image SHA-256: ${sha.take(24).uppercase()}..."),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -572,9 +572,9 @@ private fun DecisionBadgeColumn(
 ) {
     val ext = LocalConsentMateColors.current
     val (text, bg, fg) = when (decision) {
-        ApprovalDecision.PENDING -> Triple("Pending", MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-        ApprovalDecision.APPROVED -> Triple("Approved", ext.successContainer, ext.success)
-        ApprovalDecision.REJECTED -> Triple("Rejected", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
+        ApprovalDecision.PENDING -> Triple(localizedUiText("Pending"), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+        ApprovalDecision.APPROVED -> Triple(localizedUiText("Approved"), ext.successContainer, ext.success)
+        ApprovalDecision.REJECTED -> Triple(localizedUiText("Rejected"), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
     }
     Column(
         modifier = modifier,

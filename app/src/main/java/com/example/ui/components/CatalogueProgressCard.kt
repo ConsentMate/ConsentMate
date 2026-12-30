@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -41,13 +43,13 @@ fun CatalogueProgressCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Independent Review Progress",
+                text = stringResource(R.string.catalogue_progress_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() }
             )
 
             Text(
-                text = "Progress reflects completion status only — selecting Agree, Do Not Agree, Discuss First, or Not Decided stays strictly separate and never implies consent.",
+                text = stringResource(R.string.catalogue_progress_notice),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -99,7 +101,7 @@ private fun ParticipantProgressRow(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = "${summary.resolvedCount}/${summary.totalActivities} Resolved",
+                    text = "${summary.resolvedCount}/${summary.totalActivities} ${stringResource(R.string.catalogue_progress_resolved)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = accentColor
                 )
@@ -112,9 +114,9 @@ private fun ParticipantProgressRow(
             )
 
             val breakdownText = if (hideVoteSplit) {
-                "Reviewed: ${summary.reviewedCount}/${summary.totalActivities} • Unanswered: ${summary.notYetAnsweredCount} (Vote breakdown hidden in Private Selection Mode while your responses remain in progress)"
+                "${stringResource(R.string.catalogue_progress_reviewed)}: ${summary.reviewedCount}/${summary.totalActivities} • ${stringResource(R.string.catalogue_progress_unanswered)}: ${summary.notYetAnsweredCount} (${stringResource(R.string.catalogue_progress_hidden)})"
             } else {
-                "Agreed: ${summary.agreedCount} • Do Not Agree: ${summary.declinedCount} • Discuss First: ${summary.discussFirstCount} • Not Decided: ${summary.notDecidedExplicitCount} • Unanswered: ${summary.notYetAnsweredCount}"
+                "${stringResource(R.string.catalogue_progress_agreed)}: ${summary.agreedCount} • ${stringResource(R.string.catalogue_progress_declined)}: ${summary.declinedCount} • ${stringResource(R.string.catalogue_progress_discuss)}: ${summary.discussFirstCount} • ${stringResource(R.string.catalogue_progress_not_decided)}: ${summary.notDecidedExplicitCount} • ${stringResource(R.string.catalogue_progress_unanswered)}: ${summary.notYetAnsweredCount}"
             }
 
             FlowRow(modifier = Modifier.fillMaxWidth()) {

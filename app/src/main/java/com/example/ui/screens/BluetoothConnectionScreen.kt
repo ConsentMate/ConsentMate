@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
@@ -251,15 +252,15 @@ fun BluetoothConnectionScreen(
                     }
 
                     val (phaseLabel, phaseBg, phaseFg) = when (connectionState.phase) {
-                        ConnectionPhase.IDLE -> Triple("Ready", MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-                        ConnectionPhase.SCANNING -> Triple("Scanning Nearby", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
-                        ConnectionPhase.LISTENING -> Triple("Hosting 1-to-1 Listener", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+                        ConnectionPhase.IDLE -> Triple(localizedUiText("Ready"), MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+                        ConnectionPhase.SCANNING -> Triple(localizedUiText("Scanning Nearby"), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
+                        ConnectionPhase.LISTENING -> Triple(localizedUiText("Hosting 1-to-1 Listener"), MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
                         ConnectionPhase.CONNECTING,
-                        ConnectionPhase.HANDSHAKING -> Triple("Handshaking...", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
-                        ConnectionPhase.AWAITING_SAS_CONFIRMATION -> Triple("Verify 6-Digit Code", ext.warningContainer, ext.warning)
-                        ConnectionPhase.AUTHENTICATED -> Triple("Authenticated · 1-to-1 Locked", ext.successContainer, ext.success)
-                        ConnectionPhase.DISCONNECTED_RECOVERABLE -> Triple("Disconnected (Recoverable)", ext.warningContainer, ext.warning)
-                        ConnectionPhase.ERROR -> Triple("Connection Error", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
+                        ConnectionPhase.HANDSHAKING -> Triple(localizedUiText("Handshaking..."), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
+                        ConnectionPhase.AWAITING_SAS_CONFIRMATION -> Triple(localizedUiText("Verify 6-Digit Code"), ext.warningContainer, ext.warning)
+                        ConnectionPhase.AUTHENTICATED -> Triple(localizedUiText("Authenticated · 1-to-1 Locked"), ext.successContainer, ext.success)
+                        ConnectionPhase.DISCONNECTED_RECOVERABLE -> Triple(localizedUiText("Disconnected (Recoverable)"), ext.warningContainer, ext.warning)
+                        ConnectionPhase.ERROR -> Triple(localizedUiText("Connection Error"), MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.error)
                     }
 
                     StatusPill(
@@ -269,20 +270,20 @@ fun BluetoothConnectionScreen(
                     )
 
                     Text(
-                        text = connectionState.statusMessage,
+                        text = localizedUiText(connectionState.statusMessage),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
 
                     connectionState.errorMessage?.let { err ->
-                        AccessibleErrorBanner(message = err)
+                        AccessibleErrorBanner(message = localizedUiText(err))
                     }
 
                     when (connectionState.adapterStatus) {
                         BluetoothAdapterStatus.UNAVAILABLE -> {
                             AccessibleErrorBanner(
-                                message = "This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios."
+                                message = localizedUiText("This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios.")
                             )
                         }
                         BluetoothAdapterStatus.AVAILABLE_DISABLED -> {
@@ -374,13 +375,11 @@ fun BluetoothConnectionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Confirm Mutual Authentication Code",
+                        Text(text = stringResource(R.string.ui_localized_bt_sas_title),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() }
                         )
-                        Text(
-                            text = "Check that this exact 6-digit code appears on your partner's ConsentMate screen before authenticating.",
+                        Text(text = stringResource(R.string.ui_localized_bt_sas_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -413,7 +412,7 @@ fun BluetoothConnectionScreen(
                             }
                         } else {
                             StatusPill(
-                                label = "Confirmed Here — Completing Secure Pairing",
+                                label = stringResource(R.string.ui_localized_bt_confirmed_here),
                                 containerColor = ext.successContainer,
                                 contentColor = ext.success
                             )
@@ -548,13 +547,12 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Partner Profile Summary",
+                Text(text = stringResource(R.string.ui_localized_bt_partner_profile),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() }
                 )
                 StatusPill(
-                    label = if (summary.adultDeclared && summary.calculatedAge >= 18) "18+ Declared" else "Check Age",
+                    label = if (summary.adultDeclared && summary.calculatedAge >= 18) stringResource(R.string.ui_localized_bt_adult_declared) else stringResource(R.string.ui_localized_bt_check_age),
                     containerColor = if (summary.adultDeclared && summary.calculatedAge >= 18) {
                         ext.successContainer
                     } else {
@@ -570,22 +568,15 @@ private fun PartnerProfileSummaryCard(summary: PartnerProfileSummary) {
             }
 
             val formattedAge = LocaleFormatters.formatInteger(summary.calculatedAge, language)
-            Text(
-                text = "${summary.displayName} · $formattedAge yrs · ${summary.genderLabel}",
+            Text(text = "${summary.displayName} · ${stringResource(R.string.ui_localized_bt_years, formattedAge)} · ${when (summary.genderLabel) { "Male" -> "पुरुष"; "Female" -> "महिला"; else -> summary.genderLabel }}",
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = String.format(
-                    Locale.US,
-                    "Reported Location: %.5f°, %.5f° (Self-declared; not government-verified)",
-                    summary.latitude,
-                    summary.longitude
-                ),
+                text = stringResource(R.string.ui_localized_bt_reported_location, summary.latitude, summary.longitude, stringResource(R.string.ui_localized_bt_location_self_declared)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = "Installation ID: ${summary.installationId}",
+            Text(text = stringResource(R.string.ui_localized_bt_installation_id, summary.installationId),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary
             )

@@ -46,6 +46,7 @@ import com.example.domain.repository.ReportDocumentExporter
 import com.example.domain.repository.SelfieConfirmationRepository
 import com.example.domain.repository.SettingsRepository
 import com.example.ui.theme.ThemeCatalog
+import com.example.ui.util.localizedUiTextForLocale
 import com.example.ui.theme.WcagContrastChecker
 import com.example.ui.viewmodel.ConsentMateViewModel
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +81,36 @@ class AccessibilityLocalizationAndThemeTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `dynamic timeline and session feedback are localized in Hindi`() {
+        val messages = listOf(
+            "Legal & Identity Disclosures Accepted",
+            "Encrypted Local Profile Saved",
+            "SAS Pairing Code Confirmed Locally",
+            "Partner Session Disconnected",
+            "Joint Selfie Approval Sent",
+            "Joint Selfie Rejected Locally",
+            "Device Signing Key Ready in Android Keystore",
+            "Simulated GPS Mock Flag",
+            "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed.",
+            "Both participants independently confirmed version v3. Reports unlocked.",
+            "Local confirmation signed (v4). Waiting for partner confirmation.",
+            "Generated watermarked synthetic PDF (consent-report.pdf)."
+        )
+        messages.forEach { english ->
+            val hindi = localizedUiTextForLocale(english, "hi-IN")
+            assertTrue("Expected Hindi translation for: $english", hindi != english)
+            assertTrue("Expected Devanagari output for: $english", hindi.any { it in '\u0900'..'\u097F' })
+            assertEquals("Non-Hindi locales must retain source text", english, localizedUiTextForLocale(english, "en-IN"))
+        }
+
+        val profileDetail = localizedUiTextForLocale(
+            "Saved self-declared 18+ profile & coordinates (acc: 12 m) in Android Keystore storage.",
+            "hi-IN"
+        )
+        assertTrue(profileDetail.contains("12 मीटर"))
     }
 
     @Test
@@ -247,6 +278,35 @@ class AccessibilityLocalizationAndThemeTest {
             placeholderRegex.findAll(v).map { it.value }.toList()
         }
 
+        // These keys were introduced for the hi-IN localization scope. Other Indian
+        // locales retain their existing translations and use the English fallback for
+        // these new additions; hi-IN must translate every one of them.
+        val establishedParameterResourceKeys = setOf(
+            "params_title",
+            "params_subtitle",
+            "params_filter_all",
+            "params_locked_selfie",
+            "params_confirm_final_btn",
+            "params_withdraw_btn",
+            "params_withdraw_offline_btn",
+            "params_withdraw_dialog_title",
+            "params_withdraw_dialog_body",
+            "params_withdraw_confirm_btn",
+            "params_add_cd"
+        )
+        val hiInOnlyKeys = baseMap.keys.filter { key ->
+            key.startsWith("catalogue_") ||
+                key.startsWith("condition_") ||
+                key.startsWith("agreement_status_") ||
+                key.startsWith("vote_") ||
+                key.startsWith("parameter_") ||
+                key.startsWith("report_localized_") ||
+                key.startsWith("ui_localized_") ||
+                (key.startsWith("params_") && key !in establishedParameterResourceKeys)
+        }.toSet()
+
+        assertTrue("Expected newly added Hindi localization keys", hiInOnlyKeys.isNotEmpty())
+
         expectedLocales.forEach { (localeCode, folderName) ->
             val xmlFile = File(resDir, "$folderName/strings.xml")
             assertTrue("Missing $folderName/strings.xml for $localeCode", xmlFile.isFile)
@@ -258,7 +318,11 @@ class AccessibilityLocalizationAndThemeTest {
             assertTrue("$folderName has unexpected keys: $extraKeys", extraKeys.isEmpty())
 
             localeMap.forEach { (key, value) ->
-                assertTrue("$folderName/$key must not be blank", value.isNotBlank())
+                val optionalEmptyFallback = localeCode != "hi-IN" && baseMap[key].isNullOrBlank()
+                assertTrue(
+                    "$folderName/$key must not be blank unless the English fallback is intentionally empty",
+                    value.isNotBlank() || optionalEmptyFallback
+                )
                 val expectedArgs = basePlaceholders[key].orEmpty()
                 val actualArgs = placeholderRegex.findAll(value).map { it.value }.toList()
                 assertEquals(
@@ -268,11 +332,20 @@ class AccessibilityLocalizationAndThemeTest {
                 )
             }
 
-            if (folderName != "values") {
-                val differentCount = baseMap.keys.count { key -> baseMap[key] != localeMap[key] }
-                val ratioLocalized = differentCount.toDouble() / baseMap.size.toDouble()
+            if (folderName == "values-hi-rIN") {
+                val untranslatedHiInKeys = hiInOnlyKeys.filter { key -> baseMap[key] == localeMap[key] }
                 assertTrue(
-                    "$folderName appears insufficiently localized ($differentCount/${baseMap.size})",
+                    "hi-IN has untranslated new localization keys: $untranslatedHiInKeys",
+                    untranslatedHiInKeys.isEmpty()
+                )
+            }
+
+            if (folderName != "values") {
+                val localizationBaselineKeys = baseMap.keys - hiInOnlyKeys
+                val differentCount = localizationBaselineKeys.count { key -> baseMap[key] != localeMap[key] }
+                val ratioLocalized = differentCount.toDouble() / localizationBaselineKeys.size.toDouble()
+                assertTrue(
+                    "$folderName appears insufficiently localized on its established resource set ($differentCount/${localizationBaselineKeys.size})",
                     ratioLocalized >= 0.85
                 )
             }
@@ -585,7 +658,7 @@ class AccessibilityLocalizationAndThemeTest {
         override fun withdrawConsentLocally(reason: String, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState) {}
         override fun refreshIntegritySnapshot(profile: ParticipantProfile, connectionState: PartnerConnectionState) {}
         override fun recordTimelineEvent(type: TimelineEventType, title: String, detail: String, isSimulated: Boolean, hasDiscrepancy: Boolean, verificationTag: String, profile: ParticipantProfile, connectionState: PartnerConnectionState) {}
-        override fun generateReport(format: ReportFormat, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, isSimulated: Boolean): Result<ConsentReport> = Result.failure(IllegalStateException("Unused"))
+        override fun generateReport(format: ReportFormat, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, isSimulated: Boolean, languageCode: String): Result<ConsentReport> = Result.failure(IllegalStateException("Unused"))
         override fun deleteReport(reportId: String) {}
         override fun resetSessionData() {}
         override fun inspectLocalStorage() = LocalStorageInventory()
@@ -601,7 +674,7 @@ class AccessibilityLocalizationAndThemeTest {
     }
 
     private class FakeExporter : ReportDocumentExporter {
-        override fun exportReport(format: ReportFormat, report: ConsentReport, version: SessionRecordVersion, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo): Result<File> = Result.failure(IllegalStateException("Unused"))
+        override fun exportReport(format: ReportFormat, report: ConsentReport, version: SessionRecordVersion, profile: ParticipantProfile, connectionState: PartnerConnectionState, selfieState: JointSelfieState, deviceKeyMetadata: DeviceKeyMetadata, publisherInfo: PublisherAttestationInfo, languageCode: String): Result<File> = Result.failure(IllegalStateException("Unused"))
         override fun getExportedFile(fileName: String): File? = null
         override fun deleteExportedFile(fileName: String) {}
         override fun wipeAllExportedFiles() {}

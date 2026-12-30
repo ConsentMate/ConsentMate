@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedLanguageDropdownLabel
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -313,7 +316,7 @@ fun HumanLegalReviewBanner(modifier: Modifier = Modifier) {
                     color = ext.warning
                 )
                 Text(
-                    text = stringResource(R.string.legal_translation_review_body, language.dropdownLabel),
+                    text = stringResource(R.string.legal_translation_review_body, localizedLanguageDropdownLabel(language)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -845,7 +848,7 @@ fun BrandedLaunchSplashOverlay(
             }
             Image(
                 painter = painterResource(R.drawable.wcag_22_aa_blue),
-                contentDescription = "WCAG 2.2 AA accessibility conformance mark",
+                contentDescription = localizedUiText("WCAG 2.2 AA accessibility conformance mark"),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth(0.72f).height(72.dp)
             )

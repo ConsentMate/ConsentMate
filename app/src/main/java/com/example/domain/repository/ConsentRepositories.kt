@@ -114,7 +114,8 @@ interface ReportDocumentExporter {
         connectionState: PartnerConnectionState,
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
-        publisherInfo: PublisherAttestationInfo
+        publisherInfo: PublisherAttestationInfo,
+        languageCode: String = "en-IN"
     ): Result<File>
 
     fun getExportedFile(fileName: String): File?
@@ -438,7 +439,8 @@ interface ConsentSessionRepository {
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
         publisherInfo: PublisherAttestationInfo,
-        isSimulated: Boolean = false
+        isSimulated: Boolean = false,
+        languageCode: String = "en-IN"
     ): Result<ConsentReport>
 
     fun deleteReport(reportId: String)

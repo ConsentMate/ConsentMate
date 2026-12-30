@@ -1,0 +1,1262 @@
+package com.example.ui.util
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.domain.model.ConsentParameterCategory
+import com.example.domain.model.AppLanguage
+import com.example.domain.model.AgreementStatus
+import com.example.domain.model.ConsentParameter
+import com.example.domain.model.ParameterParticipantVote
+import com.example.domain.model.ConditionType
+import com.example.domain.model.ConditionAckStatus
+import com.example.domain.model.ClinicalDiagramType
+import com.example.domain.model.CatalogueEntryDefinition
+import com.example.domain.model.OutstandingActivity
+import com.example.domain.model.StandardIntimacyCatalogue
+import com.example.ui.theme.LocalAppLanguage
+
+@Composable
+fun localizedCategoryTitle(category: ConsentParameterCategory): String = stringResource(
+    when (category) {
+        ConsentParameterCategory.AFFECTION_ROMANTIC -> R.string.catalogue_category_1_title
+        ConsentParameterCategory.NON_GENITAL_TOUCH -> R.string.catalogue_category_2_title
+        ConsentParameterCategory.GENITAL_MANUAL -> R.string.catalogue_category_3_title
+        ConsentParameterCategory.ORAL_SEXUAL -> R.string.catalogue_category_4_title
+        ConsentParameterCategory.VAGINAL_SEXUAL -> R.string.catalogue_category_5_title
+        ConsentParameterCategory.ANAL_SEXUAL -> R.string.catalogue_category_6_title
+        ConsentParameterCategory.PROTECTION_CONTRACEPTION -> R.string.catalogue_category_7_title
+        ConsentParameterCategory.INTIMATE_MEDIA -> R.string.catalogue_category_8_title
+        ConsentParameterCategory.BOUNDARIES_RESTRICTIONS -> R.string.catalogue_category_9_title
+        ConsentParameterCategory.SUBSTANCE_CAPACITY -> R.string.catalogue_category_10_title
+        ConsentParameterCategory.AFTERCARE_PREFERENCES -> R.string.catalogue_category_11_title
+        ConsentParameterCategory.CUSTOM_AGREEMENTS -> R.string.catalogue_category_12_title
+    }
+)
+
+@Composable
+fun localizedCategorySubtitle(category: ConsentParameterCategory): String = stringResource(
+    when (category) {
+        ConsentParameterCategory.AFFECTION_ROMANTIC -> R.string.catalogue_category_1_subtitle
+        ConsentParameterCategory.NON_GENITAL_TOUCH -> R.string.catalogue_category_2_subtitle
+        ConsentParameterCategory.GENITAL_MANUAL -> R.string.catalogue_category_3_subtitle
+        ConsentParameterCategory.ORAL_SEXUAL -> R.string.catalogue_category_4_subtitle
+        ConsentParameterCategory.VAGINAL_SEXUAL -> R.string.catalogue_category_5_subtitle
+        ConsentParameterCategory.ANAL_SEXUAL -> R.string.catalogue_category_6_subtitle
+        ConsentParameterCategory.PROTECTION_CONTRACEPTION -> R.string.catalogue_category_7_subtitle
+        ConsentParameterCategory.INTIMATE_MEDIA -> R.string.catalogue_category_8_subtitle
+        ConsentParameterCategory.BOUNDARIES_RESTRICTIONS -> R.string.catalogue_category_9_subtitle
+        ConsentParameterCategory.SUBSTANCE_CAPACITY -> R.string.catalogue_category_10_subtitle
+        ConsentParameterCategory.AFTERCARE_PREFERENCES -> R.string.catalogue_category_11_subtitle
+        ConsentParameterCategory.CUSTOM_AGREEMENTS -> R.string.catalogue_category_12_subtitle
+    }
+)
+
+@Composable
+fun localizedConditionTypeLabel(type: ConditionType): String = stringResource(
+    when (type) {
+        ConditionType.CONDOM_REQUIRED -> R.string.condition_type_1_label
+        ConditionType.BARRIER_PROTECTION_REQUIRED -> R.string.condition_type_2_label
+        ConditionType.SPECIFIC_CIRCUMSTANCES -> R.string.condition_type_3_label
+        ConditionType.NO_PHOTOGRAPHY -> R.string.condition_type_4_label
+        ConditionType.NO_RECORDING -> R.string.condition_type_5_label
+        ConditionType.PHYSICAL_BOUNDARY -> R.string.condition_type_6_label
+        ConditionType.COMFORT_HYGIENE -> R.string.condition_type_7_label
+        ConditionType.CUSTOM_CONDITION -> R.string.condition_type_8_label
+    }
+)
+
+@Composable
+fun localizedConditionGuidance(type: ConditionType): String = stringResource(
+    when (type) {
+        ConditionType.CONDOM_REQUIRED -> R.string.condition_type_1_guidance
+        ConditionType.BARRIER_PROTECTION_REQUIRED -> R.string.condition_type_2_guidance
+        ConditionType.SPECIFIC_CIRCUMSTANCES -> R.string.condition_type_3_guidance
+        ConditionType.NO_PHOTOGRAPHY -> R.string.condition_type_4_guidance
+        ConditionType.NO_RECORDING -> R.string.condition_type_5_guidance
+        ConditionType.PHYSICAL_BOUNDARY -> R.string.condition_type_6_guidance
+        ConditionType.COMFORT_HYGIENE -> R.string.condition_type_7_guidance
+        ConditionType.CUSTOM_CONDITION -> R.string.condition_type_8_guidance
+    }
+)
+
+@Composable
+fun localizedConditionAckStatus(status: ConditionAckStatus): String = stringResource(
+    when (status) {
+        ConditionAckStatus.PENDING -> R.string.condition_ack_pending
+        ConditionAckStatus.ACKNOWLEDGED -> R.string.condition_ack_accepted
+        ConditionAckStatus.DECLINED -> R.string.condition_ack_declined
+    }
+)
+
+@Composable
+fun localizedCatalogueEntryName(entry: com.example.domain.model.CatalogueEntryDefinition): String {
+    val resourceId = when (entry.id) {
+        "aff-holding-hands" -> R.string.catalogue_entry_aff_holding_hands_name
+        "aff-hugging" -> R.string.catalogue_entry_aff_hugging_name
+        "aff-cuddling" -> R.string.catalogue_entry_aff_cuddling_name
+        "aff-embracing" -> R.string.catalogue_entry_aff_embracing_name
+        "aff-forehead-kissing" -> R.string.catalogue_entry_aff_forehead_kissing_name
+        "aff-cheek-kissing" -> R.string.catalogue_entry_aff_cheek_kissing_name
+        "aff-neck-kissing" -> R.string.catalogue_entry_aff_neck_kissing_name
+        "aff-lip-kissing" -> R.string.catalogue_entry_aff_lip_kissing_name
+        "aff-french-kissing" -> R.string.catalogue_entry_aff_french_kissing_name
+        "aff-prolonged-kissing" -> R.string.catalogue_entry_aff_prolonged_kissing_name
+        "aff-affectionate-touching" -> R.string.catalogue_entry_aff_affectionate_touching_name
+        "aff-other" -> R.string.catalogue_entry_aff_other_name
+        "ngt-over-clothing" -> R.string.catalogue_entry_ngt_over_clothing_name
+        "ngt-under-clothing" -> R.string.catalogue_entry_ngt_under_clothing_name
+        "ngt-waist" -> R.string.catalogue_entry_ngt_waist_name
+        "ngt-back" -> R.string.catalogue_entry_ngt_back_name
+        "ngt-chest" -> R.string.catalogue_entry_ngt_chest_name
+        "ngt-breasts" -> R.string.catalogue_entry_ngt_breasts_name
+        "ngt-buttocks" -> R.string.catalogue_entry_ngt_buttocks_name
+        "ngt-thighs" -> R.string.catalogue_entry_ngt_thighs_name
+        "ngt-legs" -> R.string.catalogue_entry_ngt_legs_name
+        "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_name
+        "ngt-other" -> R.string.catalogue_entry_ngt_other_name
+        "gm-genital-touching" -> R.string.catalogue_entry_gm_genital_touching_name
+        "gm-manual-male" -> R.string.catalogue_entry_gm_manual_male_name
+        "gm-manual-female" -> R.string.catalogue_entry_gm_manual_female_name
+        "gm-mutual-manual" -> R.string.catalogue_entry_gm_mutual_manual_name
+        "gm-fingering" -> R.string.catalogue_entry_gm_fingering_name
+        "gm-other" -> R.string.catalogue_entry_gm_other_name
+        "oral-male" -> R.string.catalogue_entry_oral_male_name
+        "oral-female" -> R.string.catalogue_entry_oral_female_name
+        "oral-anal" -> R.string.catalogue_entry_oral_anal_name
+        "oral-other" -> R.string.catalogue_entry_oral_other_name
+        "vag-penetration" -> R.string.catalogue_entry_vag_penetration_name
+        "vag-intercourse" -> R.string.catalogue_entry_vag_intercourse_name
+        "vag-other" -> R.string.catalogue_entry_vag_other_name
+        "anal-touching" -> R.string.catalogue_entry_anal_touching_name
+        "anal-fingering" -> R.string.catalogue_entry_anal_fingering_name
+        "anal-penetration" -> R.string.catalogue_entry_anal_penetration_name
+        "anal-intercourse" -> R.string.catalogue_entry_anal_intercourse_name
+        "anal-other" -> R.string.catalogue_entry_anal_other_name
+        "prot-male-condom" -> R.string.catalogue_entry_prot_male_condom_name
+        "prot-internal-condom" -> R.string.catalogue_entry_prot_internal_condom_name
+        "prot-other-barrier" -> R.string.catalogue_entry_prot_other_barrier_name
+        "prot-contraceptive" -> R.string.catalogue_entry_prot_contraceptive_name
+        "prot-pregnancy" -> R.string.catalogue_entry_prot_pregnancy_name
+        "prot-sti-testing" -> R.string.catalogue_entry_prot_sti_testing_name
+        "prot-sti-disclosure" -> R.string.catalogue_entry_prot_sti_disclosure_name
+        "prot-lubricant" -> R.string.catalogue_entry_prot_lubricant_name
+        "prot-latex-allergy" -> R.string.catalogue_entry_prot_latex_allergy_name
+        "prot-other" -> R.string.catalogue_entry_prot_other_name
+        "media-ordinary-photos" -> R.string.catalogue_entry_media_ordinary_photos_name
+        "media-intimate-photos" -> R.string.catalogue_entry_media_intimate_photos_name
+        "media-audio" -> R.string.catalogue_entry_media_audio_name
+        "media-video" -> R.string.catalogue_entry_media_video_name
+        "media-storage" -> R.string.catalogue_entry_media_storage_name
+        "media-transfer" -> R.string.catalogue_entry_media_transfer_name
+        "media-third-party" -> R.string.catalogue_entry_media_third_party_name
+        "media-retention" -> R.string.catalogue_entry_media_retention_name
+        "media-deletion" -> R.string.catalogue_entry_media_deletion_name
+        "media-prohibition" -> R.string.catalogue_entry_media_prohibition_name
+        "bound-excluded" -> R.string.catalogue_entry_bound_excluded_name
+        "bound-no-touch-areas" -> R.string.catalogue_entry_bound_no_touch_areas_name
+        "bound-physical" -> R.string.catalogue_entry_bound_physical_name
+        "bound-privacy" -> R.string.catalogue_entry_bound_privacy_name
+        "bound-comfort" -> R.string.catalogue_entry_bound_comfort_name
+        "bound-stop-words" -> R.string.catalogue_entry_bound_stop_words_name
+        "bound-nonverbal-stop" -> R.string.catalogue_entry_bound_nonverbal_stop_name
+        "bound-immediate-pause" -> R.string.catalogue_entry_bound_immediate_pause_name
+        "bound-other" -> R.string.catalogue_entry_bound_other_name
+        "cap-alcohol" -> R.string.catalogue_entry_cap_alcohol_name
+        "cap-recreational-drugs" -> R.string.catalogue_entry_cap_recreational_drugs_name
+        "cap-prescription-meds" -> R.string.catalogue_entry_cap_prescription_meds_name
+        "cap-fatigue" -> R.string.catalogue_entry_cap_fatigue_name
+        "cap-voluntary" -> R.string.catalogue_entry_cap_voluntary_name
+        "cap-postpone" -> R.string.catalogue_entry_cap_postpone_name
+        "aft-physical-comfort" -> R.string.catalogue_entry_aft_physical_comfort_name
+        "aft-emotional-support" -> R.string.catalogue_entry_aft_emotional_support_name
+        "aft-privacy" -> R.string.catalogue_entry_aft_privacy_name
+        "aft-communication" -> R.string.catalogue_entry_aft_communication_name
+        "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_name
+        "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_name
+        "aft-other" -> R.string.catalogue_entry_aft_other_name
+        else -> 0
+    }
+    return if (resourceId == 0) entry.standardName else stringResource(resourceId)
+}
+
+@Composable
+fun localizedAgreementStatus(status: AgreementStatus): String = stringResource(
+    when (status) {
+        AgreementStatus.AGREED -> R.string.agreement_status_agreed
+        AgreementStatus.NOT_MUTUALLY_AGREED -> R.string.agreement_status_not_agreed
+        AgreementStatus.MUTUALLY_DECLINED -> R.string.agreement_status_declined
+        AgreementStatus.UNRESOLVED -> R.string.agreement_status_unresolved
+    }
+)
+
+@Composable
+fun localizedVoteLabel(vote: ParameterParticipantVote): String = stringResource(
+    when (vote) {
+        ParameterParticipantVote.AGREE -> R.string.vote_agree
+        ParameterParticipantVote.DO_NOT_AGREE -> R.string.vote_do_not_agree
+        ParameterParticipantVote.DISCUSS_FIRST -> R.string.vote_discuss_first
+        ParameterParticipantVote.NOT_DECIDED -> R.string.vote_not_decided
+    }
+)
+
+@Composable
+fun localizedVoteDescription(vote: ParameterParticipantVote): String = stringResource(
+    when (vote) {
+        ParameterParticipantVote.AGREE -> R.string.vote_agree_desc
+        ParameterParticipantVote.DO_NOT_AGREE -> R.string.vote_decline_desc
+        ParameterParticipantVote.DISCUSS_FIRST -> R.string.vote_discuss_desc
+        ParameterParticipantVote.NOT_DECIDED -> R.string.vote_not_decided_desc
+    }
+)
+
+@Composable
+fun localizedParameterStatusLabel(parameter: ConsentParameter): String = when {
+    parameter.status == AgreementStatus.AGREED && parameter.conditions.any { it.hasConflictOrDecline } ->
+        stringResource(R.string.parameter_status_blocked_condition)
+    parameter.status == AgreementStatus.AGREED && parameter.hasUnresolvedOrConflictingConditions ->
+        stringResource(R.string.parameter_status_pending_condition)
+    parameter.status == AgreementStatus.AGREED && parameter.conditions.isNotEmpty() ->
+        stringResource(R.string.parameter_status_with_conditions)
+    else -> localizedAgreementStatus(parameter.status)
+}
+
+@Composable
+fun localizedClinicalDiagramTitle(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_title
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_title
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_title
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_title
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_title
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_title
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
+    }
+)
+}
+
+@Composable
+fun localizedClinicalDiagramDescription(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_desc
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_desc
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_desc
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_desc
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_desc
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_desc
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
+    }
+)
+}
+
+@Composable
+fun localizedClinicalDiagramCaption(type: ClinicalDiagramType): String {
+    if (type == ClinicalDiagramType.NONE) return ""
+    return stringResource(
+    when (type) {
+        ClinicalDiagramType.AFFECTION_TOUCH_ZONES -> R.string.catalogue_diagram_affection_caption
+        ClinicalDiagramType.ORAL_BARRIER_PROTECTION -> R.string.catalogue_diagram_oral_caption
+        ClinicalDiagramType.VAGINAL_CONTRACEPTION_BARRIER -> R.string.catalogue_diagram_vaginal_caption
+        ClinicalDiagramType.ANAL_HYGIENE_SAFETY -> R.string.catalogue_diagram_anal_caption
+        ClinicalDiagramType.MEDIA_PERMISSION_SEPARATION -> R.string.catalogue_diagram_media_caption
+        ClinicalDiagramType.CAPACITY_POSTPONEMENT -> R.string.catalogue_diagram_capacity_caption
+        ClinicalDiagramType.NONE -> R.string.catalogue_diagram_affection_title
+    }
+)
+}
+
+
+private fun catalogueEntryTextResource(id: String, field: String): Int = when ("$id:$field") {
+        "aff-holding-hands:definition" -> R.string.catalogue_entry_aff_holding_hands_definition
+        "aff-holding-hands:explanation" -> R.string.catalogue_entry_aff_holding_hands_explanation
+        "aff-holding-hands:health" -> R.string.catalogue_entry_aff_holding_hands_health
+        "aff-holding-hands:protection" -> R.string.catalogue_entry_aff_holding_hands_protection
+        "aff-holding-hands:further" -> R.string.catalogue_entry_aff_holding_hands_further
+        "aff-hugging:definition" -> R.string.catalogue_entry_aff_hugging_definition
+        "aff-hugging:explanation" -> R.string.catalogue_entry_aff_hugging_explanation
+        "aff-hugging:health" -> R.string.catalogue_entry_aff_hugging_health
+        "aff-hugging:protection" -> R.string.catalogue_entry_aff_hugging_protection
+        "aff-hugging:further" -> R.string.catalogue_entry_aff_hugging_further
+        "aff-cuddling:definition" -> R.string.catalogue_entry_aff_cuddling_definition
+        "aff-cuddling:explanation" -> R.string.catalogue_entry_aff_cuddling_explanation
+        "aff-cuddling:health" -> R.string.catalogue_entry_aff_cuddling_health
+        "aff-cuddling:protection" -> R.string.catalogue_entry_aff_cuddling_protection
+        "aff-cuddling:further" -> R.string.catalogue_entry_aff_cuddling_further
+        "aff-embracing:definition" -> R.string.catalogue_entry_aff_embracing_definition
+        "aff-embracing:explanation" -> R.string.catalogue_entry_aff_embracing_explanation
+        "aff-embracing:health" -> R.string.catalogue_entry_aff_embracing_health
+        "aff-embracing:protection" -> R.string.catalogue_entry_aff_embracing_protection
+        "aff-embracing:further" -> R.string.catalogue_entry_aff_embracing_further
+        "aff-forehead-kissing:definition" -> R.string.catalogue_entry_aff_forehead_kissing_definition
+        "aff-forehead-kissing:explanation" -> R.string.catalogue_entry_aff_forehead_kissing_explanation
+        "aff-forehead-kissing:health" -> R.string.catalogue_entry_aff_forehead_kissing_health
+        "aff-forehead-kissing:protection" -> R.string.catalogue_entry_aff_forehead_kissing_protection
+        "aff-forehead-kissing:further" -> R.string.catalogue_entry_aff_forehead_kissing_further
+        "aff-cheek-kissing:definition" -> R.string.catalogue_entry_aff_cheek_kissing_definition
+        "aff-cheek-kissing:explanation" -> R.string.catalogue_entry_aff_cheek_kissing_explanation
+        "aff-cheek-kissing:health" -> R.string.catalogue_entry_aff_cheek_kissing_health
+        "aff-cheek-kissing:protection" -> R.string.catalogue_entry_aff_cheek_kissing_protection
+        "aff-cheek-kissing:further" -> R.string.catalogue_entry_aff_cheek_kissing_further
+        "aff-neck-kissing:definition" -> R.string.catalogue_entry_aff_neck_kissing_definition
+        "aff-neck-kissing:explanation" -> R.string.catalogue_entry_aff_neck_kissing_explanation
+        "aff-neck-kissing:health" -> R.string.catalogue_entry_aff_neck_kissing_health
+        "aff-neck-kissing:protection" -> R.string.catalogue_entry_aff_neck_kissing_protection
+        "aff-neck-kissing:further" -> R.string.catalogue_entry_aff_neck_kissing_further
+        "aff-lip-kissing:definition" -> R.string.catalogue_entry_aff_lip_kissing_definition
+        "aff-lip-kissing:explanation" -> R.string.catalogue_entry_aff_lip_kissing_explanation
+        "aff-lip-kissing:health" -> R.string.catalogue_entry_aff_lip_kissing_health
+        "aff-lip-kissing:protection" -> R.string.catalogue_entry_aff_lip_kissing_protection
+        "aff-lip-kissing:further" -> R.string.catalogue_entry_aff_lip_kissing_further
+        "aff-french-kissing:definition" -> R.string.catalogue_entry_aff_french_kissing_definition
+        "aff-french-kissing:explanation" -> R.string.catalogue_entry_aff_french_kissing_explanation
+        "aff-french-kissing:health" -> R.string.catalogue_entry_aff_french_kissing_health
+        "aff-french-kissing:protection" -> R.string.catalogue_entry_aff_french_kissing_protection
+        "aff-french-kissing:further" -> R.string.catalogue_entry_aff_french_kissing_further
+        "aff-prolonged-kissing:definition" -> R.string.catalogue_entry_aff_prolonged_kissing_definition
+        "aff-prolonged-kissing:explanation" -> R.string.catalogue_entry_aff_prolonged_kissing_explanation
+        "aff-prolonged-kissing:health" -> R.string.catalogue_entry_aff_prolonged_kissing_health
+        "aff-prolonged-kissing:protection" -> R.string.catalogue_entry_aff_prolonged_kissing_protection
+        "aff-prolonged-kissing:further" -> R.string.catalogue_entry_aff_prolonged_kissing_further
+        "aff-affectionate-touching:definition" -> R.string.catalogue_entry_aff_affectionate_touching_definition
+        "aff-affectionate-touching:explanation" -> R.string.catalogue_entry_aff_affectionate_touching_explanation
+        "aff-affectionate-touching:health" -> R.string.catalogue_entry_aff_affectionate_touching_health
+        "aff-affectionate-touching:protection" -> R.string.catalogue_entry_aff_affectionate_touching_protection
+        "aff-affectionate-touching:further" -> R.string.catalogue_entry_aff_affectionate_touching_further
+        "aff-other:definition" -> R.string.catalogue_entry_aff_other_definition
+        "aff-other:explanation" -> R.string.catalogue_entry_aff_other_explanation
+        "aff-other:health" -> R.string.catalogue_entry_aff_other_health
+        "aff-other:protection" -> R.string.catalogue_entry_aff_other_protection
+        "aff-other:further" -> R.string.catalogue_entry_aff_other_further
+        "ngt-over-clothing:definition" -> R.string.catalogue_entry_ngt_over_clothing_definition
+        "ngt-over-clothing:explanation" -> R.string.catalogue_entry_ngt_over_clothing_explanation
+        "ngt-over-clothing:health" -> R.string.catalogue_entry_ngt_over_clothing_health
+        "ngt-over-clothing:protection" -> R.string.catalogue_entry_ngt_over_clothing_protection
+        "ngt-over-clothing:further" -> R.string.catalogue_entry_ngt_over_clothing_further
+        "ngt-under-clothing:definition" -> R.string.catalogue_entry_ngt_under_clothing_definition
+        "ngt-under-clothing:explanation" -> R.string.catalogue_entry_ngt_under_clothing_explanation
+        "ngt-under-clothing:health" -> R.string.catalogue_entry_ngt_under_clothing_health
+        "ngt-under-clothing:protection" -> R.string.catalogue_entry_ngt_under_clothing_protection
+        "ngt-under-clothing:further" -> R.string.catalogue_entry_ngt_under_clothing_further
+        "ngt-waist:definition" -> R.string.catalogue_entry_ngt_waist_definition
+        "ngt-waist:explanation" -> R.string.catalogue_entry_ngt_waist_explanation
+        "ngt-waist:health" -> R.string.catalogue_entry_ngt_waist_health
+        "ngt-waist:protection" -> R.string.catalogue_entry_ngt_waist_protection
+        "ngt-waist:further" -> R.string.catalogue_entry_ngt_waist_further
+        "ngt-back:definition" -> R.string.catalogue_entry_ngt_back_definition
+        "ngt-back:explanation" -> R.string.catalogue_entry_ngt_back_explanation
+        "ngt-back:health" -> R.string.catalogue_entry_ngt_back_health
+        "ngt-back:protection" -> R.string.catalogue_entry_ngt_back_protection
+        "ngt-back:further" -> R.string.catalogue_entry_ngt_back_further
+        "ngt-chest:definition" -> R.string.catalogue_entry_ngt_chest_definition
+        "ngt-chest:explanation" -> R.string.catalogue_entry_ngt_chest_explanation
+        "ngt-chest:health" -> R.string.catalogue_entry_ngt_chest_health
+        "ngt-chest:protection" -> R.string.catalogue_entry_ngt_chest_protection
+        "ngt-chest:further" -> R.string.catalogue_entry_ngt_chest_further
+        "ngt-breasts:definition" -> R.string.catalogue_entry_ngt_breasts_definition
+        "ngt-breasts:explanation" -> R.string.catalogue_entry_ngt_breasts_explanation
+        "ngt-breasts:health" -> R.string.catalogue_entry_ngt_breasts_health
+        "ngt-breasts:protection" -> R.string.catalogue_entry_ngt_breasts_protection
+        "ngt-breasts:further" -> R.string.catalogue_entry_ngt_breasts_further
+        "ngt-buttocks:definition" -> R.string.catalogue_entry_ngt_buttocks_definition
+        "ngt-buttocks:explanation" -> R.string.catalogue_entry_ngt_buttocks_explanation
+        "ngt-buttocks:health" -> R.string.catalogue_entry_ngt_buttocks_health
+        "ngt-buttocks:protection" -> R.string.catalogue_entry_ngt_buttocks_protection
+        "ngt-buttocks:further" -> R.string.catalogue_entry_ngt_buttocks_further
+        "ngt-thighs:definition" -> R.string.catalogue_entry_ngt_thighs_definition
+        "ngt-thighs:explanation" -> R.string.catalogue_entry_ngt_thighs_explanation
+        "ngt-thighs:health" -> R.string.catalogue_entry_ngt_thighs_health
+        "ngt-thighs:protection" -> R.string.catalogue_entry_ngt_thighs_protection
+        "ngt-thighs:further" -> R.string.catalogue_entry_ngt_thighs_further
+        "ngt-legs:definition" -> R.string.catalogue_entry_ngt_legs_definition
+        "ngt-legs:explanation" -> R.string.catalogue_entry_ngt_legs_explanation
+        "ngt-legs:health" -> R.string.catalogue_entry_ngt_legs_health
+        "ngt-legs:protection" -> R.string.catalogue_entry_ngt_legs_protection
+        "ngt-legs:further" -> R.string.catalogue_entry_ngt_legs_further
+        "ngt-other-agreed-areas:definition" -> R.string.catalogue_entry_ngt_other_agreed_areas_definition
+        "ngt-other-agreed-areas:explanation" -> R.string.catalogue_entry_ngt_other_agreed_areas_explanation
+        "ngt-other-agreed-areas:health" -> R.string.catalogue_entry_ngt_other_agreed_areas_health
+        "ngt-other-agreed-areas:protection" -> R.string.catalogue_entry_ngt_other_agreed_areas_protection
+        "ngt-other-agreed-areas:further" -> R.string.catalogue_entry_ngt_other_agreed_areas_further
+        "ngt-other:definition" -> R.string.catalogue_entry_ngt_other_definition
+        "ngt-other:explanation" -> R.string.catalogue_entry_ngt_other_explanation
+        "ngt-other:health" -> R.string.catalogue_entry_ngt_other_health
+        "ngt-other:protection" -> R.string.catalogue_entry_ngt_other_protection
+        "ngt-other:further" -> R.string.catalogue_entry_ngt_other_further
+        "gm-genital-touching:definition" -> R.string.catalogue_entry_gm_genital_touching_definition
+        "gm-genital-touching:explanation" -> R.string.catalogue_entry_gm_genital_touching_explanation
+        "gm-genital-touching:health" -> R.string.catalogue_entry_gm_genital_touching_health
+        "gm-genital-touching:protection" -> R.string.catalogue_entry_gm_genital_touching_protection
+        "gm-genital-touching:further" -> R.string.catalogue_entry_gm_genital_touching_further
+        "gm-manual-male:definition" -> R.string.catalogue_entry_gm_manual_male_definition
+        "gm-manual-male:explanation" -> R.string.catalogue_entry_gm_manual_male_explanation
+        "gm-manual-male:health" -> R.string.catalogue_entry_gm_manual_male_health
+        "gm-manual-male:protection" -> R.string.catalogue_entry_gm_manual_male_protection
+        "gm-manual-male:further" -> R.string.catalogue_entry_gm_manual_male_further
+        "gm-manual-female:definition" -> R.string.catalogue_entry_gm_manual_female_definition
+        "gm-manual-female:explanation" -> R.string.catalogue_entry_gm_manual_female_explanation
+        "gm-manual-female:health" -> R.string.catalogue_entry_gm_manual_female_health
+        "gm-manual-female:protection" -> R.string.catalogue_entry_gm_manual_female_protection
+        "gm-manual-female:further" -> R.string.catalogue_entry_gm_manual_female_further
+        "gm-mutual-manual:definition" -> R.string.catalogue_entry_gm_mutual_manual_definition
+        "gm-mutual-manual:explanation" -> R.string.catalogue_entry_gm_mutual_manual_explanation
+        "gm-mutual-manual:health" -> R.string.catalogue_entry_gm_mutual_manual_health
+        "gm-mutual-manual:protection" -> R.string.catalogue_entry_gm_mutual_manual_protection
+        "gm-mutual-manual:further" -> R.string.catalogue_entry_gm_mutual_manual_further
+        "gm-fingering:definition" -> R.string.catalogue_entry_gm_fingering_definition
+        "gm-fingering:explanation" -> R.string.catalogue_entry_gm_fingering_explanation
+        "gm-fingering:health" -> R.string.catalogue_entry_gm_fingering_health
+        "gm-fingering:protection" -> R.string.catalogue_entry_gm_fingering_protection
+        "gm-fingering:further" -> R.string.catalogue_entry_gm_fingering_further
+        "gm-other:definition" -> R.string.catalogue_entry_gm_other_definition
+        "gm-other:explanation" -> R.string.catalogue_entry_gm_other_explanation
+        "gm-other:health" -> R.string.catalogue_entry_gm_other_health
+        "gm-other:protection" -> R.string.catalogue_entry_gm_other_protection
+        "gm-other:further" -> R.string.catalogue_entry_gm_other_further
+        "oral-male:definition" -> R.string.catalogue_entry_oral_male_definition
+        "oral-male:explanation" -> R.string.catalogue_entry_oral_male_explanation
+        "oral-male:health" -> R.string.catalogue_entry_oral_male_health
+        "oral-male:protection" -> R.string.catalogue_entry_oral_male_protection
+        "oral-male:further" -> R.string.catalogue_entry_oral_male_further
+        "oral-female:definition" -> R.string.catalogue_entry_oral_female_definition
+        "oral-female:explanation" -> R.string.catalogue_entry_oral_female_explanation
+        "oral-female:health" -> R.string.catalogue_entry_oral_female_health
+        "oral-female:protection" -> R.string.catalogue_entry_oral_female_protection
+        "oral-female:further" -> R.string.catalogue_entry_oral_female_further
+        "oral-anal:definition" -> R.string.catalogue_entry_oral_anal_definition
+        "oral-anal:explanation" -> R.string.catalogue_entry_oral_anal_explanation
+        "oral-anal:health" -> R.string.catalogue_entry_oral_anal_health
+        "oral-anal:protection" -> R.string.catalogue_entry_oral_anal_protection
+        "oral-anal:further" -> R.string.catalogue_entry_oral_anal_further
+        "oral-other:definition" -> R.string.catalogue_entry_oral_other_definition
+        "oral-other:explanation" -> R.string.catalogue_entry_oral_other_explanation
+        "oral-other:health" -> R.string.catalogue_entry_oral_other_health
+        "oral-other:protection" -> R.string.catalogue_entry_oral_other_protection
+        "oral-other:further" -> R.string.catalogue_entry_oral_other_further
+        "vag-penetration:definition" -> R.string.catalogue_entry_vag_penetration_definition
+        "vag-penetration:explanation" -> R.string.catalogue_entry_vag_penetration_explanation
+        "vag-penetration:health" -> R.string.catalogue_entry_vag_penetration_health
+        "vag-penetration:protection" -> R.string.catalogue_entry_vag_penetration_protection
+        "vag-penetration:further" -> R.string.catalogue_entry_vag_penetration_further
+        "vag-intercourse:definition" -> R.string.catalogue_entry_vag_intercourse_definition
+        "vag-intercourse:explanation" -> R.string.catalogue_entry_vag_intercourse_explanation
+        "vag-intercourse:health" -> R.string.catalogue_entry_vag_intercourse_health
+        "vag-intercourse:protection" -> R.string.catalogue_entry_vag_intercourse_protection
+        "vag-intercourse:further" -> R.string.catalogue_entry_vag_intercourse_further
+        "vag-other:definition" -> R.string.catalogue_entry_vag_other_definition
+        "vag-other:explanation" -> R.string.catalogue_entry_vag_other_explanation
+        "vag-other:health" -> R.string.catalogue_entry_vag_other_health
+        "vag-other:protection" -> R.string.catalogue_entry_vag_other_protection
+        "vag-other:further" -> R.string.catalogue_entry_vag_other_further
+        "anal-touching:definition" -> R.string.catalogue_entry_anal_touching_definition
+        "anal-touching:explanation" -> R.string.catalogue_entry_anal_touching_explanation
+        "anal-touching:health" -> R.string.catalogue_entry_anal_touching_health
+        "anal-touching:protection" -> R.string.catalogue_entry_anal_touching_protection
+        "anal-touching:further" -> R.string.catalogue_entry_anal_touching_further
+        "anal-fingering:definition" -> R.string.catalogue_entry_anal_fingering_definition
+        "anal-fingering:explanation" -> R.string.catalogue_entry_anal_fingering_explanation
+        "anal-fingering:health" -> R.string.catalogue_entry_anal_fingering_health
+        "anal-fingering:protection" -> R.string.catalogue_entry_anal_fingering_protection
+        "anal-fingering:further" -> R.string.catalogue_entry_anal_fingering_further
+        "anal-penetration:definition" -> R.string.catalogue_entry_anal_penetration_definition
+        "anal-penetration:explanation" -> R.string.catalogue_entry_anal_penetration_explanation
+        "anal-penetration:health" -> R.string.catalogue_entry_anal_penetration_health
+        "anal-penetration:protection" -> R.string.catalogue_entry_anal_penetration_protection
+        "anal-penetration:further" -> R.string.catalogue_entry_anal_penetration_further
+        "anal-intercourse:definition" -> R.string.catalogue_entry_anal_intercourse_definition
+        "anal-intercourse:explanation" -> R.string.catalogue_entry_anal_intercourse_explanation
+        "anal-intercourse:health" -> R.string.catalogue_entry_anal_intercourse_health
+        "anal-intercourse:protection" -> R.string.catalogue_entry_anal_intercourse_protection
+        "anal-intercourse:further" -> R.string.catalogue_entry_anal_intercourse_further
+        "anal-other:definition" -> R.string.catalogue_entry_anal_other_definition
+        "anal-other:explanation" -> R.string.catalogue_entry_anal_other_explanation
+        "anal-other:health" -> R.string.catalogue_entry_anal_other_health
+        "anal-other:protection" -> R.string.catalogue_entry_anal_other_protection
+        "anal-other:further" -> R.string.catalogue_entry_anal_other_further
+        "prot-male-condom:definition" -> R.string.catalogue_entry_prot_male_condom_definition
+        "prot-male-condom:explanation" -> R.string.catalogue_entry_prot_male_condom_explanation
+        "prot-male-condom:health" -> R.string.catalogue_entry_prot_male_condom_health
+        "prot-male-condom:protection" -> R.string.catalogue_entry_prot_male_condom_protection
+        "prot-male-condom:further" -> R.string.catalogue_entry_prot_male_condom_further
+        "prot-internal-condom:definition" -> R.string.catalogue_entry_prot_internal_condom_definition
+        "prot-internal-condom:explanation" -> R.string.catalogue_entry_prot_internal_condom_explanation
+        "prot-internal-condom:health" -> R.string.catalogue_entry_prot_internal_condom_health
+        "prot-internal-condom:protection" -> R.string.catalogue_entry_prot_internal_condom_protection
+        "prot-internal-condom:further" -> R.string.catalogue_entry_prot_internal_condom_further
+        "prot-other-barrier:definition" -> R.string.catalogue_entry_prot_other_barrier_definition
+        "prot-other-barrier:explanation" -> R.string.catalogue_entry_prot_other_barrier_explanation
+        "prot-other-barrier:health" -> R.string.catalogue_entry_prot_other_barrier_health
+        "prot-other-barrier:protection" -> R.string.catalogue_entry_prot_other_barrier_protection
+        "prot-other-barrier:further" -> R.string.catalogue_entry_prot_other_barrier_further
+        "prot-contraceptive:definition" -> R.string.catalogue_entry_prot_contraceptive_definition
+        "prot-contraceptive:explanation" -> R.string.catalogue_entry_prot_contraceptive_explanation
+        "prot-contraceptive:health" -> R.string.catalogue_entry_prot_contraceptive_health
+        "prot-contraceptive:protection" -> R.string.catalogue_entry_prot_contraceptive_protection
+        "prot-contraceptive:further" -> R.string.catalogue_entry_prot_contraceptive_further
+        "prot-pregnancy:definition" -> R.string.catalogue_entry_prot_pregnancy_definition
+        "prot-pregnancy:explanation" -> R.string.catalogue_entry_prot_pregnancy_explanation
+        "prot-pregnancy:health" -> R.string.catalogue_entry_prot_pregnancy_health
+        "prot-pregnancy:protection" -> R.string.catalogue_entry_prot_pregnancy_protection
+        "prot-pregnancy:further" -> R.string.catalogue_entry_prot_pregnancy_further
+        "prot-sti-testing:definition" -> R.string.catalogue_entry_prot_sti_testing_definition
+        "prot-sti-testing:explanation" -> R.string.catalogue_entry_prot_sti_testing_explanation
+        "prot-sti-testing:health" -> R.string.catalogue_entry_prot_sti_testing_health
+        "prot-sti-testing:protection" -> R.string.catalogue_entry_prot_sti_testing_protection
+        "prot-sti-testing:further" -> R.string.catalogue_entry_prot_sti_testing_further
+        "prot-sti-disclosure:definition" -> R.string.catalogue_entry_prot_sti_disclosure_definition
+        "prot-sti-disclosure:explanation" -> R.string.catalogue_entry_prot_sti_disclosure_explanation
+        "prot-sti-disclosure:health" -> R.string.catalogue_entry_prot_sti_disclosure_health
+        "prot-sti-disclosure:protection" -> R.string.catalogue_entry_prot_sti_disclosure_protection
+        "prot-sti-disclosure:further" -> R.string.catalogue_entry_prot_sti_disclosure_further
+        "prot-lubricant:definition" -> R.string.catalogue_entry_prot_lubricant_definition
+        "prot-lubricant:explanation" -> R.string.catalogue_entry_prot_lubricant_explanation
+        "prot-lubricant:health" -> R.string.catalogue_entry_prot_lubricant_health
+        "prot-lubricant:protection" -> R.string.catalogue_entry_prot_lubricant_protection
+        "prot-lubricant:further" -> R.string.catalogue_entry_prot_lubricant_further
+        "prot-latex-allergy:definition" -> R.string.catalogue_entry_prot_latex_allergy_definition
+        "prot-latex-allergy:explanation" -> R.string.catalogue_entry_prot_latex_allergy_explanation
+        "prot-latex-allergy:health" -> R.string.catalogue_entry_prot_latex_allergy_health
+        "prot-latex-allergy:protection" -> R.string.catalogue_entry_prot_latex_allergy_protection
+        "prot-latex-allergy:further" -> R.string.catalogue_entry_prot_latex_allergy_further
+        "prot-other:definition" -> R.string.catalogue_entry_prot_other_definition
+        "prot-other:explanation" -> R.string.catalogue_entry_prot_other_explanation
+        "prot-other:health" -> R.string.catalogue_entry_prot_other_health
+        "prot-other:protection" -> R.string.catalogue_entry_prot_other_protection
+        "prot-other:further" -> R.string.catalogue_entry_prot_other_further
+        "media-ordinary-photos:definition" -> R.string.catalogue_entry_media_ordinary_photos_definition
+        "media-ordinary-photos:explanation" -> R.string.catalogue_entry_media_ordinary_photos_explanation
+        "media-ordinary-photos:health" -> R.string.catalogue_entry_media_ordinary_photos_health
+        "media-ordinary-photos:protection" -> R.string.catalogue_entry_media_ordinary_photos_protection
+        "media-ordinary-photos:further" -> R.string.catalogue_entry_media_ordinary_photos_further
+        "media-intimate-photos:definition" -> R.string.catalogue_entry_media_intimate_photos_definition
+        "media-intimate-photos:explanation" -> R.string.catalogue_entry_media_intimate_photos_explanation
+        "media-intimate-photos:health" -> R.string.catalogue_entry_media_intimate_photos_health
+        "media-intimate-photos:protection" -> R.string.catalogue_entry_media_intimate_photos_protection
+        "media-intimate-photos:further" -> R.string.catalogue_entry_media_intimate_photos_further
+        "media-audio:definition" -> R.string.catalogue_entry_media_audio_definition
+        "media-audio:explanation" -> R.string.catalogue_entry_media_audio_explanation
+        "media-audio:health" -> R.string.catalogue_entry_media_audio_health
+        "media-audio:protection" -> R.string.catalogue_entry_media_audio_protection
+        "media-audio:further" -> R.string.catalogue_entry_media_audio_further
+        "media-video:definition" -> R.string.catalogue_entry_media_video_definition
+        "media-video:explanation" -> R.string.catalogue_entry_media_video_explanation
+        "media-video:health" -> R.string.catalogue_entry_media_video_health
+        "media-video:protection" -> R.string.catalogue_entry_media_video_protection
+        "media-video:further" -> R.string.catalogue_entry_media_video_further
+        "media-storage:definition" -> R.string.catalogue_entry_media_storage_definition
+        "media-storage:explanation" -> R.string.catalogue_entry_media_storage_explanation
+        "media-storage:health" -> R.string.catalogue_entry_media_storage_health
+        "media-storage:protection" -> R.string.catalogue_entry_media_storage_protection
+        "media-storage:further" -> R.string.catalogue_entry_media_storage_further
+        "media-transfer:definition" -> R.string.catalogue_entry_media_transfer_definition
+        "media-transfer:explanation" -> R.string.catalogue_entry_media_transfer_explanation
+        "media-transfer:health" -> R.string.catalogue_entry_media_transfer_health
+        "media-transfer:protection" -> R.string.catalogue_entry_media_transfer_protection
+        "media-transfer:further" -> R.string.catalogue_entry_media_transfer_further
+        "media-third-party:definition" -> R.string.catalogue_entry_media_third_party_definition
+        "media-third-party:explanation" -> R.string.catalogue_entry_media_third_party_explanation
+        "media-third-party:health" -> R.string.catalogue_entry_media_third_party_health
+        "media-third-party:protection" -> R.string.catalogue_entry_media_third_party_protection
+        "media-third-party:further" -> R.string.catalogue_entry_media_third_party_further
+        "media-retention:definition" -> R.string.catalogue_entry_media_retention_definition
+        "media-retention:explanation" -> R.string.catalogue_entry_media_retention_explanation
+        "media-retention:health" -> R.string.catalogue_entry_media_retention_health
+        "media-retention:protection" -> R.string.catalogue_entry_media_retention_protection
+        "media-retention:further" -> R.string.catalogue_entry_media_retention_further
+        "media-deletion:definition" -> R.string.catalogue_entry_media_deletion_definition
+        "media-deletion:explanation" -> R.string.catalogue_entry_media_deletion_explanation
+        "media-deletion:health" -> R.string.catalogue_entry_media_deletion_health
+        "media-deletion:protection" -> R.string.catalogue_entry_media_deletion_protection
+        "media-deletion:further" -> R.string.catalogue_entry_media_deletion_further
+        "media-prohibition:definition" -> R.string.catalogue_entry_media_prohibition_definition
+        "media-prohibition:explanation" -> R.string.catalogue_entry_media_prohibition_explanation
+        "media-prohibition:health" -> R.string.catalogue_entry_media_prohibition_health
+        "media-prohibition:protection" -> R.string.catalogue_entry_media_prohibition_protection
+        "media-prohibition:further" -> R.string.catalogue_entry_media_prohibition_further
+        "bound-excluded:definition" -> R.string.catalogue_entry_bound_excluded_definition
+        "bound-excluded:explanation" -> R.string.catalogue_entry_bound_excluded_explanation
+        "bound-excluded:health" -> R.string.catalogue_entry_bound_excluded_health
+        "bound-excluded:protection" -> R.string.catalogue_entry_bound_excluded_protection
+        "bound-excluded:further" -> R.string.catalogue_entry_bound_excluded_further
+        "bound-no-touch-areas:definition" -> R.string.catalogue_entry_bound_no_touch_areas_definition
+        "bound-no-touch-areas:explanation" -> R.string.catalogue_entry_bound_no_touch_areas_explanation
+        "bound-no-touch-areas:health" -> R.string.catalogue_entry_bound_no_touch_areas_health
+        "bound-no-touch-areas:protection" -> R.string.catalogue_entry_bound_no_touch_areas_protection
+        "bound-no-touch-areas:further" -> R.string.catalogue_entry_bound_no_touch_areas_further
+        "bound-physical:definition" -> R.string.catalogue_entry_bound_physical_definition
+        "bound-physical:explanation" -> R.string.catalogue_entry_bound_physical_explanation
+        "bound-physical:health" -> R.string.catalogue_entry_bound_physical_health
+        "bound-physical:protection" -> R.string.catalogue_entry_bound_physical_protection
+        "bound-physical:further" -> R.string.catalogue_entry_bound_physical_further
+        "bound-privacy:definition" -> R.string.catalogue_entry_bound_privacy_definition
+        "bound-privacy:explanation" -> R.string.catalogue_entry_bound_privacy_explanation
+        "bound-privacy:health" -> R.string.catalogue_entry_bound_privacy_health
+        "bound-privacy:protection" -> R.string.catalogue_entry_bound_privacy_protection
+        "bound-privacy:further" -> R.string.catalogue_entry_bound_privacy_further
+        "bound-comfort:definition" -> R.string.catalogue_entry_bound_comfort_definition
+        "bound-comfort:explanation" -> R.string.catalogue_entry_bound_comfort_explanation
+        "bound-comfort:health" -> R.string.catalogue_entry_bound_comfort_health
+        "bound-comfort:protection" -> R.string.catalogue_entry_bound_comfort_protection
+        "bound-comfort:further" -> R.string.catalogue_entry_bound_comfort_further
+        "bound-stop-words:definition" -> R.string.catalogue_entry_bound_stop_words_definition
+        "bound-stop-words:explanation" -> R.string.catalogue_entry_bound_stop_words_explanation
+        "bound-stop-words:health" -> R.string.catalogue_entry_bound_stop_words_health
+        "bound-stop-words:protection" -> R.string.catalogue_entry_bound_stop_words_protection
+        "bound-stop-words:further" -> R.string.catalogue_entry_bound_stop_words_further
+        "bound-nonverbal-stop:definition" -> R.string.catalogue_entry_bound_nonverbal_stop_definition
+        "bound-nonverbal-stop:explanation" -> R.string.catalogue_entry_bound_nonverbal_stop_explanation
+        "bound-nonverbal-stop:health" -> R.string.catalogue_entry_bound_nonverbal_stop_health
+        "bound-nonverbal-stop:protection" -> R.string.catalogue_entry_bound_nonverbal_stop_protection
+        "bound-nonverbal-stop:further" -> R.string.catalogue_entry_bound_nonverbal_stop_further
+        "bound-immediate-pause:definition" -> R.string.catalogue_entry_bound_immediate_pause_definition
+        "bound-immediate-pause:explanation" -> R.string.catalogue_entry_bound_immediate_pause_explanation
+        "bound-immediate-pause:health" -> R.string.catalogue_entry_bound_immediate_pause_health
+        "bound-immediate-pause:protection" -> R.string.catalogue_entry_bound_immediate_pause_protection
+        "bound-immediate-pause:further" -> R.string.catalogue_entry_bound_immediate_pause_further
+        "bound-other:definition" -> R.string.catalogue_entry_bound_other_definition
+        "bound-other:explanation" -> R.string.catalogue_entry_bound_other_explanation
+        "bound-other:health" -> R.string.catalogue_entry_bound_other_health
+        "bound-other:protection" -> R.string.catalogue_entry_bound_other_protection
+        "bound-other:further" -> R.string.catalogue_entry_bound_other_further
+        "cap-alcohol:definition" -> R.string.catalogue_entry_cap_alcohol_definition
+        "cap-alcohol:explanation" -> R.string.catalogue_entry_cap_alcohol_explanation
+        "cap-alcohol:health" -> R.string.catalogue_entry_cap_alcohol_health
+        "cap-alcohol:protection" -> R.string.catalogue_entry_cap_alcohol_protection
+        "cap-alcohol:further" -> R.string.catalogue_entry_cap_alcohol_further
+        "cap-recreational-drugs:definition" -> R.string.catalogue_entry_cap_recreational_drugs_definition
+        "cap-recreational-drugs:explanation" -> R.string.catalogue_entry_cap_recreational_drugs_explanation
+        "cap-recreational-drugs:health" -> R.string.catalogue_entry_cap_recreational_drugs_health
+        "cap-recreational-drugs:protection" -> R.string.catalogue_entry_cap_recreational_drugs_protection
+        "cap-recreational-drugs:further" -> R.string.catalogue_entry_cap_recreational_drugs_further
+        "cap-prescription-meds:definition" -> R.string.catalogue_entry_cap_prescription_meds_definition
+        "cap-prescription-meds:explanation" -> R.string.catalogue_entry_cap_prescription_meds_explanation
+        "cap-prescription-meds:health" -> R.string.catalogue_entry_cap_prescription_meds_health
+        "cap-prescription-meds:protection" -> R.string.catalogue_entry_cap_prescription_meds_protection
+        "cap-prescription-meds:further" -> R.string.catalogue_entry_cap_prescription_meds_further
+        "cap-fatigue:definition" -> R.string.catalogue_entry_cap_fatigue_definition
+        "cap-fatigue:explanation" -> R.string.catalogue_entry_cap_fatigue_explanation
+        "cap-fatigue:health" -> R.string.catalogue_entry_cap_fatigue_health
+        "cap-fatigue:protection" -> R.string.catalogue_entry_cap_fatigue_protection
+        "cap-fatigue:further" -> R.string.catalogue_entry_cap_fatigue_further
+        "cap-voluntary:definition" -> R.string.catalogue_entry_cap_voluntary_definition
+        "cap-voluntary:explanation" -> R.string.catalogue_entry_cap_voluntary_explanation
+        "cap-voluntary:health" -> R.string.catalogue_entry_cap_voluntary_health
+        "cap-voluntary:protection" -> R.string.catalogue_entry_cap_voluntary_protection
+        "cap-voluntary:further" -> R.string.catalogue_entry_cap_voluntary_further
+        "cap-postpone:definition" -> R.string.catalogue_entry_cap_postpone_definition
+        "cap-postpone:explanation" -> R.string.catalogue_entry_cap_postpone_explanation
+        "cap-postpone:health" -> R.string.catalogue_entry_cap_postpone_health
+        "cap-postpone:protection" -> R.string.catalogue_entry_cap_postpone_protection
+        "cap-postpone:further" -> R.string.catalogue_entry_cap_postpone_further
+        "aft-physical-comfort:definition" -> R.string.catalogue_entry_aft_physical_comfort_definition
+        "aft-physical-comfort:explanation" -> R.string.catalogue_entry_aft_physical_comfort_explanation
+        "aft-physical-comfort:health" -> R.string.catalogue_entry_aft_physical_comfort_health
+        "aft-physical-comfort:protection" -> R.string.catalogue_entry_aft_physical_comfort_protection
+        "aft-physical-comfort:further" -> R.string.catalogue_entry_aft_physical_comfort_further
+        "aft-emotional-support:definition" -> R.string.catalogue_entry_aft_emotional_support_definition
+        "aft-emotional-support:explanation" -> R.string.catalogue_entry_aft_emotional_support_explanation
+        "aft-emotional-support:health" -> R.string.catalogue_entry_aft_emotional_support_health
+        "aft-emotional-support:protection" -> R.string.catalogue_entry_aft_emotional_support_protection
+        "aft-emotional-support:further" -> R.string.catalogue_entry_aft_emotional_support_further
+        "aft-privacy:definition" -> R.string.catalogue_entry_aft_privacy_definition
+        "aft-privacy:explanation" -> R.string.catalogue_entry_aft_privacy_explanation
+        "aft-privacy:health" -> R.string.catalogue_entry_aft_privacy_health
+        "aft-privacy:protection" -> R.string.catalogue_entry_aft_privacy_protection
+        "aft-privacy:further" -> R.string.catalogue_entry_aft_privacy_further
+        "aft-communication:definition" -> R.string.catalogue_entry_aft_communication_definition
+        "aft-communication:explanation" -> R.string.catalogue_entry_aft_communication_explanation
+        "aft-communication:health" -> R.string.catalogue_entry_aft_communication_health
+        "aft-communication:protection" -> R.string.catalogue_entry_aft_communication_protection
+        "aft-communication:further" -> R.string.catalogue_entry_aft_communication_further
+        "aft-personal-space:definition" -> R.string.catalogue_entry_aft_personal_space_definition
+        "aft-personal-space:explanation" -> R.string.catalogue_entry_aft_personal_space_explanation
+        "aft-personal-space:health" -> R.string.catalogue_entry_aft_personal_space_health
+        "aft-personal-space:protection" -> R.string.catalogue_entry_aft_personal_space_protection
+        "aft-personal-space:further" -> R.string.catalogue_entry_aft_personal_space_further
+        "aft-hygiene:definition" -> R.string.catalogue_entry_aft_hygiene_definition
+        "aft-hygiene:explanation" -> R.string.catalogue_entry_aft_hygiene_explanation
+        "aft-hygiene:health" -> R.string.catalogue_entry_aft_hygiene_health
+        "aft-hygiene:protection" -> R.string.catalogue_entry_aft_hygiene_protection
+        "aft-hygiene:further" -> R.string.catalogue_entry_aft_hygiene_further
+        "aft-other:definition" -> R.string.catalogue_entry_aft_other_definition
+        "aft-other:explanation" -> R.string.catalogue_entry_aft_other_explanation
+        "aft-other:health" -> R.string.catalogue_entry_aft_other_health
+        "aft-other:protection" -> R.string.catalogue_entry_aft_other_protection
+        "aft-other:further" -> R.string.catalogue_entry_aft_other_further
+        else -> 0
+}
+
+private fun catalogueSynonymsResource(id: String): Int = when (id) {
+        "aff-holding-hands" -> R.string.catalogue_entry_aff_holding_hands_synonyms
+        "aff-hugging" -> R.string.catalogue_entry_aff_hugging_synonyms
+        "aff-cuddling" -> R.string.catalogue_entry_aff_cuddling_synonyms
+        "aff-embracing" -> R.string.catalogue_entry_aff_embracing_synonyms
+        "aff-forehead-kissing" -> R.string.catalogue_entry_aff_forehead_kissing_synonyms
+        "aff-cheek-kissing" -> R.string.catalogue_entry_aff_cheek_kissing_synonyms
+        "aff-neck-kissing" -> R.string.catalogue_entry_aff_neck_kissing_synonyms
+        "aff-lip-kissing" -> R.string.catalogue_entry_aff_lip_kissing_synonyms
+        "aff-french-kissing" -> R.string.catalogue_entry_aff_french_kissing_synonyms
+        "aff-prolonged-kissing" -> R.string.catalogue_entry_aff_prolonged_kissing_synonyms
+        "aff-affectionate-touching" -> R.string.catalogue_entry_aff_affectionate_touching_synonyms
+        "aff-other" -> R.string.catalogue_entry_aff_other_synonyms
+        "ngt-over-clothing" -> R.string.catalogue_entry_ngt_over_clothing_synonyms
+        "ngt-under-clothing" -> R.string.catalogue_entry_ngt_under_clothing_synonyms
+        "ngt-waist" -> R.string.catalogue_entry_ngt_waist_synonyms
+        "ngt-back" -> R.string.catalogue_entry_ngt_back_synonyms
+        "ngt-chest" -> R.string.catalogue_entry_ngt_chest_synonyms
+        "ngt-breasts" -> R.string.catalogue_entry_ngt_breasts_synonyms
+        "ngt-buttocks" -> R.string.catalogue_entry_ngt_buttocks_synonyms
+        "ngt-thighs" -> R.string.catalogue_entry_ngt_thighs_synonyms
+        "ngt-legs" -> R.string.catalogue_entry_ngt_legs_synonyms
+        "ngt-other-agreed-areas" -> R.string.catalogue_entry_ngt_other_agreed_areas_synonyms
+        "ngt-other" -> R.string.catalogue_entry_ngt_other_synonyms
+        "gm-genital-touching" -> R.string.catalogue_entry_gm_genital_touching_synonyms
+        "gm-manual-male" -> R.string.catalogue_entry_gm_manual_male_synonyms
+        "gm-manual-female" -> R.string.catalogue_entry_gm_manual_female_synonyms
+        "gm-mutual-manual" -> R.string.catalogue_entry_gm_mutual_manual_synonyms
+        "gm-fingering" -> R.string.catalogue_entry_gm_fingering_synonyms
+        "gm-other" -> R.string.catalogue_entry_gm_other_synonyms
+        "oral-male" -> R.string.catalogue_entry_oral_male_synonyms
+        "oral-female" -> R.string.catalogue_entry_oral_female_synonyms
+        "oral-anal" -> R.string.catalogue_entry_oral_anal_synonyms
+        "oral-other" -> R.string.catalogue_entry_oral_other_synonyms
+        "vag-penetration" -> R.string.catalogue_entry_vag_penetration_synonyms
+        "vag-intercourse" -> R.string.catalogue_entry_vag_intercourse_synonyms
+        "vag-other" -> R.string.catalogue_entry_vag_other_synonyms
+        "anal-touching" -> R.string.catalogue_entry_anal_touching_synonyms
+        "anal-fingering" -> R.string.catalogue_entry_anal_fingering_synonyms
+        "anal-penetration" -> R.string.catalogue_entry_anal_penetration_synonyms
+        "anal-intercourse" -> R.string.catalogue_entry_anal_intercourse_synonyms
+        "anal-other" -> R.string.catalogue_entry_anal_other_synonyms
+        "prot-male-condom" -> R.string.catalogue_entry_prot_male_condom_synonyms
+        "prot-internal-condom" -> R.string.catalogue_entry_prot_internal_condom_synonyms
+        "prot-other-barrier" -> R.string.catalogue_entry_prot_other_barrier_synonyms
+        "prot-contraceptive" -> R.string.catalogue_entry_prot_contraceptive_synonyms
+        "prot-pregnancy" -> R.string.catalogue_entry_prot_pregnancy_synonyms
+        "prot-sti-testing" -> R.string.catalogue_entry_prot_sti_testing_synonyms
+        "prot-sti-disclosure" -> R.string.catalogue_entry_prot_sti_disclosure_synonyms
+        "prot-lubricant" -> R.string.catalogue_entry_prot_lubricant_synonyms
+        "prot-latex-allergy" -> R.string.catalogue_entry_prot_latex_allergy_synonyms
+        "prot-other" -> R.string.catalogue_entry_prot_other_synonyms
+        "media-ordinary-photos" -> R.string.catalogue_entry_media_ordinary_photos_synonyms
+        "media-intimate-photos" -> R.string.catalogue_entry_media_intimate_photos_synonyms
+        "media-audio" -> R.string.catalogue_entry_media_audio_synonyms
+        "media-video" -> R.string.catalogue_entry_media_video_synonyms
+        "media-storage" -> R.string.catalogue_entry_media_storage_synonyms
+        "media-transfer" -> R.string.catalogue_entry_media_transfer_synonyms
+        "media-third-party" -> R.string.catalogue_entry_media_third_party_synonyms
+        "media-retention" -> R.string.catalogue_entry_media_retention_synonyms
+        "media-deletion" -> R.string.catalogue_entry_media_deletion_synonyms
+        "media-prohibition" -> R.string.catalogue_entry_media_prohibition_synonyms
+        "bound-excluded" -> R.string.catalogue_entry_bound_excluded_synonyms
+        "bound-no-touch-areas" -> R.string.catalogue_entry_bound_no_touch_areas_synonyms
+        "bound-physical" -> R.string.catalogue_entry_bound_physical_synonyms
+        "bound-privacy" -> R.string.catalogue_entry_bound_privacy_synonyms
+        "bound-comfort" -> R.string.catalogue_entry_bound_comfort_synonyms
+        "bound-stop-words" -> R.string.catalogue_entry_bound_stop_words_synonyms
+        "bound-nonverbal-stop" -> R.string.catalogue_entry_bound_nonverbal_stop_synonyms
+        "bound-immediate-pause" -> R.string.catalogue_entry_bound_immediate_pause_synonyms
+        "bound-other" -> R.string.catalogue_entry_bound_other_synonyms
+        "cap-alcohol" -> R.string.catalogue_entry_cap_alcohol_synonyms
+        "cap-recreational-drugs" -> R.string.catalogue_entry_cap_recreational_drugs_synonyms
+        "cap-prescription-meds" -> R.string.catalogue_entry_cap_prescription_meds_synonyms
+        "cap-fatigue" -> R.string.catalogue_entry_cap_fatigue_synonyms
+        "cap-voluntary" -> R.string.catalogue_entry_cap_voluntary_synonyms
+        "cap-postpone" -> R.string.catalogue_entry_cap_postpone_synonyms
+        "aft-physical-comfort" -> R.string.catalogue_entry_aft_physical_comfort_synonyms
+        "aft-emotional-support" -> R.string.catalogue_entry_aft_emotional_support_synonyms
+        "aft-privacy" -> R.string.catalogue_entry_aft_privacy_synonyms
+        "aft-communication" -> R.string.catalogue_entry_aft_communication_synonyms
+        "aft-personal-space" -> R.string.catalogue_entry_aft_personal_space_synonyms
+        "aft-hygiene" -> R.string.catalogue_entry_aft_hygiene_synonyms
+        "aft-other" -> R.string.catalogue_entry_aft_other_synonyms
+        else -> 0
+}
+
+@Composable
+fun localizedCatalogueDefinition(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "definition").let { if (it == 0) entry.simpleDefinition else stringResource(it) }
+
+@Composable
+fun localizedCatalogueExplanation(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "explanation").let { if (it == 0) entry.anatomicalOrPracticalExplanation else stringResource(it) }
+
+@Composable
+fun localizedCatalogueHealthSafety(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "health").let { if (it == 0) entry.healthAndSafetyInfo else stringResource(it) }
+
+@Composable
+fun localizedCatalogueProtection(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "protection").let { if (it == 0) entry.protectionConsiderations else stringResource(it) }
+
+@Composable
+fun localizedCatalogueFurtherInformation(entry: CatalogueEntryDefinition): String =
+    catalogueEntryTextResource(entry.id, "further").let { if (it == 0) entry.furtherInformation else stringResource(it) }
+
+
+
+@Composable
+fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
+    val resourceId = catalogueSynonymsResource(entry.id)
+    return if (resourceId == 0) entry.searchSynonyms else stringResource(resourceId).split("|").map { it.trim() }.filter { it.isNotBlank() }
+}
+
+
+/**
+ * Hindi presentation fallback for legacy Compose literals that have not yet
+ * been migrated to Android string resources. It is deliberately presentation-only:
+ * English source text remains the canonical fallback for every other locale.
+ */
+fun localizedUiTextForLocale(english: String, localeCode: String): String {
+    if (localeCode != "hi-IN") return english
+    val exact = mapOf(
+        "Blocked 3rd-Party Connection" to "तीसरे पक्ष का कनेक्शन अवरुद्ध",
+        "Legal & Identity Disclosures Accepted" to "कानूनी और पहचान संबंधी घोषणाएँ स्वीकार की गईं",
+        "Confirmed self-declared profile limits, revocable consent, and selfie scope." to "स्व-घोषित प्रोफ़ाइल की सीमाओं, वापस ली जा सकने वाली सहमति और सेल्फ़ी के दायरे की पुष्टि की गई।",
+        "Encrypted Local Profile Saved" to "एन्क्रिप्टेड स्थानीय प्रोफ़ाइल सहेजी गई",
+        "SAS Pairing Code Confirmed Locally" to "SAS पेयरिंग कोड की स्थानीय पुष्टि की गई",
+        "Confirmed matching 6-digit authentication code for 1-to-1 partner link." to "1-से-1 साथी कनेक्शन के लिए मेल खाते 6-अंकीय प्रमाणीकरण कोड की पुष्टि की गई।",
+        "Partner Session Disconnected" to "साथी का सत्र डिस्कनेक्ट किया गया",
+        "Closed 1-to-1 Bluetooth partner link and cleared active session selfie." to "1-से-1 Bluetooth साथी कनेक्शन बंद किया गया और सक्रिय सत्र की सेल्फ़ी हटाई गई।",
+        "Joint Selfie Approval Sent" to "संयुक्त सेल्फ़ी की स्वीकृति भेजी गई",
+        "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed." to "प्रमाणित Bluetooth माध्यम द्वारा निर्णय फ़्रेम भेजने के लिए स्वीकार किए जाने के बाद इस डिवाइस ने उसी संयुक्त सेल्फ़ी को स्वीकृति दी; दूरस्थ डिवाइस पर प्राप्ति की स्वतंत्र पुष्टि नहीं हुई है।",
+        "Joint Selfie Rejected Locally" to "संयुक्त सेल्फ़ी स्थानीय रूप से अस्वीकार की गई",
+        "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation." to "इस डिवाइस ने संयुक्त सेल्फ़ी अस्वीकार की और स्थानीय स्वीकृतियाँ अमान्य कर दीं। साथी को सूचना नहीं पहुँच सकी; साथी की स्थिति का मिलान आवश्यक है।",
+        "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed." to "इस डिवाइस ने संयुक्त सेल्फ़ी अस्वीकार की और स्थानीय स्वीकृतियाँ अमान्य कर दीं; अस्वीकृति फ़्रेम प्रमाणित Bluetooth लिंक पर भेजने के लिए स्वीकार किया गया; दूरस्थ डिवाइस पर प्राप्ति की स्वतंत्र पुष्टि नहीं हुई है।",
+        "Device Signing Key Ready in Android Keystore" to "Android Keystore में डिवाइस हस्ताक्षर कुंजी तैयार",
+        "Detached record signing remains reserved for multi-device PKI verification." to "अलग रिकॉर्ड हस्ताक्षर बहु-डिवाइस PKI सत्यापन के लिए आरक्षित है।",
+        "Simulated GPS Mock Flag" to "सिम्युलेटेड GPS नकली-स्थान संकेत",
+        "Sandbox location flagged as mocked provider in integrity telemetry." to "सैंडबॉक्स स्थान को अखंडता टेलीमेट्री में नकली प्रदाता के रूप में चिह्नित किया गया।",
+        "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect." to "Bluetooth कनेक्शन टूट गया। फिर से कनेक्ट होने तक साझा संपादन और पुष्टियाँ रोक दी गई हैं।",
+        "Reconciling latest parameter version with partner..." to "साथी के साथ नवीनतम पैरामीटर संस्करण का मिलान किया जा रहा है...",
+        "Sent version synchronization snapshot to partner." to "संस्करण सिंक्रनाइज़ेशन स्नैपशॉट साथी को भेजा गया।",
+        "Starting a new session phase requires a fresh joint selfie approved by both devices." to "सत्र का नया चरण शुरू करने के लिए दोनों डिवाइसों द्वारा स्वीकृत नई संयुक्त सेल्फ़ी आवश्यक है।",
+        "Session locked until Bluetooth sync, version reconciliation, and dual-approved selfie are complete." to "Bluetooth सिंक, संस्करण मिलान और दोहरी स्वीकृत सेल्फ़ी पूरी होने तक सत्र लॉक है।",
+        "Mutual check-in recorded with time & location telemetry." to "पारस्परिक चेक-इन समय और स्थान टेलीमेट्री सहित दर्ज किया गया।",
+        "Unable to add custom agreement." to "कस्टम समझौता जोड़ना संभव नहीं हुआ।",
+        "Unable to attach condition." to "शर्त संलग्न करना संभव नहीं हुआ।",
+        "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "सहमति तुरंत वापस ली गई। पिछली पुष्टियाँ अब मान्य नहीं हैं और स्थानीय संयुक्त सेल्फ़ी हटा दी गई है।",
+        "Android Keystore EC P-256 public key registered locally." to "Android Keystore EC P-256 सार्वजनिक कुंजी स्थानीय रूप से पंजीकृत की गई।",
+        "Unable to generate report." to "रिपोर्ट बनाना संभव नहीं हुआ।",
+        "Report and exported local file removed." to "रिपोर्ट और निर्यात की गई स्थानीय फ़ाइल हटाई गई।",
+        "Cleared app-private exported PDF/DOCX/XLSX copies." to "ऐप के निजी संग्रह में रखी PDF/DOCX/XLSX निर्यात प्रतियाँ हटाई गईं।",
+        "Session history, versions, selfie, and exports cleared." to "सत्र इतिहास, संस्करण, सेल्फ़ी और निर्यात प्रतियाँ हटाई गईं।",
+        "Exited Developer Mode. Production data preserved." to "डेवलपर मोड से बाहर निकले। प्रोडक्शन डेटा सुरक्षित रखा गया।",
+        "All encrypted profiles, photos, versions, and app-private exports deleted." to "सभी एन्क्रिप्टेड प्रोफ़ाइल, फ़ोटो, संस्करण और ऐप की निजी निर्यात प्रतियाँ हटाई गईं।",
+        "No Timeline Events Match Filter" to "फ़िल्टर से कोई टाइमलाइन घटना मेल नहीं खाती",
+        "Clear the filter chip above to view all captured integrity, parameter, and confirmation events." to "अखंडता, पैरामीटर और पुष्टि की सभी दर्ज घटनाएँ देखने के लिए ऊपर दिया गया फ़िल्टर हटाएँ।",
+        "Monotonic / Uptime" to "मोनोटोनिक समय / अपटाइम",
+        "Elapsed:" to "बीता समय:",
+        "Uptime:" to "अपटाइम:",
+        "Boot Count & Continuity" to "बूट गणना और निरंतरता",
+        "Boot count:" to "बूट गणना:",
+        "Continuity intact:" to "निरंतरता अक्षुण्ण:",
+        "Network Time" to "नेटवर्क समय",
+        "Not yet captured" to "अभी दर्ज नहीं किया गया",
+        "Timezone / Location" to "समय क्षेत्र / स्थान",
+        "Cross-Device Clock" to "डिवाइसों के बीच घड़ी",
+        "Root Check (Info Only)" to "रूट जाँच (केवल जानकारी)",
+        "Simulated" to "सिम्युलेटेड",
+        "Tag:" to "टैग:",
+        "Coords:" to "निर्देशांक:",
+        "Mock flag:" to "नकली स्थान संकेत:",
+        "Boot #" to "बूट #",
+        "Verify 6-Digit Code" to "6-अंकीय कोड सत्यापित करें",
+        "Authenticated · 1-to-1 Locked" to "प्रमाणित · 1-से-1 लॉक",
+        "Disconnected (Recoverable)" to "डिस्कनेक्ट हुआ (पुनः कनेक्ट किया जा सकता है)",
+        "Confirm Mutual Authentication Code" to "पारस्परिक प्रमाणीकरण कोड की पुष्टि करें",
+        "Confirmed Here — Completing Secure Pairing" to "यहाँ पुष्टि हुई — सुरक्षित पेयरिंग पूरी की जा रही है",
+        "Partner Profile Summary" to "साथी की प्रोफ़ाइल का सारांश",
+        "18+ Declared" to "18+ होने की घोषणा",
+        "Check Age" to "आयु जाँचें",
+        "Reported Location:" to "बताया गया स्थान:",
+        "Self-declared; not government-verified" to "स्व-घोषित; सरकारी रूप से सत्यापित नहीं",
+        "Installation ID:" to "इंस्टॉलेशन ID:",
+        "Developer Mode" to "डेवलपर मोड",
+        "Direct Solo Testing Access" to "प्रत्यक्ष एकल परीक्षण पहुँच",
+        "Developer Mode Disabled" to "डेवलपर मोड अक्षम है",
+        "Developer Mode is unavailable in this build." to "इस बिल्ड में डेवलपर मोड उपलब्ध नहीं है।",
+        "Development Convenience Access" to "विकास परीक्षण की सुविधा",
+        "16-Digit Developer Access Code" to "16-अंकीय डेवलपर एक्सेस कोड",
+        "Access Code" to "एक्सेस कोड",
+        "Hide code" to "कोड छिपाएँ",
+        "Show code" to "कोड दिखाएँ",
+        "Maximum retry attempts exceeded. Please restart Developer Mode." to "अधिकतम पुनः प्रयास सीमा पूरी हो गई। कृपया डेवलपर मोड फिर से शुरू करें।",
+        "Verify Developer Code" to "डेवलपर कोड सत्यापित करें",
+        "Return to Normal Launch" to "सामान्य लॉन्च पर लौटें",
+        "Developer Test Dashboard" to "डेवलपर परीक्षण डैशबोर्ड",
+        "Synthetic Solo Testing & Sandbox Controls" to "सिंथेटिक एकल परीक्षण और सैंडबॉक्स नियंत्रण",
+        "DEVELOPER TEST MODE — SYNTHETIC SANDBOX" to "डेवलपर परीक्षण मोड — सिंथेटिक सैंडबॉक्स",
+        "Production records and real consent workflows are isolated. Use simulation tools below for solo testing." to "प्रोडक्शन रिकॉर्ड और वास्तविक सहमति प्रक्रियाएँ अलग रखी गई हैं। एकल परीक्षण के लिए नीचे दिए गए सिमुलेशन टूल का उपयोग करें।",
+        "Quick Solo Setup" to "त्वरित एकल सेटअप",
+        "Simulate Full 1-to-1 Unlock" to "पूर्ण 1-से-1 अनलॉक का सिमुलेशन करें",
+        "Open Session Dashboard" to "सत्र डैशबोर्ड खोलें",
+        "Targeted Scenario Simulation" to "लक्षित परिदृश्य सिमुलेशन",
+        "Test Underage Rejection" to "नाबालिग अस्वीकृति का परीक्षण",
+        "Test Selfie Rejection" to "सेल्फ़ी अस्वीकृति का परीक्षण",
+        "Test Version Conflict" to "संस्करण टकराव का परीक्षण",
+        "Test Immediate Withdrawal" to "तत्काल वापसी का परीक्षण",
+        "Report Generation & Watermark Test" to "रिपोर्ट निर्माण और वॉटरमार्क परीक्षण",
+        "Sandbox Maintenance" to "सैंडबॉक्स रखरखाव",
+        "Reset Test Environment Only" to "केवल परीक्षण वातावरण रीसेट करें",
+        "Exit Developer Mode" to "डेवलपर मोड से बाहर निकलें",
+        "Unlocked" to "अनलॉक",
+        "Mutual Confirm Required" to "पारस्परिक पुष्टि आवश्यक",
+        "Both Device Confirmations Recorded" to "दोनों डिवाइस की पुष्टियाँ दर्ज हैं",
+        "Local Device Key / Signature Unverified" to "स्थानीय डिवाइस कुंजी / हस्ताक्षर असत्यापित",
+        "Partner Signature Recorded / Unverified" to "साथी का हस्ताक्षर दर्ज / असत्यापित",
+        "Signature Metadata Incomplete" to "हस्ताक्षर मेटाडेटा अधूरा",
+        "Keystore Pending" to "कीस्टोर लंबित",
+        "Participant A" to "प्रतिभागी A",
+        "Local Participant" to "स्थानीय प्रतिभागी",
+        "Authenticated Partner (Masked)" to "प्रमाणित साथी (छिपा हुआ)",
+        "Uncommitted" to "अभी प्रतिबद्ध नहीं",
+        "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र",
+        "Consent withdrawn:" to "सहमति वापस ली गई:",
+        "All 83 Resolved (Mutually Agreed + Condom Condition)" to "सभी 83 हल (आपसी सहमति + कंडोम शर्त)",
+        "Both devices resolve all 83 catalogue activities and mutually acknowledge a condom requirement on vaginal intercourse." to "दोनों डिवाइस सभी 83 कैटलॉग गतिविधियों पर निर्णय लेते हैं और योनि मैथुन के लिए कंडोम की आवश्यकता को पारस्परिक रूप से स्वीकार करते हैं।",
+        "Mixed: Agreed, Disagreed & Mutually Declined" to "मिश्रित: सहमत, असहमत और पारस्परिक रूप से अस्वीकृत",
+        "Resolves all 83 items across all 4 valid states (Mutually Agreed, Disagreement, Mutually Declined) with protection condition." to "सुरक्षा शर्त के साथ सभी 83 मदों को चार वैध स्थितियों (आपसी सहमति, असहमति, पारस्परिक अस्वीकृति) में दर्शाता है।",
+        "Blocked Gate: Discuss First, Not Decided & Pending Condition" to "अवरुद्ध गेट: पहले चर्चा करें, निर्णय नहीं लिया और शर्त लंबित",
+        "Leaves specific oral/anal/media items unresolved plus a pending barrier condition to verify the strict finalisation gate." to "कठोर अंतिमकरण गेट की जाँच के लिए कुछ मौखिक/गुदा/मीडिया मदों को अनिर्णीत और सुरक्षा अवरोध शर्त को लंबित रखता है।",
+        "Category 12 Custom Entry + Declined Condition Conflict" to "श्रेणी 12 कस्टम प्रविष्टि + अस्वीकृत शर्त का टकराव",
+        "Adds a Category 12 custom activity and a conflicting condition to verify exact custom wording, versioning, and gate blocking." to "सटीक कस्टम शब्दावली, संस्करण निर्धारण और गेट अवरोध की जाँच के लिए श्रेणी 12 की कस्टम गतिविधि और विरोधी शर्त जोड़ता है।",
+        "Quick Solo Setup" to "त्वरित एकल सेटअप",
+        "Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens." to "आगे की सभी स्क्रीन जाँचने के लिए मान्य सिंथेटिक प्रोफ़ाइल, Bluetooth 1:1 प्रमाणीकरण और दोनों की स्वीकृत सेल्फ़ी तुरंत कॉन्फ़िगर करें।",
+        "Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states." to "सभी 83 मानक मदों, संलग्न शर्तों, कस्टम समझौतों और गेट स्थितियों में सहभागी B के चयन का सिमुलेशन करें।",
+        "No further confirmations active." to "आगे की कोई पुष्टि सक्रिय नहीं है।",
+        "Reconnection detected" to "पुनः कनेक्शन का पता चला",
+        "Start Fresh Active Phase" to "नया सक्रिय चरण शुरू करें",
+        "No Version Yet" to "अभी कोई संस्करण नहीं",
+        "Parameters mutually resolved & confirmed for report export." to "रिपोर्ट निर्यात के लिए पैरामीटर परस्पर सुलझाए और पुष्ट किए गए हैं।",
+        "Agreed" to "सहमत",
+        "Unresolved" to "अनिर्णीत",
+        "Not Agreed" to "सहमत नहीं",
+        "Declined" to "अस्वीकृत",
+        "Locked 1:1" to "1:1 लॉक",
+        "Check Link" to "लिंक जाँचें",
+        "Mutual Selfie Confirmation" to "संयुक्त सेल्फ़ी पुष्टि",
+        "Dual approval required" to "दोहरी स्वीकृति आवश्यक",
+        "Approved" to "स्वीकृत",
+        "Locked" to "लॉक",
+        "Adult Self-Declaration Status" to "वयस्क होने की स्व-घोषणा स्थिति",
+        "Both participants must declare 18+ eligibility" to "दोनों प्रतिभागियों को 18+ पात्रता घोषित करनी होगी",
+        "Both 18+" to "दोनों 18+",
+        "Incomplete" to "अधूरा",
+        "Location Capture Status" to "स्थान कैप्चर स्थिति",
+        "Mock flag detected" to "नकली स्थान संकेत मिला",
+        "No mock indicator" to "नकली स्थान संकेत नहीं",
+        "Device coordinates missing" to "डिवाइस निर्देशांक उपलब्ध नहीं",
+        "Missing" to "अनुपलब्ध",
+        "Mock Flag" to "नकली स्थान संकेत",
+        "Captured" to "दर्ज",
+        "Time-Integrity Status" to "समय-अखंडता स्थिति",
+        "Discrepancy flagged" to "विसंगति चिह्नित",
+        "Consistent" to "संगत",
+        "Inspect" to "जाँचें",
+        "Consent Parameters & Final Confirm" to "सहमति पैरामीटर और अंतिम पुष्टि",
+        "mutually agreed" to "परस्पर सहमत",
+        "unresolved" to "अनिर्णीत",
+        "mutual confirmation required for reports" to "रिपोर्ट के लिए पारस्परिक पुष्टि आवश्यक है",
+        "Confirmed" to "पुष्ट",
+        "Review" to "समीक्षा",
+        "Time & Location Integrity Timeline" to "समय और स्थान अखंडता टाइमलाइन",
+        "View" to "देखें",
+        "Immutable Version History" to "अपरिवर्तनीय संस्करण इतिहास",
+        "No committed versions yet" to "अभी तक कोई संस्करण प्रतिबद्ध नहीं हुआ",
+        "Open" to "खोलें",
+        "Base Version:" to "आधार संस्करण:",
+        "Compare Against:" to "इससे तुलना करें:",
+        "No parameter status differences between" to "इनके बीच पैरामीटर स्थिति में कोई अंतर नहीं है",
+        "Withdrawal" to "वापसी",
+        "Both Confirmed" to "दोनों ने पुष्टि की",
+        "Partial Confirm" to "आंशिक पुष्टि",
+        "Modified" to "संशोधित",
+        "Confirmed by Local:" to "स्थानीय द्वारा पुष्टि:",
+        "Param Digest:" to "पैरामीटर डाइजेस्ट:",
+        "Preceding Hash:" to "पिछला हैश:",
+        "GENESIS (Initial Record)" to "GENESIS (प्रारंभिक रिकॉर्ड)",
+        "Session joint selfie for independent review" to "स्वतंत्र समीक्षा के लिए संयुक्त सत्र सेल्फ़ी",
+        "Camera unavailable." to "कैमरा उपलब्ध नहीं है।",
+        "Running on-device face detection..." to "डिवाइस पर चेहरे की पहचान चल रही है...",
+        "Unable to decode captured camera frame." to "कैप्चर किए गए कैमरा फ़्रेम को डिकोड नहीं किया जा सका।",
+        "Camera capture failed." to "कैमरा कैप्चर विफल हुआ।",
+        "Partner:" to "साथी:",
+        "WCAG 2.2 AA accessibility conformance mark" to "WCAG 2.2 AA अभिगम्यता लक्ष्य चिह्न",
+        "Independent Cyber Litigation Advisor" to "स्वतंत्र साइबर मुकदमा सलाहकार",
+        "Independent Cyber Security Advisor" to "स्वतंत्र साइबर सुरक्षा सलाहकार",
+        "Bluetooth Connection Status" to "Bluetooth कनेक्शन स्थिति",
+        "Report Centre (PDF / DOCX / XLSX)" to "रिपोर्ट केंद्र (PDF / DOCX / XLSX)",
+        "Access Code" to "एक्सेस कोड",
+        "Developer Test Mode" to "डेवलपर परीक्षण मोड",
+        "Ready" to "तैयार",
+        "Scanning Nearby" to "आस-पास खोज रहे हैं",
+        "Hosting 1-to-1 Listener" to "1-से-1 कनेक्शन होस्ट कर रहे हैं",
+        "Handshaking..." to "हैंडशेक जारी है...",
+        "Connection Error" to "कनेक्शन त्रुटि",
+        "Paired" to "पेयर किया गया",
+        "Pending" to "लंबित",
+        "Rejected" to "अस्वीकृत",
+        "Faces Detected" to "चेहरे पहचाने गए",
+        "Acknowledge Condition" to "शर्त स्वीकार करें",
+        "Acknowledged ✓" to "स्वीकृत ✓",
+        "Decline Condition" to "शर्त अस्वीकार करें",
+        "Declined ✕" to "अस्वीकृत ✕",
+        "Test Version Conflict" to "संस्करण टकराव का परीक्षण",
+        "Added" to "जोड़ा गया",
+        "Removed" to "हटाया गया",
+        "Signature Metadata Incomplete" to "हस्ताक्षर मेटाडेटा अधूरा",
+        "Both Device Confirmations Recorded" to "दोनों डिवाइस की पुष्टियाँ दर्ज हैं",
+        "Local Device Key / Signature Unverified" to "स्थानीय डिवाइस कुंजी / हस्ताक्षर असत्यापित",
+        "Partner Signature Recorded / Unverified" to "साथी का हस्ताक्षर दर्ज / असत्यापित",
+        "Keystore Pending" to "कीस्टोर लंबित",
+        "Attach condition or protection requirement for" to "के लिए शर्त या सुरक्षा आवश्यकता जोड़ें",
+        "Add or edit note for" to "के लिए टिप्पणी जोड़ें या संपादित करें",
+        "No Timeline Events Match Filter" to "फ़िल्टर से कोई टाइमलाइन घटना मेल नहीं खाती",
+        "Not yet captured" to "अभी दर्ज नहीं किया गया",
+        "Timezone / Location" to "समय क्षेत्र / स्थान",
+        "Cross-Device Clock" to "डिवाइसों के बीच घड़ी",
+        "Root Check (Info Only)" to "रूट जाँच (केवल जानकारी)",
+        "Start Fresh Active Phase" to "नया सक्रिय चरण शुरू करें",
+        "Verified 1-to-1 session workspace" to "सत्यापित 1-से-1 सत्र कार्यक्षेत्र",
+        "Session is locked to two participants. Close the active session to pair with someone else." to "सत्र दो प्रतिभागियों तक सीमित है। किसी अन्य व्यक्ति से पेयर करने के लिए सक्रिय सत्र बंद करें।",
+        "Active 1-to-1 session already locked. Third participants cannot join." to "सक्रिय 1-से-1 सत्र पहले से लॉक है। तीसरा प्रतिभागी शामिल नहीं हो सकता।",
+        "Session locked to your active partner. Third participants are blocked." to "सत्र आपके सक्रिय साथी के साथ लॉक है। तीसरे प्रतिभागियों को रोका गया है।",
+        "This device could not create the temporary Bluetooth encryption key. Pairing was stopped." to "यह डिवाइस अस्थायी Bluetooth एन्क्रिप्शन कुंजी नहीं बना सका। पेयरिंग रोक दी गई।",
+        "A valid Android Keystore participant signing key is unavailable. Secure pairing was stopped." to "मान्य Android Keystore प्रतिभागी हस्ताक्षर कुंजी उपलब्ध नहीं है। सुरक्षित पेयरिंग रोक दी गई।",
+        "This device could not sign its Bluetooth handshake identity. Secure pairing was stopped." to "यह डिवाइस अपनी Bluetooth हैंडशेक पहचान पर हस्ताक्षर नहीं कर सका। सुरक्षित पेयरिंग रोक दी गई।",
+        "Secure selfie event processing fell behind. The Bluetooth session was closed to avoid silently losing a consent event." to "सुरक्षित सेल्फ़ी घटना का प्रसंस्करण पीछे रह गया। सहमति घटना खोने से बचाने के लिए Bluetooth सत्र बंद कर दिया गया।",
+        "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing." to "साथी असमर्थित Bluetooth सुरक्षा प्रोटोकॉल का उपयोग करता है। पेयरिंग से पहले दोनों डिवाइस अपडेट करें।",
+        "Partner sent participant profile data before SAS confirmation. Secure pairing was stopped." to "साथी ने SAS पुष्टि से पहले प्रतिभागी प्रोफ़ाइल डेटा भेजा। सुरक्षित पेयरिंग रोक दी गई।",
+        "Partner's phone is already in a locked 1-to-1 session." to "साथी का फ़ोन पहले से लॉक किए गए 1-से-1 सत्र में है।",
+        "Received selfie dimensions are invalid or exceed the safe on-device processing limit." to "प्राप्त सेल्फ़ी के आयाम अमान्य हैं या सुरक्षित डिवाइस-प्रसंस्करण सीमा से अधिक हैं।",
+        "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie." to "ली गई छवि खाली है या 8 MiB स्थानांतरण सीमा से बड़ी है। कृपया दोबारा सेल्फ़ी लें।",
+        "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state." to "इस डिवाइस ने सेल्फ़ी अस्वीकार कर स्थानीय प्रति हटाई, लेकिन अस्वीकृति साथी के फ़ोन तक नहीं पहुँच सकी। साथी की दिखाई गई स्थिति पर भरोसा करने से पहले फिर कनेक्ट करें और मिलान करें।",
+        "Developer Mode: Authenticated 1-to-1 Bluetooth link with Alex Taylor." to "डेवलपर मोड: Alex Taylor के साथ प्रमाणित 1-से-1 Bluetooth लिंक।",
+        "Developer Mode: Bluetooth connection dropped. Shared edits paused." to "डेवलपर मोड: Bluetooth कनेक्शन टूट गया। साझा संपादन रोक दिए गए।",
+        "Developer Mode: Joint selfie approved by both participants (2 faces detected)." to "डेवलपर मोड: दोनों प्रतिभागियों ने संयुक्त सेल्फ़ी स्वीकृत की (2 चेहरे पहचाने गए)।",
+        "Developer Mode: Joint selfie rejected. Approvals invalidated." to "डेवलपर मोड: संयुक्त सेल्फ़ी अस्वीकार की गई। स्वीकृतियाँ अमान्य कर दी गईं।",
+        "Developer Mode: " to "डेवलपर मोड: ",
+        "Both participants confirmed the code. Exchanging encrypted participant profiles..." to "दोनों प्रतिभागियों ने कोड की पुष्टि की। एन्क्रिप्टेड प्रतिभागी प्रोफ़ाइल का आदान-प्रदान हो रहा है...",
+        "Scan finished. No nearby ConsentMate devices detected." to "स्कैन पूरा हुआ। आसपास कोई ConsentMate डिवाइस नहीं मिला।",
+        "Bluetooth discovery stopped." to "Bluetooth डिवाइस खोज रोक दी गई।",
+        "Bluetooth adapter ready to scan or listen." to "Bluetooth अडैप्टर स्कैन या सुनने के लिए तैयार है।",
+        "Bluetooth scan/connect permissions are required." to "Bluetooth स्कैन और कनेक्शन अनुमतियाँ आवश्यक हैं।",
+        "Bluetooth connect permission required." to "Bluetooth कनेक्शन अनुमति आवश्यक है।",
+        "Bluetooth discovery stopped." to "Bluetooth डिवाइस खोज रोक दी गई।",
+        "Listening for one ConsentMate partner connection..." to "एक ConsentMate साथी कनेक्शन की प्रतीक्षा की जा रही है...",
+        "Secure Bluetooth key agreement is unavailable. Pairing was stopped." to "सुरक्षित Bluetooth कुंजी समझौता उपलब्ध नहीं है। पेयरिंग रोक दी गई।",
+        "Your SAS confirmation could not be transmitted. Pairing remains incomplete." to "आपकी SAS पुष्टि भेजी नहीं जा सकी। पेयरिंग अभी अधूरी है।",
+        "Partner session closed." to "साथी का सत्र बंद कर दिया गया।",
+        "Bluetooth security handshake timed out. Reconnect to the same trusted partner." to "Bluetooth सुरक्षा हैंडशेक का समय समाप्त हो गया। उसी विश्वसनीय साथी से फिर कनेक्ट करें।",
+        "Secure pairing did not complete within the allowed time." to "निर्धारित समय में सुरक्षित पेयरिंग पूरी नहीं हुई।",
+        "Bluetooth connection closed before authentication." to "प्रमाणीकरण से पहले Bluetooth कनेक्शन बंद हो गया।",
+        "Verify 6-digit code matches partner's phone." to "पुष्टि करें कि 6-अंकीय कोड साथी के फ़ोन से मेल खाता है।",
+        "Partner does not satisfy the 18+ age requirement. Pairing was stopped." to "साथी 18+ आयु की आवश्यकता पूरी नहीं करता। पेयरिंग रोक दी गई।",
+        "Partner has not independently confirmed the adult declaration. Pairing was stopped." to "साथी ने वयस्क होने की घोषणा की स्वतंत्र पुष्टि नहीं की। पेयरिंग रोक दी गई।",
+        "The secure Bluetooth handshake could not be sent." to "सुरक्षित Bluetooth हैंडशेक भेजा नहीं जा सका।",
+        "The encrypted participant-profile acknowledgement could not be sent." to "एन्क्रिप्टेड प्रतिभागी-प्रोफ़ाइल की पावती भेजी नहीं जा सकी।",
+        "The encrypted participant profile could not be sent. Pairing was stopped." to "एन्क्रिप्टेड प्रतिभागी प्रोफ़ाइल भेजी नहीं जा सकी। पेयरिंग रोक दी गई।",
+        "Partner signing identity is missing or invalid. Secure pairing was stopped." to "साथी की हस्ताक्षर पहचान अनुपलब्ध या अमान्य है। सुरक्षित पेयरिंग रोक दी गई।",
+        "Partner handshake is incomplete or invalid. Secure pairing was stopped." to "साथी का हैंडशेक अधूरा या अमान्य है। सुरक्षित पेयरिंग रोक दी गई।",
+        "Secure Bluetooth key agreement failed. Pairing was stopped." to "सुरक्षित Bluetooth कुंजी समझौता विफल हुआ। पेयरिंग रोक दी गई।",
+        "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "प्राप्त सेल्फ़ी छवि की अखंडता या चेहरा-गणना जाँच में विफल रही। कोई छवि स्वीकार नहीं की गई।",
+        "Received selfie image could not be decoded." to "प्राप्त सेल्फ़ी छवि को डिकोड नहीं किया जा सका।",
+        "Validating partner selfie on this device..." to "इस डिवाइस पर साथी की सेल्फ़ी की जाँच की जा रही है...",
+        "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "साथी ने नई तस्वीर के लिए पिछली सेल्फ़ी हटाई। नई संयुक्त सेल्फ़ी लें।",
+        "Validating captured selfie on this device..." to "इस डिवाइस पर ली गई सेल्फ़ी की जाँच की जा रही है...",
+        "On-device face detection failed. Please retake in clear lighting." to "डिवाइस पर चेहरा पहचानना विफल हुआ। कृपया अच्छी रोशनी में दोबारा सेल्फ़ी लें।",
+        "Captured image is not a valid, integrity-checked JPEG. Please retake the selfie." to "ली गई छवि मान्य और अखंडता-जाँची JPEG नहीं है। कृपया दोबारा सेल्फ़ी लें।",
+        "Position both participants clearly inside the live camera frame." to "कैमरे के लाइव फ़्रेम में दोनों प्रतिभागियों को स्पष्ट रूप से रखें।",
+        "Both participants independently approved the exact same joint selfie." to "दोनों प्रतिभागियों ने उसी संयुक्त सेल्फ़ी को स्वतंत्र रूप से स्वीकृत किया।",
+        "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "स्वीकृति साथी के फ़ोन पर नहीं भेजी गई। फिर से कनेक्ट करके प्रयास करें; इस डिवाइस ने स्वीकृति दर्ज नहीं की है।"
+    )
+    return exact[english] ?: when {
+        english.startsWith("Blocked extra participant connection attempt (") && english.endsWith(").") ->
+            "अतिरिक्त प्रतिभागी के कनेक्शन प्रयास को अवरुद्ध किया गया (" + english.substringAfter("(").removeSuffix(").") + ")।"
+        english.startsWith("Saved self-declared 18+ profile & coordinates (acc: ") ->
+            "स्व-घोषित 18+ प्रोफ़ाइल और निर्देशांक Android Keystore संग्रहण में सहेजे गए (सटीकता: " + english.substringAfter("(acc: ").substringBefore(") in Android Keystore storage.").removeSuffix(" m").removeSuffix("m").trim() + " मीटर)।"
+        english.startsWith("Both participants independently confirmed version v") ->
+            "दोनों प्रतिभागियों ने संस्करण " + english.substringAfter("version v").substringBefore(". Reports unlocked.") + " की स्वतंत्र रूप से पुष्टि की। रिपोर्ट उपलब्ध हैं।"
+        english.startsWith("Local confirmation signed (v") ->
+            "स्थानीय पुष्टि पर हस्ताक्षर किए गए (संस्करण " + english.substringAfter("(v").substringBefore("). Waiting") + ")। साथी की पुष्टि की प्रतीक्षा है।"
+        english.startsWith("Generated watermarked synthetic ") ->
+            "वॉटरमार्क वाली कृत्रिम " + english.removePrefix("Generated watermarked synthetic ").substringBefore(" (") + " रिपोर्ट बनाई गई (" + english.substringAfter(" (").removeSuffix(").") + ")।"
+        english.startsWith("Generated ") && english.contains(" (") && english.endsWith(").") ->
+            english.removePrefix("Generated ").substringBefore(" (") + " रिपोर्ट बनाई गई (" + english.substringAfter(" (").removeSuffix(").") + ")।"
+        english.startsWith("Launcher preset updated to '") ->
+            "लॉन्चर प्रीसेट अपडेट किया गया: '" + english.substringAfter("Launcher preset updated to '").substringBefore("'. Android launchers") + "'। Android लॉन्चर को अपडेट होने में कुछ सेकंड लग सकते हैं।"
+        english.startsWith("Connecting to ") && english.endsWith("...") ->
+            "कनेक्ट किया जा रहा है: " + english.removePrefix("Connecting to ").removeSuffix("...")
+        english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") ->
+            "प्रतिभागी हैंडशेक का आदान-प्रदान: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
+        english.startsWith("Connection to ") && english.contains(" dropped. Reconnect to the same partner or close session.") ->
+            english.removePrefix("Connection to ").substringBefore(" dropped.") + " से कनेक्शन टूट गया। उसी साथी से फिर कनेक्ट करें या सत्र बंद करें।"
+        english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") ->
+            english.substringAfter("Detected ").substringBefore(" face(s)") + " चेहरे मिले। आगे बढ़ने से पहले दोनों प्रतिभागियों के चेहरे स्पष्ट रूप से पहचाने जाने चाहिए।"
+        english.startsWith("Partner sent a selfie, but on-device detection found ") ->
+            english.removePrefix("Partner sent a selfie, but on-device detection found ").substringBefore(" face(s)") + " चेहरे मिले। दोनों प्रतिभागियों का दिखाई देना आवश्यक है।"
+        english.startsWith("Partner captured joint selfie (") ->
+            "साथी ने संयुक्त सेल्फ़ी भेजी (" + english.substringAfter("(").substringBefore(" faces detected") + " चेहरे पहचाने गए)। दोनों प्रतिभागियों को इसी छवि को स्वतंत्र रूप से स्वीकृत करना होगा।"
+        english.startsWith("Connection failed: ") ->
+            "कनेक्शन विफल: " + english.removePrefix("Connection failed: ")
+        english.startsWith("Unable to open Bluetooth listener: ") ->
+            "Bluetooth श्रोता शुरू नहीं हो सका: " + english.removePrefix("Unable to open Bluetooth listener: ")
+        english.startsWith("Bluetooth discovery failed: ") ->
+            "Bluetooth डिवाइस खोज विफल: " + english.removePrefix("Bluetooth discovery failed: ")
+        english.startsWith("Developer Mode: ") -> "डेवलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
+        english.startsWith("Version ") -> english.replace("Version ", "संस्करण ")
+        english.startsWith("Boot #") -> english.replace("Boot #", "बूट #")
+        english.startsWith("Elapsed:") -> english.replace("Elapsed:", "बीता समय:")
+        english.startsWith("Uptime:") -> english.replace("Uptime:", "अपटाइम:")
+        english.startsWith("Boot count:") -> english.replace("Boot count:", "बूट गणना:")
+        english.startsWith("Continuity intact:") -> english.replace("Continuity intact:", "निरंतरता अक्षुण्ण:")
+        english.startsWith("Tag:") -> english.replace("Tag:", "टैग:")
+        english.startsWith("Coords:") -> english.replace("Coords:", "निर्देशांक:")
+        english.startsWith("Installation ID:") -> english.replace("Installation ID:", "इंस्टॉलेशन ID:")
+        english.startsWith("Reported Location:") -> english.replace("Reported Location:", "बताया गया स्थान:")
+        english.startsWith("Partner:") -> english.replace("Partner:", "साथी:")
+        english.startsWith("ECDSA Keys · Local:") -> english.replace("ECDSA Keys · Local:", "ECDSA कुंजियाँ · स्थानीय:")
+        english.startsWith("Preceding Hash:") -> english.replace("Preceding Hash:", "पूर्ववर्ती हैश:").replace("GENESIS (Initial Record)", "GENESIS (प्रारंभिक रिकॉर्ड)")
+        english.contains(" · UTC ") && english.contains(" · Events: ") -> english.replace(" · UTC ", " · UTC ").replace(" · Events:", " · घटनाएँ:")
+
+        english.startsWith("Bound Image SHA-256:") -> english.replace("Bound Image SHA-256:", "बद्ध छवि SHA-256:")
+        english.startsWith("Session Flow Stage (") -> english.replace("Session Flow Stage (", "सत्र प्रवाह चरण (")
+        english.startsWith("Confirmed by Local:") -> english.replace("Confirmed by Local:", "स्थानीय द्वारा पुष्टि:")
+        english.startsWith("Record SHA-256:") -> english.replace("Record SHA-256:", "रिकॉर्ड SHA-256:")
+        english.startsWith("Param Digest:") -> english.replace("Param Digest:", "पैरामीटर डाइजेस्ट:")
+        english.startsWith("No parameter status differences between") -> english.replace("No parameter status differences between", "इनके बीच पैरामीटर स्थिति में कोई अंतर नहीं है")
+        english.startsWith("Reset:") -> english.replace("Reset:", "रीसेट:")
+        english.startsWith("Consent withdrawn:") -> english.replace("Consent withdrawn:", "सहमति वापस ली गई:")
+        english.startsWith("Reconnection detected (") -> english.replace("Reconnection detected (", "पुनः कनेक्शन का पता चला (").replace(") — syncing latest version before unlocking shared edits.", ") — साझा संपादन अनलॉक करने से पहले नवीनतम संस्करण सिंक किया जा रहा है।")
+        english.startsWith("Developer Mode: ") -> "डेवलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
+        english.startsWith("Added \"") -> english.replaceFirst("Added \"", "जोड़ा गया \"").replace("\" & synced to partner; awaiting mutual resolution & confirmation.", "\" को साथी के साथ सिंक किया गया; पारस्परिक समाधान और पुष्टि की प्रतीक्षा है।")
+        english.startsWith("Attached condition \"") -> {
+            val typeLabel = english.removePrefix("Attached condition \"").substringBefore("\" & synced for independent partner review.")
+            "संलग्न शर्त \"${localizedUiTextForLocale(typeLabel, localeCode)}\" को साथी की स्वतंत्र समीक्षा के लिए सिंक किया गया।"
+        }
+        english.startsWith("Launcher preset updated to '") -> english.replace("Launcher preset updated to '", "लॉन्चर प्रीसेट अपडेट किया गया: '").replace("'. Android launchers may take several seconds to refresh.", "'। Android लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।")
+
+        english.startsWith("Export ") && english.endsWith(" Report") -> "${english.removePrefix("Export ").removeSuffix(" Report")} रिपोर्ट निर्यात करें"
+        english.startsWith("Your consent record cannot be finalised yet.") -> {
+            val outstanding = english.substringAfter(" Outstanding:", "")
+            "आपका सहमति रिकॉर्ड अभी अंतिम रूप नहीं दिया जा सकता। दोनों प्रतिभागियों को सूचीबद्ध प्रत्येक गतिविधि के लिए स्वतंत्र रूप से या तो 'सहमत' या 'सहमत नहीं' चुनना होगा।" + if (outstanding.isBlank()) "" else " लंबित विवरण: $outstanding"
+        }
+        english.startsWith("Both participants independently confirmed version v") -> english.replace("Both participants independently confirmed version", "दोनों प्रतिभागियों ने संस्करण की स्वतंत्र रूप से पुष्टि की") .replace(". Reports unlocked.", "। रिपोर्ट उपलब्ध हैं।")
+        english.startsWith("Local confirmation signed (v") -> english.replace("Local confirmation signed", "स्थानीय पुष्टि पर हस्ताक्षर किए गए").replace("). Waiting for partner confirmation.", ")। साथी की पुष्टि की प्रतीक्षा है।")
+        english.startsWith("Generated watermarked synthetic ") -> english.replace("Generated watermarked synthetic ", "वॉटरमार्क वाली सिंथेटिक ").replace(" (", " (").replace(").", ") बनाई गई।")
+        english.startsWith("Generated ") && english.contains(" Report (") -> english.replace("Generated ", "").replace(" Report (", " रिपोर्ट (").replace(").", ") बनाई गई।")
+
+        english.startsWith("Local Response: ") -> "स्थानीय उत्तर: " + english.removePrefix("Local Response: ")
+        english.startsWith("Custom Agreement Added: ") -> "कस्टम समझौता जोड़ा गया: " + english.removePrefix("Custom Agreement Added: ")
+        english.startsWith("Condition Attached: ") -> "शर्त संलग्न की गई: " + english.removePrefix("Condition Attached: ")
+        english.startsWith("Condition Acknowledged: ") -> "शर्त स्वीकार की गई: " + english.removePrefix("Condition Acknowledged: ")
+        english.startsWith("Condition Declined: ") -> "शर्त अस्वीकार की गई: " + english.removePrefix("Condition Declined: ")
+        english.startsWith("Partner Updated Response: ") -> "साथी ने उत्तर अपडेट किया: " + english.removePrefix("Partner Updated Response: ")
+        english.startsWith("Partner Added Custom Agreement: ") -> "साथी ने कस्टम समझौता जोड़ा: " + english.removePrefix("Partner Added Custom Agreement: ")
+        english.startsWith("Partner Attached Condition: ") -> "साथी ने शर्त संलग्न की: " + english.removePrefix("Partner Attached Condition: ")
+        english.startsWith("Partner Updated Condition: ") -> "साथी ने शर्त अपडेट की: " + english.removePrefix("Partner Updated Condition: ")
+        english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replace("Local Participant Confirmed Parameter Version", "स्थानीय प्रतिभागी ने पैरामीटर संस्करण की पुष्टि की")
+        english.startsWith("Partner Confirmed Exact Parameter Version v") -> english.replace("Partner Confirmed Exact Parameter Version", "साथी ने सटीक पैरामीटर संस्करण की पुष्टि की")
+        english.startsWith("Reconciled Diverged Version -> v") -> english.replace("Reconciled Diverged Version ->", "अलग संस्करण का मिलान किया गया ->")
+        english.startsWith("Sandbox Scenario Loaded: ") -> "सैंडबॉक्स परिदृश्य लोड किया गया: " + localizedUiTextForLocale(english.removePrefix("Sandbox Scenario Loaded: "), localeCode)
+        english.startsWith("Local participant selected ") -> english.replace("Local participant selected ", "स्थानीय प्रतिभागी ने चुना ").replace(" (status: ", " (स्थिति: ")
+        english.startsWith("Partner selected ") -> english.replace("Partner selected ", "साथी ने चुना ")
+        english.startsWith("Added under ") -> english.replace("Added under ", "इसके अंतर्गत जोड़ा गया ")
+        english.startsWith("Signed digest ") -> english.replace("Signed digest ", "डाइजेस्ट पर हस्ताक्षर किए गए ")
+        english.startsWith("Generated hardware-backed EC P-256 key ") -> english.replace("Generated hardware-backed EC P-256 key ", "हार्डवेयर-समर्थित EC P-256 कुंजी बनाई गई ")
+        english.startsWith("Ongoing clarity check-in #") -> english.replace("Ongoing clarity check-in #", "निरंतर स्पष्टता चेक-इन #").replace(" logged with UTC & location snapshot.", " UTC और स्थान स्नैपशॉट के साथ दर्ज किया गया।")
+        english.startsWith("Ignored stale partner update for ") -> english.replace("Ignored stale partner update for ", "पुराना साथी अपडेट अनदेखा किया गया: ")
+
+
+        else -> english
+    }
+}
+
+
+@Composable
+fun localizedUiText(english: String): String =
+    localizedUiTextForLocale(english, LocalAppLanguage.current.localeCode)
+
+@Composable
+fun localizedLanguageDropdownLabel(language: AppLanguage): String {
+    if (LocalAppLanguage.current.localeCode != "hi-IN") return language.dropdownLabel
+    return when (language) {
+        AppLanguage.EN_IN -> "अंग्रेज़ी (en-IN)"
+        AppLanguage.SA_IN -> "संस्कृत (sa-IN)"
+        AppLanguage.HI_IN -> "हिन्दी (hi-IN)"
+        AppLanguage.MR_IN -> "मराठी (mr-IN)"
+        AppLanguage.GU_IN -> "ગુજરાતી (gu-IN)"
+        AppLanguage.UR_IN -> "اردو (ur-IN)"
+        AppLanguage.PA_IN -> "ਪੰਜਾਬੀ (pa-IN)"
+        AppLanguage.TA_IN -> "தமிழ் (ta-IN)"
+        AppLanguage.ML_IN -> "മലയാളം (ml-IN)"
+        AppLanguage.KN_IN -> "ಕನ್ನಡ (kn-IN)"
+        AppLanguage.TE_IN -> "తెలుగు (te-IN)"
+        AppLanguage.OR_IN -> "ଓଡ଼ିଆ (or-IN)"
+        AppLanguage.BN_IN -> "বাংলা (bn-IN)"
+    }
+}
+
+fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
+    if (localeCode != "hi-IN") return message
+    return when {
+        message == "Custom activity wording cannot be empty." ->
+            "कस्टम गतिविधि का विवरण खाली नहीं हो सकता।"
+        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
+            "स्पष्ट और विशिष्ट विवरण दर्ज करें (कम-से-कम 4 अक्षर या अंक)।"
+        message == "Custom clarifying description cannot be a vague placeholder." ->
+            "कस्टम स्पष्टीकरण में अस्पष्ट या सामान्य शब्द नहीं हो सकते।"
+        message.contains(" is too ambiguous for a consent record.") ->
+            message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " सहमति रिकॉर्ड के लिए बहुत अस्पष्ट है। कृपया गतिविधि या अपेक्षा का स्पष्ट और विशिष्ट विवरण दें।")
+        else -> message
+    }
+}
+
+@Composable
+fun localizedConsentParameterTitle(parameter: ConsentParameter): String {
+    val entry = StandardIntimacyCatalogue.findById(parameter.id)
+    return entry?.let { localizedCatalogueEntryName(it) } ?: parameter.title
+}
+
+@Composable
+fun localizedConsentParameterTitle(item: OutstandingActivity): String {
+    val entry = StandardIntimacyCatalogue.findById(item.parameterId)
+    return entry?.let { localizedCatalogueEntryName(it) } ?: item.title
+}
+
+@Composable
+fun localizedOutstandingParticipants(
+    item: OutstandingActivity,
+    localLabel: String,
+    partnerLabel: String
+): String {
+    val languageCode = LocalAppLanguage.current.localeCode
+    val parts = buildList {
+        if (item.needsLocalResponse) add("$localLabel (${localizedVoteLabel(item.localVote)})")
+        if (item.needsPartnerResponse) add("$partnerLabel (${localizedVoteLabel(item.partnerVote)})")
+        item.conditionIssueSummary?.takeIf { it.isNotBlank() }?.let {
+            add(localizedUiTextForLocale(it, languageCode))
+        }
+        item.invalidCustomReason?.takeIf { it.isNotBlank() }?.let {
+            add(localizedCustomActivityValidationError(it, languageCode))
+        }
+    }
+    return parts.joinToString(", ")
+}
+
+@Composable
+fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
+    localizedCategoryTitle(entry.category),
+    localizedCategorySubtitle(entry.category),
+    localizedCatalogueEntryName(entry),
+    localizedCatalogueDefinition(entry),
+    localizedCatalogueExplanation(entry),
+    localizedCatalogueHealthSafety(entry),
+    localizedCatalogueProtection(entry),
+    localizedCatalogueFurtherInformation(entry),
+    localizedCatalogueSynonyms(entry).joinToString(" ")
+).joinToString(" ")

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.util.localizedUiText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -116,8 +117,8 @@ fun PrivacyPolicyScreen(
                         text = stringResource(R.string.publisher_contact_heading),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text("Independent Cyber Litigation Advisor", style = MaterialTheme.typography.bodyMedium)
-                    Text("Independent Cyber Security Advisor", style = MaterialTheme.typography.bodyMedium)
+                    Text(localizedUiText("Independent Cyber Litigation Advisor"), style = MaterialTheme.typography.bodyMedium)
+                    Text(localizedUiText("Independent Cyber Security Advisor"), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.contact_name_value), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.contact_email_value), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.contact_phone_value), style = MaterialTheme.typography.bodyMedium)

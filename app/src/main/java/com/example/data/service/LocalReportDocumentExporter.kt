@@ -1,10 +1,15 @@
 package com.example.data.service
 
+import com.example.data.repository.ConsentReportLocalization
+
 import android.content.Context
 import android.system.Os
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import com.example.domain.model.ConsentReport
 import com.example.domain.model.DeviceKeyMetadata
 import com.example.domain.model.JointSelfieState
@@ -58,14 +63,15 @@ class LocalReportDocumentExporter(
         connectionState: PartnerConnectionState,
         selfieState: JointSelfieState,
         deviceKeyMetadata: DeviceKeyMetadata,
-        publisherInfo: PublisherAttestationInfo
+        publisherInfo: PublisherAttestationInfo,
+        languageCode: String
     ): Result<File> = runCatching {
         val safeBase = report.id.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val file = resolveConfinedFile("${safeBase}.${format.extension}")
         when (format) {
-            ReportFormat.PDF -> writePdf(file, report)
-            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report))
-            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version))
+            ReportFormat.PDF -> writePdf(file, report, languageCode)
+            ReportFormat.DOCX -> writeBytesAtomically(file, buildDocxBytes(report, languageCode))
+            ReportFormat.XLSX -> writeBytesAtomically(file, buildXlsxBytes(report, version, languageCode))
         }
         file
     }
@@ -225,7 +231,7 @@ class LocalReportDocumentExporter(
         }
     }
 
-    private fun writePdf(file: File, report: ConsentReport) {
+    private fun writePdf(file: File, report: ConsentReport, languageCode: String) {
         val pdf = PdfDocument()
         try {
             val pageWidth = 595
@@ -264,39 +270,80 @@ class LocalReportDocumentExporter(
             var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
             var canvas = page.canvas
 
-            // Banner on page 1
-            canvas.drawRect(0f, 0f, pageWidth.toFloat(), 96f, headerPaint)
-            canvas.drawText("ConsentMate — ${report.title}", margin, 34f, titlePaint)
-            canvas.drawText(
-                "${report.format.classificationLabel} · ${report.id} · ${report.utcIsoTimestamp}",
-                margin,
-                54f,
-                subtitlePaint
-            )
-            canvas.drawText(
-                if (report.isSimulated) {
-                    "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
-                } else {
-                    "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
-                },
-                margin,
-                72f,
-                subtitlePaint
-            )
-            if (report.isSimulated) {
-                canvas.drawText(
-                    "Recorded Decisions at Relevant Time Only — Synthetic Test Record",
-                    margin,
-                    88f,
-                    subtitlePaint
-                )
+            fun makeTextLayout(text: String, paint: Paint, width: Int): StaticLayout =
+                StaticLayout.Builder
+                    .obtain(text, 0, text.length, TextPaint(paint), width)
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setIncludePad(false)
+                    .build()
+
+            fun drawShapedTextAt(text: String, paint: Paint, x: Float, top: Float, width: Int): Int {
+                val layout = makeTextLayout(text, paint, width)
+                val save = canvas.save()
+                canvas.translate(x, top)
+                layout.draw(canvas)
+                canvas.restoreToCount(save)
+                return layout.height
             }
 
-            var y = 118f
+            fun footerText() =
+                "ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber"
+
+            fun drawFooter() {
+                drawShapedTextAt(footerText(), footerPaint, margin, pageHeight - 38f, maxTextWidth.toInt())
+            }
+
+            // Shape every banner line through StaticLayout so Devanagari conjuncts,
+            // matras, and wrapping are preserved in the PDF header as well as the body.
+            val titleText = "ConsentMate — ${report.title}"
+            val classificationText =
+                "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}"
+            val noticeText = if (report.isSimulated) {
+                ConsentReportLocalization.syntheticWatermark(languageCode)
+            } else if (ConsentReportLocalization.isHindi(languageCode)) {
+                "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
+            } else {
+                "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
+            }
+            val syntheticDetailText = if (report.isSimulated) {
+                if (ConsentReportLocalization.isHindi(languageCode)) {
+                    "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
+                } else {
+                    "Recorded Decisions at Relevant Time Only — Synthetic Test Record"
+                }
+            } else null
+
+            val titleLayout = makeTextLayout(titleText, titlePaint, maxTextWidth.toInt())
+            val classificationLayout = makeTextLayout(classificationText, subtitlePaint, maxTextWidth.toInt())
+            val noticeLayout = makeTextLayout(noticeText, subtitlePaint, maxTextWidth.toInt())
+            val syntheticDetailLayout = syntheticDetailText?.let {
+                makeTextLayout(it, subtitlePaint, maxTextWidth.toInt())
+            }
+
+            var headerY = 10f
+            val titleTop = headerY
+            headerY += titleLayout.height + 3f
+            val classificationTop = headerY
+            headerY += classificationLayout.height + 2f
+            val noticeTop = headerY
+            headerY += noticeLayout.height + 2f
+            val syntheticDetailTop = headerY
+            if (syntheticDetailLayout != null) headerY += syntheticDetailLayout.height + 2f
+            val headerHeight = (headerY + 6f).coerceAtLeast(96f)
+
+            canvas.drawRect(0f, 0f, pageWidth.toFloat(), headerHeight, headerPaint)
+            drawShapedTextAt(titleText, titlePaint, margin, titleTop, maxTextWidth.toInt())
+            drawShapedTextAt(classificationText, subtitlePaint, margin, classificationTop, maxTextWidth.toInt())
+            drawShapedTextAt(noticeText, subtitlePaint, margin, noticeTop, maxTextWidth.toInt())
+            syntheticDetailText?.let {
+                drawShapedTextAt(it, subtitlePaint, margin, syntheticDetailTop, maxTextWidth.toInt())
+            }
+
+            var y = headerHeight + 20f
 
             fun ensureSpace(needed: Float) {
                 if (y + needed > pageHeight - 54f) {
-                    canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
+                    drawFooter()
                     pdf.finishPage(page)
                     pageNumber++
                     page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
@@ -305,39 +352,70 @@ class LocalReportDocumentExporter(
                 }
             }
 
+            fun drawShapedParagraph(text: String, paint: Paint) {
+                if (text.isEmpty()) {
+                    ensureSpace(16f)
+                    y += 14f
+                    return
+                }
+                val textPaint = TextPaint(paint)
+                val layout = StaticLayout.Builder
+                    .obtain(text, 0, text.length, textPaint, maxTextWidth.toInt())
+                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                    .setIncludePad(false)
+                    .build()
+
+                for (lineIndex in 0 until layout.lineCount) {
+                    val lineTop = layout.getLineTop(lineIndex)
+                    val lineBottom = layout.getLineBottom(lineIndex)
+                    val lineHeight = (lineBottom - lineTop).toFloat().coerceAtLeast(14f)
+                    ensureSpace(lineHeight + 1f)
+
+                    // Draw the complete shaped paragraph through a one-line clip. This
+                    // preserves Devanagari shaping while allowing page breaks between lines.
+                    val save = canvas.save()
+                    canvas.translate(margin, y - lineTop)
+                    canvas.clipRect(
+                        0f,
+                        lineTop.toFloat(),
+                        maxTextWidth,
+                        lineBottom.toFloat()
+                    )
+                    layout.draw(canvas)
+                    canvas.restoreToCount(save)
+                    y += lineHeight
+                }
+            }
+
             report.previewSections.forEach { (heading, content) ->
-                ensureSpace(44f)
-                canvas.drawText(heading, margin, y, sectionTitlePaint)
-                y += 16f
+                ensureSpace(20f)
+                drawShapedParagraph(heading, sectionTitlePaint)
+                y += 4f
 
                 content.split("\n").forEach { paragraph ->
-                    val wrapped = wrapText(paragraph, bodyPaint, maxTextWidth)
-                    wrapped.forEach { line ->
-                        ensureSpace(16f)
-                        canvas.drawText(line, margin, y, bodyPaint)
-                        y += 14f
-                    }
+                    drawShapedParagraph(paragraph, bodyPaint)
                 }
                 y += 10f
             }
 
-            canvas.drawText("ConsentMate ${report.id} · Page $pageNumber", margin, pageHeight - 24f, footerPaint)
+            drawFooter()
             pdf.finishPage(page)
 
             writeOutputAtomically(file) { output ->
                 pdf.writeTo(output)
             }
-        } catch (_: IllegalStateException) {
-            writeFallbackAsciiPdf(file, report)
+        } catch (failure: IllegalStateException) {
+            if (ConsentReportLocalization.isHindi(languageCode)) throw failure
+            writeFallbackAsciiPdf(file, report, languageCode)
         } finally {
             pdf.close()
         }
     }
 
-    private fun writeFallbackAsciiPdf(file: File, report: ConsentReport) {
+    private fun writeFallbackAsciiPdf(file: File, report: ConsentReport, languageCode: String) {
         val header = buildList {
             add("ConsentMate - ${report.title}")
-            add("${report.format.classificationLabel} | ${report.id} | ${report.utcIsoTimestamp}")
+            add("${ConsentReportLocalization.classification(report.format, languageCode)} | ${report.id} | ${report.utcIsoTimestamp}")
             if (report.isSimulated) {
                 add("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE")
             }
@@ -368,25 +446,7 @@ class LocalReportDocumentExporter(
         writeBytesAtomically(file, pdfBytes)
     }
 
-    private fun wrapText(text: String, paint: Paint, maxWidth: Float): List<String> {
-        if (text.isBlank()) return listOf("")
-        val words = text.split(" ")
-        val lines = mutableListOf<String>()
-        var current = StringBuilder()
-        for (word in words) {
-            val candidate = if (current.isEmpty()) word else "$current $word"
-            if (paint.measureText(candidate) <= maxWidth) {
-                current = StringBuilder(candidate)
-            } else {
-                if (current.isNotEmpty()) lines.add(current.toString())
-                current = StringBuilder(word)
-            }
-        }
-        if (current.isNotEmpty()) lines.add(current.toString())
-        return lines
-    }
-
-    private fun buildDocxBytes(report: ConsentReport): ByteArray {
+    private fun buildDocxBytes(report: ConsentReport, languageCode: String): ByteArray {
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
             zip.putNextEntry(ZipEntry("[Content_Types].xml"))
@@ -411,18 +471,18 @@ class LocalReportDocumentExporter(
 
             val bodyXml = buildString {
                 if (report.isSimulated) {
-                    append(docParagraph("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE", bold = true))
+                    append(docParagraph(ConsentReportLocalization.syntheticWatermark(languageCode), bold = true, languageCode = languageCode))
                 }
-                append(docParagraph("ConsentMate — ${report.title}", bold = true))
-                append(docParagraph("Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true))
-                append(docParagraph("Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true))
-                append(docParagraph("Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false))
-                append(docParagraph("Record SHA-256: ${report.recordSha256}", bold = false))
+                append(docParagraph("ConsentMate — ${report.title}", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)" else "Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) ConsentReportLocalization.nonIrrevocableNotice(languageCode) else "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}" else "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false, languageCode = languageCode))
+                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिकॉर्ड SHA-256: ${report.recordSha256}" else "Record SHA-256: ${report.recordSha256}", bold = false, languageCode = languageCode))
                 report.previewSections.forEach { (heading, content) ->
-                    append(docParagraph("", bold = false))
-                    append(docParagraph(heading, bold = true))
+                    append(docParagraph("", bold = false, languageCode = languageCode))
+                    append(docParagraph(heading, bold = true, languageCode = languageCode))
                     content.split("\n").forEach { line ->
-                        append(docParagraph(line, bold = false))
+                        append(docParagraph(line, bold = false, languageCode = languageCode))
                     }
                 }
             }
@@ -442,13 +502,22 @@ class LocalReportDocumentExporter(
         return baos.toByteArray()
     }
 
-    private fun docParagraph(text: String, bold: Boolean): String {
+    private fun docParagraph(text: String, bold: Boolean, languageCode: String): String {
         val escaped = xmlEscape(text)
-        val rPr = if (bold) "<w:rPr><w:b/></w:rPr>" else ""
-        return "<w:p><w:r>$rPr<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
+        val languageProperty = if (ConsentReportLocalization.isHindi(languageCode)) {
+            "<w:lang w:val=\"hi-IN\"/>"
+        } else {
+            ""
+        }
+        val runProperties = if (bold || languageProperty.isNotEmpty()) {
+            "<w:rPr>" + languageProperty + (if (bold) "<w:b/>" else "") + "</w:rPr>"
+        } else {
+            ""
+        }
+        return "<w:p><w:r>$runProperties<w:t xml:space=\"preserve\">$escaped</w:t></w:r></w:p>"
     }
 
-    private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion): ByteArray {
+    private fun buildXlsxBytes(report: ConsentReport, version: SessionRecordVersion, languageCode: String): ByteArray {
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
             zip.putNextEntry(ZipEntry("[Content_Types].xml"))
@@ -495,28 +564,28 @@ class LocalReportDocumentExporter(
 
             val rows = mutableListOf<List<String>>()
             if (report.isSimulated) {
-                rows.add(listOf("DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"))
+                rows.add(listOf(ConsentReportLocalization.syntheticWatermark(languageCode)))
             }
-            rows.add(listOf("ConsentMate Record Export", report.format.classificationLabel, report.id, report.utcIsoTimestamp))
-            rows.add(listOf("Scope Notice", "Recorded selections represent decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent."))
-            rows.add(listOf("Section", "Detail / Content"))
+            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "ConsentMate रिकॉर्ड निर्यात" else "ConsentMate Record Export", ConsentReportLocalization.classification(report.format, languageCode), report.id, report.utcIsoTimestamp))
+            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "दायरा सूचना" else "Scope Notice", ConsentReportLocalization.nonIrrevocableNotice(languageCode)))
+            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("अनुभाग", "विवरण / सामग्री") else listOf("Section", "Detail / Content"))
             report.previewSections.forEach { (section, body) ->
                 rows.add(listOf(section, body.replace("\n", " | ")))
             }
             rows.add(listOf(""))
-            rows.add(listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
+            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("पैरामीटर ID", "श्रेणी", "शीर्षक", "संयुक्त स्थिति", "स्थानीय चयन", "साथी का चयन", "शर्तें", "टिप्पणी") else listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
             version.parameterSnapshot.forEach { param ->
                 val condStr = param.conditions.joinToString("; ") {
-                    "${it.type.label}: ${it.description} (Local=${it.localAck.label}, Partner=${it.partnerAck.label})"
+                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (स्थानीय=${ConsentReportLocalization.acknowledgement(it.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode)})"
                 }
                 rows.add(
                     listOf(
                         param.id,
-                        param.category.title,
-                        param.title,
-                        param.statusLabelWithConditions,
-                        param.localVote.label,
-                        param.partnerVote.label,
+                        ConsentReportLocalization.category(param.category, languageCode),
+                        ConsentReportLocalization.activityTitle(param.id, param.title, languageCode),
+                        ConsentReportLocalization.parameterStatus(param, languageCode),
+                        ConsentReportLocalization.vote(param.localVote, languageCode),
+                        ConsentReportLocalization.vote(param.partnerVote, languageCode),
                         condStr,
                         param.note
                     )

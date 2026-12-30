@@ -26,11 +26,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.domain.model.ConditionType
 import com.example.domain.model.ConsentParameter
+import com.example.ui.theme.LocalAppLanguage
+import com.example.ui.util.localizedConditionGuidance
+import com.example.ui.util.localizedConditionTypeLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -40,8 +45,10 @@ fun ConditionEditorSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selectedType by remember(parameter.id) { mutableStateOf(ConditionType.CONDOM_REQUIRED) }
-    var description by remember(parameter.id) { mutableStateOf(ConditionType.CONDOM_REQUIRED.defaultGuidance) }
+    val language = LocalAppLanguage.current
+    var selectedType by remember(parameter.id, language) { mutableStateOf(ConditionType.CONDOM_REQUIRED) }
+    val defaultGuidance = localizedConditionGuidance(ConditionType.CONDOM_REQUIRED)
+    var description by remember(parameter.id, language) { mutableStateOf(defaultGuidance) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -56,18 +63,18 @@ fun ConditionEditorSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Attach Condition to Activity",
+                text = stringResource(R.string.condition_sheet_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = "${parameter.title} — attached conditions apply specifically to this activity and require independent review by both participants.",
+                text = stringResource(R.string.condition_sheet_body, parameter.title),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = "Condition Type",
+                text = stringResource(R.string.condition_type_heading),
                 style = MaterialTheme.typography.titleSmall
             )
 
@@ -76,13 +83,14 @@ fun ConditionEditorSheet(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 ConditionType.entries.forEach { condType ->
+                    val conditionGuidance = localizedConditionGuidance(condType)
                     FilterChip(
                         selected = selectedType == condType,
                         onClick = {
                             selectedType = condType
-                            description = condType.defaultGuidance
+                            description = conditionGuidance
                         },
-                        label = { Text(condType.label) },
+                        label = { Text(localizedConditionTypeLabel(condType)) },
                         modifier = Modifier
                             .defaultMinSize(minHeight = 48.dp)
                             .focusHighlight(RoundedCornerShape(10.dp))
@@ -94,7 +102,7 @@ fun ConditionEditorSheet(
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
-                label = { Text("Specific Condition Wording") },
+                label = { Text(stringResource(R.string.condition_wording_label)) },
                 minLines = 2,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -102,7 +110,7 @@ fun ConditionEditorSheet(
             )
 
             ConsentMatePrimaryButton(
-                text = "Attach Condition & Sync to Partner",
+                text = stringResource(R.string.condition_submit),
                 enabled = description.trim().length >= 4,
                 onClick = {
                     onAddCondition(selectedType, description.trim())

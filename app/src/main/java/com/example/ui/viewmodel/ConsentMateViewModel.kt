@@ -848,7 +848,8 @@ class ConsentMateViewModel(
             selfieState = selfieState,
             deviceKeyMetadata = deviceKeyFlow.value,
             publisherInfo = publisherInfoValue,
-            isSimulated = effectiveSimulated
+            isSimulated = effectiveSimulated,
+            languageCode = current.privacySettings.appLanguage.localeCode
         )
         result.onSuccess { report ->
             storageInventoryFlow.value = consentSessionRepository.inspectLocalStorage()
