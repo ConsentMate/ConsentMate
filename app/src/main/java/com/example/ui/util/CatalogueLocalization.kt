@@ -878,6 +878,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Authenticated Partner" to "प्रमाणित भागीदार",
             "Partner" to "भागीदार",
             "Session Started" to "सत्र सुरू झाले",
+            "Your consent record cannot be finalised yet. Both participants must independently resolve every listed activity as either Agree or Do Not Agree." to "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे.",
             "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry." to "मंजुरी नोंदवली गेली नाही. सध्याच्या सेल्फीची आणि प्रमाणित भागीदार जोडणीची पुष्टी करून पुन्हा प्रयत्न करा.",
             "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record." to "संमती-माघारीची नोंदच अधिकृत राहते; UI कार्यप्रवाह समाप्त केल्याने माघारीची नोंद बदलता किंवा पुसता येत नाही.",
             "The session is already ended. Repeated end actions do not create another lifecycle transition." to "सत्र आधीच समाप्त झाले आहे. समाप्तीची कृती पुन्हा केल्याने जीवनचक्रात आणखी बदल होत नाही.",
@@ -1465,6 +1466,11 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                         "हा अहवाल कायदेशीर ओळख, वय, मानसिक क्षमता, नशेचा अभाव किंवा खरी/सातत्यपूर्ण संमती सिद्ध करत नाही; तसेच भारतीय साक्ष्य अधिनियम (BSA), 2023 च्या कलम 57, 61 किंवा 63 किंवा इतर कोणत्याही कायद्यानुसार कायदेशीर अंमलबजावणीयोग्यता अथवा न्यायालयीन ग्राह्यता यांची हमी देत नाही."
                     )
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
+            }
+            english.startsWith("Your consent record cannot be finalised yet.") -> {
+                val outstanding = english.substringAfter(" Outstanding:", "")
+                "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे." +
+                    if (outstanding.isBlank()) "" else " प्रलंबित तपशील: ${localizedMarathiOutstandingDetails(outstanding)}"
             }
             english.startsWith("Locked 1:1 with ") && english.contains(" · Interruptions: ") -> {
                 val peerName = english.substringAfter("Locked 1:1 with ").substringBefore(" · Interruptions: ")
@@ -2281,6 +2287,20 @@ fun localizedOutstandingParticipants(
         }
     }
     return parts.joinToString(", ")
+}
+
+private fun localizedMarathiOutstandingDetails(details: String): String {
+    var localized = details
+    localized = localized.replace(" (You) (", " (तुम्ही) (")
+    localized = localized.replace("Authenticated Partner (", "प्रमाणित भागीदार (")
+    localized = localized.replace("No Partner Linked (", "भागीदार जोडलेला नाही (")
+    localized = localized.replace("Local (", "स्थानिक (")
+    localized = localized.replace("Partner (", "भागीदार (")
+    localized = localized.replace(" (Agree)", " (सहमत)")
+    localized = localized.replace(" (Do Not Agree)", " (असहमत)")
+    localized = localized.replace(" (Discuss First)", " (आधी चर्चा करा)")
+    localized = localized.replace(" (Not Decided)", " (निर्णय बाकी)")
+    return localized
 }
 
 fun localizedMarathiIntegrityReasonForUi(reason: String, localeCode: String): String =
