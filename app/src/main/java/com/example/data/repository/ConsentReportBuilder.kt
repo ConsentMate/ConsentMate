@@ -126,8 +126,8 @@ internal object ConsentReportBuilder {
         }
         sections["2. Session Reference & Confirmation Timestamps"] = buildString {
             appendLine("Session ID: ${currentSession.sessionId} | Record Version: v${committedVersion.versionNumber} | Status: ${currentSession.status.label} | Version Created UTC: ${committedVersion.utcIsoTimestamp}")
-            appendLine("Local Confirmation UTC: ${formatUtcMillis(committedVersion.localConfirmTimestampMillis)}")
-            append("Partner Confirmation UTC: ${formatUtcMillis(committedVersion.partnerConfirmTimestampMillis)}")
+            appendLine("Local Confirmation UTC: ${formatUtcMillis(committedVersion.localConfirmTimestampMillis, languageCode)}")
+            append("Partner Confirmation UTC: ${formatUtcMillis(committedVersion.partnerConfirmTimestampMillis, languageCode)}")
         }
         sections["3. Joint Selfie Evidence & Hash"] =
             "Faces Detected (On-Device ML Kit): ${selfieState.detectedFaceCount} | Local Approval: ${selfieState.localDecision.label} | Partner Approval: ${selfieState.partnerDecision.label} | Image SHA-256: ${selfieState.imageSha256 ?: "Not attached"}"
@@ -361,8 +361,8 @@ internal object ConsentReportBuilder {
         return "${reportActivityTitle(param, languageCode)}$condSummary"
     }
 
-    private fun formatUtcMillis(millis: Long?): String {
-        if (millis == null) return "Pending"
+    private fun formatUtcMillis(millis: Long?, languageCode: String): String {
+        if (millis == null) return when (languageCode) { "kn-IN" -> "ಬಾಕಿ ಇದೆ"; "hi-IN" -> "लंबित"; else -> "Pending" }
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }
