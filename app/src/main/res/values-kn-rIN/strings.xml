@@ -402,7 +402,7 @@
     <string name="params_activity_title_label">ನಿರ್ದಿಷ್ಟ ಚಟುವಟಿಕೆ ಅಥವಾ ನಿರೀಕ್ಷೆಯ ಶೀರ್ಷಿಕೆ</string>
     <string name="params_activity_title_hint">ಉದಾ., ಸಂಗೀತ ಮತ್ತು ಬೆಳಕಿನ ಕುರಿತ ನಿರ್ದಿಷ್ಟ ಮಿತಿ</string>
     <string name="params_activity_scope_label">ಸ್ಪಷ್ಟ ವಿವರಣೆ ಮತ್ತು ವ್ಯಾಪ್ತಿ</string>
-    <string name="params_discuss_first_label">ನನ್ನ ಆಯ್ಕೆಗೆ ಆರಂಭದಲ್ಲಿ 'ಮೊದಲು ಚರ್ಚಿಸಬೇಕು' ಎಂದು ಗುರುತಿಸಿ</string>
+    <string name="params_discuss_first_label">ನನ್ನ ಆಯ್ಕೆಗೆ ಆರಂಭದಲ್ಲಿ \'ಮೊದಲು ಚರ್ಚಿಸಬೇಕು\' ಎಂದು ಗುರುತಿಸಿ</string>
     <string name="params_add_custom_submit">ಕಸ್ಟಮ್ ಒಪ್ಪಂದ ಸೇರಿಸಿ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಿ</string>
     <string name="params_catalogue_subtitle">12 ವರ್ಗಗಳ ಆತ್ಮೀಯತೆ ಮತ್ತು ಒಪ್ಪಿಗೆ ಪಟ್ಟಿ (%1$s ನಮೂದುಗಳು)</string>
     <string name="params_search_hint">ಚಟುವಟಿಕೆಗಳು, ಪದಗಳು ಅಥವಾ ವಿಷಯಗಳನ್ನು ಹುಡುಕಿ (ಉದಾ., ಕಂಡೋಮ್, ಮೌಖಿಕ, ಫೋಟೋ)</string>
@@ -886,7 +886,7 @@
     <string name="catalogue_entry_vag_intercourse_explanation">ಶಿಶ್ನ ಮತ್ತು ಯೋನಿಯ ನಡುವಿನ ಪ್ರವೇಶಾತ್ಮಕ ಸಂಭೋಗ; ಫಲವತ್ತತೆ/ಗರ್ಭನಿರೋಧದ ಮೇಲೆ ಅವಲಂಬಿಸಿ ಅನಿರೀಕ್ಷಿತ ಗರ್ಭಧಾರಣೆಯ ಸಾಧ್ಯತೆ ಮತ್ತು ಲೈಂಗಿಕ ಸೋಂಕಿನ ಅಪಾಯ ಎರಡೂ ಇರುತ್ತವೆ.</string>
     <string name="catalogue_entry_vag_intercourse_health">ಸಾಕಷ್ಟು ಲೂಬ್ರಿಕಂಟ್ ಇಲ್ಲದಿದ್ದರೆ ಘರ್ಷಣೆ ಮತ್ತು ಶ್ಲೇಷ್ಮಕ ಪೊರೆಯ ಸೂಕ್ಷ್ಮ ಹರಿತದ ಅಪಾಯ ಹೆಚ್ಚಿ, ಸೋಂಕಿಗೆ ಒಳಗಾಗುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚುತ್ತದೆ. ನೋವು, ಸೆಳೆತ ಅಥವಾ ರಕ್ತಸ್ರಾವವನ್ನು ಮುಕ್ತವಾಗಿ ಚರ್ಚಿಸಿ; ಅಸೌಕರ್ಯವಾದರೆ ನಿಲ್ಲಿಸಿ.</string>
     <string name="catalogue_entry_vag_intercourse_protection">ಹಾರ್ಮೋನ್ ವಿಧಾನಗಳು, IUD ಅಥವಾ ತುರ್ತು ಗರ್ಭನಿರೋಧ ಯೋಜನೆಗಳಂತಹ ವಿಧಾನಗಳು ಗರ್ಭಧಾರಣೆಯನ್ನು ತಡೆಯುತ್ತವೆ; ಹೊರಗಿನ ಅಥವಾ ಒಳಗಿನ ಕಂಡೋಮ್‌ಗಳು ಗರ್ಭಧಾರಣೆ ಮತ್ತು ಲೈಂಗಿಕ ಸೋಂಕು ಎರಡರ ವಿರುದ್ಧ ರಕ್ಷಣೆ ಒದಗಿಸುತ್ತವೆ. ಲೇಟೆಕ್ಸ್ ಕಂಡೋಮ್‌ಗಳೊಂದಿಗೆ ನೀರು/ಸಿಲಿಕೋನ್ ಆಧಾರಿತ ಲೂಬ್ರಿಕಂಟ್ ಬಳಸಿ.</string>
-    <string name="catalogue_entry_vag_intercourse_further">ಯಾವುದೇ ಭಾಗವಹಿಸುವವರಿಗೆ ಕಂಡೋಮ್ ಅಥವಾ ತಡೆ ರಕ್ಷಣೆ ಅಗತ್ಯವಿದ್ದರೆ, ಇಬ್ಬರ ಪರಸ್ಪರ ಅಂಗೀಕಾರವಿಲ್ಲದೆ ಒಪ್ಪಿಗೆಯನ್ನು ಅಂತಿಮಗೊಳಿಸಲಾಗದಂತೆ 'ಕಂಡೋಮ್ ಕಡ್ಡಾಯ' ಷರತ್ತು ಸೇರಿಸಿ.</string>
+    <string name="catalogue_entry_vag_intercourse_further">ಯಾವುದೇ ಭಾಗವಹಿಸುವವರಿಗೆ ಕಂಡೋಮ್ ಅಥವಾ ತಡೆ ರಕ್ಷಣೆ ಅಗತ್ಯವಿದ್ದರೆ, ಇಬ್ಬರ ಪರಸ್ಪರ ಅಂಗೀಕಾರವಿಲ್ಲದೆ ಒಪ್ಪಿಗೆಯನ್ನು ಅಂತಿಮಗೊಳಿಸಲಾಗದಂತೆ \'ಕಂಡೋಮ್ ಕಡ್ಡಾಯ\' ಷರತ್ತು ಸೇರಿಸಿ.</string>
     <string name="catalogue_entry_vag_intercourse_synonyms">ಶಿಶ್ನ-ಯೋನಿ ಸಂಭೋಗ|ಯೋನಿ ಸಂಭೋಗ|ಯೋನಿಮೈಥುನ</string>
     <string name="catalogue_entry_vag_other_definition">ಇಬ್ಬರೂ ಪಾಲುದಾರರು ಸ್ಪಷ್ಟವಾಗಿ ಹೆಸರಿಸಿ ಒಪ್ಪಿಕೊಂಡಿರುವ ಯೋನಿ ಪ್ರದೇಶದ ಇತರ ನಿರ್ದಿಷ್ಟ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆಗಳು.</string>
     <string name="catalogue_entry_vag_other_explanation">ಉದಾ., ಬಟ್ಟೆ/ತಡೆ ಸಾಧನದ ಮೇಲಿಂದ ಪರಸ್ಪರ ಹೊರಗಿನ ಘರ್ಷಣೆ ಅಥವಾ ಸ್ವಚ್ಛ, ದೇಹಕ್ಕೆ ಸುರಕ್ಷಿತ ಯೋನಿ ಸಾಧನ ಬಳಕೆ.</string>
@@ -924,7 +924,7 @@
     <string name="catalogue_entry_prot_male_condom_explanation">ಶ್ಲೇಷ್ಮಕ ಪೊರೆಯ ಯಾವುದೇ ಸಂಪರ್ಕಕ್ಕೂ ಮೊದಲು ಉದ್ದೀಪಿತ ಶಿಶ್ನದ ಮೇಲೆ ಉರುಳಿಸಿ ಹಾಕುವ, ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸುವ ಹೊದಿಕೆ (ಲೇಟೆಕ್ಸ್, ಪಾಲಿಐಸೊಪ್ರಿನ್ ಅಥವಾ ಪಾಲಿಯುರೇಥೇನ್).</string>
     <string name="catalogue_entry_prot_male_condom_health">ಅವಧಿ ಮುಗಿದಿದೆಯೇ ಮತ್ತು ಹೊದಿಕೆ ಅಖಂಡವಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ; ಹಾಕುವ ಮೊದಲು ತುದಿಯಲ್ಲಿನ ಗಾಳಿಯನ್ನು ಒತ್ತಿ ಹೊರಹಾಕಿ; ಸ್ಖಲನದ ನಂತರ ಅಥವಾ ಗುದ/ಯೋನಿ/ಮೌಖಿಕ ಸಂಪರ್ಕದ ನಡುವೆ ಬದಲಿಸುವಾಗ ಹೊಸ ಕಂಡೋಮ್ ಬಳಸಿ.</string>
     <string name="catalogue_entry_prot_male_condom_protection">ಲೈಂಗಿಕ ಸೋಂಕು ಹರಡುವಿಕೆ ಮತ್ತು ಅನಿರೀಕ್ಷಿತ ಗರ್ಭಧಾರಣೆ ಎರಡನ್ನೂ ಕಡಿಮೆ ಮಾಡುತ್ತದೆ. ಲೇಟೆಕ್ಸ್ ಕಂಡೋಮ್‌ಗಳೊಂದಿಗೆ ಎಣ್ಣೆ ಆಧಾರಿತ ಲೂಬ್ರಿಕಂಟ್‌ಗಳನ್ನು (ಬೇಬಿ ಆಯಿಲ್, ವ್ಯಾಸಲಿನ್, ಬೆಣ್ಣೆ) ಎಂದಿಗೂ ಬಳಸಬೇಡಿ; ನೀರು ಅಥವಾ ಸಿಲಿಕೋನ್ ಆಧಾರಿತ ಲೂಬ್ರಿಕಂಟ್ ಮಾತ್ರ ಬಳಸಿ.</string>
-    <string name="catalogue_entry_prot_male_condom_further">ಆರೋಗ್ಯ ಅವಶ್ಯಕತೆ ಸೂಚನೆ: ಯಾವುದೇ ಭಾಗವಹಿಸುವವರಿಗೆ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆಯಲ್ಲಿ ಹೊರಗಿನ ಕಂಡೋಮ್ ಅಗತ್ಯವಿದ್ದರೆ, ಆ ಚಟುವಟಿಕೆಗಳಿಗೆ 'ಕಂಡೋಮ್ ಕಡ್ಡಾಯ' ಷರತ್ತು ಸೇರಿಸಿ; ಆಗ ದಾಖಲೆ ಆ ಅವಶ್ಯಕತೆಯನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ.</string>
+    <string name="catalogue_entry_prot_male_condom_further">ಆರೋಗ್ಯ ಅವಶ್ಯಕತೆ ಸೂಚನೆ: ಯಾವುದೇ ಭಾಗವಹಿಸುವವರಿಗೆ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆಯಲ್ಲಿ ಹೊರಗಿನ ಕಂಡೋಮ್ ಅಗತ್ಯವಿದ್ದರೆ, ಆ ಚಟುವಟಿಕೆಗಳಿಗೆ \'ಕಂಡೋಮ್ ಕಡ್ಡಾಯ\' ಷರತ್ತು ಸೇರಿಸಿ; ಆಗ ದಾಖಲೆ ಆ ಅವಶ್ಯಕತೆಯನ್ನು ಪ್ರತಿಬಿಂಬಿಸುತ್ತದೆ.</string>
     <string name="catalogue_entry_prot_male_condom_synonyms">ಹೊರಗಿನ ಕಂಡೋಮ್|ರಬ್ಬರ್|ಗರ್ಭನಿರೋಧಕ ಹೊದಿಕೆ|ತಡೆ ಕಂಡೋಮ್|ಲೇಟೆಕ್ಸ್ ಕಂಡೋಮ್</string>
     <string name="catalogue_entry_prot_internal_condom_definition">ಪ್ರವೇಶಕ್ಕೂ ಮೊದಲು ಯೋನಿ ಅಥವಾ ಗುದದೊಳಗೆ ಒಳಗಿನ (ಸ್ತ್ರೀ) ನೈಟ್ರೈಲ್/ಪಾಲಿಯುರೇಥೇನ್ ಚೀಲವನ್ನು ಸೇರಿಸುವುದು.</string>
     <string name="catalogue_entry_prot_internal_condom_explanation">ಯೋನಿ ಅಥವಾ ಗುದನಾಳದ ಒಳಪದರಕ್ಕೆ ಹೊಂದುವಂತೆ ಒಳಗೆ ಇರಿಸುವ, ಹೊಂದಿಕೊಳ್ಳುವ ಉಂಗುರಗಳಿರುವ ಲೂಬ್ರಿಕಂಟ್ ಹಚ್ಚಿದ ಮೃದುವಾದ ಚೀಲ (ಉತ್ಪನ್ನದ ಸೂಚನೆಯಂತೆ ಗುದ ಬಳಕೆಗೆ ಒಳಗಿನ ಉಂಗುರವನ್ನು ತೆಗೆದುಹಾಕಿ).</string>
@@ -946,13 +946,13 @@
     <string name="catalogue_entry_prot_contraceptive_synonyms">ಜನನ ನಿಯಂತ್ರಣ|ಗರ್ಭನಿರೋಧ|IUD|ಮಾತ್ರೆ|ಇಂಪ್ಲಾಂಟ್|ದ್ವಂದ್ವ ವಿಧಾನ</string>
     <string name="catalogue_entry_prot_pregnancy_definition">ಅನಿರೀಕ್ಷಿತ ಗರ್ಭಧಾರಣೆಯನ್ನು ತಡೆಯಲು ಕೈಗೊಳ್ಳುವ ಕ್ರಮಗಳು, ತುರ್ತು ಆಯ್ಕೆಗಳೂ ಸೇರಿದಂತೆ, ಕುರಿತು ಸ್ಪಷ್ಟ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ.</string>
     <string name="catalogue_entry_prot_pregnancy_explanation">ತಡೆ ವಿಧಾನಗಳು, ಹಾರ್ಮೋನ್/IUD ವಿಧಾನಗಳು ಅಥವಾ ಶಿಶ್ನ-ಯೋನಿ ಸ್ಖಲನದಿಂದ ದೂರವಿರುವುದನ್ನು ನಿರೀಕ್ಷಿಸಲಾಗಿದೆಯೇ ಎಂಬುದನ್ನು ಸ್ಪಷ್ಟಪಡಿಸುವುದು; ತಡೆ ಸಾಧನ ಹರಿದರೆ ತುರ್ತು ಗರ್ಭನಿರೋಧದ ಕುರಿತು ಚರ್ಚಿಸುವುದೂ ಸೇರಿದೆ.</string>
-    <string name="catalogue_entry_prot_pregnancy_health">ಹಿಂತೆಗೆದುಕೊಳ್ಳುವ ವಿಧಾನ ('ಹೊರಗೆ ತೆಗೆದುಹಾಕುವುದು') ಮಾತ್ರ ಬಳಸುವುದರಲ್ಲಿ ಪೂರ್ವಸ್ರಾವದಲ್ಲಿನ ವೀರ್ಯ ಮತ್ತು ಸಮಯದ ತಪ್ಪುಗಳಿಂದ ವಿಫಲತೆಯ ಅಪಾಯ ಗಮನಾರ್ಹವಾಗಿದೆ. ಕಂಡೋಮ್ ಜಾರಿದರೆ ಅಥವಾ ಹರಿದರೆ ತುರ್ತು ಗರ್ಭನಿರೋಧಕ ಮಾತ್ರೆಗಳು ಅಥವಾ ತಾಮ್ರದ IUD ಸಮಯಸೂಕ್ಷ್ಮ ಆಯ್ಕೆಗಳಾಗಿವೆ.</string>
+    <string name="catalogue_entry_prot_pregnancy_health">ಹಿಂತೆಗೆದುಕೊಳ್ಳುವ ವಿಧಾನ (\'ಹೊರಗೆ ತೆಗೆದುಹಾಕುವುದು\') ಮಾತ್ರ ಬಳಸುವುದರಲ್ಲಿ ಪೂರ್ವಸ್ರಾವದಲ್ಲಿನ ವೀರ್ಯ ಮತ್ತು ಸಮಯದ ತಪ್ಪುಗಳಿಂದ ವಿಫಲತೆಯ ಅಪಾಯ ಗಮನಾರ್ಹವಾಗಿದೆ. ಕಂಡೋಮ್ ಜಾರಿದರೆ ಅಥವಾ ಹರಿದರೆ ತುರ್ತು ಗರ್ಭನಿರೋಧಕ ಮಾತ್ರೆಗಳು ಅಥವಾ ತಾಮ್ರದ IUD ಸಮಯಸೂಕ್ಷ್ಮ ಆಯ್ಕೆಗಳಾಗಿವೆ.</string>
     <string name="catalogue_entry_prot_pregnancy_protection">ಬಳಕೆಯ ನಂತರ ಕಂಡೋಮ್ ಹರಿದಿದೆಯೇ ಅಥವಾ ಜಾರಿದೆಯೇ ಪರಿಶೀಲಿಸಿ; ವಿಫಲತೆ ಸಂಭವಿಸಿದರೆ ತಕ್ಷಣ ತಿಳಿಸಿ.</string>
     <string name="catalogue_entry_prot_pregnancy_further">ತುರ್ತು ಗರ್ಭನಿರೋಧದ ವೈದ್ಯಕೀಯ ಪ್ರಶ್ನೆಗಳಿಗೆ ತಕ್ಷಣ ಔಷಧಗಾರರು ಅಥವಾ ಚಿಕಿತ್ಸಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="catalogue_entry_prot_pregnancy_synonyms">ಅನಿರೀಕ್ಷಿತ ಗರ್ಭಧಾರಣೆ|ತುರ್ತು ಗರ್ಭನಿರೋಧ|ಪ್ಲಾನ್ ಬಿ|ಕಂಡೋಮ್ ವೈಫಲ್ಯ</string>
     <string name="catalogue_entry_prot_sti_testing_definition">ಇತ್ತೀಚಿನ ಲೈಂಗಿಕ ಸೋಂಕು ತಪಾಸಣೆ ಮತ್ತು ಪರೀಕ್ಷೆಯ ವಿಂಡೋ ಅವಧಿಗಳ ಕುರಿತು ಮುಕ್ತ ಚರ್ಚೆ.</string>
     <string name="catalogue_entry_prot_sti_testing_explanation">ಪ್ರತಿಯೊಬ್ಬರೂ ಕೊನೆಯ ಬಾರಿ ಯಾವಾಗ ತಪಾಸಣೆ ಮಾಡಿಸಿಕೊಂಡರು ಮತ್ತು HIV, ಸಿಫಿಲಿಸ್, ಕ್ಲಮೈಡಿಯಾ, ಗೊನೋರಿಯಾ, ಹೆಪಟೈಟಿಸ್ B/C ಮುಂತಾದ ಯಾವ ಸೋಂಕುಗಳಿಗೆ ಪರೀಕ್ಷೆ ಮಾಡಿಸಲಾಯಿತು ಎಂಬುದನ್ನು ಚರ್ಚಿಸುವುದು.</string>
-    <string name="catalogue_entry_prot_sti_testing_health">ಅನೇಕ ಲೈಂಗಿಕ ಸೋಂಕುಗಳಿಗೆ ಗೋಚರ ಲಕ್ಷಣಗಳಿರುವುದಿಲ್ಲ; ಸಾಮಾನ್ಯ ಪರೀಕ್ಷಾ ಪ್ಯಾನೆಲ್‌ಗಳಲ್ಲಿ HSV ಅಥವಾ HPV ಯಾವಾಗಲೂ ಸೇರಿರುವುದಿಲ್ಲ. ಇತ್ತೀಚಿನ ಸಂಪರ್ಕದ ನಂತರ ಫಲಿತಾಂಶ ಪಾಸಿಟಿವ್ ಆಗಲು ಮೊದಲು 'ವಿಂಡೋ ಅವಧಿ' ಇರಬಹುದು.</string>
+    <string name="catalogue_entry_prot_sti_testing_health">ಅನೇಕ ಲೈಂಗಿಕ ಸೋಂಕುಗಳಿಗೆ ಗೋಚರ ಲಕ್ಷಣಗಳಿರುವುದಿಲ್ಲ; ಸಾಮಾನ್ಯ ಪರೀಕ್ಷಾ ಪ್ಯಾನೆಲ್‌ಗಳಲ್ಲಿ HSV ಅಥವಾ HPV ಯಾವಾಗಲೂ ಸೇರಿರುವುದಿಲ್ಲ. ಇತ್ತೀಚಿನ ಸಂಪರ್ಕದ ನಂತರ ಫಲಿತಾಂಶ ಪಾಸಿಟಿವ್ ಆಗಲು ಮೊದಲು \'ವಿಂಡೋ ಅವಧಿ\' ಇರಬಹುದು.</string>
     <string name="catalogue_entry_prot_sti_testing_protection">ಪರೀಕ್ಷೆಯ ಇತಿಹಾಸ ಇತ್ತೀಚಿನದ್ದಾಗಿದ್ದರೂ ತಡೆ ರಕ್ಷಣೆ ಅಪಾಯವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ; ನಿಯಮಿತ ಪರೀಕ್ಷೆ ತಿಳಿದ ಆರೋಗ್ಯ ನಿರ್ಧಾರಗಳಿಗೆ ನೆರವಾಗುತ್ತದೆ.</string>
     <string name="catalogue_entry_prot_sti_testing_further">ConsentMate ಪರೀಕ್ಷಾ ದಾಖಲೆಗಳು ಅಥವಾ ವೈದ್ಯಕೀಯ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="catalogue_entry_prot_sti_testing_synonyms">STD ಪರೀಕ್ಷೆ|STI ತಪಾಸಣೆ|HIV ಪರೀಕ್ಷೆ|ಕ್ಲಮೈಡಿಯಾ|ಗೊನೋರಿಯಾ|ವಿಂಡೋ ಅವಧಿ</string>
@@ -992,7 +992,7 @@
     <string name="catalogue_entry_media_intimate_photos_explanation">ಖಾಸಗಿ ದೇಹದ ಭಾಗಗಳು ಅಥವಾ ಆತ್ಮೀಯತೆಯನ್ನು ಒಳಗೊಂಡ ಚಿತ್ರಗಳು; ದೈಹಿಕ ಆತ್ಮೀಯತೆಗೆ ಒಪ್ಪುವುದರಿಂದ ಇವುಗಳಿಗೆ ಒಪ್ಪಿಗೆ ಸಿಗುವುದಿಲ್ಲ.</string>
     <string name="catalogue_entry_media_intimate_photos_health">ಡಿಜಿಟಲ್ ರೂಪದಲ್ಲಿ ಸೆರೆಹಿಡಿದ ನಂತರ ಸಾಧನ ಕಳೆದುಹೋದರೆ ಅಥವಾ ಹಂಚಿಕೊಂಡರೆ ಅನಧಿಕೃತ ಸ್ಕ್ರೀನ್‌ಶಾಟ್, ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್ ಅಥವಾ ಸೋರಿಕೆಯ ಅಪಾಯವಿರುತ್ತದೆ.</string>
     <string name="catalogue_entry_media_intimate_photos_protection">ದೈಹಿಕ ಅಥವಾ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆಗೆ ಒಪ್ಪಿರುವುದು ಆತ್ಮೀಯ ಛಾಯಾಚಿತ್ರಗಳಿಗೆ ಎಂದಿಗೂ ಒಪ್ಪಿಗೆ ಎಂದರ್ಥವಲ್ಲ. ಕಟ್ಟುನಿಟ್ಟಾದ ಮಿತಿಗಳನ್ನು ಸೂಚಿಸಿ ಅಥವಾ ಸಂಪೂರ್ಣವಾಗಿ ನಿರಾಕರಿಸಿ.</string>
-    <string name="catalogue_entry_media_intimate_photos_further">ಪ್ರತಿಯೊಂದು ಮಾಧ್ಯಮ ಅಂಶವನ್ನೂ ಸ್ವತಂತ್ರವಾಗಿ ನಿರ್ಧರಿಸಬೇಕು; 'ಒಪ್ಪುವುದಿಲ್ಲ' ಆಯ್ಕೆ ಸೆರೆಹಿಡಿಯುವುದನ್ನು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸುತ್ತದೆ.</string>
+    <string name="catalogue_entry_media_intimate_photos_further">ಪ್ರತಿಯೊಂದು ಮಾಧ್ಯಮ ಅಂಶವನ್ನೂ ಸ್ವತಂತ್ರವಾಗಿ ನಿರ್ಧರಿಸಬೇಕು; \'ಒಪ್ಪುವುದಿಲ್ಲ\' ಆಯ್ಕೆ ಸೆರೆಹಿಡಿಯುವುದನ್ನು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸುತ್ತದೆ.</string>
     <string name="catalogue_entry_media_intimate_photos_synonyms">ನಗ್ನ ಫೋಟೋಗಳು|ಆತ್ಮೀಯ ಚಿತ್ರಗಳು|ಖಾಸಗಿ ಚಿತ್ರಗಳು|ಬೋಡ್ವಾರ್</string>
     <string name="catalogue_entry_media_audio_definition">ಯಾವುದೇ ಖಾಸಗಿ ಅಥವಾ ಆತ್ಮೀಯ ಸಂವಹನದ ವೇಳೆ ಧ್ವನಿ ಅಥವಾ ಸುತ್ತಮುತ್ತಲಿನ ಶಬ್ದಗಳನ್ನು ದಾಖಲಿಸುವುದು.</string>
     <string name="catalogue_entry_media_audio_explanation">ಸ್ಥಳೀಯವಾಗಿ ಅಥವಾ ಮತ್ತೊಂದು ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾದ ಯಾವುದೇ ಮೈಕ್ರೋಫೋನ್ ಸೆರೆಹಿಡಿತ.</string>
@@ -1009,7 +1009,7 @@
     <string name="catalogue_entry_media_storage_definition">ಅನುಮತಿಸಲಾದ ಆತ್ಮೀಯ ಮಾಧ್ಯಮವನ್ನು ಸಂಗ್ರಹಿಸಬಹುದೇ ಮತ್ತು ಎಲ್ಲಿ (ಉದಾ., ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸ್ಥಳೀಯ ಸಂಗ್ರಹ ಅಥವಾ ಕ್ಲೌಡ್ ಸಿಂಕ್ ಇಲ್ಲದೆ) ಎಂಬುದನ್ನು ನಿಯಂತ್ರಿಸುವ ನಿಯಮಗಳು.</string>
     <string name="catalogue_entry_media_storage_explanation">ಕ್ಲೌಡ್ ಸ್ವಯಂ-ಬ್ಯಾಕಪ್ ನಿಷ್ಕ್ರಿಯವಾಗಿರಬೇಕೇ ಮತ್ತು ಯಾವ ಸಾಧನ(ಗಳು) ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಫೈಲ್‌ಗಳನ್ನು ಹೊಂದಿರಬಹುದು ಎಂಬುದನ್ನು ಸೂಚಿಸುತ್ತದೆ.</string>
     <string name="catalogue_entry_media_storage_health">ಸ್ವಯಂಚಾಲಿತ ಕ್ಲೌಡ್ ಫೋಟೋ ಸಿಂಕ್ ಖಾಸಗಿ ಫೈಲ್‌ಗಳನ್ನು ಸಂಪರ್ಕಿತ ಖಾತೆಗಳಿಗೆ ಅನುದ್ದೇಶಿತವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಬಹುದು.</string>
-    <string name="catalogue_entry_media_storage_protection">ಯಾವುದೇ ಆತ್ಮೀಯ ಮಾಧ್ಯಮಕ್ಕೆ ಅನುಮತಿ ಇಲ್ಲದಿದ್ದರೆ 'ಒಪ್ಪುವುದಿಲ್ಲ' ಆಯ್ಕೆಮಾಡಿ; ಇಲ್ಲದಿದ್ದರೆ ಕಟ್ಟುನಿಟ್ಟಾದ ಎನ್‌ಕ್ರಿಪ್ಷನ್/ಕ್ಲೌಡ್ ಇಲ್ಲದ ಷರತ್ತುಗಳನ್ನು ಸೂಚಿಸಿ.</string>
+    <string name="catalogue_entry_media_storage_protection">ಯಾವುದೇ ಆತ್ಮೀಯ ಮಾಧ್ಯಮಕ್ಕೆ ಅನುಮತಿ ಇಲ್ಲದಿದ್ದರೆ \'ಒಪ್ಪುವುದಿಲ್ಲ\' ಆಯ್ಕೆಮಾಡಿ; ಇಲ್ಲದಿದ್ದರೆ ಕಟ್ಟುನಿಟ್ಟಾದ ಎನ್‌ಕ್ರಿಪ್ಷನ್/ಕ್ಲೌಡ್ ಇಲ್ಲದ ಷರತ್ತುಗಳನ್ನು ಸೂಚಿಸಿ.</string>
     <string name="catalogue_entry_media_storage_further">ಇದು ಸೆರೆಹಿಡಿಯುವ ಅನುಮತಿಯಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿದೆ.</string>
     <string name="catalogue_entry_media_storage_synonyms">ಕ್ಲೌಡ್ ಬ್ಯಾಕಪ್|ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ|ಸಾಧನದ ಸುರಕ್ಷಿತ ಸಂಗ್ರಹ|ಫೋಟೋಗಳನ್ನು ಉಳಿಸುವುದು</string>
     <string name="catalogue_entry_media_transfer_definition">ಒಪ್ಪಿಕೊಂಡ ಯಾವುದೇ ಮಾಧ್ಯಮವನ್ನು ಸಂದೇಶ ಸೇವೆ, Bluetooth ಅಥವಾ AirDrop/Nearby Share ಮೂಲಕ ಇಬ್ಬರು ಭಾಗವಹಿಸುವವರ ನಡುವೆ ಕಳುಹಿಸಬಹುದೇ ಎಂಬುದು.</string>
@@ -1021,13 +1021,13 @@
     <string name="catalogue_entry_media_third_party_definition">ಮಾಧ್ಯಮವನ್ನು ಇತರರಿಗೆ ತೋರಿಸುವುದು, ಫಾರ್ವರ್ಡ್ ಮಾಡುವುದು, ಪೋಸ್ಟ್ ಮಾಡುವುದು ಅಥವಾ ವಿತರಿಸುವುದಕ್ಕೆ ನಿಷೇಧ ಅಥವಾ ಕಟ್ಟುನಿಟ್ಟಿನ ನಿಯಮ.</string>
     <string name="catalogue_entry_media_third_party_explanation">ಸ್ನೇಹಿತರು, ಗುಂಪು ಚಾಟ್‌ಗಳು, ಸಾಮಾಜಿಕ ವೇದಿಕೆಗಳು, ಕ್ಲೌಡ್ ಆಲ್ಬಮ್‌ಗಳು ಅಥವಾ ಸಾರ್ವಜನಿಕ ತಾಣಗಳು ಇದರಲ್ಲಿ ಸೇರಿವೆ.</string>
     <string name="catalogue_entry_media_third_party_health">ಒಪ್ಪಿಗೆಯಿಲ್ಲದೆ ಆತ್ಮೀಯ ಚಿತ್ರಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದರಿಂದ ತೀವ್ರ ಹಾನಿಯಾಗುತ್ತದೆ ಮತ್ತು ಅನೇಕ ನ್ಯಾಯವ್ಯಾಪ್ತಿಗಳಲ್ಲಿ ಅದು ಕಾನೂನುಬಾಹಿರ.</string>
-    <string name="catalogue_entry_media_third_party_protection">ಮೂರನೇ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳುವುದಕ್ಕೆ 'ಒಪ್ಪುವುದಿಲ್ಲ' ಎನ್ನುವುದು ಸಾಮಾನ್ಯ ಸುರಕ್ಷಿತ ಆಯ್ಕೆ; ಸ್ಪಷ್ಟ ನಿಷೇಧ ಷರತ್ತುಗಳನ್ನು ಸೇರಿಸಿ.</string>
+    <string name="catalogue_entry_media_third_party_protection">ಮೂರನೇ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳುವುದಕ್ಕೆ \'ಒಪ್ಪುವುದಿಲ್ಲ\' ಎನ್ನುವುದು ಸಾಮಾನ್ಯ ಸುರಕ್ಷಿತ ಆಯ್ಕೆ; ಸ್ಪಷ್ಟ ನಿಷೇಧ ಷರತ್ತುಗಳನ್ನು ಸೇರಿಸಿ.</string>
     <string name="catalogue_entry_media_third_party_further">ಪ್ರತ್ಯೇಕ ಮತ್ತು ಅಸಂದಿಗ್ಧ ಒಪ್ಪಿಗೆ ಇಲ್ಲದೆ ಯಾವುದೇ ಪಾಲುದಾರರು ಮತ್ತೊಬ್ಬರನ್ನು ತೋರಿಸುವ ಚಿತ್ರಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬಾರದು.</string>
     <string name="catalogue_entry_media_third_party_synonyms">ಮೂರನೇ ವ್ಯಕ್ತಿಯ ಹಂಚಿಕೆ|ಆನ್‌ಲೈನ್ ಪೋಸ್ಟ್|ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ|ಪ್ರತೀಕಾರದ ಅಶ್ಲೀಲ ಚಿತ್ರ ತಡೆ</string>
     <string name="catalogue_entry_media_retention_definition">ಅಳಿಸುವ ಮೊದಲು ಅನುಮತಿಸಲಾದ ಆತ್ಮೀಯ ಮಾಧ್ಯಮವನ್ನು ಉಳಿಸಬಹುದಾದ ಗರಿಷ್ಠ ಅವಧಿ.</string>
     <string name="catalogue_entry_media_retention_explanation">ನಿರ್ದಿಷ್ಟ ಸಮಯ ಮಿತಿ (ಉದಾ., ವೀಕ್ಷಣೆಗೆ ಮಾತ್ರ, ಅದೇ ದಿನ ಅಳಿಸುವುದು ಅಥವಾ ಸಂಬಂಧ ಬದಲಾದಾಗ ಅಳಿಸುವುದು).</string>
     <string name="catalogue_entry_media_retention_health">ಕಡಿಮೆ ಸಂಗ್ರಹಣಾ ಅವಧಿಯು ದೀರ್ಘಕಾಲದ ಡೇಟಾ ಸೋರಿಕೆಯ ಅಪಾಯವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.</string>
-    <string name="catalogue_entry_media_retention_protection">ಟಿಪ್ಪಣಿಗಳಲ್ಲಿ ನಿಖರ ಅವಧಿಯನ್ನು ಸೂಚಿಸಿ ಅಥವಾ ಮಾಧ್ಯಮ ಸಂಗ್ರಹಣೆಗೆ ಅನುಮತಿ ಇಲ್ಲದಿದ್ದರೆ 'ಒಪ್ಪುವುದಿಲ್ಲ' ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="catalogue_entry_media_retention_protection">ಟಿಪ್ಪಣಿಗಳಲ್ಲಿ ನಿಖರ ಅವಧಿಯನ್ನು ಸೂಚಿಸಿ ಅಥವಾ ಮಾಧ್ಯಮ ಸಂಗ್ರಹಣೆಗೆ ಅನುಮತಿ ಇಲ್ಲದಿದ್ದರೆ \'ಒಪ್ಪುವುದಿಲ್ಲ\' ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="catalogue_entry_media_retention_further">ಇದು ಕಡ್ಡಾಯ ಗೌಪ್ಯತಾ ರಕ್ಷಣೆಗಳು ಅಥವಾ ಅಳಿಸುವ ಹಕ್ಕುಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ.</string>
     <string name="catalogue_entry_media_retention_synonyms">ಎಷ್ಟು ಕಾಲ ಉಳಿಸಬೇಕು|ಅವಧಿ ಮುಗಿಯುವುದು|ಸಂಗ್ರಹಣಾ ಅವಧಿ|ಅಳಿಸುವ ದಿನಾಂಕ</string>
     <string name="catalogue_entry_media_deletion_definition">ವಿನಂತಿಸಿದ ತಕ್ಷಣ ಅಥವಾ ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆದಾಗ ಆತ್ಮೀಯ ಮಾಧ್ಯಮವನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುವ ಪರಸ್ಪರ ನಿರೀಕ್ಷೆ.</string>
@@ -1040,7 +1040,7 @@
     <string name="catalogue_entry_media_prohibition_explanation">ಫೋನ್‌ಗಳು/ಕ್ಯಾಮೆರಾಗಳನ್ನು ದೂರವಿಟ್ಟು, ಯಾವುದೇ ದಾಖಲೀಕರಣವನ್ನು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸಲಾಗಿದೆ ಎಂಬ ಸ್ಪಷ್ಟ ದೃಢೀಕರಣ.</string>
     <string name="catalogue_entry_media_prohibition_health">ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರ ಗೌಪ್ಯತೆ, ಗೌರವ ಮತ್ತು ಮಾನಸಿಕ ಸುರಕ್ಷತೆಯನ್ನು ರಕ್ಷಿಸುತ್ತದೆ.</string>
     <string name="catalogue_entry_media_prohibition_protection">ಈ ನಿಷೇಧಕ್ಕೆ ಒಪ್ಪಿದರೆ ಹೊಸ ಆವೃತ್ತಿಯಲ್ಲಿ ಸ್ಪಷ್ಟವಾಗಿ ಬದಲಾಯಿಸುವವರೆಗೆ ಎಲ್ಲಾ ಚಟುವಟಿಕೆಗಳಲ್ಲಿನ ಆತ್ಮೀಯ ದಾಖಲೀಕರಣ ನಿಷೇಧಿತವಾಗಿರುತ್ತದೆ.</string>
-    <string name="catalogue_entry_media_prohibition_further">'ಒಪ್ಪುತ್ತೇನೆ' ಆಯ್ಕೆ ಮಾಡುವುದರಿಂದ: 'ಈ ಭೇಟಿಯ ವೇಳೆ ಎಲ್ಲಾ ಆತ್ಮೀಯ ದಾಖಲೀಕರಣವನ್ನು ನಾವು ಸ್ಪಷ್ಟವಾಗಿ ನಿಷೇಧಿಸುತ್ತೇವೆ' ಎಂದು ದೃಢಪಡಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="catalogue_entry_media_prohibition_further">\'ಒಪ್ಪುತ್ತೇನೆ\' ಆಯ್ಕೆ ಮಾಡುವುದರಿಂದ: \'ಈ ಭೇಟಿಯ ವೇಳೆ ಎಲ್ಲಾ ಆತ್ಮೀಯ ದಾಖಲೀಕರಣವನ್ನು ನಾವು ಸ್ಪಷ್ಟವಾಗಿ ನಿಷೇಧಿಸುತ್ತೇವೆ\' ಎಂದು ದೃಢಪಡಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="catalogue_entry_media_prohibition_synonyms">ದಾಖಲೀಕರಣ ನಿಷೇಧ ನಿಯಮ|ಕ್ಯಾಮೆರಾ ನಿಷೇಧ|ಮಾಧ್ಯಮ ಸಂಪೂರ್ಣ ನಿಷೇಧ|ಫೋನ್‌ಗಳನ್ನು ದೂರವಿಡಿ</string>
 
     <!-- English fallback for aftercare and remaining anal activity education -->
@@ -1094,10 +1094,10 @@
     <string name="catalogue_entry_anal_other_synonyms"></string>
 
     <!-- English fallback for boundaries and decision capacity education -->
-    <string name="catalogue_entry_bound_excluded_definition">'ಒಪ್ಪುವುದಿಲ್ಲ' ಎಂದು ಗುರುತಿಸಿದ ಅಥವಾ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿತವೆಂದು ಹೆಸರಿಸಿದ ಎಲ್ಲಾ ಚಟುವಟಿಕೆಗಳನ್ನು ಗೌರವಿಸುವ ಸ್ಪಷ್ಟ ಘೋಷಣೆ.</string>
+    <string name="catalogue_entry_bound_excluded_definition">\'ಒಪ್ಪುವುದಿಲ್ಲ\' ಎಂದು ಗುರುತಿಸಿದ ಅಥವಾ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿತವೆಂದು ಹೆಸರಿಸಿದ ಎಲ್ಲಾ ಚಟುವಟಿಕೆಗಳನ್ನು ಗೌರವಿಸುವ ಸ್ಪಷ್ಟ ಘೋಷಣೆ.</string>
     <string name="catalogue_entry_bound_excluded_explanation">ಯಾವುದೇ ಹೊರತುಪಡಿಸಿದ ಚಟುವಟಿಕೆಗೆ ಯಾವುದೇ ಪಾಲುದಾರರು ಒತ್ತಡ ಹಾಕುವುದಿಲ್ಲ, ಒಲಿಸಿಕೊಳ್ಳುವುದಿಲ್ಲ ಅಥವಾ ಪ್ರಯತ್ನಿಸುವುದಿಲ್ಲ ಎಂಬ ದೃಢೀಕರಣ.</string>
     <string name="catalogue_entry_bound_excluded_health">ಭಾವನಾತ್ಮಕ ಸುರಕ್ಷತೆಯನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ ಮತ್ತು ಆತ್ಮೀಯತೆಯ ವೇಳೆ ಊಹಾಪೋಹವನ್ನು ನಿವಾರಿಸುತ್ತದೆ.</string>
-    <string name="catalogue_entry_bound_excluded_protection">'ಒಪ್ಪುವುದಿಲ್ಲ' ಎಂದು ಗುರುತಿಸಿದ ಅಂಶಗಳನ್ನು ಗೌರವಿಸುವುದು ಕಡ್ಡಾಯ.</string>
+    <string name="catalogue_entry_bound_excluded_protection">\'ಒಪ್ಪುವುದಿಲ್ಲ\' ಎಂದು ಗುರುತಿಸಿದ ಅಂಶಗಳನ್ನು ಗೌರವಿಸುವುದು ಕಡ್ಡಾಯ.</string>
     <string name="catalogue_entry_bound_excluded_further">ನಿರ್ದಿಷ್ಟವಾಗಿ ಹೊರತುಪಡಿಸಿದ ಕ್ರಿಯೆಗಳನ್ನು ಟಿಪ್ಪಣಿಗಳಲ್ಲಿ ಅಥವಾ 9ನೇ ವರ್ಗದ ಷರತ್ತುಗಳಲ್ಲಿ ದಾಖಲಿಸಿ.</string>
     <string name="catalogue_entry_bound_excluded_synonyms">ಕಟ್ಟುನಿಟ್ಟಾದ ಮಿತಿಗಳು|ನಿಷೇಧಿತ|ಹೊರತುಪಡಿಸಿದ ಕ್ರಿಯೆಗಳು|ಎಂದಿಗೂ ಮಾಡಬಾರದು</string>
     <string name="catalogue_entry_bound_no_touch_areas_definition">ಯಾವುದೇ ಭಾಗವಹಿಸುವವರು ಸ್ಪರ್ಶಿಸಲು ಕಟ್ಟುನಿಟ್ಟಾಗಿ ನಿಷೇಧಿಸಿದ ನಿರ್ದಿಷ್ಟ ಅಂಗರಚನಾ ಪ್ರದೇಶಗಳು.</string>
@@ -1124,9 +1124,9 @@
     <string name="catalogue_entry_bound_comfort_protection">ಅಗತ್ಯವಿದ್ದಲ್ಲಿ ನಿರ್ದಿಷ್ಟ ಸ್ವಚ್ಛತೆ ಅಥವಾ ಆರಾಮದ ಷರತ್ತುಗಳನ್ನು ಸೇರಿಸಿ.</string>
     <string name="catalogue_entry_bound_comfort_further">ಭಾಗವಹಿಸುವವರು ನೀರು, ಬೆಚ್ಚಗೆ ಇರುವುದು ಅಥವಾ ವಿಶ್ರಾಂತಿಗಾಗಿ ಯಾವಾಗ ಬೇಕಾದರೂ ವಿರಾಮ ನೀಡಬಹುದು.</string>
     <string name="catalogue_entry_bound_comfort_synonyms">ಬೆಳಕು|ತಾಪಮಾನ|ದಿಂಬುಗಳು|ಆರಾಮದ ಅಗತ್ಯಗಳು|ವಿರಾಮ</string>
-    <string name="catalogue_entry_bound_stop_words_definition">ಚಟುವಟಿಕೆಯನ್ನು ತಕ್ಷಣ ನಿಲ್ಲಿಸುವ ಸ್ಪಷ್ಟ ಮೌಖಿಕ ಪದಗಳು (ಉದಾ., 'ನಿಲ್ಲಿಸಿ', 'ವಿರಾಮ', 'ಕೆಂಪು' ಅಥವಾ 'ನಿಧಾನಿಸಿ').</string>
+    <string name="catalogue_entry_bound_stop_words_definition">ಚಟುವಟಿಕೆಯನ್ನು ತಕ್ಷಣ ನಿಲ್ಲಿಸುವ ಸ್ಪಷ್ಟ ಮೌಖಿಕ ಪದಗಳು (ಉದಾ., \'ನಿಲ್ಲಿಸಿ\', \'ವಿರಾಮ\', \'ಕೆಂಪು\' ಅಥವಾ \'ನಿಧಾನಿಸಿ\').</string>
     <string name="catalogue_entry_bound_stop_words_explanation">ವಾದ ಅಥವಾ ಮುಂದಿನ ಒತ್ತಾಯವಿಲ್ಲದೆ ತಕ್ಷಣ ನಿಲ್ಲಿಸಬೇಕೆಂದು ಸೂಚಿಸುವ, ಮುಂಚಿತವಾಗಿ ಒಪ್ಪಿಕೊಂಡ ಅಸಂದಿಗ್ಧ ಪದಗಳು.</string>
-    <string name="catalogue_entry_bound_stop_words_health">ಸರಳವಾದ 'ನಿಲ್ಲಿಸಿ' ಅಥವಾ 'ಬೇಡ' ಎಂಬ ಮಾತು ಯಾವಾಗಲೂ ಎಲ್ಲವನ್ನೂ ತಕ್ಷಣ ನಿಲ್ಲಿಸುತ್ತದೆ — ನಿರಾಕರಿಸಲು ವಿಶೇಷ ಸಂಕೇತ ಪದ ಅಗತ್ಯವಿಲ್ಲ.</string>
+    <string name="catalogue_entry_bound_stop_words_health">ಸರಳವಾದ \'ನಿಲ್ಲಿಸಿ\' ಅಥವಾ \'ಬೇಡ\' ಎಂಬ ಮಾತು ಯಾವಾಗಲೂ ಎಲ್ಲವನ್ನೂ ತಕ್ಷಣ ನಿಲ್ಲಿಸುತ್ತದೆ — ನಿರಾಕರಿಸಲು ವಿಶೇಷ ಸಂಕೇತ ಪದ ಅಗತ್ಯವಿಲ್ಲ.</string>
     <string name="catalogue_entry_bound_stop_words_protection">ಇಬ್ಬರಿಗೂ ನೆನಪಿರಲು ಒಪ್ಪಿದ ನಿಲ್ಲಿಸುವ/ನಿಧಾನಿಸುವ ಪದಗಳನ್ನು ಚಟುವಟಿಕೆಯ ಟಿಪ್ಪಣಿಯಲ್ಲಿ ಬರೆಯಿರಿ.</string>
     <string name="catalogue_entry_bound_stop_words_further">ಯಾವುದೇ ಭಾಗವಹಿಸುವವರು ಯಾವುದೇ ಕ್ಷಣದಲ್ಲಿ ಚಟುವಟಿಕೆಯನ್ನು ತಕ್ಷಣ ನಿಲ್ಲಿಸಬಹುದು.</string>
     <string name="catalogue_entry_bound_stop_words_synonyms">ಸುರಕ್ಷತಾ ಪದ|ಸೇಫ್‌ವರ್ಡ್|ಕೆಂಪು ಸಂಕೇತ|ನಿಲ್ಲಿಸುವ ಸೂಚನೆ|ಮೌಖಿಕ ನಿಲ್ಲಿಸುವಿಕೆ</string>
@@ -1170,12 +1170,12 @@
     <string name="catalogue_entry_cap_fatigue_explanation">ತೀವ್ರ ದಣಿವು, ನಿದ್ರೆಯ ಕೊರತೆ ಅಥವಾ ಅನಾರೋಗ್ಯವು ನಿಜವಾದ ಸಕ್ರಿಯ ಸಂವಹನವನ್ನು ದುರ್ಬಲಗೊಳಿಸುತ್ತದೆ.</string>
     <string name="catalogue_entry_cap_fatigue_health">ನಿದ್ರಿಸುತ್ತಿರುವ ಅಥವಾ ಕಷ್ಟಪಟ್ಟು ಎಚ್ಚರವಾಗಿರುವ ವ್ಯಕ್ತಿ ಒಪ್ಪಿಗೆ ನೀಡಲು ಸಾಧ್ಯವಿಲ್ಲ; ಎಚ್ಚರದಲ್ಲಿರುವ ಸ್ಪಷ್ಟ ಒಪ್ಪಿಗೆ ಇಲ್ಲದ ನಿದ್ರಾವಸ್ಥೆಯ ಲೈಂಗಿಕ ಸಂಪರ್ಕ ಸ್ವೀಕಾರಾರ್ಹವಲ್ಲ.</string>
     <string name="catalogue_entry_cap_fatigue_protection">ಯಾವುದೇ ಪಾಲುದಾರರಿಗೆ ನಿದ್ರೆ ಅಥವಾ ದಣಿವು ಕಂಡುಬಂದರೆ ವಿರಾಮ ನೀಡಿ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ.</string>
-    <string name="catalogue_entry_cap_fatigue_further">'ಒಪ್ಪುತ್ತೇನೆ' ಆಯ್ಕೆ ಮಾಡುವುದರಿಂದ ಎಚ್ಚರವಾಗಿಯೂ ಜಾಗೃತರಾಗಿಯೂ ಇರುವ ಆತ್ಮೀಯತೆಯ ಆದ್ಯತೆಯನ್ನು ಮಾತ್ರ ದೃಢಪಡಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="catalogue_entry_cap_fatigue_further">\'ಒಪ್ಪುತ್ತೇನೆ\' ಆಯ್ಕೆ ಮಾಡುವುದರಿಂದ ಎಚ್ಚರವಾಗಿಯೂ ಜಾಗೃತರಾಗಿಯೂ ಇರುವ ಆತ್ಮೀಯತೆಯ ಆದ್ಯತೆಯನ್ನು ಮಾತ್ರ ದೃಢಪಡಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="catalogue_entry_cap_fatigue_synonyms">ದಣಿದಿರುವುದು|ನಿದ್ರಾವಸ್ಥೆ|ಅತಿಯಾದ ದಣಿವು|ನಿದ್ರಿಸುತ್ತಿರುವುದು|ಎಚ್ಚರ</string>
     <string name="catalogue_entry_cap_voluntary_definition">ಭಾಗವಹಿಸುವಿಕೆ ಬಲವಂತ, ಅಪರಾಧಭಾವ, ಬೆದರಿಕೆ, ಕುತಂತ್ರ ಅಥವಾ ಸಂಬಂಧದ ಒತ್ತಡದಿಂದ ಸಂಪೂರ್ಣ ಮುಕ್ತವಾಗಿದೆ ಎಂಬ ದೃಢೀಕರಣ.</string>
     <string name="catalogue_entry_cap_voluntary_explanation">ಹಣಕಾಸು, ಭಾವನೆ, ವಸತಿ ಅಥವಾ ಸಾಮಾಜಿಕ ಪ್ರಭಾವದ ಒತ್ತಡವಿಲ್ಲದೆ ಇಬ್ಬರೂ ಸ್ವತಂತ್ರವಾಗಿ ಆಯ್ಕೆ ಮಾಡುತ್ತಾರೆ.</string>
     <string name="catalogue_entry_cap_voluntary_health">ನಿಜವಾದ ಒಪ್ಪಿಗೆಗೆ ಪ್ರತೀಕಾರ ಅಥವಾ ಕೋಪದ ಭಯವಿಲ್ಲದೆ ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳುವ ಸ್ವಯಂಪ್ರೇರಿತ, ತಿಳಿದ ಸಾಮರ್ಥ್ಯ ಅಗತ್ಯ.</string>
-    <string name="catalogue_entry_cap_voluntary_protection">ಸೂಚನೆ: ಫೋನ್ ಹಿಡಿದಿರುವಾಗ ಯಾರಿಗಾದರೂ ಒತ್ತಡವೆನಿಸಿದರೆ 'ಒಪ್ಪುವುದಿಲ್ಲ' ಆಯ್ಕೆ ಮಾಡಬಹುದು ಅಥವಾ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೇ ತಕ್ಷಣ ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಬಹುದು.</string>
+    <string name="catalogue_entry_cap_voluntary_protection">ಸೂಚನೆ: ಫೋನ್ ಹಿಡಿದಿರುವಾಗ ಯಾರಿಗಾದರೂ ಒತ್ತಡವೆನಿಸಿದರೆ \'ಒಪ್ಪುವುದಿಲ್ಲ\' ಆಯ್ಕೆ ಮಾಡಬಹುದು ಅಥವಾ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೇ ತಕ್ಷಣ ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಬಹುದು.</string>
     <string name="catalogue_entry_cap_voluntary_further">ಡಿಜಿಟಲ್ ದಾಖಲೆ ಪರದೆಯ ಹೊರಗೆ ಬಲವಂತ ಇರಲಿಲ್ಲವೆಂದು ಎಂದಿಗೂ ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ.</string>
     <string name="catalogue_entry_cap_voluntary_synonyms">ಬಲವಂತ|ಒತ್ತಡ|ಸ್ವಯಂಪ್ರೇರಿತವಾಗಿ ನೀಡಿದ|ಸ್ವಯಂಪ್ರೇರಿತ|ಒತ್ತಡವಿಲ್ಲದ</string>
     <string name="catalogue_entry_cap_postpone_definition">ಎಚ್ಚರಿಕೆ, ಮನಸ್ಥಿತಿ, ಆರೋಗ್ಯ ಅಥವಾ ಸ್ಪಷ್ಟತೆ ಕುರಿತು ಅನಿಶ್ಚಿತತೆ ಇದ್ದಾಗ ಸಂತೋಷದಿಂದ ಮುಂದೂಡುವ ಅಥವಾ ಮರುನಿಗದಿಪಡಿಸುವ ಪರಸ್ಪರ ಬದ್ಧತೆ.</string>
