@@ -1468,7 +1468,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
             english.startsWith("Your consent record cannot be finalised yet.") -> {
-                val outstanding = english.substringAfter(" Outstanding:", "")
+                val outstanding = english.substringAfter(" Outstanding:", "").trim()
                 "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे." +
                     if (outstanding.isBlank()) "" else " प्रलंबित तपशील: ${localizedMarathiOutstandingDetails(outstanding)}"
             }
