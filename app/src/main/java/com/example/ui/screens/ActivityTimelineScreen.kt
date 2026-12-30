@@ -268,7 +268,12 @@ private fun TimeAndLocationIntegrityCard(
 
             TelemetryRow(stringResource(R.string.ui_localized_timeline_utc_timezone), "${integrity.utcIsoTimestamp} · ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
             TelemetryRow(stringResource(R.string.ui_localized_timeline_monotonic_uptime), stringResource(R.string.ui_localized_timeline_elapsed, integrity.monotonicElapsedRealtimeMillis.toString(), integrity.uptimeMillis.toString()))
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_boot_continuity), stringResource(R.string.ui_localized_timeline_boot_value, integrity.bootCount?.toString() ?: "N/A", integrity.continuityIntact.toString()))
+            val bootCountLabel = integrity.bootCount?.toString() ?: localizedUiText("N/A")
+            val continuityLabel = localizedUiText(if (integrity.continuityIntact) "Yes" else "No")
+            TelemetryRow(
+                stringResource(R.string.ui_localized_timeline_boot_continuity),
+                stringResource(R.string.ui_localized_timeline_boot_value, bootCountLabel, continuityLabel)
+            )
             val gnssSuffix = integrity.gnssTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
             TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), ConsentReportLocalization.systemText(integrity.gnssTimeSource, language.localeCode) + gnssSuffix)
             val netSuffix = integrity.networkTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
