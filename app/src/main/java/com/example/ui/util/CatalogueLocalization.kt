@@ -899,7 +899,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "None" to "काहीही नाही",
             "N/A" to "लागू नाही",
             "Male" to "पुरुष",
-            "Female" to "महिला"
+            "Female" to "महिला",
             "Development Convenience Access" to "विकासासाठी सोयीचा प्रवेश",
             "16-Digit Developer Access Code" to "16-अंकी डेव्हलपर प्रवेश संकेतांक",
             "Maximum retry attempts exceeded. Please restart Developer Mode." to "कमाल पुनर्प्रयत्न मर्यादा ओलांडली. कृपया डेव्हलपर मोड पुन्हा सुरू करा.",
