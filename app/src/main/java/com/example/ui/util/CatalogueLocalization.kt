@@ -926,6 +926,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
             "GPS Coordinates" to "GPS स्थान-निर्देशांक",
+            "Coords: %.5f°, %.5f° (±%.0f m) · Tag: %s" to "निर्देशांक: %.5f°, %.5f° (±%.0f मी.) · टॅग: %s",
             "Yes" to "होय",
             "No" to "नाही",
             "vs partner" to "भागीदाराच्या तुलनेत",
