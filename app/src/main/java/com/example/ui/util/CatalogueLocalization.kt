@@ -1231,6 +1231,9 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Android Keystore reports this EC P-256 key is software-backed on this device." to "Android Keystore नुसार या डिव्हाइसवरील ही EC P-256 की सॉफ्टवेअर-आधारित आहे.",
             "Key is stored in Android Keystore; hardware security level could not be determined on this device." to "की Android Keystore मध्ये साठवली आहे; या डिव्हाइसवरील हार्डवेअर सुरक्षा स्तर निश्चित करता आला नाही.",
             "Key is stored in Android Keystore; hardware security level could not be determined." to "की Android Keystore मध्ये साठवली आहे; हार्डवेअर सुरक्षा स्तर निश्चित करता आला नाही.",
+            "Bluetooth discovery failed." to "Bluetooth उपकरण शोध अयशस्वी झाला.",
+            "Unable to open Bluetooth listener." to "Bluetooth श्रोता सुरू करता आला नाही.",
+            "Connection to the partner device was lost. Reconnect to the same partner or close the session." to "भागीदार डिव्हाइसशी जोडणी तुटली. त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा.",
         exactMarathi[english]?.let { return it }
         return when {
             english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: "),
@@ -1314,6 +1317,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
             english.startsWith("Bluetooth discovery failed: ") -> "Bluetooth उपकरण शोध अयशस्वी: " + english.removePrefix("Bluetooth discovery failed: ")
+            english.startsWith("Connection to ") && english.contains(" dropped. Reconnect to the same partner or close session.") -> "भागीदार डिव्हाइसशी जोडणी तुटली: " + english.removePrefix("Connection to ").replace(" dropped. Reconnect to the same partner or close session.", ". त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा."),
             english.startsWith("Connecting to ") && english.endsWith("...") -> "जोडणी सुरू आहे: " + english.removePrefix("Connecting to ").removeSuffix("...")
             english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") -> "सहभागी हँडशेकची देवाणघेवाण सुरू आहे: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
             english.startsWith("Version ") -> english.replace("Version ", "आवृत्ती ")
