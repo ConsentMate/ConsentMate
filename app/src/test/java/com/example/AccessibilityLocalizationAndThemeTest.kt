@@ -126,7 +126,7 @@ class AccessibilityLocalizationAndThemeTest {
         dynamicMessages.forEach { source ->
             val localized = localizedUiTextForLocale(source, "kn-IN")
             assertTrue("Expected Kannada for: $source", localized != source)
-            assertTrue("Expected Kannada script for: $source", localized.any { it in '\\u0C80'..'\\u0CFF' })
+            assertTrue("Expected Kannada script for: $source", localized.any { it in '\u0C80'..'\u0CFF' })
         }
         assertEquals("ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದಾರೆ", ConsentReportLocalization.status(
             com.example.domain.model.AgreementStatus.MUTUALLY_DECLINED, "kn-IN"
@@ -135,7 +135,7 @@ class AccessibilityLocalizationAndThemeTest {
             "aff-holding-hands", "Holding hands", "kn-IN"
         ))
         assertEquals("ಒಪ್ಪುತ್ತೇನೆ", ConsentReportLocalization.vote(ParameterParticipantVote.AGREE, "kn-IN"))
-        assertTrue(ConsentReportLocalization.nonIrrevocableNotice("kn-IN").any { it in '\\u0C80'..'\\u0CFF' })
+        assertTrue(ConsentReportLocalization.nonIrrevocableNotice("kn-IN").any { it in '\u0C80'..'\u0CFF' })
     }
 
     @Test
@@ -374,7 +374,7 @@ class AccessibilityLocalizationAndThemeTest {
                     untranslatedKannadaKeys.isEmpty()
                 )
                 val missingKannadaScript = localeMap.filter { (key, value) ->
-                    key != "app_name" && value.isNotBlank() && value.none { it in '\\u0C80'..'\\u0CFF' }
+                    key != "app_name" && value.isNotBlank() && value.none { it in '\u0C80'..'\u0CFF' }
                 }.keys
                 assertTrue(
                     "kn-IN values missing Kannada script: $missingKannadaScript",
