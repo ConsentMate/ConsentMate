@@ -545,7 +545,7 @@ fun SessionDashboardScreen(
                 icon = Icons.Rounded.Bluetooth,
                 title = localizedUiText("Bluetooth Connection Status"),
                 subtitle = if (peerAuthenticated) {
-                    "Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}"
+                    localizedUiText("Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}")
                 } else {
                     localizedUiText(uiState.connectionState.statusMessage)
                 },
