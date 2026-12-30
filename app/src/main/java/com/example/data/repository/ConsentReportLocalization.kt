@@ -427,10 +427,25 @@ internal object ConsentReportLocalization {
         if (!isKannada(languageCode)) return value
         return when {
             value == "Unavailable" -> "ಲಭ್ಯವಿಲ್ಲ"
+            value == "Unavailable on this device/API" -> "ಈ ಸಾಧನ/API ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ"
+            value == "Android SystemClock GNSS" -> "Android SystemClock GNSS (ಉಪಗ್ರಹ ಸಮಯ)"
+            value == "No active GNSS time lock" -> "ಸಕ್ರಿಯ GNSS ಸಮಯ ಲಾಕ್ ಇಲ್ಲ"
+            value == "Automatic network time enabled" -> "ಸ್ವಯಂಚಾಲಿತ ನೆಟ್‌ವರ್ಕ್ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ"
+            value == "Automatic time disabled" -> "ಸ್ವಯಂಚಾಲಿತ ಸಮಯ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ"
+            value == "Android SystemClock Network Time" -> "Android SystemClock ನೆಟ್‌ವರ್ಕ್ ಸಮಯ"
+            value == "Network time enabled (no recent sync fix)" -> "ನೆಟ್‌ವರ್ಕ್ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ (ಇತ್ತೀಚಿನ ಸಿಂಕ್ ಲಭ್ಯವಿಲ್ಲ)"
+            value == "Automatic network time disabled" -> "ಸ್ವಯಂಚಾಲಿತ ನೆಟ್‌ವರ್ಕ್ ಸಮಯ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ"
+            value == "Capture device location to evaluate timezone alignment." -> "ಸಮಯ ವಲಯ ಹೊಂದಾಣಿಕೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧನದ ಸ್ಥಳ ಸೆರೆಹಿಡಿಯಿರಿ."
             value == "Location required to evaluate solar timezone alignment." ->
                 "ಸೌರ ಸಮಯ ವಲಯ ಹೊಂದಾಣಿಕೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧನದ ಸ್ಥಳ ಅಗತ್ಯ."
-            value == "Informational check only; rooted devices are not blocked." ->
+            value == "Informational check only; rooted devices are not blocked." ||
+                value == "No common root indicators observed (informational check only; rooted devices are never blocked)." ->
                 "ಇದು ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರದ ಪರಿಶೀಲನೆ; ರೂಟ್ ಮಾಡಿದ ಸಾಧನಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ."
+            value == "Build tags contain test-keys" -> "ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ test-keys ಇವೆ"
+            value.startsWith("Root binary indicator detected (") ->
+                value.replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (").replace(" path)", " ಮಾರ್ಗ)")
+            value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
+                value.replace(". Recorded for transparency only — device access is NOT restricted.", ". ಪಾರದರ್ಶಕತೆಗಾಗಿ ಮಾತ್ರ ದಾಖಲಿಸಲಾಗಿದೆ — ಸಾಧನ ಪ್ರವೇಶವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ.")
             value == "Identifies software build only. Developer does NOT witness, verify, or certify participant identity or interaction truth." ->
                 "ಇದು ಸಾಫ್ಟ್‌ವೇರ್ ಬಿಲ್ಡ್ ಅನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ. ಡೆವಲಪರ್ ಭಾಗವಹಿಸುವವರ ಗುರುತು ಅಥವಾ ಸಂವಹನದ ಸತ್ಯತೆಯನ್ನು ವೀಕ್ಷಿಸುವುದಿಲ್ಲ, ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಪ್ರಮಾಣೀಕರಿಸುವುದಿಲ್ಲ."
             value.startsWith("Timezone (") && value.contains(" aligns within normal political/solar bounds for ") -> {
@@ -441,7 +456,7 @@ internal object ConsentReportLocalization {
             value.startsWith("Timezone (") && value.contains(" differs by ") -> {
                 val zone = value.substringAfter("Timezone (").substringBefore(")")
                 val difference = value.substringAfter("differs by ").substringBefore(" from")
-                val longitude = value.substringAfter("(").substringAfter("(", "").substringBefore("°")
+                val longitude = value.substringAfter("estimate (").substringBefore("°")
                 "ಸಮಯ ವಲಯ ($zone) ಸೌರ ರೇಖಾಂಶದ ಅಂದಾಜಿಗಿಂತ $difference ವ್ಯತ್ಯಾಸ ಹೊಂದಿದೆ ($longitude°)."
             }
             value.startsWith("Root indicators detected:") ->
