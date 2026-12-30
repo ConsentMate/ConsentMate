@@ -984,7 +984,6 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Partner Signature Recorded / Unverified" to "भागीदाराची स्वाक्षरी नोंदवली / अपडताळलेली",
             "Signature Metadata Incomplete" to "स्वाक्षरी मेटाडेटा अपूर्ण",
             "Keystore Pending" to "Keystore प्रक्रिया प्रलंबित",
-            "Participant A" to "सहभागी अ",
             "Local Participant" to "स्थानिक सहभागी",
             "Authenticated Partner (Masked)" to "प्रमाणित भागीदार (आंशिकरीत्या लपवलेला)",
             "Uncommitted" to "अंतिम नोंद न केलेले",
