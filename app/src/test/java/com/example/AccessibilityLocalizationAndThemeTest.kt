@@ -155,7 +155,12 @@ class AccessibilityLocalizationAndThemeTest {
             "Unable to generate report.",
             "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect.",
             "Legal & Identity Disclosures Accepted",
-            "Joint Selfie Approval Sent"
+            "Joint Selfie Approval Sent",
+            "Session locked until Bluetooth sync, version reconciliation, and dual-approved selfie are complete.",
+            "Partner does not satisfy the 18+ age requirement. Pairing was stopped.",
+            "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state.",
+            "Bluetooth security handshake timed out. Reconnect to the same trusted partner.",
+            "Both participants independently approved the exact same joint selfie."
         )
         dynamicMessages.forEach { source ->
             val localized = localizedUiTextForLocale(source, "mr-IN")
