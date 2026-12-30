@@ -1074,6 +1074,8 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         "Both participants independently approved the exact same joint selfie." to "दोनों प्रतिभागियों ने उसी संयुक्त सेल्फ़ी को स्वतंत्र रूप से स्वीकृत किया।",
         "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "स्वीकृति साथी के फ़ोन पर नहीं भेजी गई। फिर से कनेक्ट करके प्रयास करें; इस डिवाइस ने स्वीकृति दर्ज नहीं की है।"
     )
+        english.startsWith("Blocked extra participant connection attempt (") && english.endsWith(").") ->
+            "अतिरिक्त प्रतिभागी के कनेक्शन प्रयास को अवरुद्ध किया गया (" + english.substringAfter("(").removeSuffix(").") + ")।"
         english.startsWith("Saved self-declared 18+ profile & coordinates (acc: ") ->
             "स्व-घोषित 18+ प्रोफ़ाइल और निर्देशांक Android Keystore संग्रहण में सहेजे गए (सटीकता: " + english.substringAfter("(acc: ").substringBefore(") in Android Keystore storage.") + " मीटर)।"
         english.startsWith("Both participants independently confirmed version v") ->
