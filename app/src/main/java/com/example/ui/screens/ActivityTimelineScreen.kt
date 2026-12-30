@@ -436,7 +436,7 @@ private fun TimelineRowItem(event: TimelineEvent) {
                     text = buildString {
                         append("UTC: ${event.utcIsoTimestamp.ifBlank { "N/A" }}")
                         append(" · ${localizedUiText("Monotonic")}: ${event.monotonicElapsedMillis} ms")
-                        event.bootCount?.let { append(" · Boot #$it") }
+                        event.bootCount?.let { append(" · ${localizedUiText("Boot count:")} $it") }
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary

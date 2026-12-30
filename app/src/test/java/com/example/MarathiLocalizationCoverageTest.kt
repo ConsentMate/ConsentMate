@@ -4,6 +4,7 @@ import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCustomActivityValidationError
 import com.example.ui.util.localizedUiTextForLocale
 import com.example.ui.util.localizedMarathiIntegrityReasonForUi
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -271,6 +272,10 @@ class MarathiLocalizationCoverageTest {
         assertFalse(localized.contains("Android reported"))
         assertEquals(reason, localizedMarathiIntegrityReasonForUi(reason, "en-IN"))
         assertEquals("GPS स्थान-निर्देशांक", localizedUiTextForLocale("GPS Coordinates", "mr-IN"))
+        val coordinateFormat = localizedUiTextForLocale("Coords: %.5f°, %.5f° (±%.0f m) · Tag: %s", "mr-IN")
+        assertEquals("निर्देशांक: %.5f°, %.5f° (±%.0f मी.) · टॅग: %s", coordinateFormat)
+        assertEquals("निर्देशांक: 19.07600°, 72.87770° (±10 मी.) · टॅग: verified", String.format(Locale.US, coordinateFormat, 19.076, 72.8777, 10f, "verified"))
+        assertEquals("बूट संख्या:", localizedUiTextForLocale("Boot count:", "mr-IN"))
         assertEquals("होय", localizedUiTextForLocale("Yes", "mr-IN"))
         assertEquals("नाही", localizedUiTextForLocale("No", "mr-IN"))
         assertEquals("आत्ताच", localizedUiTextForLocale("Just now", "mr-IN"))
