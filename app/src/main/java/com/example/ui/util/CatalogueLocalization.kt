@@ -2263,7 +2263,6 @@ fun localizedOutstandingParticipants(
     return parts.joinToString(", ")
 }
 
-@Composable
 fun localizedMarathiIntegrityReasonForUi(reason: String, localeCode: String): String =
     if (localeCode == "mr-IN") localizedMarathiIntegrityReason(reason) else reason
 
@@ -2295,6 +2294,7 @@ private fun localizedMarathiIntegrityReason(reason: String): String {
     return localized
 }
 
+@Composable
 fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
     localizedCategoryTitle(entry.category),
     localizedCategorySubtitle(entry.category),
