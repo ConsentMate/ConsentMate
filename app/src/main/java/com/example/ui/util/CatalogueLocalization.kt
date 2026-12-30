@@ -898,6 +898,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Boot count:" to "बूट संख्या:",
             "Continuity intact:" to "सातत्य अबाधित:",
             "Not yet captured" to "अद्याप टिपलेले नाही",
+            "Just now" to "आत्ताच",
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
             "GPS Coordinates" to "GPS स्थान-निर्देशांक",
@@ -1368,7 +1369,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n")
             english.startsWith("Partner: ") -> "भागीदार: " + localizedUiTextForLocale(english.removePrefix("Partner: "), localeCode)
             english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: ")
-            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (")
+            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (").replace("Just now", "आत्ताच")
             english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage (")
             english.contains(" session milestones recorded") && english.contains(" of ") -> english.replace(" of ", " पैकी ").replace(" session milestones recorded", " सत्र टप्पे नोंदवले")
             english.startsWith("No parameter status differences between v") -> "आवृत्त्यांमध्ये घटक स्थितीतील कोणताही फरक नाही: " + english.removePrefix("No parameter status differences between ")
