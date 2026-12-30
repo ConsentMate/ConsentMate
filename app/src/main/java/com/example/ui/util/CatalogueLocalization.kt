@@ -904,6 +904,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Reported Location:" to "नोंदवलेले स्थान:",
             "Installation ID:" to "स्थापना ID:",
             "Unavailable" to "उपलब्ध नाही",
+            "Unavailable from PackageManager" to "PackageManager कडून माहिती उपलब्ध नाही",
             "Pending" to "प्रलंबित",
             "Ready" to "तयार",
             "Active" to "सक्रिय",
@@ -1406,7 +1407,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Partner ECDSA Signature:") -> english.replace("Partner ECDSA Signature:", "भागीदार ECDSA स्वाक्षरी:").replace("(Key:", "(की:")
             english.startsWith("Signature Scope:") -> english.replace("Signature Scope:", "स्वाक्षरीची व्याप्ती:").replace("they are NOT digital signatures of this exported", "त्या निर्यात केलेल्या फाइलच्या डिजिटल स्वाक्षऱ्या नाहीत:")
             english.startsWith("Verification Scope:") -> english.replace("Verification Scope:", "पडताळणीची व्याप्ती:")
-            english.startsWith("Software Publisher APK Cert SHA-256:") -> english.replace("Software Publisher APK Cert SHA-256:", "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256:")
+            english.startsWith("Software Publisher APK Cert SHA-256:") -> "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256: " + localizedUiTextForLocale(english.substringAfter(": "), localeCode)
             english.startsWith("PROMINENT NOTICE:") -> english.replace("PROMINENT NOTICE:", "महत्त्वाची सूचना:")
             english.startsWith("MEDICAL & CAPACITY NOTICE:") -> english.replace("MEDICAL & CAPACITY NOTICE:", "वैद्यकीय आणि निर्णयक्षमता सूचना:")
             english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences and technical events only.") -> {
