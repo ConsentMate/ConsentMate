@@ -395,7 +395,13 @@ internal object ConsentReportBuilder {
                 val number = sectionNumbers[normalizedHeading] ?: 0
                 val localizedHeading = ConsentReportLocalization.section(number, normalizedHeading, normalizedHeading, languageCode)
                 val localizedBody = body.lineSequence().joinToString("\n") { line ->
-                    localizedUiTextForLocale(line, languageCode)
+                    when {
+                        line.startsWith("PROMINENT NOTICE:") ->
+                            "महत्त्वाची सूचना: ${ConsentReportLocalization.nonIrrevocableNotice(languageCode)}"
+                        line.startsWith("MEDICAL & CAPACITY NOTICE:") ->
+                            "वैद्यकीय आणि निर्णयक्षमता सूचना: ${ConsentReportLocalization.medicalCapacityNotice(languageCode)}"
+                        else -> localizedUiTextForLocale(line, languageCode)
+                    }
                 }
                 localizedSections[localizedHeading] = localizedBody
             }
