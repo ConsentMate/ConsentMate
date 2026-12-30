@@ -1234,6 +1234,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Bluetooth discovery failed." to "Bluetooth उपकरण शोध अयशस्वी झाला.",
             "Unable to open Bluetooth listener." to "Bluetooth श्रोता सुरू करता आला नाही.",
             "Connection to the partner device was lost. Reconnect to the same partner or close the session." to "भागीदार डिव्हाइसशी जोडणी तुटली. त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा.",
+            "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "संमती तात्काळ मागे घेतली. आधीच्या पुष्ट्या आता वैध नाहीत आणि स्थानिक संयुक्त सेल्फी हटवली आहे.",
         exactMarathi[english]?.let { return it }
         return when {
             english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: "),
@@ -1313,6 +1314,14 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Developer Mode: Version divergence simulated") -> "डेव्हलपर मोड: आवृत्तीतील विसंगतीचे अनुकरण केले. जुळवणी सूचना दाखवली.",
             english.startsWith("Developer Mode: Full 1-to-1 session unlocked") -> "डेव्हलपर मोड: स्वतंत्र सँडबॉक्समध्ये संपूर्ण 1-ते-1 सत्र यशस्वीरीत्या अनलॉक केले.",
             english.startsWith("Condition ") && english.contains(" marked ") && english.endsWith(" by partner.") -> english.replaceFirst("Condition ", "अट ").replace(" marked ", " चिन्हांकित: ").replace(" by partner.", " (भागीदाराने)."),
+            english.contains(" — ") && english.contains("Requires mutual acknowledgement before finalisation.") -> val conditionName = english.substringBefore(" — "); localizedUiTextForLocale(conditionName, localeCode) + " — " + english.substringAfter(" — ").replace("Requires mutual acknowledgement before finalisation.", "अंतिमीकरणापूर्वी परस्पर मान्यता आवश्यक."),
+            english.contains(" — requires local review.") && english.contains(" (") -> val conditionName = english.substringBefore(" ("); localizedUiTextForLocale(conditionName, localeCode) + english.substringAfter(" (").replace(") — requires local review.", ") — स्थानिक पुनरावलोकन आवश्यक."),
+            english.startsWith("Partner attached condition ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner attached condition "),
+            english.startsWith("Withdrawal state (") && english.endsWith(") preserved across reconnect.") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जतन केली: " + english.removePrefix("Withdrawal state (").removeSuffix(") preserved across reconnect."),
+            english.startsWith("Merged partner updates after Bluetooth reconnect") -> "Bluetooth पुनर्जोडणीनंतर भागीदाराची अद्यतने एकत्र केली; दोन्ही डिव्हाइसवर आवृत्तीची नव्याने पुष्टी आवश्यक.",
+            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
+            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला",
+            english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा."),
             english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
