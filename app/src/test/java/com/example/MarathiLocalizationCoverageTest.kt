@@ -216,6 +216,25 @@ class MarathiLocalizationCoverageTest {
         assertTrue(localized.contains("Quiet lighting"))
         assertFalse(localized.contains("Outstanding:"))
         assertEquals(dynamic, localizedUiTextForLocale(dynamic, "en-IN"))
+        val gateMessages = listOf(
+            "Consent was withdrawn. This session cannot be finalised; earlier exported reports remain preserved.",
+            "Session has ended and can no longer be finalised.",
+            "Both participants must capture and independently approve the mandatory joint selfie first.",
+            "Active 1-to-1 Bluetooth authentication is required before finalising.",
+            "Version reconciliation after reconnect must finish before finalising.",
+            "At least one consent activity must be present in the catalogue.",
+            "All custom agreements must contain specific, unambiguous wording before finalising.",
+            com.example.domain.model.ConsentFinalisationEvaluator.CONDITION_GATE_MESSAGE
+        )
+        gateMessages.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
+        val legalNotice = com.example.domain.model.ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE
+        val localizedNotice = localizedUiTextForLocale("Parameters mutually resolved & confirmed for report export. $legalNotice", "mr-IN")
+        assertTrue(localizedNotice.startsWith("अहवाल निर्यातीसाठी"))
+        assertFalse(localizedNotice.contains("Recorded selections"))
+        assertTrue(localizedUiTextForLocale("Gate Blocked: $base", "mr-IN").startsWith("अंतिमकरण रोखले:"))
+        assertTrue(localizedUiTextForLocale("Applied: Both devices resolve all 83 catalogue activities and mutually acknowledge a condom requirement on vaginal intercourse.", "mr-IN").startsWith("लागू केले:"))
         val genericLabels = "$base Outstanding: Boundary [Participant A (You) (Not Decided), Authenticated Partner (Agree)]."
         val localizedGenericLabels = localizedUiTextForLocale(genericLabels, "mr-IN")
         assertTrue(localizedGenericLabels.contains("सहभागी अ (तुम्ही) (निर्णय बाकी)"))
