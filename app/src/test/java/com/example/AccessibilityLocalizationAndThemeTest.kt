@@ -3,6 +3,7 @@ package com.example
 import android.app.Application
 import android.graphics.Bitmap
 import com.example.data.service.LauncherAppearanceManager
+import com.example.data.repository.ConsentReportLocalization
 import com.example.domain.model.AccessibilityScaleSpec
 import com.example.domain.model.AppLanguage
 import com.example.domain.model.AppThemeId
@@ -111,6 +112,38 @@ class AccessibilityLocalizationAndThemeTest {
             "hi-IN"
         )
         assertTrue(profileDetail.contains("12 मीटर"))
+    }
+
+    @Test
+    fun `Kannada dynamic feedback and report labels use Kannada rather than English or Hindi`() {
+        val dynamicMessages = listOf(
+            "Developer Mode",
+            "No Timeline Events Match Filter",
+            "Confirm Mutual Authentication Code",
+            "Unable to generate report.",
+            "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect."
+        )
+        dynamicMessages.forEach { source ->
+            val localized = localizedUiTextForLocale(source, "kn-IN")
+            assertTrue("Expected Kannada for: $source", localized != source)
+            assertTrue("Expected Kannada script for: $source", localized.any { it in '\u0C80'..'\u0CFF' })
+        }
+        assertEquals("ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದಾರೆ", ConsentReportLocalization.status(
+            com.example.domain.model.AgreementStatus.MUTUALLY_DECLINED, "kn-IN"
+        ))
+        assertEquals("ಕೈ ಹಿಡಿಯುವುದು", ConsentReportLocalization.activityTitle(
+            "aff-holding-hands", "Holding hands", "kn-IN"
+        ))
+        assertEquals("ಒಪ್ಪುತ್ತೇನೆ", ConsentReportLocalization.vote(ParameterParticipantVote.AGREE, "kn-IN"))
+        assertTrue(ConsentReportLocalization.nonIrrevocableNotice("kn-IN").any { it in '\u0C80'..'\u0CFF' })
+        val rootDetails = ConsentReportLocalization.systemText(
+            "Build tags contain test-keys; Root binary indicator detected (2 path). Recorded for transparency only — device access is NOT restricted.",
+            "kn-IN"
+        )
+        assertTrue(rootDetails.contains("ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ"))
+        assertTrue(rootDetails.contains("ರೂಟ್ ಬೈನರಿ ಸೂಚಕ"))
+        assertFalse(rootDetails.contains("Build tags contain test-keys"))
+        assertEquals("ಸ್ವಯಂಚಾಲಿತ ನೆಟ್‌ವರ್ಕ್ ಸಮಯ ಸಕ್ರಿಯವಾಗಿದೆ", ConsentReportLocalization.systemText("Automatic network time enabled", "kn-IN"))
     }
 
     @Test
@@ -337,6 +370,23 @@ class AccessibilityLocalizationAndThemeTest {
                 assertTrue(
                     "hi-IN has untranslated new localization keys: $untranslatedHiInKeys",
                     untranslatedHiInKeys.isEmpty()
+                )
+            }
+
+            if (localeCode == "kn-IN") {
+                val untranslatedKannadaKeys = baseMap.keys.filter { key ->
+                    key != "app_name" && !baseMap[key].isNullOrBlank() && baseMap[key] == localeMap[key]
+                }
+                assertTrue(
+                    "kn-IN has untranslated English resource values: $untranslatedKannadaKeys",
+                    untranslatedKannadaKeys.isEmpty()
+                )
+                val missingKannadaScript = localeMap.filter { (key, value) ->
+                    key != "app_name" && value.isNotBlank() && value.none { it in '\u0C80'..'\u0CFF' }
+                }.keys
+                assertTrue(
+                    "kn-IN values missing Kannada script: $missingKannadaScript",
+                    missingKannadaScript.isEmpty()
                 )
             }
 

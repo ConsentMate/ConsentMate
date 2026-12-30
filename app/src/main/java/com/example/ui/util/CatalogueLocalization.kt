@@ -811,6 +811,316 @@ fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
  * English source text remains the canonical fallback for every other locale.
  */
 fun localizedUiTextForLocale(english: String, localeCode: String): String {
+    if (localeCode == "kn-IN") {
+        val exactKannada = mapOf(
+            "Developer Mode" to "ಡೆವಲಪರ್ ಮೋಡ್",
+            "Direct Solo Testing Access" to "ನೇರ ವೈಯಕ್ತಿಕ ಪರೀಕ್ಷಾ ಪ್ರವೇಶ",
+            "Developer Mode Disabled" to "ಡೆವಲಪರ್ ಮೋಡ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ",
+            "Developer Mode is unavailable in this build." to "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಡೆವಲಪರ್ ಮೋಡ್ ಲಭ್ಯವಿಲ್ಲ.",
+            "Development Convenience Access" to "ಅಭಿವೃದ್ಧಿ ಪರೀಕ್ಷಾ ಪ್ರವೇಶ",
+            "16-Digit Developer Access Code" to "16-ಅಂಕಿಯ ಡೆವಲಪರ್ ಪ್ರವೇಶ ಕೋಡ್",
+            "Access Code" to "ಪ್ರವೇಶ ಕೋಡ್",
+            "Hide code" to "ಕೋಡ್ ಮರೆಮಾಡಿ",
+            "Show code" to "ಕೋಡ್ ತೋರಿಸಿ",
+            "Maximum retry attempts exceeded. Please restart Developer Mode." to "ಗರಿಷ್ಠ ಮರುಪ್ರಯತ್ನಗಳ ಮಿತಿ ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಡೆವಲಪರ್ ಮೋಡ್ ಮರುಪ್ರಾರಂಭಿಸಿ.",
+            "Verify Developer Code" to "ಡೆವಲಪರ್ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ",
+            "Return to Normal Launch" to "ಸಾಮಾನ್ಯ ಆರಂಭಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+            "Developer Test Dashboard" to "ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+            "Synthetic Solo Testing & Sandbox Controls" to "ಕೃತಕ ವೈಯಕ್ತಿಕ ಪರೀಕ್ಷೆ ಮತ್ತು ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ನಿಯಂತ್ರಣಗಳು",
+            "DEVELOPER TEST MODE — SYNTHETIC SANDBOX" to "ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಮೋಡ್ — ಕೃತಕ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್",
+            "Production records and real consent workflows are isolated. Use simulation tools below for solo testing." to "ಉತ್ಪಾದನಾ ದಾಖಲೆಗಳು ಮತ್ತು ನೈಜ ಒಪ್ಪಿಗೆ ಕಾರ್ಯಪ್ರವಾಹಗಳನ್ನು ಪ್ರತ್ಯೇಕಿಸಲಾಗಿದೆ. ವೈಯಕ್ತಿಕ ಪರೀಕ್ಷೆಗೆ ಕೆಳಗಿನ ಸಿಮ್ಯುಲೇಶನ್ ಸಾಧನಗಳನ್ನು ಬಳಸಿ.",
+            "Quick Solo Setup" to "ತ್ವರಿತ ವೈಯಕ್ತಿಕ ಸೆಟಪ್",
+            "Simulate Full 1-to-1 Unlock" to "ಪೂರ್ಣ 1:1 ಅನ್ಲಾಕ್ ಅನ್ನು ಸಿಮ್ಯುಲೇಟ್ ಮಾಡಿ",
+            "Open Session Dashboard" to "ಸೆಷನ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ",
+            "Targeted Scenario Simulation" to "ನಿರ್ದಿಷ್ಟ ಸನ್ನಿವೇಶ ಸಿಮ್ಯುಲೇಶನ್",
+            "Test Underage Rejection" to "ಅಪ್ರಾಪ್ತ ವಯಸ್ಸಿನ ನಿರಾಕರಣೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ",
+            "Test Selfie Rejection" to "ಸೆಲ್ಫಿ ನಿರಾಕರಣೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ",
+            "Test Version Conflict" to "ಆವೃತ್ತಿ ಸಂಘರ್ಷವನ್ನು ಪರೀಕ್ಷಿಸಿ",
+            "Test Immediate Withdrawal" to "ತಕ್ಷಣದ ಹಿಂಪಡೆಯುವಿಕೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ",
+            "Report Generation & Watermark Test" to "ವರದಿ ರಚನೆ ಮತ್ತು ವಾಟರ್‌ಮಾರ್ಕ್ ಪರೀಕ್ಷೆ",
+            "Sandbox Maintenance" to "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ನಿರ್ವಹಣೆ",
+            "Reset Test Environment Only" to "ಪರೀಕ್ಷಾ ಪರಿಸರವನ್ನು ಮಾತ್ರ ಮರುಹೊಂದಿಸಿ",
+            "Exit Developer Mode" to "ಡೆವಲಪರ್ ಮೋಡ್‌ನಿಂದ ನಿರ್ಗಮಿಸಿ",
+            "No Timeline Events Match Filter" to "ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದುವ ಕಾಲರೇಖೆ ಘಟನೆಗಳಿಲ್ಲ",
+            "Clear the filter chip above to view all captured integrity, parameter, and confirmation events." to "ದಾಖಲಿಸಿದ ಎಲ್ಲಾ ಸಮಗ್ರತೆ, ಅಂಶ ಮತ್ತು ದೃಢೀಕರಣ ಘಟನೆಗಳನ್ನು ನೋಡಲು ಮೇಲಿನ ಫಿಲ್ಟರ್ ಆಯ್ಕೆಯನ್ನು ತೆರವುಗೊಳಿಸಿ.",
+            "Clear Filter" to "ಫಿಲ್ಟರ್ ತೆರವುಗೊಳಿಸಿ",
+            "Simulated" to "ಸಿಮ್ಯುಲೇಟೆಡ್",
+            "UTC & Timezone" to "UTC ಮತ್ತು ಸಮಯ ವಲಯ",
+            "Monotonic / Uptime" to "ಮೋನೋಟೋನಿಕ್ ಸಮಯ / ಅಪ್‌ಟೈಮ್",
+            "Boot Count & Continuity" to "ಬೂಟ್ ಎಣಿಕೆ ಮತ್ತು ನಿರಂತರತೆ",
+            "GNSS Time" to "GNSS ಸಮಯ",
+            "Network Time" to "ನೆಟ್‌ವರ್ಕ್ ಸಮಯ",
+            "Confirm Mutual Authentication Code" to "ಪರಸ್ಪರ ದೃಢೀಕರಣ ಕೋಡ್ ಖಚಿತಪಡಿಸಿ",
+            "Confirmed Here — Completing Secure Pairing" to "ಇಲ್ಲಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ — ಸುರಕ್ಷಿತ ಜೋಡಣೆ ಪೂರ್ಣಗೊಳ್ಳುತ್ತಿದೆ",
+            "Partner Profile Summary" to "ಪಾಲುದಾರರ ಪ್ರೊಫೈಲ್ ಸಾರಾಂಶ",
+            "18+ Declared" to "18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು ಎಂದು ಘೋಷಿಸಲಾಗಿದೆ",
+            "Check Age" to "ವಯಸ್ಸು ಪರಿಶೀಲಿಸಿ",
+            "Self-declared; not government-verified" to "ಸ್ವಯಂ-ಘೋಷಿತ; ಸರ್ಕಾರದಿಂದ ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ",
+
+            "Developer Mode: Bluetooth link dropped. Shared edits paused safely." to "ಡೆವಲಪರ್ ಮೋಡ್: Bluetooth ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಹಂಚಿದ ಸಂಪಾದನೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.",
+            "Developer Mode: Joint selfie rejected. Approvals invalidated." to "ಡೆವಲಪರ್ ಮೋಡ್: ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಅನುಮೋದನೆಗಳನ್ನು ಅಮಾನ್ಯಗೊಳಿಸಲಾಗಿದೆ.",
+            "Developer Mode: Consent withdrawn immediately offline." to "ಡೆವಲಪರ್ ಮೋಡ್: ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೇ ಒಪ್ಪಿಗೆಯನ್ನು ತಕ್ಷಣ ಹಿಂಪಡೆಯಲಾಗಿದೆ.",
+            "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect." to "Bluetooth ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಮರುಸಂಪರ್ಕಿಸುವವರೆಗೆ ಹಂಚಿದ ಸಂಪಾದನೆಗಳು ಮತ್ತು ದೃಢೀಕರಣಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.",
+            "Reconciling latest parameter version with partner..." to "ಪಾಲುದಾರರೊಂದಿಗೆ ಇತ್ತೀಚಿನ ಅಂಶದ ಆವೃತ್ತಿಯನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+            "Sent version synchronization snapshot to partner." to "ಆವೃತ್ತಿ ಸಿಂಕ್ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಅನ್ನು ಪಾಲುದಾರರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+            "Starting a new session phase requires a fresh joint selfie approved by both devices." to "ಹೊಸ ಸೆಷನ್ ಹಂತವನ್ನು ಪ್ರಾರಂಭಿಸಲು ಎರಡೂ ಸಾಧನಗಳು ಅನುಮೋದಿಸಿದ ಹೊಸ ಜಂಟಿ ಸೆಲ್ಫಿ ಅಗತ್ಯ.",
+            "Session locked until Bluetooth sync, version reconciliation, and dual-approved selfie are complete." to "Bluetooth ಸಿಂಕ್, ಆವೃತ್ತಿ ಹೊಂದಾಣಿಕೆ ಮತ್ತು ಇಬ್ಬರೂ ಅನುಮೋದಿಸಿದ ಸೆಲ್ಫಿ ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಸೆಷನ್ ಲಾಕ್ ಆಗಿರುತ್ತದೆ.",
+            "Mutual check-in recorded with time & location telemetry." to "ಸಮಯ ಮತ್ತು ಸ್ಥಳ ಟೆಲಿಮೆಟ್ರಿಯೊಂದಿಗೆ ಪರಸ್ಪರ ವಿಚಾರಣೆ ದಾಖಲಿಸಲಾಗಿದೆ.",
+            "Unable to add custom agreement." to "ಕಸ್ಟಮ್ ಒಪ್ಪಂದವನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+            "Unable to attach condition." to "ಷರತ್ತನ್ನು ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+            "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "ಒಪ್ಪಿಗೆಯನ್ನು ತಕ್ಷಣ ಹಿಂಪಡೆಯಲಾಗಿದೆ. ಹಿಂದಿನ ದೃಢೀಕರಣಗಳು ಇನ್ನು ಮಾನ್ಯವಲ್ಲ ಮತ್ತು ಸ್ಥಳೀಯ ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
+            "Android Keystore EC P-256 public key registered locally." to "Android Keystore EC P-256 ಸಾರ್ವಜನಿಕ ಕೀಲಿಯನ್ನು ಸ್ಥಳೀಯವಾಗಿ ನೋಂದಾಯಿಸಲಾಗಿದೆ.",
+            "Unable to generate report." to "ವರದಿಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+            "Report and exported local file removed." to "ವರದಿ ಮತ್ತು ರಫ್ತು ಮಾಡಿದ ಸ್ಥಳೀಯ ಫೈಲ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
+            "Cleared app-private exported PDF/DOCX/XLSX copies." to "ಆ್ಯಪ್‌ನ ಖಾಸಗಿ ಸಂಗ್ರಹದಲ್ಲಿದ್ದ PDF/DOCX/XLSX ರಫ್ತು ಪ್ರತಿಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
+            "Session history, versions, selfie, and exports cleared." to "ಸೆಷನ್ ಇತಿಹಾಸ, ಆವೃತ್ತಿಗಳು, ಸೆಲ್ಫಿ ಮತ್ತು ರಫ್ತುಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
+            "Exited Developer Mode. Production data preserved." to "ಡೆವಲಪರ್ ಮೋಡ್‌ನಿಂದ ನಿರ್ಗಮಿಸಲಾಗಿದೆ. ಉತ್ಪಾದನಾ ಡೇಟಾವನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+            "All encrypted profiles, photos, versions, and app-private exports deleted." to "ಎಲ್ಲಾ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಪ್ರೊಫೈಲ್‌ಗಳು, ಫೋಟೋಗಳು, ಆವೃತ್ತಿಗಳು ಮತ್ತು ಆ್ಯಪ್‌ನ ಖಾಸಗಿ ರಫ್ತುಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ.",
+            "Authenticated · 1-to-1 Locked" to "ದೃಢೀಕರಿಸಲಾಗಿದೆ · 1:1 ಲಾಕ್",
+            "Disconnected (Recoverable)" to "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ (ಮರುಸ್ಥಾಪಿಸಬಹುದು)",
+            "Verify 6-Digit Code" to "6-ಅಂಕಿಯ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ",
+            "Camera unavailable." to "ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ.",
+            "Running on-device face detection..." to "ಸಾಧನದಲ್ಲೇ ಮುಖ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ನಡೆಯುತ್ತಿದೆ...",
+            "Unable to decode captured camera frame." to "ಸೆರೆಹಿಡಿದ ಕ್ಯಾಮೆರಾ ಫ್ರೇಮ್ ಅನ್ನು ಡಿಕೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+            "Camera capture failed." to "ಕ್ಯಾಮೆರಾ ಸೆರೆಹಿಡಿಯುವಿಕೆ ವಿಫಲವಾಗಿದೆ.",
+            "Faces Detected" to "ಮುಖಗಳು ಪತ್ತೆಯಾಗಿವೆ",
+            "Acknowledge Condition" to "ಷರತ್ತನ್ನು ಅಂಗೀಕರಿಸಿ",
+            "Acknowledged ✓" to "ಅಂಗೀಕರಿಸಲಾಗಿದೆ ✓",
+            "Decline Condition" to "ಷರತ್ತನ್ನು ನಿರಾಕರಿಸಿ",
+            "Declined ✕" to "ನಿರಾಕರಿಸಲಾಗಿದೆ ✕",
+            "Partner:" to "ಪಾಲುದಾರ:",
+            "Local Response: " to "ಸ್ಥಳೀಯ ಉತ್ತರ: ",
+            "Custom Agreement Added: " to "ಕಸ್ಟಮ್ ಒಪ್ಪಂದ ಸೇರಿಸಲಾಗಿದೆ: ",
+            "Condition Attached: " to "ಷರತ್ತು ಸೇರಿಸಲಾಗಿದೆ: ",
+            "Condition Acknowledged: " to "ಷರತ್ತು ಅಂಗೀಕರಿಸಲಾಗಿದೆ: ",
+            "Condition Declined: " to "ಷರತ್ತು ನಿರಾಕರಿಸಲಾಗಿದೆ: ",
+            "Partner Updated Response: " to "ಪಾಲುದಾರರ ಉತ್ತರವನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ: ",
+            "Partner Added Custom Agreement: " to "ಪಾಲುದಾರರು ಕಸ್ಟಮ್ ಒಪ್ಪಂದ ಸೇರಿಸಿದ್ದಾರೆ: ",
+            "Partner Attached Condition: " to "ಪಾಲುದಾರರು ಷರತ್ತು ಸೇರಿಸಿದ್ದಾರೆ: ",
+            "Partner Updated Condition: " to "ಪಾಲುದಾರರು ಷರತ್ತನ್ನು ನವೀಕರಿಸಿದ್ದಾರೆ: ",
+            "Blocked 3rd-Party Connection" to "ಮೂರನೇ ವ್ಯಕ್ತಿಯ ಸಂಪರ್ಕವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
+            "Legal & Identity Disclosures Accepted" to "ಕಾನೂನು ಮತ್ತು ಗುರುತು ಘೋಷಣೆಗಳನ್ನು ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
+            "Confirmed self-declared profile limits, revocable consent, and selfie scope." to "ಸ್ವಯಂ-ಘೋಷಿತ ಪ್ರೊಫೈಲ್ ಮಿತಿಗಳು, ಹಿಂಪಡೆಯಬಹುದಾದ ಒಪ್ಪಿಗೆ ಮತ್ತು ಸೆಲ್ಫಿಯ ವ್ಯಾಪ್ತಿಯನ್ನು ದೃಢೀಕರಿಸಲಾಗಿದೆ.",
+            "Encrypted Local Profile Saved" to "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸ್ಥಳೀಯ ಪ್ರೊಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ",
+            "SAS Pairing Code Confirmed Locally" to "SAS ಜೋಡಣೆ ಕೋಡ್ ಅನ್ನು ಸ್ಥಳೀಯವಾಗಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+            "Confirmed matching 6-digit authentication code for 1-to-1 partner link." to "1:1 ಪಾಲುದಾರ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಹೊಂದಾಣಿಕೆಯ 6-ಅಂಕಿಯ ದೃಢೀಕರಣ ಕೋಡ್ ಅನ್ನು ಖಚಿತಪಡಿಸಲಾಗಿದೆ.",
+            "Partner Session Disconnected" to "ಪಾಲುದಾರರ ಸೆಷನ್ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ",
+            "Closed 1-to-1 Bluetooth partner link and cleared active session selfie." to "1:1 Bluetooth ಪಾಲುದಾರ ಸಂಪರ್ಕವನ್ನು ಮುಚ್ಚಿ ಸಕ್ರಿಯ ಸೆಷನ್ ಸೆಲ್ಫಿಯನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
+            "Joint Selfie Approval Sent" to "ಜಂಟಿ ಸೆಲ್ಫಿ ಅನುಮೋದನೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+            "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed." to "ದೃಢೀಕೃತ Bluetooth ಸಂಪರ್ಕವು ನಿರ್ಧಾರ ಫ್ರೇಮ್ ಅನ್ನು ಕಳುಹಿಸಲು ಸ್ವೀಕರಿಸಿದ ನಂತರ ಈ ಸಾಧನವು ಅದೇ ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ಅನುಮೋದಿಸಿದೆ; ದೂರದ ಸಾಧನದಲ್ಲಿ ಸ್ವೀಕೃತಿಯ ಸ್ವತಂತ್ರ ದೃಢೀಕರಣ ಇಲ್ಲ.",
+            "Joint Selfie Rejected Locally" to "ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ಸ್ಥಳೀಯವಾಗಿ ನಿರಾಕರಿಸಲಾಗಿದೆ",
+            "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation." to "ಈ ಸಾಧನವು ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ನಿರಾಕರಿಸಿ ಸ್ಥಳೀಯ ಅನುಮೋದನೆಗಳನ್ನು ಅಮಾನ್ಯಗೊಳಿಸಿದೆ. ಪಾಲುದಾರರಿಗೆ ಸೂಚನೆ ತಲುಪಿಸಲಾಗಲಿಲ್ಲ; ಪಾಲುದಾರರ ಸ್ಥಿತಿಯನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡಬೇಕು.",
+            "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed." to "ಈ ಸಾಧನವು ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ನಿರಾಕರಿಸಿ ಸ್ಥಳೀಯ ಅನುಮೋದನೆಗಳನ್ನು ಅಮಾನ್ಯಗೊಳಿಸಿದೆ; ನಿರಾಕರಣೆ ಫ್ರೇಮ್ ಅನ್ನು ದೃಢೀಕೃತ Bluetooth ಸಂಪರ್ಕದ ಮೂಲಕ ಕಳುಹಿಸಲು ಸ್ವೀಕರಿಸಲಾಗಿದೆ; ದೂರದ ಸಾಧನದಲ್ಲಿ ಸ್ವೀಕೃತಿಯ ಸ್ವತಂತ್ರ ದೃಢೀಕರಣ ಇಲ್ಲ.",
+            "Device Signing Key Ready in Android Keystore" to "Android Keystore ನಲ್ಲಿ ಸಾಧನ ಸಹಿ ಕೀ ಸಿದ್ಧವಾಗಿದೆ",
+            "Detached record signing remains reserved for multi-device PKI verification." to "ಪ್ರತ್ಯೇಕ ದಾಖಲೆ ಸಹಿ ಬಹು-ಸಾಧನ PKI ಪರಿಶೀಲನೆಗಾಗಿ ಮಾತ್ರ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ.",
+            "Simulated GPS Mock Flag" to "ಸಿಮ್ಯುಲೇಟೆಡ್ GPS ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ",
+            "Sandbox location flagged as mocked provider in integrity telemetry." to "ಸಮಗ್ರತಾ ಟೆಲಿಮೆಟ್ರಿಯಲ್ಲಿ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಸ್ಥಳವನ್ನು ನಕಲಿ ಸ್ಥಳ ಪೂರೈಕೆದಾರವೆಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
+            "Elapsed:" to "ಕಳೆದ ಸಮಯ:",
+            "Uptime:" to "ಅಪ್‌ಟೈಮ್:",
+            "Boot count:" to "ಬೂಟ್ ಎಣಿಕೆ:",
+            "Continuity intact:" to "ನಿರಂತರತೆ ಅಖಂಡವಾಗಿದೆ:",
+            "Not yet captured" to "ಇನ್ನೂ ಸೆರೆಹಿಡಿಯಲಾಗಿಲ್ಲ",
+            "Timezone / Location" to "ಸಮಯ ವಲಯ / ಸ್ಥಳ",
+            "Cross-Device Clock" to "ಸಾಧನಗಳ ನಡುವಿನ ಗಡಿಯಾರ",
+            "Root Check (Info Only)" to "ರೂಟ್ ಪರಿಶೀಲನೆ (ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ)",
+            "Tag:" to "ಟ್ಯಾಗ್:",
+            "Coords:" to "ನಿರ್ದೇಶಾಂಕಗಳು:",
+            "Mock flag:" to "ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ:",
+            "Boot #" to "ಬೂಟ್ #",
+            "Reported Location:" to "ವರದಿ ಮಾಡಿದ ಸ್ಥಳ:",
+            "Installation ID:" to "ಸ್ಥಾಪನಾ ID:",
+            "Unlocked" to "ಅನ್‌ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
+            "Mutual Confirm Required" to "ಪರಸ್ಪರ ದೃಢೀಕರಣ ಅಗತ್ಯ",
+            "Both Device Confirmations Recorded" to "ಎರಡೂ ಸಾಧನಗಳ ದೃಢೀಕರಣಗಳನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ",
+            "Local Device Key / Signature Unverified" to "ಸ್ಥಳೀಯ ಸಾಧನ ಕೀ / ಸಹಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
+            "Partner Signature Recorded / Unverified" to "ಪಾಲುದಾರರ ಸಹಿ ದಾಖಲಾಗಿದೆ / ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
+            "Signature Metadata Incomplete" to "ಸಹಿ ಮೆಟಾಡೇಟಾ ಅಪೂರ್ಣವಾಗಿದೆ",
+            "Keystore Pending" to "Keystore ಬಾಕಿ ಇದೆ",
+            "Participant A" to "ಭಾಗವಹಿಸುವವರು A",
+            "Local Participant" to "ಸ್ಥಳೀಯ ಭಾಗವಹಿಸುವವರು",
+            "Authenticated Partner (Masked)" to "ದೃಢೀಕೃತ ಪಾಲುದಾರ (ಮರೆಮಾಡಲಾಗಿದೆ)",
+            "Uncommitted" to "ಇನ್ನೂ ಅಂತಿಮಗೊಳಿಸಿಲ್ಲ",
+            "Verified 1-to-1 session workspace" to "ಪರಿಶೀಲಿತ 1:1 ಸೆಷನ್ ಕಾರ್ಯಕ್ಷೇತ್ರ",
+            "Consent withdrawn:" to "ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ:",
+            "All 83 Resolved (Mutually Agreed + Condom Condition)" to "ಎಲ್ಲಾ 83 ಇತ್ಯರ್ಥಗೊಂಡಿವೆ (ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ + ಕಂಡೋಮ್ ಷರತ್ತು)",
+            "Both devices resolve all 83 catalogue activities and mutually acknowledge a condom requirement on vaginal intercourse." to "ಎರಡೂ ಸಾಧನಗಳು ಪಟ್ಟಿಯ ಎಲ್ಲಾ 83 ಚಟುವಟಿಕೆಗಳನ್ನು ಇತ್ಯರ್ಥಗೊಳಿಸಿ ಯೋನಿ ಸಂಭೋಗಕ್ಕೆ ಕಂಡೋಮ್ ಅಗತ್ಯವನ್ನು ಪರಸ್ಪರ ಅಂಗೀಕರಿಸುತ್ತವೆ.",
+            "Mixed: Agreed, Disagreed & Mutually Declined" to "ಮಿಶ್ರ ಸ್ಥಿತಿ: ಒಪ್ಪಿಗೆ, ಭಿನ್ನಾಭಿಪ್ರಾಯ ಮತ್ತು ಇಬ್ಬರ ನಿರಾಕರಣೆ",
+            "Resolves all 83 items across all 4 valid states (Mutually Agreed, Disagreement, Mutually Declined) with protection condition." to "ರಕ್ಷಣಾ ಷರತ್ತಿನೊಂದಿಗೆ ಎಲ್ಲಾ 83 ಅಂಶಗಳನ್ನು ಮಾನ್ಯ ಸ್ಥಿತಿಗಳಲ್ಲಿ ಇತ್ಯರ್ಥಗೊಳಿಸುತ್ತದೆ (ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ, ಭಿನ್ನಾಭಿಪ್ರಾಯ, ಇಬ್ಬರ ನಿರಾಕರಣೆ).",
+            "Blocked Gate: Discuss First, Not Decided & Pending Condition" to "ನಿರ್ಬಂಧಿತ ಅಂತಿಮಗೊಳಿಸುವಿಕೆ: ಮೊದಲು ಚರ್ಚಿಸಬೇಕು, ನಿರ್ಧಾರವಾಗಿಲ್ಲ ಮತ್ತು ಷರತ್ತು ಬಾಕಿ",
+            "Leaves specific oral/anal/media items unresolved plus a pending barrier condition to verify the strict finalisation gate." to "ಕಟ್ಟುನಿಟ್ಟಾದ ಅಂತಿಮಗೊಳಿಸುವಿಕೆ ನಿಯಮವನ್ನು ಪರಿಶೀಲಿಸಲು ನಿರ್ದಿಷ್ಟ ಮೌಖಿಕ/ಗುದ/ಮಾಧ್ಯಮ ಅಂಶಗಳನ್ನು ಇತ್ಯರ್ಥವಾಗದೆ ಮತ್ತು ತಡೆ ರಕ್ಷಣಾ ಷರತ್ತನ್ನು ಬಾಕಿಯಾಗಿ ಬಿಡುತ್ತದೆ.",
+            "Category 12 Custom Entry + Declined Condition Conflict" to "ವರ್ಗ 12 ಕಸ್ಟಮ್ ನಮೂದು + ನಿರಾಕರಿಸಿದ ಷರತ್ತಿನ ಸಂಘರ್ಷ",
+            "Adds a Category 12 custom activity and a conflicting condition to verify exact custom wording, versioning, and gate blocking." to "ನಿಖರ ಕಸ್ಟಮ್ ಪದಪ್ರಯೋಗ, ಆವೃತ್ತಿ ನಿರ್ವಹಣೆ ಮತ್ತು ಅಂತಿಮಗೊಳಿಸುವಿಕೆ ನಿರ್ಬಂಧವನ್ನು ಪರಿಶೀಲಿಸಲು ವರ್ಗ 12 ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆ ಮತ್ತು ಸಂಘರ್ಷದ ಷರತ್ತನ್ನು ಸೇರಿಸುತ್ತದೆ.",
+            "Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens." to "ಮುಂದಿನ ಎಲ್ಲಾ ಪರದೆಗಳನ್ನು ಪರೀಕ್ಷಿಸಲು ಮಾನ್ಯ ಕೃತಕ ಪ್ರೊಫೈಲ್, Bluetooth 1:1 ದೃಢೀಕರಣ ಮತ್ತು ಇಬ್ಬರೂ ಅನುಮೋದಿಸಿದ ಸೆಲ್ಫಿಯನ್ನು ತಕ್ಷಣ ಹೊಂದಿಸುತ್ತದೆ.",
+            "Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states." to "ಎಲ್ಲಾ 83 ಪ್ರಮಾಣಿತ ಅಂಶಗಳು, ಸೇರಿಸಿದ ಷರತ್ತುಗಳು, ಕಸ್ಟಮ್ ಒಪ್ಪಂದಗಳು ಮತ್ತು ಅಂತಿಮಗೊಳಿಸುವಿಕೆ ಸ್ಥಿತಿಗಳಲ್ಲಿ ಪಾಲುದಾರ B ಆಯ್ಕೆಗಳನ್ನು ಸಿಮ್ಯುಲೇಟ್ ಮಾಡುತ್ತದೆ.",
+            "No further confirmations active." to "ಇನ್ನಷ್ಟು ದೃಢೀಕರಣಗಳು ಸಕ್ರಿಯವಾಗಿಲ್ಲ.",
+            "Reconnection detected" to "ಮರುಸಂಪರ್ಕ ಪತ್ತೆಯಾಗಿದೆ",
+            "Start Fresh Active Phase" to "ಹೊಸ ಸಕ್ರಿಯ ಹಂತವನ್ನು ಪ್ರಾರಂಭಿಸಿ",
+            "No Version Yet" to "ಇನ್ನೂ ಯಾವುದೇ ಆವೃತ್ತಿ ಇಲ್ಲ",
+            "Parameters mutually resolved & confirmed for report export." to "ವರದಿ ರಫ್ತಿಗಾಗಿ ಅಂಶಗಳನ್ನು ಪರಸ್ಪರ ಇತ್ಯರ್ಥಗೊಳಿಸಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ.",
+            "Agreed" to "ಒಪ್ಪಿಗೆ ಇದೆ",
+            "Unresolved" to "ಇತ್ಯರ್ಥವಾಗಿಲ್ಲ",
+            "Not Agreed" to "ಒಪ್ಪಿಗೆ ಇಲ್ಲ",
+            "Declined" to "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+            "Locked 1:1" to "ಲಾಕ್ ಮಾಡಿದ 1:1",
+            "Check Link" to "ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ",
+            "Mutual Selfie Confirmation" to "ಪರಸ್ಪರ ಜಂಟಿ ಸೆಲ್ಫಿ ದೃಢೀಕರಣ",
+            "Dual approval required" to "ಇಬ್ಬರ ಅನುಮೋದನೆ ಅಗತ್ಯ",
+            "Approved" to "ಅನುಮೋದಿಸಲಾಗಿದೆ",
+            "Locked" to "ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
+            "Adult Self-Declaration Status" to "ವಯಸ್ಕರೆಂಬ ಸ್ವಯಂ ಘೋಷಣೆಯ ಸ್ಥಿತಿ",
+            "Both participants must declare 18+ eligibility" to "ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು 18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟ ಅರ್ಹತೆಯನ್ನು ಘೋಷಿಸಬೇಕು",
+            "Both 18+" to "ಇಬ್ಬರೂ 18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು",
+            "Incomplete" to "ಅಪೂರ್ಣ",
+            "Location Capture Status" to "ಸ್ಥಳ ಸೆರೆಹಿಡಿಯುವ ಸ್ಥಿತಿ",
+            "Mock flag detected" to "ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ",
+            "No mock indicator" to "ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ ಇಲ್ಲ",
+            "Device coordinates missing" to "ಸಾಧನದ ನಿರ್ದೇಶಾಂಕಗಳು ಲಭ್ಯವಿಲ್ಲ",
+            "Missing" to "ಕಾಣೆಯಾಗಿದೆ",
+            "Mock Flag" to "ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ",
+            "Captured" to "ಸೆರೆಹಿಡಿಯಲಾಗಿದೆ",
+            "Time-Integrity Status" to "ಸಮಯ ಸಮಗ್ರತೆಯ ಸ್ಥಿತಿ",
+            "Discrepancy flagged" to "ವ್ಯತ್ಯಾಸವನ್ನು ಗುರುತಿಸಲಾಗಿದೆ",
+            "Consistent" to "ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ",
+            "Inspect" to "ಪರಿಶೀಲಿಸಿ",
+            "Consent Parameters & Final Confirm" to "ಒಪ್ಪಿಗೆ ಅಂಶಗಳು ಮತ್ತು ಅಂತಿಮ ದೃಢೀಕರಣ",
+            "mutually agreed" to "ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ ಇದೆ",
+            "unresolved" to "ಇತ್ಯರ್ಥವಾಗಿಲ್ಲ",
+            "mutual confirmation required for reports" to "ವರದಿಗಳಿಗೆ ಪರಸ್ಪರ ದೃಢೀಕರಣ ಅಗತ್ಯ",
+            "Confirmed" to "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+            "Review" to "ಪರಿಶೀಲಿಸಿ",
+            "Time & Location Integrity Timeline" to "ಸಮಯ ಮತ್ತು ಸ್ಥಳ ಸಮಗ್ರತೆಯ ಕಾಲರೇಖೆ",
+            "View" to "ವೀಕ್ಷಿಸಿ",
+            "Immutable Version History" to "ಬದಲಾಯಿಸಲಾಗದ ಆವೃತ್ತಿ ಇತಿಹಾಸ",
+            "No committed versions yet" to "ಇನ್ನೂ ಯಾವುದೇ ಅಂತಿಮಗೊಳಿಸಿದ ಆವೃತ್ತಿಗಳಿಲ್ಲ",
+            "Open" to "ತೆರೆಯಿರಿ",
+            "Base Version:" to "ಮೂಲ ಆವೃತ್ತಿ:",
+            "Compare Against:" to "ಇದರೊಂದಿಗೆ ಹೋಲಿಸಿ:",
+            "No parameter status differences between" to "ಇವರ ನಡುವೆ ಅಂಶದ ಸ್ಥಿತಿಯಲ್ಲಿ ಯಾವುದೇ ವ್ಯತ್ಯಾಸವಿಲ್ಲ",
+            "Withdrawal" to "ಹಿಂಪಡೆಯುವಿಕೆ",
+            "Both Confirmed" to "ಇಬ್ಬರೂ ದೃಢೀಕರಿಸಿದ್ದಾರೆ",
+            "Partial Confirm" to "ಭಾಗಶಃ ದೃಢೀಕರಣ",
+            "Modified" to "ಮಾರ್ಪಡಿಸಲಾಗಿದೆ",
+            "Confirmed by Local:" to "ಸ್ಥಳೀಯರಿಂದ ದೃಢೀಕರಿಸಲಾಗಿದೆ:",
+            "Param Digest:" to "ಅಂಶ ಡೈಜೆಸ್ಟ್:",
+            "Preceding Hash:" to "ಹಿಂದಿನ ಹ್ಯಾಶ್:",
+            "GENESIS (Initial Record)" to "GENESIS (ಆರಂಭಿಕ ದಾಖಲೆ)",
+            "Session joint selfie for independent review" to "ಸ್ವತಂತ್ರ ಪರಿಶೀಲನೆಗಾಗಿ ಸೆಷನ್‌ನ ಜಂಟಿ ಸೆಲ್ಫಿ",
+            "WCAG 2.2 AA accessibility conformance mark" to "WCAG 2.2 AA ಪ್ರವೇಶಸಾಧ್ಯತಾ ಹೊಂದಾಣಿಕೆಯ ಗುರುತು",
+            "Independent Cyber Litigation Advisor" to "ಸ್ವತಂತ್ರ ಸೈಬರ್ ದಾವೆ ಸಲಹೆಗಾರ",
+            "Independent Cyber Security Advisor" to "ಸ್ವತಂತ್ರ ಸೈಬರ್ ಭದ್ರತಾ ಸಲಹೆಗಾರ",
+            "Bluetooth Connection Status" to "Bluetooth ಸಂಪರ್ಕದ ಸ್ಥಿತಿ",
+            "Report Centre (PDF / DOCX / XLSX)" to "ವರದಿ ಕೇಂದ್ರ (PDF / DOCX / XLSX)",
+            "Developer Test Mode" to "ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಮೋಡ್",
+            "Ready" to "ಸಿದ್ಧವಾಗಿದೆ",
+            "Scanning Nearby" to "ಹತ್ತಿರದ ಸಾಧನಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+            "Hosting 1-to-1 Listener" to "1:1 ಸಂಪರ್ಕಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ",
+            "Handshaking..." to "ಹ್ಯಾಂಡ್‌ಶೇಕ್ ನಡೆಯುತ್ತಿದೆ...",
+            "Connection Error" to "ಸಂಪರ್ಕ ದೋಷ",
+            "Paired" to "ಜೋಡಿಸಲಾಗಿದೆ",
+            "Pending" to "ಬಾಕಿ ಇದೆ",
+            "Rejected" to "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+            "Added" to "ಸೇರಿಸಲಾಗಿದೆ",
+            "Removed" to "ತೆಗೆದುಹಾಕಲಾಗಿದೆ",
+            "Attach condition or protection requirement for" to "ಇದಕ್ಕೆ ಷರತ್ತು ಅಥವಾ ರಕ್ಷಣಾ ಅವಶ್ಯಕತೆ ಸೇರಿಸಿ",
+            "Add or edit note for" to "ಇದಕ್ಕಾಗಿ ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ",
+            "Session is locked to two participants. Close the active session to pair with someone else." to "ಸೆಷನ್ ಇಬ್ಬರು ಭಾಗವಹಿಸುವವರಿಗೆ ಮಾತ್ರ ಲಾಕ್ ಆಗಿದೆ. ಮತ್ತೊಬ್ಬರೊಂದಿಗೆ ಜೋಡಿಸಲು ಸಕ್ರಿಯ ಸೆಷನ್ ಮುಚ್ಚಿ.",
+            "Active 1-to-1 session already locked. Third participants cannot join." to "ಸಕ್ರಿಯ 1:1 ಸೆಷನ್ ಈಗಾಗಲೇ ಲಾಕ್ ಆಗಿದೆ. ಮೂರನೇ ಭಾಗವಹಿಸುವವರು ಸೇರಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+            "Session locked to your active partner. Third participants are blocked." to "ಸೆಷನ್ ನಿಮ್ಮ ಸಕ್ರಿಯ ಪಾಲುದಾರರಿಗೆ ಲಾಕ್ ಆಗಿದೆ. ಮೂರನೇ ಭಾಗವಹಿಸುವವರನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.",
+            "This device could not create the temporary Bluetooth encryption key. Pairing was stopped." to "ಈ ಸಾಧನವು ತಾತ್ಕಾಲಿಕ Bluetooth ಎನ್‌ಕ್ರಿಪ್ಷನ್ ಕೀಲಿಯನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "A valid Android Keystore participant signing key is unavailable. Secure pairing was stopped." to "ಮಾನ್ಯ Android Keystore ಭಾಗವಹಿಸುವವರ ಸಹಿ ಕೀ ಲಭ್ಯವಿಲ್ಲ. ಸುರಕ್ಷಿತ ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "This device could not sign its Bluetooth handshake identity. Secure pairing was stopped." to "ಈ ಸಾಧನವು ತನ್ನ Bluetooth ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಗುರುತಿಗೆ ಸಹಿ ಮಾಡಲಾಗಲಿಲ್ಲ. ಸುರಕ್ಷಿತ ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Secure selfie event processing fell behind. The Bluetooth session was closed to avoid silently losing a consent event." to "ಸುರಕ್ಷಿತ ಸೆಲ್ಫಿ ಘಟನೆಯ ಪ್ರಕ್ರಿಯೆ ವಿಳಂಬವಾಯಿತು. ಒಪ್ಪಿಗೆ ಘಟನೆ ಮೌನವಾಗಿ ಕಳೆದುಹೋಗದಂತೆ Bluetooth ಸೆಷನ್ ಮುಚ್ಚಲಾಗಿದೆ.",
+            "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing." to "ಪಾಲುದಾರರು ಬೆಂಬಲಿಸದ Bluetooth ಭದ್ರತಾ ಪ್ರೋಟೋಕಾಲ್ ಬಳಸುತ್ತಿದ್ದಾರೆ. ಜೋಡಿಸುವ ಮೊದಲು ಎರಡೂ ಸಾಧನಗಳನ್ನು ನವೀಕರಿಸಿ.",
+            "Partner sent participant profile data before SAS confirmation. Secure pairing was stopped." to "SAS ದೃಢೀಕರಣಕ್ಕೂ ಮೊದಲು ಪಾಲುದಾರರು ಭಾಗವಹಿಸುವವರ ಪ್ರೊಫೈಲ್ ಡೇಟಾವನ್ನು ಕಳುಹಿಸಿದ್ದಾರೆ. ಸುರಕ್ಷಿತ ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Partner's phone is already in a locked 1-to-1 session." to "ಪಾಲುದಾರರ ಫೋನ್ ಈಗಾಗಲೇ ಲಾಕ್ ಮಾಡಿದ 1:1 ಸೆಷನ್‌ನಲ್ಲಿದೆ.",
+            "Received selfie dimensions are invalid or exceed the safe on-device processing limit." to "ಸ್ವೀಕರಿಸಿದ ಸೆಲ್ಫಿಯ ಆಯಾಮಗಳು ಅಮಾನ್ಯವಾಗಿವೆ ಅಥವಾ ಸಾಧನದಲ್ಲಿನ ಸುರಕ್ಷಿತ ಪ್ರಕ್ರಿಯೆ ಮಿತಿಯನ್ನು ಮೀರಿವೆ.",
+            "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie." to "ಸೆರೆಹಿಡಿದ ಚಿತ್ರ ಖಾಲಿಯಾಗಿದೆ ಅಥವಾ 8 MiB ವರ್ಗಾವಣೆ ಮಿತಿಯನ್ನು ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೆಲ್ಫಿ ತೆಗೆದುಕೊಳ್ಳಿ.",
+            "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state." to "ಈ ಸಾಧನವು ಸೆಲ್ಫಿಯನ್ನು ಸ್ಥಳೀಯವಾಗಿ ನಿರಾಕರಿಸಿ ತೆರವುಗೊಳಿಸಿದೆ; ಆದರೆ ನಿರಾಕರಣೆಯನ್ನು ಪಾಲುದಾರರ ಫೋನ್‌ಗೆ ತಲುಪಿಸಲಾಗಲಿಲ್ಲ. ಪಾಲುದಾರರ ಪರದೆಯ ಸ್ಥಿತಿಯನ್ನು ನಂಬುವ ಮೊದಲು ಮರುಸಂಪರ್ಕಿಸಿ ಮತ್ತು ಹೊಂದಾಣಿಕೆ ಮಾಡಿ.",
+            "Developer Mode: Authenticated 1-to-1 Bluetooth link with Alex Taylor." to "ಡೆವಲಪರ್ ಮೋಡ್: Alex Taylor ಅವರೊಂದಿಗೆ ದೃಢೀಕೃತ 1:1 Bluetooth ಸಂಪರ್ಕ.",
+            "Developer Mode: Bluetooth connection dropped. Shared edits paused." to "ಡೆವಲಪರ್ ಮೋಡ್: Bluetooth ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಹಂಚಿದ ಸಂಪಾದನೆಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.",
+            "Developer Mode: Joint selfie approved by both participants (2 faces detected)." to "ಡೆವಲಪರ್ ಮೋಡ್: ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಅನುಮೋದಿಸಿದ್ದಾರೆ (2 ಮುಖಗಳು ಪತ್ತೆಯಾಗಿವೆ).",
+            "Developer Mode: " to "ಡೆವಲಪರ್ ಮೋಡ್: ",
+            "Both participants confirmed the code. Exchanging encrypted participant profiles..." to "ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಕೋಡ್ ದೃಢೀಕರಿಸಿದ್ದಾರೆ. ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಭಾಗವಹಿಸುವವರ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ವಿನಿಮಯ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+            "Scan finished. No nearby ConsentMate devices detected." to "ಸ್ಕ್ಯಾನ್ ಪೂರ್ಣಗೊಂಡಿದೆ. ಹತ್ತಿರದಲ್ಲಿ ಯಾವುದೇ ConsentMate ಸಾಧನಗಳು ಪತ್ತೆಯಾಗಿಲ್ಲ.",
+            "Bluetooth discovery stopped." to "Bluetooth ಸಾಧನ ಹುಡುಕಾಟ ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Bluetooth adapter ready to scan or listen." to "Bluetooth ಅಡಾಪ್ಟರ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಲು ಅಥವಾ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಕಾಯಲು ಸಿದ್ಧವಾಗಿದೆ.",
+            "Bluetooth scan/connect permissions are required." to "Bluetooth ಸ್ಕ್ಯಾನ್/ಸಂಪರ್ಕ ಅನುಮತಿಗಳು ಅಗತ್ಯ.",
+            "Bluetooth connect permission required." to "Bluetooth ಸಂಪರ್ಕ ಅನುಮತಿ ಅಗತ್ಯ.",
+            "Listening for one ConsentMate partner connection..." to "ಒಬ್ಬ ConsentMate ಪಾಲುದಾರರ ಸಂಪರ್ಕಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ...",
+            "Secure Bluetooth key agreement is unavailable. Pairing was stopped." to "ಸುರಕ್ಷಿತ Bluetooth ಕೀ ಒಪ್ಪಂದ ಲಭ್ಯವಿಲ್ಲ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Your SAS confirmation could not be transmitted. Pairing remains incomplete." to "ನಿಮ್ಮ SAS ದೃಢೀಕರಣವನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಜೋಡಣೆ ಅಪೂರ್ಣವಾಗಿಯೇ ಉಳಿದಿದೆ.",
+            "Partner session closed." to "ಪಾಲುದಾರರ ಸೆಷನ್ ಮುಚ್ಚಲಾಗಿದೆ.",
+            "Bluetooth security handshake timed out. Reconnect to the same trusted partner." to "Bluetooth ಭದ್ರತಾ ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಸಮಯ ಮೀರಿದೆ. ಅದೇ ವಿಶ್ವಾಸಾರ್ಹ ಪಾಲುದಾರರೊಂದಿಗೆ ಮರುಸಂಪರ್ಕಿಸಿ.",
+            "Secure pairing did not complete within the allowed time." to "ಅನುಮತಿಸಲಾದ ಸಮಯದೊಳಗೆ ಸುರಕ್ಷಿತ ಜೋಡಣೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ.",
+            "Bluetooth connection closed before authentication." to "ದೃಢೀಕರಣಕ್ಕೂ ಮೊದಲು Bluetooth ಸಂಪರ್ಕ ಮುಚ್ಚಲ್ಪಟ್ಟಿದೆ.",
+            "Verify 6-digit code matches partner's phone." to "6-ಅಂಕಿಯ ಕೋಡ್ ಪಾಲುದಾರರ ಫೋನ್‌ನಲ್ಲಿರುವ ಕೋಡ್‌ಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆಯೇ ಪರಿಶೀಲಿಸಿ.",
+            "Partner does not satisfy the 18+ age requirement. Pairing was stopped." to "ಪಾಲುದಾರರು 18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರಾಗಿರಬೇಕಾದ ಅವಶ್ಯಕತೆಯನ್ನು ಪೂರೈಸುವುದಿಲ್ಲ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Partner has not independently confirmed the adult declaration. Pairing was stopped." to "ಪಾಲುದಾರರು ವಯಸ್ಕರೆಂಬ ಘೋಷಣೆಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ದೃಢೀಕರಿಸಿಲ್ಲ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "The secure Bluetooth handshake could not be sent." to "ಸುರಕ್ಷಿತ Bluetooth ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ.",
+            "The encrypted participant-profile acknowledgement could not be sent." to "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಭಾಗವಹಿಸುವವರ ಪ್ರೊಫೈಲ್ ಅಂಗೀಕಾರವನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ.",
+            "The encrypted participant profile could not be sent. Pairing was stopped." to "ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಭಾಗವಹಿಸುವವರ ಪ್ರೊಫೈಲ್ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Partner signing identity is missing or invalid. Secure pairing was stopped." to "ಪಾಲುದಾರರ ಸಹಿ ಗುರುತು ಕಾಣೆಯಾಗಿದೆ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. ಸುರಕ್ಷಿತ ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Partner handshake is incomplete or invalid. Secure pairing was stopped." to "ಪಾಲುದಾರರ ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅಪೂರ್ಣವಾಗಿದೆ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. ಸುರಕ್ಷಿತ ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Secure Bluetooth key agreement failed. Pairing was stopped." to "ಸುರಕ್ಷಿತ Bluetooth ಕೀ ಒಪ್ಪಂದ ವಿಫಲವಾಗಿದೆ. ಜೋಡಣೆಯನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+            "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "ಸ್ವೀಕರಿಸಿದ ಸೆಲ್ಫಿ ಚಿತ್ರದ ಸಮಗ್ರತೆ ಪರಿಶೀಲನೆ ಅಥವಾ ಮುಖಗಳ ಎಣಿಕೆ ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲವಾಗಿದೆ. ಯಾವುದೇ ಚಿತ್ರವನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿಲ್ಲ.",
+            "Received selfie image could not be decoded." to "ಸ್ವೀಕರಿಸಿದ ಸೆಲ್ಫಿ ಚಿತ್ರವನ್ನು ಡಿಕೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+            "Validating partner selfie on this device..." to "ಈ ಸಾಧನದಲ್ಲಿ ಪಾಲುದಾರರ ಸೆಲ್ಫಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+            "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "ಹೊಸ ಚಿತ್ರ ಸೆರೆಹಿಡಿಯಲು ಪಾಲುದಾರರು ಹಿಂದಿನ ಸೆಲ್ಫಿಯನ್ನು ತೆರವುಗೊಳಿಸಿದ್ದಾರೆ. ಹೊಸ ಜಂಟಿ ಸೆಲ್ಫಿ ತೆಗೆದುಕೊಳ್ಳಿ.",
+            "Validating captured selfie on this device..." to "ಸೆರೆಹಿಡಿದ ಸೆಲ್ಫಿಯನ್ನು ಈ ಸಾಧನದಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+            "On-device face detection failed. Please retake in clear lighting." to "ಸಾಧನದಲ್ಲಿನ ಮುಖ ಪತ್ತೆಹಚ್ಚುವಿಕೆ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಮತ್ತೆ ಸೆಲ್ಫಿ ತೆಗೆದುಕೊಳ್ಳಿ.",
+            "Captured image is not a valid, integrity-checked JPEG. Please retake the selfie." to "ಸೆರೆಹಿಡಿದ ಚಿತ್ರ ಮಾನ್ಯವಾದ, ಸಮಗ್ರತೆ ಪರಿಶೀಲಿಸಿದ JPEG ಅಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೆಲ್ಫಿ ತೆಗೆದುಕೊಳ್ಳಿ.",
+            "Position both participants clearly inside the live camera frame." to "ಲೈವ್ ಕ್ಯಾಮೆರಾ ಚೌಕಟ್ಟಿನೊಳಗೆ ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಇರಿಸಿ.",
+            "Both participants independently approved the exact same joint selfie." to "ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಅದೇ ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಅನುಮೋದಿಸಿದ್ದಾರೆ.",
+            "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "ಅನುಮೋದನೆಯನ್ನು ಪಾಲುದಾರರ ಫೋನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮರುಸಂಪರ್ಕಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ; ಈ ಸಾಧನದಲ್ಲಿ ಅನುಮೋದನೆ ದಾಖಲಾಗಿಲ್ಲ."
+        )
+
+        exactKannada[english]?.let { return it }
+        return when {
+            english.startsWith("Developer Mode: ") ->
+                "ಡೆವಲಪರ್ ಮೋಡ್: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
+            english.startsWith("Elapsed:") -> english.replace("Elapsed:", "ಕಳೆದ ಸಮಯ:")
+            english.startsWith("Uptime:") -> english.replace("Uptime:", "ಅಪ್‌ಟೈಮ್:")
+            english.startsWith("Boot count:") -> english.replace("Boot count:", "ಬೂಟ್ ಎಣಿಕೆ:")
+            english.startsWith("Continuity intact:") -> english.replace("Continuity intact:", "ನಿರಂತರತೆ ಅಖಂಡವಾಗಿದೆ:")
+            english.startsWith("Tag:") -> english.replace("Tag:", "ಟ್ಯಾಗ್:")
+            english.startsWith("Coords:") -> english.replace("Coords:", "ನಿರ್ದೇಶಾಂಕಗಳು:")
+            english.startsWith("Boot #") -> english.replace("Boot #", "ಬೂಟ್ #")
+            english.startsWith("Installation ID:") -> english.replace("Installation ID:", "ಸ್ಥಾಪನಾ ID:")
+            english.startsWith("Reported Location:") -> english.replace("Reported Location:", "ವರದಿ ಮಾಡಿದ ಸ್ಥಳ:")
+            english.startsWith("Connection failed: ") -> "ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ: " + english.removePrefix("Connection failed: ")
+            english.startsWith("Bluetooth discovery failed: ") -> "Bluetooth ಸಾಧನ ಹುಡುಕಾಟ ವಿಫಲವಾಗಿದೆ: " + english.removePrefix("Bluetooth discovery failed: ")
+            english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth ಸಂಪರ್ಕ ಆಲಿಸುವಿಕೆಯನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + english.removePrefix("Unable to open Bluetooth listener: ")
+            english.startsWith("Connection to ") && english.endsWith(" dropped. Reconnect to the same partner or close session.") ->
+                english.replace("Connection to ", "ಇವರೊಂದಿಗಿನ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ: ").replace(" dropped. Reconnect to the same partner or close session.", " ಅದೇ ಪಾಲುದಾರರೊಂದಿಗೆ ಮರುಸಂಪರ್ಕಿಸಿ ಅಥವಾ ಸೆಷನ್ ಮುಚ್ಚಿ.")
+            english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") ->
+                english.replace("Detected ", "ಪತ್ತೆಯಾದ ಮುಖಗಳು: ").replace(" face(s). Exactly two participants", " ಮುಖಗಳು. ನಿಖರವಾಗಿ ಇಬ್ಬರು ಭಾಗವಹಿಸುವವರು")
+            english.startsWith("Partner captured joint selfie (") ->
+                "ಪಾಲುದಾರರು ಜಂಟಿ ಸೆಲ್ಫಿ ಕಳುಹಿಸಿದ್ದಾರೆ (" + english.substringAfter("(").substringBefore(" faces detected") + " ಮುಖಗಳು ಪತ್ತೆಯಾಗಿವೆ). ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಇದೇ ಚಿತ್ರವನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಅನುಮೋದಿಸಬೇಕು."
+            english.startsWith("Version ") -> english.replace("Version ", "ಆವೃತ್ತಿ ")
+            english.startsWith("Consent withdrawn:") -> english.replace("Consent withdrawn:", "ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ:")
+            english.startsWith("Reset:") -> english.replace("Reset:", "ಮರುಹೊಂದಿಕೆ:")
+            english.startsWith("No parameter status differences between") -> english.replace("No parameter status differences between", "ಇವರ ನಡುವೆ ಅಂಶದ ಸ್ಥಿತಿಯಲ್ಲಿ ಯಾವುದೇ ವ್ಯತ್ಯಾಸವಿಲ್ಲ")
+            english.startsWith("Added under ") -> english.replace("Added under ", "ಇದರ ಅಡಿಯಲ್ಲಿ ಸೇರಿಸಲಾಗಿದೆ ")
+            english.startsWith("Signed digest ") -> english.replace("Signed digest ", "ಡೈಜೆಸ್ಟ್‌ಗೆ ಸಹಿ ಮಾಡಲಾಗಿದೆ ")
+            english.startsWith("Launcher preset updated to '") ->
+                english.replace("Launcher preset updated to '", "ಲಾಂಚರ್ ಪೂರ್ವನಿಗದಿ ನವೀಕರಿಸಲಾಗಿದೆ: '").replace("'. Android launchers may take several seconds to refresh.", "' . Android ಲಾಂಚರ್‌ಗಳು ನವೀಕರಿಸಲು ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಬೇಕಾಗಬಹುದು.")
+            english.startsWith("Your consent record cannot be finalised yet.") ->
+                "ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ದಾಖಲೆಯನ್ನು ಇನ್ನೂ ಅಂತಿಮಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ. ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಪಟ್ಟಿ ಮಾಡಲಾದ ಪ್ರತಿಯೊಂದು ಚಟುವಟಿಕೆಗೆ ಸ್ವತಂತ್ರವಾಗಿ 'ಒಪ್ಪುತ್ತೇನೆ' ಅಥವಾ 'ಒಪ್ಪುವುದಿಲ್ಲ' ಎಂದು ಆಯ್ಕೆ ಮಾಡಬೇಕು." + english.substringAfter(" Outstanding:", "").takeIf { it.isNotBlank() }?.let { " ಬಾಕಿ ವಿವರಗಳು: $it" }.orEmpty()
+            english.startsWith("Both participants independently confirmed version v") ->
+                english.replace("Both participants independently confirmed version", "ಇಬ್ಬರೂ ಭಾಗವಹಿಸುವವರು ಈ ಆವೃತ್ತಿಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ದೃಢೀಕರಿಸಿದ್ದಾರೆ").replace(". Reports unlocked.", ". ವರದಿಗಳು ಲಭ್ಯ.")
+            english.startsWith("Generated watermarked synthetic ") ->
+                english.replace("Generated watermarked synthetic ", "ವಾಟರ್‌ಮಾರ್ಕ್ ಹೊಂದಿದ ಕೃತಕ ").replace(" Report (", " ವರದಿ (").replace(").", ") ರಚಿಸಲಾಗಿದೆ.")
+            english.startsWith("Generated ") && english.contains(" Report (") ->
+                english.replace("Generated ", "ರಚಿಸಲಾಗಿದೆ: ").replace(" Report (", " ವರದಿ (").replace(").", ")")
+            english.startsWith("Export ") && english.endsWith(" Report") ->
+                english.removePrefix("Export ").removeSuffix(" Report") + " ವರದಿ ರಫ್ತುಮಾಡಿ"
+            english.startsWith("Added \"") ->
+                english.replaceFirst("Added \"", "ಸೇರಿಸಲಾಗಿದೆ \"").replace("\" & synced to partner; awaiting mutual resolution & confirmation.", "\" ಪಾಲುದಾರರೊಂದಿಗೆ ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ; ಪರಸ್ಪರ ಇತ್ಯರ್ಥ ಮತ್ತು ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ.")
+            english.startsWith("Attached condition \"") ->
+                "ಸೇರಿಸಿದ ಷರತ್ತು: " + english.removePrefix("Attached condition \"").substringBefore("\" & synced for independent partner review.")
+            else -> english
+        }
+    }
     if (localeCode != "hi-IN") return english
     val exact = mapOf(
         "Blocked 3rd-Party Connection" to "तीसरे पक्ष का कनेक्शन अवरुद्ध",
@@ -1183,7 +1493,25 @@ fun localizedUiText(english: String): String =
 
 @Composable
 fun localizedLanguageDropdownLabel(language: AppLanguage): String {
-    if (LocalAppLanguage.current.localeCode != "hi-IN") return language.dropdownLabel
+    when (LocalAppLanguage.current.localeCode) {
+        "kn-IN" -> return when (language) {
+            AppLanguage.EN_IN -> "ಇಂಗ್ಲಿಷ್ (en-IN)"
+            AppLanguage.SA_IN -> "ಸಂಸ್ಕೃತ (sa-IN)"
+            AppLanguage.HI_IN -> "ಹಿಂದಿ (hi-IN)"
+            AppLanguage.MR_IN -> "ಮರಾಠಿ (mr-IN)"
+            AppLanguage.GU_IN -> "ಗುಜರಾತಿ (gu-IN)"
+            AppLanguage.UR_IN -> "ಉರ್ದು (ur-IN)"
+            AppLanguage.PA_IN -> "ಪಂಜಾಬಿ (pa-IN)"
+            AppLanguage.TA_IN -> "ತಮಿಳು (ta-IN)"
+            AppLanguage.ML_IN -> "ಮಲಯಾಳಂ (ml-IN)"
+            AppLanguage.KN_IN -> "ಕನ್ನಡ (kn-IN)"
+            AppLanguage.TE_IN -> "ತೆಲುಗು (te-IN)"
+            AppLanguage.OR_IN -> "ಒಡಿಯಾ (or-IN)"
+            AppLanguage.BN_IN -> "ಬಂಗಾಳಿ (bn-IN)"
+        }
+        "hi-IN" -> Unit
+        else -> return language.dropdownLabel
+    }
     return when (language) {
         AppLanguage.EN_IN -> "अंग्रेज़ी (en-IN)"
         AppLanguage.SA_IN -> "संस्कृत (sa-IN)"
@@ -1202,6 +1530,17 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
 }
 
 fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
+    if (localeCode == "kn-IN") return when {
+        message == "Custom activity wording cannot be empty." ->
+            "ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆಯ ವಿವರಣೆಯನ್ನು ಖಾಲಿ ಬಿಡಬಾರದು."
+        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
+            "ನಿರ್ದಿಷ್ಟ ಮತ್ತು ಅಸಂದಿಗ್ಧ ವಿವರಣೆಯನ್ನು ನಮೂದಿಸಿ (ಕನಿಷ್ಠ 4 ಅಕ್ಷರಗಳು ಅಥವಾ ಅಂಕಿಗಳು)."
+        message == "Custom clarifying description cannot be a vague placeholder." ->
+            "ಕಸ್ಟಮ್ ಸ್ಪಷ್ಟೀಕರಣದ ವಿವರಣೆ ಅಸ್ಪಷ್ಟ ಸಾಮಾನ್ಯ ಪದವಾಗಿರಬಾರದು."
+        message.contains(" is too ambiguous for a consent record.") ->
+            message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " ಒಪ್ಪಿಗೆ ದಾಖಲೆಗೆ ತುಂಬಾ ಅಸ್ಪಷ್ಟವಾಗಿದೆ. ನಿರ್ದಿಷ್ಟ ಚಟುವಟಿಕೆ ಅಥವಾ ನಿರೀಕ್ಷೆಯನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಿ.")
+        else -> message
+    }
     if (localeCode != "hi-IN") return message
     return when {
         message == "Custom activity wording cannot be empty." ->

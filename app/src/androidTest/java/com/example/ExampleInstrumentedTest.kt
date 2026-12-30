@@ -69,6 +69,60 @@ class ExampleInstrumentedTest {
         }
     }
 
+    /**
+     * Exercises the real Android PDF renderer with Kannada combining marks and long text.
+     * This verifies the platform shaping/fallback path without changing bundled app fonts.
+     */
+    @Test
+    fun consentMatePdfExporterRendersMultipageKannadaReport() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+        val output = File(context.cacheDir, "consentmate-kn-\${UUID.randomUUID()}.pdf")
+        val repeatedKannada = ("ಕನ್ನಡ ಪರೀಕ್ಷಾ ಪಠ್ಯ — ಒಪ್ಪಿಗೆ, ಸುರಕ್ಷತೆ, ಗೌಪ್ಯತೆ, ಸ್ವಾಯತ್ತತೆ ಮತ್ತು ದಾಖಲೆಗಳ ಪರಿಶೀಲನೆ. " +
+            "ಸ್ವರಚಿಹ್ನೆಗಳು, ಸಂಯುಕ್ತಾಕ್ಷರಗಳು, ದೀರ್ಘ ವಿವರಣೆಗಳು ಮತ್ತು ಪುಟ ವಿಭಜನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ. ").repeat(80)
+        val report = ConsentReport(
+            id = "kn-pdf-instrumentation-\${UUID.randomUUID()}",
+            title = "ಕನ್ನಡ ಒಪ್ಪಿಗೆ ವರದಿ — ಬಹುಪುಟ ಪರೀಕ್ಷೆ",
+            format = ReportFormat.PDF,
+            createdAtMillis = System.currentTimeMillis(),
+            utcIsoTimestamp = "2026-12-30T00:00:00Z",
+            sessionId = "synthetic-kn-session",
+            versionNumber = 1,
+            recordSha256 = "a".repeat(64),
+            previousVersionSha256 = "0".repeat(64),
+            participantsSummary = "ಕೃತಕ ಪರೀಕ್ಷಾ ಭಾಗವಹಿಸುವವರು",
+            agreedCount = 1,
+            pendingCount = 0,
+            rejectedCount = 0,
+            withdrawnCount = 0,
+            timelineCount = 1,
+            selfieSha256Preview = "b".repeat(16),
+            previewSections = linkedMapOf(
+                "ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ" to "ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ — ಕೃತಕ ಡೇಟಾ — ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ.",
+                "ಕನ್ನಡ ವರದಿ ವಿಷಯ" to repeatedKannada,
+                "ಕಾನೂನು ವ್ಯಾಪ್ತಿ" to "ಈ ವರದಿ ಕಾನೂನುಬದ್ಧ ಗುರುತು, ವಯಸ್ಸು, ಮಾನಸಿಕ ಸಾಮರ್ಥ್ಯ ಅಥವಾ ನೈಜ ಒಪ್ಪಿಗೆಯ ಪುರಾವೆಯಲ್ಲ."
+            ),
+            isSimulated = true
+        )
+
+        try {
+            val writePdf = exporter.javaClass
+                .getDeclaredMethod("writePdf", File::class.java, ConsentReport::class.java, String::class.java)
+                .apply { isAccessible = true }
+            writePdf.invoke(exporter, output, report, "kn-IN")
+
+            assertTrue("Kannada PDF must be created", output.isFile)
+            assertTrue("Kannada PDF must contain a non-empty document", output.length() > 700L)
+            val bytes = output.readBytes()
+            assertEquals("%PDF-", bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII))
+            val pdfStructure = bytes.toString(Charsets.ISO_8859_1)
+            val pageObjects = Regex("/Type\\s*/Page\\b").findAll(pdfStructure).count()
+            assertTrue("Long Kannada report should paginate to multiple PDF pages", pageObjects >= 2)
+        } finally {
+            output.delete()
+        }
+    }
+
     @Test
     fun useAppContext() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext

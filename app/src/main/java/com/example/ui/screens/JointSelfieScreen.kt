@@ -379,7 +379,11 @@ fun JointSelfieScreen(
                             }
                             if (selfieState.detectedFaceCount > 0) {
                                 StatusPill(
-                                    label = if (language.localeCode == "hi-IN") "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} चेहरे पहचाने गए" else "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} Faces Detected",
+                                    label = when (language.localeCode) {
+                                        "hi-IN" -> "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} चेहरे पहचाने गए"
+                                        "kn-IN" -> "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} ಮುಖಗಳು ಪತ್ತೆಯಾಗಿವೆ"
+                                        else -> "${LocaleFormatters.formatInteger(selfieState.detectedFaceCount, language)} Faces Detected"
+                                    },
                                     containerColor = if (selfieState.detectedFaceCount >= 2) {
                                         ext.successContainer
                                     } else {

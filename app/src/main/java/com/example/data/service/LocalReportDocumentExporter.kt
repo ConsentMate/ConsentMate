@@ -287,7 +287,7 @@ class LocalReportDocumentExporter(
             }
 
             fun footerText() =
-                "ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber"
+                "ConsentMate ${report.id} · ${when { ConsentReportLocalization.isKannada(languageCode) -> "ಪುಟ"; ConsentReportLocalization.isHindi(languageCode) -> "पृष्ठ"; else -> "Page" }} $pageNumber"
 
             fun drawFooter() {
                 drawShapedTextAt(footerText(), footerPaint, margin, pageHeight - 38f, maxTextWidth.toInt())
@@ -300,13 +300,17 @@ class LocalReportDocumentExporter(
                 "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}"
             val noticeText = if (report.isSimulated) {
                 ConsentReportLocalization.syntheticWatermark(languageCode)
+            } else if (ConsentReportLocalization.isKannada(languageCode)) {
+                "ದಾಖಲಿಸಿದ ನಿರ್ಧಾರಗಳು ಸಂಬಂಧಿತ ಸಮಯಕ್ಕೆ ಮಾತ್ರ — ಹಿಂಪಡೆಯಲಾಗದ ಅಥವಾ ಸಾರ್ವತ್ರಿಕ ಒಪ್ಪಿಗೆ ಅಲ್ಲ"
             } else if (ConsentReportLocalization.isHindi(languageCode)) {
                 "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
             } else {
                 "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
             }
             val syntheticDetailText = if (report.isSimulated) {
-                if (ConsentReportLocalization.isHindi(languageCode)) {
+                if (ConsentReportLocalization.isKannada(languageCode)) {
+                    "ದಾಖಲಿಸಿದ ನಿರ್ಧಾರಗಳು ಸಂಬಂಧಿತ ಸಮಯಕ್ಕೆ ಮಾತ್ರ — ಕೃತಕ ಪರೀಕ್ಷಾ ದಾಖಲೆ"
+                } else if (ConsentReportLocalization.isHindi(languageCode)) {
                     "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
                 } else {
                     "Recorded Decisions at Relevant Time Only — Synthetic Test Record"
@@ -405,7 +409,7 @@ class LocalReportDocumentExporter(
                 pdf.writeTo(output)
             }
         } catch (failure: IllegalStateException) {
-            if (ConsentReportLocalization.isHindi(languageCode)) throw failure
+            if (ConsentReportLocalization.isLocalized(languageCode)) throw failure
             writeFallbackAsciiPdf(file, report, languageCode)
         } finally {
             pdf.close()
@@ -474,10 +478,26 @@ class LocalReportDocumentExporter(
                     append(docParagraph(ConsentReportLocalization.syntheticWatermark(languageCode), bold = true, languageCode = languageCode))
                 }
                 append(docParagraph("ConsentMate — ${report.title}", bold = true, languageCode = languageCode))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)" else "Classification: ${report.format.classificationLabel} (Editable Word Document)", bold = true, languageCode = languageCode))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) ConsentReportLocalization.nonIrrevocableNotice(languageCode) else "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent.", bold = true, languageCode = languageCode))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}" else "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}", bold = false, languageCode = languageCode))
-                append(docParagraph(if (ConsentReportLocalization.isHindi(languageCode)) "रिकॉर्ड SHA-256: ${report.recordSha256}" else "Record SHA-256: ${report.recordSha256}", bold = false, languageCode = languageCode))
+                append(docParagraph(when {
+                    ConsentReportLocalization.isKannada(languageCode) -> "ವರ್ಗೀಕರಣ: ${ConsentReportLocalization.classification(report.format, languageCode)} (ಸಂಪಾದಿಸಬಹುದಾದ Word ದಾಖಲೆ)"
+                    ConsentReportLocalization.isHindi(languageCode) -> "वर्गीकरण: ${ConsentReportLocalization.classification(report.format, languageCode)} (संपादन योग्य Word दस्तावेज़)"
+                    else -> "Classification: ${report.format.classificationLabel} (Editable Word Document)"
+                }, bold = true, languageCode = languageCode))
+                append(docParagraph(when {
+                    ConsentReportLocalization.isKannada(languageCode) -> "ಸೂಚನೆ: " + ConsentReportLocalization.nonIrrevocableNotice(languageCode)
+                    ConsentReportLocalization.isHindi(languageCode) -> ConsentReportLocalization.nonIrrevocableNotice(languageCode)
+                    else -> "Notice: Recorded selections represent participants' recorded decisions at the relevant time only — NOT irrevocable permission, universal consent, or proof of continuing consent."
+                }, bold = true, languageCode = languageCode))
+                append(docParagraph(when {
+                    ConsentReportLocalization.isKannada(languageCode) -> "ವರದಿ ID: ${report.id} | ಸೆಷನ್: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}"
+                    ConsentReportLocalization.isHindi(languageCode) -> "रिपोर्ट ID: ${report.id} | सत्र: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}"
+                    else -> "Report ID: ${report.id} | Session: ${report.sessionId} | UTC: ${report.utcIsoTimestamp}"
+                }, bold = false, languageCode = languageCode))
+                append(docParagraph(when {
+                    ConsentReportLocalization.isKannada(languageCode) -> "ದಾಖಲೆ SHA-256: ${report.recordSha256}"
+                    ConsentReportLocalization.isHindi(languageCode) -> "रिकॉर्ड SHA-256: ${report.recordSha256}"
+                    else -> "Record SHA-256: ${report.recordSha256}"
+                }, bold = false, languageCode = languageCode))
                 report.previewSections.forEach { (heading, content) ->
                     append(docParagraph("", bold = false, languageCode = languageCode))
                     append(docParagraph(heading, bold = true, languageCode = languageCode))
@@ -504,10 +524,10 @@ class LocalReportDocumentExporter(
 
     private fun docParagraph(text: String, bold: Boolean, languageCode: String): String {
         val escaped = xmlEscape(text)
-        val languageProperty = if (ConsentReportLocalization.isHindi(languageCode)) {
-            "<w:lang w:val=\"hi-IN\"/>"
-        } else {
-            ""
+        val languageProperty = when (languageCode) {
+            "hi-IN" -> "<w:lang w:val=\"hi-IN\"/>"
+            "kn-IN" -> "<w:lang w:val=\"kn-IN\"/>"
+            else -> ""
         }
         val runProperties = if (bold || languageProperty.isNotEmpty()) {
             "<w:rPr>" + languageProperty + (if (bold) "<w:b/>" else "") + "</w:rPr>"
@@ -566,17 +586,37 @@ class LocalReportDocumentExporter(
             if (report.isSimulated) {
                 rows.add(listOf(ConsentReportLocalization.syntheticWatermark(languageCode)))
             }
-            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "ConsentMate रिकॉर्ड निर्यात" else "ConsentMate Record Export", ConsentReportLocalization.classification(report.format, languageCode), report.id, report.utcIsoTimestamp))
-            rows.add(listOf(if (ConsentReportLocalization.isHindi(languageCode)) "दायरा सूचना" else "Scope Notice", ConsentReportLocalization.nonIrrevocableNotice(languageCode)))
-            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("अनुभाग", "विवरण / सामग्री") else listOf("Section", "Detail / Content"))
+            rows.add(listOf(when {
+                ConsentReportLocalization.isKannada(languageCode) -> "ConsentMate ವರದಿ ರಫ್ತು"
+                ConsentReportLocalization.isHindi(languageCode) -> "ConsentMate रिकॉर्ड निर्यात"
+                else -> "ConsentMate Record Export"
+            }, ConsentReportLocalization.classification(report.format, languageCode), report.id, report.utcIsoTimestamp))
+            rows.add(listOf(when {
+                ConsentReportLocalization.isKannada(languageCode) -> "ವ್ಯಾಪ್ತಿ ಸೂಚನೆ"
+                ConsentReportLocalization.isHindi(languageCode) -> "दायरा सूचना"
+                else -> "Scope Notice"
+            }, ConsentReportLocalization.nonIrrevocableNotice(languageCode)))
+            rows.add(when {
+                ConsentReportLocalization.isKannada(languageCode) -> listOf("ವಿಭಾಗ", "ವಿವರ / ವಿಷಯ")
+                ConsentReportLocalization.isHindi(languageCode) -> listOf("अनुभाग", "विवरण / सामग्री")
+                else -> listOf("Section", "Detail / Content")
+            })
             report.previewSections.forEach { (section, body) ->
                 rows.add(listOf(section, body.replace("\n", " | ")))
             }
             rows.add(listOf(""))
-            rows.add(if (ConsentReportLocalization.isHindi(languageCode)) listOf("पैरामीटर ID", "श्रेणी", "शीर्षक", "संयुक्त स्थिति", "स्थानीय चयन", "साथी का चयन", "शर्तें", "टिप्पणी") else listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note"))
+            rows.add(when {
+                ConsentReportLocalization.isKannada(languageCode) -> listOf("ಅಂಶ ID", "ವರ್ಗ", "ಶೀರ್ಷಿಕೆ", "ಒಟ್ಟು ಸ್ಥಿತಿ", "ಸ್ಥಳೀಯ ಆಯ್ಕೆ", "ಪಾಲುದಾರರ ಆಯ್ಕೆ", "ಷರತ್ತುಗಳು", "ಟಿಪ್ಪಣಿ")
+                ConsentReportLocalization.isHindi(languageCode) -> listOf("पैरामीटर ID", "श्रेणी", "शीर्षक", "संयुक्त स्थिति", "स्थानीय चयन", "साथी का चयन", "शर्तें", "टिप्पणी")
+                else -> listOf("Parameter ID", "Category", "Title", "Combined Status", "Local Vote", "Partner Vote", "Conditions", "Note")
+            })
             version.parameterSnapshot.forEach { param ->
                 val condStr = param.conditions.joinToString("; ") {
-                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (स्थानीय=${ConsentReportLocalization.acknowledgement(it.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode)})"
+                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (" +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಸ್ಥಳೀಯ=" else if (ConsentReportLocalization.isHindi(languageCode)) "स्थानीय=" else "Local=") +
+                        ConsentReportLocalization.acknowledgement(it.localAck, languageCode) + ", " +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಪಾಲುದಾರ=" else if (ConsentReportLocalization.isHindi(languageCode)) "साथी=" else "Partner=") +
+                        ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode) + ")"
                 }
                 rows.add(
                     listOf(

@@ -14,6 +14,7 @@ LOCALE_DIRS = sorted(
 )
 EXPECTED_LOCALES = 12
 PLACEHOLDER = re.compile(r"%(?:[0-9]+\$)?[a-zA-Z]")
+KANNADA_SCRIPT = re.compile(r"[\u0C80-\u0CFF]")
 
 
 def load(path: Path):
@@ -66,11 +67,22 @@ def main():
             key for key in set(base) & set(translated)
             if placeholders(base[key]) != placeholders(translated[key])
         )
-        if missing or extra or mismatched:
+        untranslated = []
+        missing_kannada_script = []
+        if directory.name == "values-kn-rIN":
+            untranslated = sorted(
+                key for key in set(base) & set(translated)
+                if key != "app_name" and base[key].strip() and base[key] == translated[key]
+            )
+            missing_kannada_script = sorted(
+                key for key, value in translated.items()
+                if key != "app_name" and value.strip() and not KANNADA_SCRIPT.search(value)
+            )
+        if missing or extra or mismatched or untranslated or missing_kannada_script:
             errors.append((directory.name, missing, extra, mismatched))
-            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}")
+            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}, untranslated_English={untranslated}, missing_Kannada_script={missing_kannada_script}")
         else:
-            print(f"PASS {directory.name}: {len(translated)} strings; keys and placeholders match")
+            print(f"PASS {directory.name}: {len(translated)} strings; keys/placeholders match" + ("; all non-empty values are Kannada-localized" if directory.name == "values-kn-rIN" else ""))
 
     if errors:
         print(f"Localization integrity failed in {len(errors)} locale(s).", file=sys.stderr)

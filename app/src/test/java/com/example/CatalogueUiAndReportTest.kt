@@ -39,6 +39,7 @@ import com.example.ui.screens.DeveloperTestDashboardScreen
 import com.example.ui.theme.ConsentMateTheme
 import com.example.ui.viewmodel.ConsentMateUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -284,6 +285,62 @@ class CatalogueUiAndReportTest {
     }
 
     @Test
+    fun reportBuilder_localizesAllKannadaEvidenceSectionsAndPreservesRecordIdentifiers() {
+        val timestamp = "2026-12-30T00:00:00Z"
+        val version = SessionRecordVersion(
+            versionNumber = 2,
+            createdAtMillis = 1_798_588_800_000L,
+            utcIsoTimestamp = timestamp,
+            changeSummary = "ಕನ್ನಡ ಪರೀಕ್ಷಾ ಬದಲಾವಣೆ",
+            previousVersionSha256 = "PREVIOUS_HASH",
+            recordSha256 = "RECORD_HASH",
+            confirmedByLocal = true,
+            confirmedByPartner = true,
+            selfieSha256 = "SELFIE_HASH",
+            parameterSnapshot = emptyList(),
+            eventSequenceIds = emptyList(),
+            integritySnapshot = TimeIntegritySnapshot(
+                capturedAtWallClockMillis = 1_798_588_800_000L,
+                utcIsoTimestamp = timestamp,
+                timezoneId = "Asia/Kolkata",
+                timezoneOffsetLabel = "+05:30"
+            )
+        )
+        val report = ConsentReportBuilder.buildReport(
+            format = ReportFormat.PDF,
+            committedVersion = version,
+            currentSession = ConsentSessionState(status = SessionLifecycleStatus.ACTIVE),
+            allVersions = listOf(version),
+            allEvents = emptyList(),
+            profile = ParticipantProfile(firstName = "ಕನ್ನಡ", adultDeclarationConfirmed = true),
+            connectionState = testConn,
+            selfieState = testSelfie,
+            deviceKeyMetadata = DeviceKeyMetadata(),
+            publisherInfo = PublisherAttestationInfo("com.consentmate.app", "1.0.0", 1L, "CERT"),
+            isSimulated = true,
+            languageCode = "kn-IN"
+        )
+
+        assertTrue(report.title.contains("ದಾಖಲೆ ಆವೃತ್ತಿ"))
+        assertEquals("RECORD_HASH", report.recordSha256)
+        assertEquals("PREVIOUS_HASH", report.previousVersionSha256)
+        assertEquals(11, report.previewSections.size)
+        report.previewSections.forEach { (heading, body) ->
+            assertTrue("Expected Kannada heading: $heading", heading.any { it in '\u0C80'..'\u0CFF' })
+            assertTrue("Expected Kannada report body in section: $heading", body.any { it in '\u0C80'..'\u0CFF' })
+        }
+        assertTrue(report.previewSections.values.joinToString("\\n").contains("SHA-256"))
+        assertTrue(report.previewSections.values.joinToString("\\n").contains(timestamp))
+        val combinedBody = report.previewSections.values.joinToString("\\n")
+        assertTrue(combinedBody.contains("ಸೌರ ಸಮಯ ವಲಯ ಹೊಂದಾಣಿಕೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧನದ ಸ್ಥಳ ಅಗತ್ಯ"))
+        assertTrue(combinedBody.contains("ರೂಟ್ ಮಾಡಿದ ಸಾಧನಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ"))
+        assertTrue(combinedBody.contains("ಸಾಫ್ಟ್‌ವೇರ್ ಬಿಲ್ಡ್ ಅನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ"))
+        assertFalse(combinedBody.contains("Location required to evaluate solar timezone alignment"))
+        assertFalse(combinedBody.contains("Informational check only; rooted devices are not blocked"))
+        assertFalse(combinedBody.contains("Identifies software build only"))
+    }
+
+    @Test
     fun reportExporter_embedsSyntheticWatermarkInDocxAndXlsx() {
         val ctx = RuntimeEnvironment.getApplication()
         val exporter = LocalReportDocumentExporter(ctx)
@@ -354,6 +411,27 @@ class CatalogueUiAndReportTest {
             assertTrue(docXml.contains("डेवलपर परीक्षण"))
             assertTrue(docXml.contains("वैध साक्ष्य नहीं"))
             assertTrue(docXml.contains("w:lang w:val=\"hi-IN\""))
+        }
+
+        val kannadaDocxFile = exporter.exportReport(
+            ReportFormat.DOCX, report.copy(format = ReportFormat.DOCX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "kn-IN"
+        ).getOrThrow()
+        ZipFile(kannadaDocxFile).use { zip ->
+            val docXml = zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
+            assertTrue(docXml.contains("ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ"))
+            assertTrue(docXml.contains("ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"))
+            assertTrue(docXml.contains("w:lang w:val=\"kn-IN\""))
+        }
+
+        val kannadaXlsxFile = exporter.exportReport(
+            ReportFormat.XLSX, report.copy(format = ReportFormat.XLSX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "kn-IN"
+        ).getOrThrow()
+        ZipFile(kannadaXlsxFile).use { zip ->
+            val sheetXml = zip.getInputStream(zip.getEntry("xl/worksheets/sheet1.xml")).bufferedReader().readText()
+            assertTrue(sheetXml.contains("ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ"))
+            assertTrue(sheetXml.contains("ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"))
         }
 
         val xlsxFile = exporter.exportReport(
