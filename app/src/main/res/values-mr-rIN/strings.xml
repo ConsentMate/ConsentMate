@@ -404,7 +404,7 @@
     <string name="params_activity_scope_label">कृतीची व्याप्ती</string>
     <string name="params_discuss_first_label">आधी चर्चा करावी</string>
     <string name="params_add_custom_submit">सानुकूल कृती जोडा</string>
-    <string name="params_catalogue_subtitle">प्रत्येक सहभागीची स्वतंत्र निवड नोंदवा</string>
+    <string name="params_catalogue_subtitle">12-वर्गीय जवळीक आणि संमती सूची (%1$s नोंदी)</string>
     <string name="params_search_hint">कृती शोधा</string>
     <string name="params_clear_search_cd">शोध मजकूर पुसून टाका</string>
     <string name="params_category_filter_all">सर्व वर्ग</string>
@@ -416,8 +416,8 @@
     <string name="params_status_confirmation_needed">पुष्टी आवश्यक</string>
     <string name="params_local_confirmed">स्थानिक पुष्टी झाली</string>
     <string name="params_partner_pending">भागीदाराची पुष्टी प्रलंबित</string>
-    <string name="params_finalisation_blocked">अंतिम नोंद तयार करणे रोखले आहे</string>
-    <string name="params_more_unresolved">आणखी अनिर्णित घटक</string>
+    <string name="params_finalisation_blocked">अंतिम नोंद तयार करणे रोखले आहे (%1$s बाबी प्रलंबित)</string>
+    <string name="params_more_unresolved">... याशिवाय आणखी %1$s अनिर्णित सूची घटक.</string>
     <string name="params_reconnect">पुन्हा जोडणी करा</string>
     <string name="params_retry_reconciliation">जुळवणी पुन्हा प्रयत्न करा</string>
     <string name="params_paused_offline">ऑफलाइन असल्याने थांबवले</string>
@@ -430,14 +430,14 @@
     <string name="params_reset_filters">फिल्टर रीसेट करा</string>
     <string name="params_confirm_withdrawn_body">संमती मागे घेतली आहे. आधीच्या नोंदी जतन राहतात.</string>
     <string name="params_connection_dropped_body">Bluetooth जोडणी तुटली. पुन्हा जोडणी होईपर्यंत सामायिक बदल थांबवले आहेत.</string>
-    <string name="params_digest_pending_body">सर्व आवश्यक पुष्ट्या पूर्ण झाल्यावरच अंतिम डाइजेस्ट तयार होईल.</string>
-    <string name="params_reconciliation_waiting">भागीदाराच्या नवीनतम आवृत्तीची प्रतीक्षा आहे.</string>
+    <string name="params_digest_pending_body">डायजेस्ट %1$s. अपूर्ण निवडी कूटबद्ध मसुदे म्हणून जतन राहतात; प्रत्येक बदलामुळे नवीन आवृत्ती तयार होते आणि दोन्ही सहभागींची नव्याने पुष्टी आवश्यक असते.</string>
+    <string name="params_reconciliation_waiting">पुन्हा जोडणी सुरू आहे (%1$s) — भागीदाराच्या आवृत्ती स्नॅपशॉटची प्रतीक्षा.</string>
     <string name="params_status_confirmed">पुष्टी झाली</string>
     <string name="params_status_pending">प्रलंबित</string>
 
     <!-- Condition editor and mutual acknowledgement localization -->
     <string name="condition_sheet_title">अट जोडा</string>
-    <string name="condition_sheet_body">दोन्ही सहभागींसाठी अट स्पष्टपणे नमूद करा.</string>
+    <string name="condition_sheet_body">%1$s — जोडलेल्या अटी या कृतीसाठीच लागू होतात आणि दोन्ही सहभागींचे स्वतंत्र पुनरावलोकन आवश्यक आहे.</string>
     <string name="condition_type_heading">अटीचा प्रकार</string>
     <string name="condition_wording_label">अटीचे वर्णन</string>
     <string name="condition_submit">अट जोडा</string>
@@ -564,13 +564,13 @@
     <string name="parameter_status_pending_condition">अटींचे पुनरावलोकन प्रलंबित</string>
     <string name="parameter_status_with_conditions">अटींसह परस्पर संमती</string>
     <string name="parameter_custom_badge">सानुकूल</string>
-    <string name="parameter_info_cd">कृतीची माहिती</string>
-    <string name="parameter_attach_condition_cd">अट जोडा</string>
-    <string name="parameter_note_cd">नोंद जोडा</string>
+    <string name="parameter_info_cd">%1$s साठी शैक्षणिक व्याख्या आणि सुरक्षिततेचे तपशील पहा</string>
+    <string name="parameter_attach_condition_cd">%1$s साठी अट किंवा संरक्षणाची आवश्यकता जोडा</string>
+    <string name="parameter_note_cd">%1$s साठी नोंद जोडा किंवा संपादित करा</string>
     <string name="parameter_partner_hidden">भागीदाराची निवड पुष्टी होईपर्यंत लपवलेली आहे</string>
-    <string name="parameter_classification_note">ही नोंद वर्गीकरणासाठी आहे; कायदेशीर प्रमाणपत्र नाही.</string>
-    <string name="parameter_attached_conditions">जोडलेल्या अटी</string>
-    <string name="parameter_note_label">पर्यायी नोंद</string>
+    <string name="parameter_classification_note">वर्गीकरण नोंद: %1$s ही संमती किंवा परवानगी नाही.</string>
+    <string name="parameter_attached_conditions">जोडलेल्या अटी (%1$s)</string>
+    <string name="parameter_note_label">नोंद: %1$s</string>
     <string name="parameter_note_input_label">नोंद लिहा</string>
     <string name="parameter_note_hint">पर्यायी नोंद लिहा. कारण देणे बंधनकारक नाही.</string>
 
@@ -612,25 +612,25 @@
     <string name="catalogue_education_health_safety">आरोग्य आणि सुरक्षितता</string>
 
     <!-- Catalogue accessibility actions -->
-    <string name="catalogue_category_expand">वर्ग उघडा</string>
-    <string name="catalogue_category_collapse">वर्ग बंद करा</string>
+    <string name="catalogue_category_expand">%1$s उघडा</string>
+    <string name="catalogue_category_collapse">%1$s बंद करा</string>
 
     <!-- Report centre presentation localization -->
     <string name="report_localized_scope_title">अहवालाची व्याप्ती</string>
-    <string name="report_localized_pending_activity">प्रलंबित कृती</string>
-    <string name="report_localized_format_details">अहवाल स्वरूपाचा तपशील</string>
-    <string name="report_localized_device_key">डिव्हाइस स्वाक्षरी की</string>
-    <string name="report_localized_publisher_digest">प्रकाशक डाइजेस्ट</string>
-    <string name="report_localized_participants">सहभागी व्यक्ती</string>
-    <string name="report_localized_agreement_counts">संमतीची एकूण संख्या</string>
-    <string name="report_localized_individual_counts">वैयक्तिक निवडींची संख्या</string>
-    <string name="report_localized_other_counts">इतर नोंदींची संख्या</string>
-    <string name="report_localized_record_sha">नोंद SHA-256</string>
-    <string name="report_localized_signature_status">स्वाक्षरी स्थिती</string>
-    <string name="report_localized_delete_cd">अहवाल हटवा</string>
+    <string name="report_localized_pending_activity">• %1$s: %2$s आवश्यक</string>
+    <string name="report_localized_format_details">%1$s: %2$s. यात सर्व 10 आवश्यक विभाग समाविष्ट आहेत (घोषणा, सेल्फी SHA-256, परस्पर पुष्ट्या, घटक आणि माघारी इतिहास, वेळ/GPS माहिती).</string>
+    <string name="report_localized_device_key">सहभागी डिव्हाइस की (%1$s): %2$s</string>
+    <string name="report_localized_publisher_digest">सॉफ्टवेअर प्रकाशक APK डायजेस्ट: %1$s...</string>
+    <string name="report_localized_participants">सहभागी व्यक्ती: %1$s</string>
+    <string name="report_localized_agreement_counts">परस्पर सहमत: %1$s · परस्पर सहमत नाही: %2$s · दोघांनी नकार दिला: %3$s</string>
+    <string name="report_localized_individual_counts">वैयक्तिक: स्थानिक (सहमत %1$s, नकार %2$s) | भागीदार (सहमत %3$s, नकार %4$s)</string>
+    <string name="report_localized_other_counts">अटी: %1$s · सानुकूल करार: %2$s · मागील मसुद्यातील अनिर्णित: %3$s · आवृत्ती बदल: %4$s · माघारी: %5$s</string>
+    <string name="report_localized_record_sha">नोंद SHA-256: %1$s...</string>
+    <string name="report_localized_signature_status">स्वाक्षरी स्थिती: %1$s</string>
+    <string name="report_localized_delete_cd">अहवाल %1$s हटवा</string>
     <string name="report_localized_synthetic_badge">कृत्रिम चाचणी</string>
     <string name="report_localized_format_primary_chip">प्राथमिक पुरावा स्वरूप</string>
-    <string name="report_localized_format_editable_chip">संपादनयोग्य प्रत</string>
+    <string name="report_localized_format_editable_chip">%1$s (संपादनयोग्य)</string>
 
     <!-- Hindi education content for affection and romantic intimacy catalogue entries -->
     <string name="catalogue_entry_aff_holding_hands_definition">प्रेमळ हावभावाने बोटे एकमेकांत गुंफणे किंवा हात हलकेच हातात धरणे.</string>
