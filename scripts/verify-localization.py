@@ -14,6 +14,7 @@ LOCALE_DIRS = sorted(
 )
 EXPECTED_LOCALES = 12
 PLACEHOLDER = re.compile(r"%(?:[0-9]+\$)?[a-zA-Z]")
+KANNADA_SCRIPT = re.compile(r"[\u0C80-\u0CFF]")
 
 
 def load(path: Path):
