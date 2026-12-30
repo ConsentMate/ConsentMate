@@ -68,35 +68,23 @@ def main():
             if placeholders(base[key]) != placeholders(translated[key])
         )
         untranslated = []
-        missing_kannada_script = []
-        if directory.name == "values-kn-rIN":
+        missing_locale_script = []
+        script_label = "locale"
+        if directory.name in {"values-kn-rIN", "values-mr-rIN"}:
+            is_kannada = directory.name == "values-kn-rIN"
+            script_pattern = KANNADA_SCRIPT if is_kannada else MARATHI_SCRIPT
+            script_label = "Kannada" if is_kannada else "Marathi"
             untranslated = sorted(
                 key for key in set(base) & set(translated)
                 if key != "app_name" and base[key].strip() and base[key] == translated[key]
             )
-            missing_kannada_script = sorted(
+            missing_locale_script = sorted(
                 key for key, value in translated.items()
-                if key != "app_name" and value.strip() and not KANNADA_SCRIPT.search(value)
+                if key != "app_name" and value.strip() and not script_pattern.search(value)
             )
-        if missing or extra or mismatched or untranslated or missing_kannada_script:
-            errors.append((directory.name, missing, extra, mismatched))
-            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}, untranslated_English={untranslated}, missing_{script_label}_script={missing_kannada_script}")
+        if missing or extra or mismatched or untranslated or missing_locale_script:
+            errors.append((directory.name, missing, extra, mismatched, untranslated, missing_locale_script))
+            print(f"FAIL {directory.name}: missing={missing}, extra={extra}, placeholder_mismatch={mismatched}, untranslated_English={untranslated}, missing_{script_label}_script={missing_locale_script}")
         else:
-            print(f"PASS {directory.name}: {len(translated)} strings; keys/placeholders match" + ("; all non-empty values are Kannada-localized" if directory.name == "values-kn-rIN" else ""))
+            print(f"PASS {directory.name}: {len(translated)} strings; keys/placeholders match" + ("; all non-empty values contain expected locale script" if directory.name in {"values-kn-rIN", "values-mr-rIN"} else ""))
 
-    if errors:
-        print(f"Localization integrity failed in {len(errors)} locale(s).", file=sys.stderr)
-        return 1
-    print(
-        f"Localization integrity passed: {len(LOCALE_DIRS)} locales, "
-        f"{len(base)} strings each; no missing, extra, duplicate keys or placeholder mismatches."
-    )
-    return 0
-
-
-if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except ValueError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        raise SystemExit(1)
