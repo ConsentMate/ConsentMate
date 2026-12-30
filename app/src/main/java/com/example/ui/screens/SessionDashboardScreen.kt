@@ -116,7 +116,7 @@ fun SessionDashboardScreen(
     val partnerName = if (discreet && uiState.connectionState.isAuthenticated) {
         localizedUiText("Authenticated Partner (Masked)")
     } else {
-        uiState.sessionState.partnerDisplayName
+        localizedUiText(uiState.sessionState.partnerDisplayName)
     }
 
     val agreedCount = uiState.parameters.count { it.status == AgreementStatus.AGREED }
