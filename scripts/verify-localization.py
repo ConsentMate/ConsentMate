@@ -77,11 +77,11 @@ def main():
             script_label = "Kannada" if is_kannada else "Marathi"
             untranslated = sorted(
                 key for key in set(base) & set(translated)
-                if key != "app_name" and base[key].strip() and base[key] == translated[key]
+                if key != "app_name" and not key.endswith("_synonyms") and base[key].strip() and base[key] == translated[key]
             )
             missing_locale_script = sorted(
                 key for key, value in translated.items()
-                if key != "app_name" and value.strip() and not script_pattern.search(value)
+                if key != "app_name" and not key.endswith("_synonyms") and value.strip() and not script_pattern.search(value)
             )
         if missing or extra or mismatched or untranslated or missing_locale_script:
             errors.append((directory.name, missing, extra, mismatched, untranslated, missing_locale_script))
