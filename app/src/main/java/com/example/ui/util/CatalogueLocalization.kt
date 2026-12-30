@@ -2351,7 +2351,7 @@ private fun localizedMarathiOutstandingDetails(details: String): String {
     ).forEach { error ->
         localized = localized.replace(error, localizedCustomActivityValidationError(error, "mr-IN"))
     }
-    localized = localized.replace(Regex("'([^'']+)' is too ambiguous for a consent record\\. Describe the specific activity or expectation clearly\\.")) { match ->
+    localized = localized.replace(Regex("'(.+?)' is too ambiguous for a consent record\\. Describe the specific activity or expectation clearly\\.")) { match ->
         localizedCustomActivityValidationError(match.value, "mr-IN")
     }
     return localized
