@@ -1294,6 +1294,22 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Developer Sandbox Scenario: ") -> "डेव्हलपर सँडबॉक्स परिस्थिती: " + english.removePrefix("Developer Sandbox Scenario: "),
             english.startsWith("Added ") && english.contains("synced to partner") -> "जोडले: " + english.removePrefix("Added "),
             english.startsWith("Attached condition ") && english.contains("synced for independent partner review") -> "अट जोडली: " + english.removePrefix("Attached condition "),
+            english.startsWith("Ongoing clarity check-in #") -> "सातत्यपूर्ण स्पष्टता तपासणी क्रमांक " + english.removePrefix("Ongoing clarity check-in #").replace(" logged with UTC & location snapshot.", " UTC आणि स्थान स्नॅपशॉटसह नोंदवली."),
+            english.contains(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.") -> english.replace(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.", " — या डिव्हाइसवर ऑफलाइन असतानाही तात्काळ प्रभावी. आधीच्या सर्व घटक पुष्ट्या अवैध ठरवल्या."),
+            english.startsWith("Rejected Stale Partner Confirmation") -> "भागीदाराची कालबाह्य पुष्टी नाकारली",
+            english.startsWith("Partner confirmation targeted v") -> english.replaceFirst("Partner confirmation targeted", "भागीदाराची पुष्टी लक्ष्यित आवृत्ती").replace("; current expected version is", "; सध्याची अपेक्षित आवृत्ती").replace(". Fresh confirmation required.", ". नवीन पुष्टी आवश्यक."),
+            english.endsWith(" — All prior confirmations ceased immediately.") -> english.removeSuffix(" — All prior confirmations ceased immediately.") + " — आधीच्या सर्व पुष्ट्या तात्काळ निष्प्रभ झाल्या.",
+            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
+            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला",
+            english.startsWith("A Bluetooth-authenticated device failed partner identity continuity checks: ") -> "Bluetooth-प्रमाणित डिव्हाइस भागीदार ओळख सातत्य तपासणीत अयशस्वी: " + english.removePrefix("A Bluetooth-authenticated device failed partner identity continuity checks: "),
+            english.startsWith("Saved self-declared 18+ profile & coordinates") -> english.replaceFirst("Saved self-declared 18+ profile & coordinates", "स्वयंघोषित 18+ प्रोफाइल आणि स्थान-निर्देशांक जतन केले"),
+            english.startsWith("Generated hardware-backed EC P-256 key ") -> "हार्डवेअर-समर्थित EC P-256 की तयार केली: " + english.removePrefix("Generated hardware-backed EC P-256 key "),
+            english.startsWith("Launcher preset updated to ") -> "लाँचरचे पूर्वनियोजन अद्यतनित केले: " + english.removePrefix("Launcher preset updated to "),
+            english.startsWith("Developer Mode: Underage profile saved") -> "डेव्हलपर मोड: अल्पवयीन प्रोफाइल जतन केले (17 वर्षे). पात्रता नियमांनुसार सत्र प्रतिबंधित केले.",
+            english.startsWith("Developer Mode: GPS mock flag set") -> "डेव्हलपर मोड: GPS बनावट-स्थान निर्देशक सेट करून अखंडता माहितीमध्ये नोंदवला.",
+            english.startsWith("Developer Mode: Version divergence simulated") -> "डेव्हलपर मोड: आवृत्तीतील विसंगतीचे अनुकरण केले. जुळवणी सूचना दाखवली.",
+            english.startsWith("Developer Mode: Full 1-to-1 session unlocked") -> "डेव्हलपर मोड: स्वतंत्र सँडबॉक्समध्ये संपूर्ण 1-ते-1 सत्र यशस्वीरीत्या अनलॉक केले.",
+            english.startsWith("Condition ") && english.contains(" marked ") && english.endsWith(" by partner.") -> english.replaceFirst("Condition ", "अट ").replace(" marked ", " चिन्हांकित: ").replace(" by partner.", " (भागीदाराने)."),
             english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
