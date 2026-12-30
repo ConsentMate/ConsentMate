@@ -1393,7 +1393,40 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Software Publisher APK Cert SHA-256:") -> english.replace("Software Publisher APK Cert SHA-256:", "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256:")
             english.startsWith("PROMINENT NOTICE:") -> english.replace("PROMINENT NOTICE:", "महत्त्वाची सूचना:")
             english.startsWith("MEDICAL & CAPACITY NOTICE:") -> english.replace("MEDICAL & CAPACITY NOTICE:", "वैद्यकीय आणि निर्णयक्षमता सूचना:")
-            english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences") -> "निर्मित स्वरूप: ${english.substringAfter("Generated ")}. ConsentMate केवळ सहभागींच्या स्वतंत्रपणे जाहीर केलेल्या पसंती आणि तांत्रिक घटना नोंदवते."
+            english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences and technical events only.") -> {
+                val formatLabel = english.removePrefix("Generated ").substringBefore(" (")
+                val classificationLabel = english.substringAfter(" (").substringBefore("). ")
+                val legalText = english.substringAfter("). ", "")
+                val localizedFormat = when (formatLabel) {
+                    "PDF" -> "PDF"
+                    "DOCX" -> "DOCX"
+                    "XLSX" -> "XLSX"
+                    else -> formatLabel
+                }
+                val localizedClassification = when (classificationLabel) {
+                    "Primary Evidence-Oriented Format" -> "प्राथमिक पुरावा-केंद्रित स्वरूप"
+                    "Editable Copy (Convenience Only)" -> "संपादनयोग्य प्रत (फक्त सोयीसाठी)"
+                    else -> classificationLabel
+                }
+                val localizedLegalText = legalText
+                    .replace(
+                        "ConsentMate records independently declared preferences and technical events only.",
+                        "ConsentMate केवळ सहभागी व्यक्तींनी स्वतंत्रपणे जाहीर केलेल्या पसंती आणि तांत्रिक घटनांची नोंद करते."
+                    )
+                    .replace(
+                        "Aftercare entries represent stated preferences, not enforceable legal promises.",
+                        "काळजीनंतरच्या नोंदी व्यक्त केलेल्या पसंती दर्शवतात; कायदेशीररीत्या अंमलात आणता येणारी आश्वासने नाहीत."
+                    )
+                    .replace(
+                        "Actual consent remains voluntary, specific, ongoing, and revocable.",
+                        "प्रत्यक्ष संमती स्वेच्छेची, विशिष्ट, सातत्यपूर्ण आणि मागे घेता येण्याजोगी असते."
+                    )
+                    .replace(
+                        "This report does NOT prove legal identity, age, mental capacity, sobriety, or genuine/continuing consent, and does NOT guarantee legal enforceability or admissibility under Bharatiya Sakshya Adhiniyam (BSA) 2023 Sections 57, 61, or 63 or any other statute.",
+                        "हा अहवाल कायदेशीर ओळख, वय, मानसिक क्षमता, नशेचा अभाव किंवा खरी/सातत्यपूर्ण संमती सिद्ध करत नाही; तसेच भारतीय साक्ष्य अधिनियम (BSA), 2023 च्या कलम 57, 61 किंवा 63 किंवा इतर कोणत्याही कायद्यानुसार कायदेशीर अंमलबजावणीयोग्यता अथवा न्यायालयीन ग्राह्यता यांची हमी देत नाही."
+                    )
+                "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
+            }
             english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
             else -> english
         }
