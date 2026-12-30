@@ -504,10 +504,10 @@ class LocalReportDocumentExporter(
 
     private fun docParagraph(text: String, bold: Boolean, languageCode: String): String {
         val escaped = xmlEscape(text)
-        val languageProperty = if (ConsentReportLocalization.isHindi(languageCode)) {
-            "<w:lang w:val=\"hi-IN\"/>"
-        } else {
-            ""
+        val languageProperty = when (languageCode) {
+            "hi-IN" -> "<w:lang w:val=\"hi-IN\"/>"
+            "kn-IN" -> "<w:lang w:val=\"kn-IN\"/>"
+            else -> ""
         }
         val runProperties = if (bold || languageProperty.isNotEmpty()) {
             "<w:rPr>" + languageProperty + (if (bold) "<w:b/>" else "") + "</w:rPr>"
