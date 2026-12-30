@@ -356,6 +356,27 @@ class CatalogueUiAndReportTest {
             assertTrue(docXml.contains("w:lang w:val=\"hi-IN\""))
         }
 
+        val kannadaDocxFile = exporter.exportReport(
+            ReportFormat.DOCX, report.copy(format = ReportFormat.DOCX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "kn-IN"
+        ).getOrThrow()
+        ZipFile(kannadaDocxFile).use { zip ->
+            val docXml = zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
+            assertTrue(docXml.contains("ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ"))
+            assertTrue(docXml.contains("ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"))
+            assertTrue(docXml.contains("w:lang w:val=\\"kn-IN\\""))
+        }
+
+        val kannadaXlsxFile = exporter.exportReport(
+            ReportFormat.XLSX, report.copy(format = ReportFormat.XLSX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
+            languageCode = "kn-IN"
+        ).getOrThrow()
+        ZipFile(kannadaXlsxFile).use { zip ->
+            val sheetXml = zip.getInputStream(zip.getEntry("xl/worksheets/sheet1.xml")).bufferedReader().readText()
+            assertTrue(sheetXml.contains("ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ"))
+            assertTrue(sheetXml.contains("ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"))
+        }
+
         val xlsxFile = exporter.exportReport(
             ReportFormat.XLSX, report.copy(format = ReportFormat.XLSX), version, profile, testConn, testSelfie, DeviceKeyMetadata(), pub,
             languageCode = "hi-IN"
