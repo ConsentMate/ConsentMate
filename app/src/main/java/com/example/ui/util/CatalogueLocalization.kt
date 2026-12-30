@@ -1476,6 +1476,9 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                     )
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
+            english.startsWith("Applied: ") -> "लागू केले: " + localizedUiTextForLocale(english.removePrefix("Applied: "), localeCode)
+            english.startsWith("Gate Blocked: ") -> "अंतिमकरण रोखले: " + localizedUiTextForLocale(english.removePrefix("Gate Blocked: "), localeCode)
+            english.startsWith("Passed: Generated watermarked ") -> "यशस्वी: " + localizedUiTextForLocale(english.removePrefix("Passed: "), localeCode)
             english.startsWith("Parameters mutually resolved & confirmed for report export.") ->
                 "अहवाल निर्यातीसाठी मापदंड परस्पर सोडवले आणि पुष्टी केले." +
                     english.substringAfter(". ").takeIf { it.isNotBlank() }?.let { " " + localizedUiTextForLocale(it, localeCode) }.orEmpty()
