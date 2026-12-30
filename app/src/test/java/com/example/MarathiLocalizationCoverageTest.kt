@@ -246,6 +246,9 @@ class MarathiLocalizationCoverageTest {
         val localizedCustomDetails = localizedUiTextForLocale(customDetails, "mr-IN")
         assertTrue(localizedCustomDetails.contains("stuff हे संमती नोंदीसाठी खूप संदिग्ध आहे"))
         assertFalse(localizedCustomDetails.contains("Describe the specific activity or expectation clearly"))
+        val apostropheDetails = "$base Outstanding: Custom title [Local (Not Decided), Partner (Not Decided), 'user's note' is too ambiguous for a consent record. Describe the specific activity or expectation clearly.]."
+        val localizedApostropheDetails = localizedUiTextForLocale(apostropheDetails, "mr-IN")
+        assertTrue(localizedApostropheDetails.contains("user's note हे संमती नोंदीसाठी खूप संदिग्ध आहे"))
     }
 
     @Test
