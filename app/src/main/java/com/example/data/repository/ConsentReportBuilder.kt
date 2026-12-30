@@ -375,6 +375,33 @@ internal object ConsentReportBuilder {
             }
         }
 
+        if (ConsentReportLocalization.isMarathi(languageCode)) {
+            val sectionNumbers = mapOf(
+                "Developer Sandbox Watermark" to 0,
+                "Participant Declarations" to 1,
+                "Session Reference & Confirmation Timestamps" to 2,
+                "Joint Selfie Evidence & Hash" to 3,
+                "Mutual Confirmations" to 4,
+                "Activity Breakdown & Classifications" to 5,
+                "Withdrawals, Version Changes & Event History" to 6,
+                "Location & Time-Integrity Observations" to 7,
+                "Device & Application Information" to 8,
+                "Cryptographic Integrity Manifest" to 9,
+                "Legal Scope, Medical & Non-Irrevocability Notice" to 10
+            )
+            val localizedSections = linkedMapOf<String, String>()
+            sections.forEach { (heading, body) ->
+                val number = sectionNumbers[heading] ?: 0
+                val localizedHeading = ConsentReportLocalization.section(number, heading, heading, languageCode)
+                val localizedBody = body.lineSequence().joinToString("\n") { line ->
+                    localizedUiTextForLocale(line, languageCode)
+                }
+                localizedSections[localizedHeading] = localizedBody
+            }
+            sections.clear()
+            sections.putAll(localizedSections)
+        }
+
         return ConsentReport(
             id = reportId,
             title = when {
