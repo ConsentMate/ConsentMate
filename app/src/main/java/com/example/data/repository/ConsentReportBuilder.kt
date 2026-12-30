@@ -220,8 +220,8 @@ internal object ConsentReportBuilder {
             }
             sections[ConsentReportLocalization.section(2, "Session Reference & Confirmation Timestamps", "सत्र संदर्भ और पुष्टि के समय", languageCode)] = buildString {
                 appendLine("सत्र ID: ${currentSession.sessionId} | रिकॉर्ड संस्करण: v${committedVersion.versionNumber} | स्थिति: ${ConsentReportLocalization.session(currentSession.status, languageCode)} | संस्करण निर्माण UTC: ${committedVersion.utcIsoTimestamp}")
-                appendLine("स्थानीय पुष्टि UTC: ${formatUtcMillis(committedVersion.localConfirmTimestampMillis)}")
-                append("साथी की पुष्टि UTC: ${formatUtcMillis(committedVersion.partnerConfirmTimestampMillis)}")
+                appendLine("स्थानीय पुष्टि UTC: ${formatUtcMillis(committedVersion.localConfirmTimestampMillis, languageCode)}")
+                append("साथी की पुष्टि UTC: ${formatUtcMillis(committedVersion.partnerConfirmTimestampMillis, languageCode)}")
             }
             sections[ConsentReportLocalization.section(3, "Joint Selfie Evidence & Hash", "संयुक्त सेल्फ़ी साक्ष्य और हैश", languageCode)] =
                 "डिवाइस पर ML Kit द्वारा पहचाने गए चेहरे: ${selfieState.detectedFaceCount} | स्थानीय स्वीकृति: ${ConsentReportLocalization.approval(selfieState.localDecision, languageCode)} | साथी की स्वीकृति: ${ConsentReportLocalization.approval(selfieState.partnerDecision, languageCode)} | छवि SHA-256: ${selfieState.imageSha256 ?: "संलग्न नहीं"}"
