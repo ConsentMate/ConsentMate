@@ -19,7 +19,8 @@ import com.example.domain.model.TimelineEventType
 internal object ConsentReportLocalization {
     fun isHindi(languageCode: String) = languageCode == "hi-IN"
     fun isKannada(languageCode: String) = languageCode == "kn-IN"
-    fun isLocalized(languageCode: String) = isHindi(languageCode) || isKannada(languageCode)
+    fun isMarathi(languageCode: String) = languageCode == "mr-IN"
+    fun isLocalized(languageCode: String) = isHindi(languageCode) || isKannada(languageCode) || isMarathi(languageCode)
 
     private val hindiStandardActivityNames = mapOf(
         "aff-holding-hands" to "हाथ पकड़ना",
@@ -193,8 +194,95 @@ internal object ConsentReportLocalization {
         "aft-other" to "ನಂತರದ ಆರೈಕೆಯ ಕುರಿತು ಪರಸ್ಪರ ಚರ್ಚಿಸಿದ ಇತರ ಆಯ್ಕೆಗಳು"
     )
 
+    private val marathiStandardActivityNames = mapOf(
+        "aff-holding-hands" to "हातात हात धरणे",
+        "aff-hugging" to "मिठी मारणे",
+        "aff-cuddling" to "प्रेमाने जवळ बसणे किंवा झोपणे",
+        "aff-embracing" to "आलिंगन देणे",
+        "aff-forehead-kissing" to "कपाळावर चुंबन घेणे",
+        "aff-cheek-kissing" to "गालावर चुंबन घेणे",
+        "aff-neck-kissing" to "मानेवर चुंबन घेणे",
+        "aff-lip-kissing" to "ओठांवर चुंबन घेणे",
+        "aff-french-kissing" to "जिभेने चुंबन घेणे",
+        "aff-prolonged-kissing" to "दीर्घकाळ चुंबन घेणे",
+        "aff-affectionate-touching" to "प्रेमळ स्पर्श",
+        "aff-other" to "परस्परांनी स्पष्ट केलेल्या इतर प्रेमळ कृती",
+        "ngt-over-clothing" to "कपड्यांवरून स्पर्श करणे",
+        "ngt-under-clothing" to "कपड्यांच्या आतून स्पर्श करणे",
+        "ngt-waist" to "कंबरेला स्पर्श करणे",
+        "ngt-back" to "पाठीला स्पर्श करणे",
+        "ngt-chest" to "छातीला स्पर्श करणे",
+        "ngt-breasts" to "स्तनांना स्पर्श करणे",
+        "ngt-buttocks" to "नितंबांना स्पर्श करणे",
+        "ngt-thighs" to "मांड्यांना स्पर्श करणे",
+        "ngt-legs" to "पायांना स्पर्श करणे",
+        "ngt-other-agreed-areas" to "परस्पर संमतीने ठरवलेल्या इतर शरीरभागांना स्पर्श करणे",
+        "ngt-other" to "परस्परांनी स्पष्ट केलेले इतर शारीरिक संपर्क",
+        "gm-genital-touching" to "जननेंद्रियांना स्पर्श करणे",
+        "gm-manual-male" to "पुरुष जननेंद्रियांना हाताने उत्तेजित करणे",
+        "gm-manual-female" to "स्त्री जननेंद्रियांना हाताने उत्तेजित करणे",
+        "gm-mutual-manual" to "परस्परांना हाताने उत्तेजित करणे",
+        "gm-fingering" to "बोटांनी स्पर्श करणे",
+        "gm-other" to "परस्परांनी स्पष्ट केलेला इतर हाताने लैंगिक संपर्क",
+        "oral-male" to "पुरुष जननेंद्रियांना मुखाद्वारे उत्तेजित करणे",
+        "oral-female" to "स्त्री जननेंद्रियांना मुखाद्वारे उत्तेजित करणे",
+        "oral-anal" to "मुख-गुद संपर्क",
+        "oral-other" to "परस्परांनी स्पष्ट केलेल्या इतर मुखमैथुन क्रिया",
+        "vag-penetration" to "योनीमध्ये प्रवेश",
+        "vag-intercourse" to "योनी संभोग",
+        "vag-other" to "योनीसंबंधित इतर परस्परांनी स्पष्ट केलेल्या लैंगिक क्रिया",
+        "anal-touching" to "गुदप्रदेशाला स्पर्श करणे",
+        "anal-fingering" to "बोटांनी गुदप्रदेशाला स्पर्श करणे",
+        "anal-penetration" to "गुदमार्गात प्रवेश",
+        "anal-intercourse" to "गुदमैथुन",
+        "anal-other" to "गुदप्रदेशाशी संबंधित इतर परस्परांनी स्पष्ट केलेल्या लैंगिक क्रिया",
+        "prot-male-condom" to "बाह्य कंडोमचा वापर",
+        "prot-internal-condom" to "आंतरिक कंडोमचा वापर (लागू असल्यास)",
+        "prot-other-barrier" to "इतर अडथळा-आधारित संरक्षण साधने",
+        "prot-contraceptive" to "गर्भनिरोधक पद्धतींबाबत पसंती",
+        "prot-pregnancy" to "गर्भधारणा प्रतिबंध",
+        "prot-sti-testing" to "लैंगिक संसर्ग चाचणीबाबत चर्चा",
+        "prot-sti-disclosure" to "लैंगिक संसर्गाची माहिती उघड करण्याबाबत चर्चा",
+        "prot-lubricant" to "स्नेहक वापराबाबत पसंती",
+        "prot-latex-allergy" to "लेटेक्स ॲलर्जी आणि संवेदनशीलता",
+        "prot-other" to "लैंगिक आरोग्याशी संबंधित इतर बाबी",
+        "media-ordinary-photos" to "एकत्र काढलेली सामान्य छायाचित्रे",
+        "media-intimate-photos" to "खाजगी/अंतरंग छायाचित्रे",
+        "media-audio" to "ध्वनी नोंद",
+        "media-video" to "व्हिडिओ नोंद",
+        "media-storage" to "अंतरंग माध्यमांचे संचयन",
+        "media-transfer" to "अंतरंग माध्यमांचे हस्तांतरण",
+        "media-third-party" to "तृतीय पक्षांसोबत सामायिकरण",
+        "media-retention" to "संचयन कालावधी",
+        "media-deletion" to "हटवण्याबाबत पसंती",
+        "media-prohibition" to "नोंद करण्यास स्पष्ट मनाई",
+        "bound-excluded" to "स्पष्टपणे वगळलेल्या कृती",
+        "bound-no-touch-areas" to "स्पर्श करू नयेत असे शरीरभाग",
+        "bound-physical" to "शारीरिक मर्यादा",
+        "bound-privacy" to "गोपनीयतेच्या मर्यादा",
+        "bound-comfort" to "वैयक्तिक आरामाच्या गरजा",
+        "bound-stop-words" to "परस्परांनी मान्य केलेले थांबवण्याचे शब्द",
+        "bound-nonverbal-stop" to "अशाब्दिक थांबवण्याचे संकेत",
+        "bound-immediate-pause" to "तात्काळ विराम आवश्यक असलेल्या परिस्थिती",
+        "bound-other" to "वैयक्तिकरित्या नमूद केलेल्या इतर मर्यादा",
+        "cap-alcohol" to "मद्यपान",
+        "cap-recreational-drugs" to "मनोरंजनासाठी वापरली जाणारी अमली पदार्थ",
+        "cap-prescription-meds" to "डॉक्टरांनी लिहून दिलेली औषधे",
+        "cap-fatigue" to "थकवा आणि कमी झालेली सतर्कता",
+        "cap-voluntary" to "दबावाशिवाय स्वेच्छेने सहभाग",
+        "cap-postpone" to "जवळीक पुढे ढकलण्याच्या परिस्थिती",
+        "aft-physical-comfort" to "शारीरिक आरामाबाबत पसंती",
+        "aft-emotional-support" to "भावनिक आधाराबाबत पसंती",
+        "aft-privacy" to "जवळिकेनंतरची गोपनीयता",
+        "aft-communication" to "भेटीनंतरचा संवाद",
+        "aft-personal-space" to "वैयक्तिक अवकाश",
+        "aft-hygiene" to "स्वच्छतेबाबत पसंती",
+        "aft-other" to "नंतरच्या काळजीबाबत परस्परांनी चर्चा केलेले इतर पर्याय"
+    )
+
     fun activityTitle(id: String, fallback: String, languageCode: String): String = when {
         isKannada(languageCode) -> kannadaStandardActivityNames[id] ?: fallback
+        isMarathi(languageCode) -> marathiStandardActivityNames[id] ?: fallback
         isHindi(languageCode) -> hindiStandardActivityNames[id] ?: fallback
         else -> fallback
     }
@@ -213,6 +301,20 @@ internal object ConsentReportLocalization {
             ConsentParameterCategory.SUBSTANCE_CAPACITY -> "ಪದಾರ್ಥಗಳ ಬಳಕೆ ಮತ್ತು ನಿರ್ಧಾರ ಸಾಮರ್ಥ್ಯ"
             ConsentParameterCategory.AFTERCARE_PREFERENCES -> "ನಂತರದ ಆರೈಕೆ ಮತ್ತು ಆತ್ಮೀಯತೆಯ ನಂತರದ ಆದ್ಯತೆಗಳು"
             ConsentParameterCategory.CUSTOM_AGREEMENTS -> "ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆಗಳು ಮತ್ತು ಒಪ್ಪಂದಗಳು"
+        }
+        if (isMarathi(languageCode)) return when (value) {
+            ConsentParameterCategory.AFFECTION_ROMANTIC -> "स्नेह आणि प्रेमळ जवळीक"
+            ConsentParameterCategory.NON_GENITAL_TOUCH -> "जननेंद्रियांव्यतिरिक्त शारीरिक स्पर्श"
+            ConsentParameterCategory.GENITAL_MANUAL -> "जननेंद्रिये आणि हातांनी केल्या जाणाऱ्या लैंगिक क्रिया"
+            ConsentParameterCategory.ORAL_SEXUAL -> "मुखमैथुनाशी संबंधित क्रिया"
+            ConsentParameterCategory.VAGINAL_SEXUAL -> "योनीसंबंधित लैंगिक क्रिया"
+            ConsentParameterCategory.ANAL_SEXUAL -> "गुदसंबंधित लैंगिक क्रिया"
+            ConsentParameterCategory.PROTECTION_CONTRACEPTION -> "लैंगिक सुरक्षितता आणि गर्भनिरोध"
+            ConsentParameterCategory.INTIMATE_MEDIA -> "अंतरंग माध्यमे आणि नोंदणी"
+            ConsentParameterCategory.BOUNDARIES_RESTRICTIONS -> "वैयक्तिक मर्यादा आणि निर्बंध"
+            ConsentParameterCategory.SUBSTANCE_CAPACITY -> "पदार्थांचे सेवन आणि निर्णयक्षमता"
+            ConsentParameterCategory.AFTERCARE_PREFERENCES -> "नंतरची काळजी आणि जवळिकेनंतरच्या पसंती"
+            ConsentParameterCategory.CUSTOM_AGREEMENTS -> "सानुकूल क्रिया आणि परस्पर करार"
         }
         if (!isHindi(languageCode)) return value.title
         return when (value) {
@@ -238,6 +340,12 @@ internal object ConsentReportLocalization {
             AgreementStatus.MUTUALLY_DECLINED -> "ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದಾರೆ"
             AgreementStatus.UNRESOLVED -> "ಇತ್ಯರ್ಥವಾಗಿಲ್ಲ / ಕರಡು"
         }
+        isMarathi(languageCode) -> when (value) {
+            AgreementStatus.AGREED -> "परस्पर संमती आहे"
+            AgreementStatus.NOT_MUTUALLY_AGREED -> "परस्पर संमती नाही"
+            AgreementStatus.MUTUALLY_DECLINED -> "दोघांनीही नकार दिला"
+            AgreementStatus.UNRESOLVED -> "अनिर्णित / मसुदा"
+        }
         isHindi(languageCode) -> when (value) {
             AgreementStatus.AGREED -> "आपसी सहमति"
             AgreementStatus.NOT_MUTUALLY_AGREED -> "आपसी सहमति नहीं"
@@ -253,6 +361,12 @@ internal object ConsentReportLocalization {
             ParameterParticipantVote.DO_NOT_AGREE -> "ಒಪ್ಪುವುದಿಲ್ಲ"
             ParameterParticipantVote.DISCUSS_FIRST -> "ಮೊದಲು ಚರ್ಚಿಸಬೇಕು"
             ParameterParticipantVote.NOT_DECIDED -> "ಇನ್ನೂ ನಿರ್ಧರಿಸಿಲ್ಲ"
+        }
+        isMarathi(languageCode) -> when (value) {
+            ParameterParticipantVote.AGREE -> "मी सहमत आहे"
+            ParameterParticipantVote.DO_NOT_AGREE -> "मी सहमत नाही"
+            ParameterParticipantVote.DISCUSS_FIRST -> "आधी चर्चा करावी"
+            ParameterParticipantVote.NOT_DECIDED -> "अद्याप निर्णय घेतलेला नाही"
         }
         isHindi(languageCode) -> when (value) {
             ParameterParticipantVote.AGREE -> "सहमत"
@@ -274,6 +388,16 @@ internal object ConsentReportLocalization {
             ConditionType.COMFORT_HYGIENE -> "ನಿರ್ದಿಷ್ಟ ಆರಾಮ / ಸ್ವಚ್ಛತಾ ಅವಶ್ಯಕತೆ"
             ConditionType.CUSTOM_CONDITION -> "ಕಸ್ಟಮ್ ಷರತ್ತು"
         }
+        isMarathi(languageCode) -> when (value) {
+            ConditionType.CONDOM_REQUIRED -> "कंडोम आवश्यक"
+            ConditionType.BARRIER_PROTECTION_REQUIRED -> "विशिष्ट अडथळा-आधारित संरक्षण आवश्यक"
+            ConditionType.SPECIFIC_CIRCUMSTANCES -> "फक्त नमूद केलेल्या परिस्थितीत"
+            ConditionType.NO_PHOTOGRAPHY -> "छायाचित्रणास मनाई"
+            ConditionType.NO_RECORDING -> "ध्वनी किंवा व्हिडिओ नोंदणीस मनाई"
+            ConditionType.PHYSICAL_BOUNDARY -> "विशिष्ट शारीरिक मर्यादा"
+            ConditionType.COMFORT_HYGIENE -> "विशिष्ट आराम / स्वच्छतेची आवश्यकता"
+            ConditionType.CUSTOM_CONDITION -> "सानुकूल अट"
+        }
         isHindi(languageCode) -> when (value) {
             ConditionType.CONDOM_REQUIRED -> "कंडोम अनिवार्य"
             ConditionType.BARRIER_PROTECTION_REQUIRED -> "विशिष्ट सुरक्षा अवरोध अनिवार्य"
@@ -293,6 +417,11 @@ internal object ConsentReportLocalization {
             ConditionAckStatus.ACKNOWLEDGED -> "ಅಂಗೀಕರಿಸಲಾಗಿದೆ"
             ConditionAckStatus.DECLINED -> "ನಿರಾಕರಿಸಲಾಗಿದೆ / ಭಿನ್ನಾಭಿಪ್ರಾಯ"
         }
+        isMarathi(languageCode) -> when (value) {
+            ConditionAckStatus.PENDING -> "पुनरावलोकन प्रलंबित"
+            ConditionAckStatus.ACKNOWLEDGED -> "मान्य केले"
+            ConditionAckStatus.DECLINED -> "नाकारले / मतभेद"
+        }
         isHindi(languageCode) -> when (value) {
             ConditionAckStatus.PENDING -> "समीक्षा लंबित"
             ConditionAckStatus.ACKNOWLEDGED -> "स्वीकृत"
@@ -309,6 +438,13 @@ internal object ConsentReportLocalization {
             SessionLifecycleStatus.WITHDRAWN -> "ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ"
             SessionLifecycleStatus.ENDED -> "ಮುಕ್ತಾಯಗೊಂಡಿದೆ"
         }
+        isMarathi(languageCode) -> when (value) {
+            SessionLifecycleStatus.READY -> "तयार"
+            SessionLifecycleStatus.ACTIVE -> "सक्रिय"
+            SessionLifecycleStatus.PAUSED -> "विरामित"
+            SessionLifecycleStatus.WITHDRAWN -> "संमती मागे घेतली"
+            SessionLifecycleStatus.ENDED -> "समाप्त"
+        }
         isHindi(languageCode) -> when (value) {
             SessionLifecycleStatus.READY -> "तैयार"
             SessionLifecycleStatus.ACTIVE -> "सक्रिय"
@@ -324,6 +460,11 @@ internal object ConsentReportLocalization {
             ApprovalDecision.PENDING -> "ಬಾಕಿ ಇದೆ"
             ApprovalDecision.APPROVED -> "ಅನುಮೋದಿಸಲಾಗಿದೆ"
             ApprovalDecision.REJECTED -> "ನಿರಾಕರಿಸಲಾಗಿದೆ"
+        }
+        isMarathi(languageCode) -> when (value) {
+            ApprovalDecision.PENDING -> "प्रलंबित"
+            ApprovalDecision.APPROVED -> "मंजूर"
+            ApprovalDecision.REJECTED -> "नाकारले"
         }
         isHindi(languageCode) -> when (value) {
             ApprovalDecision.PENDING -> "लंबित"
@@ -345,6 +486,17 @@ internal object ConsentReportLocalization {
             TimelineEventType.SESSION -> "ಸೆಷನ್"
             TimelineEventType.REPORT -> "ವರದಿ"
         }
+        isMarathi(languageCode) -> when (value) {
+            TimelineEventType.LEGAL -> "कायदेशीर"
+            TimelineEventType.CONNECTION -> "जोडणी"
+            TimelineEventType.CONFIRMATION -> "पुष्टी"
+            TimelineEventType.PARAMETER -> "घटक"
+            TimelineEventType.INTEGRITY -> "अखंडता"
+            TimelineEventType.WITHDRAWAL -> "माघार"
+            TimelineEventType.VERSION -> "आवृत्ती"
+            TimelineEventType.SESSION -> "सत्र"
+            TimelineEventType.REPORT -> "अहवाल"
+        }
         isHindi(languageCode) -> when (value) {
             TimelineEventType.LEGAL -> "कानूनी"
             TimelineEventType.CONNECTION -> "कनेक्शन"
@@ -361,16 +513,15 @@ internal object ConsentReportLocalization {
 
     fun parameterStatus(value: ConsentParameter, languageCode: String): String = when {
         value.status == AgreementStatus.AGREED && value.conditions.any { it.hasConflictOrDecline } ->
-            if (isKannada(languageCode)) "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ" else if (isHindi(languageCode)) "शर्तों में मतभेद के कारण अवरुद्ध" else "Blocked by Condition Conflict"
+            if (isKannada(languageCode)) "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ" else if (isMarathi(languageCode)) "अटींमधील मतभेदामुळे अवरोधित" else if (isHindi(languageCode)) "शर्तों में मतभेद के कारण अवरुद्ध" else "Blocked by Condition Conflict"
         value.status == AgreementStatus.AGREED && value.hasUnresolvedOrConflictingConditions ->
-            if (isKannada(languageCode)) "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ" else if (isHindi(languageCode)) "शर्तों की समीक्षा लंबित" else "Pending Condition Review"
+            if (isKannada(languageCode)) "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ" else if (isMarathi(languageCode)) "अटींचे पुनरावलोकन प्रलंबित" else if (isHindi(languageCode)) "शर्तों की समीक्षा लंबित" else "Pending Condition Review"
         value.status == AgreementStatus.AGREED && value.conditions.isNotEmpty() ->
-            if (isKannada(languageCode)) "ಷರತ್ತುಗಳೊಂದಿಗೆ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ" else if (isHindi(languageCode)) "शर्तों सहित आपसी सहमति" else "Mutually Agreed (With Conditions)"
+            if (isKannada(languageCode)) "ಷರತ್ತುಗಳೊಂದಿಗೆ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ" else if (isMarathi(languageCode)) "अटींसह परस्पर संमती" else if (isHindi(languageCode)) "शर्तों सहित आपसी सहमति" else "Mutually Agreed (With Conditions)"
         else -> status(value.status, languageCode)
     }
 
-    fun formatLabel(value: ReportFormat, languageCode: String): String =
-        if (!isHindi(languageCode)) value.label else value.label
+    fun formatLabel(value: ReportFormat, languageCode: String): String = when { isMarathi(languageCode) -> when(value) { ReportFormat.PDF -> "PDF अहवाल"; ReportFormat.DOCX -> "Word अहवाल"; ReportFormat.XLSX -> "Excel अहवाल" }; else -> value.label }
 
 
     fun signatureStatus(value: SignatureArchitectureStatus, languageCode: String): String = when {
@@ -380,6 +531,13 @@ internal object ConsentReportLocalization {
             SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "ಪಾಲುದಾರರ ದೃಢೀಕರಣದ ಸಹಿ ದಾಖಲಿಸಲಾಗಿದೆ — ಸ್ಥಳೀಯ ದೃಢೀಕರಣ ಬಾಕಿ ಇದೆ"
             SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "ದೃಢೀಕರಣದ ಮೆಟಾಡೇಟಾ ಅಪೂರ್ಣ — ಸಹಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ"
             SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "ಎರಡೂ ಸಾಧನಗಳ ದೃಢೀಕರಣ ಸಹಿಗಳು ದಾಖಲಾಗಿವೆ — ರಫ್ತು ಫೈಲ್ ಡಿಜಿಟಲ್ ಸಹಿ ಹೊಂದಿಲ್ಲ"
+        }
+        isMarathi(languageCode) -> when (value) {
+            SignatureArchitectureStatus.NOT_YET_SIGNED -> "स्वाक्षरीसाठी तयार — क्रिप्टोग्राफिक स्वाक्षरी प्रलंबित"
+            SignatureArchitectureStatus.LOCAL_KEY_REGISTERED_UNVERIFIED -> "डिव्हाइस ECDSA की नोंदणीकृत — पुष्टी स्वाक्षरी सत्यापित नाही"
+            SignatureArchitectureStatus.PARTNER_SIGNATURE_RECORDED_UNVERIFIED -> "भागीदाराची पुष्टी स्वाक्षरी नोंदवली — स्थानिक पुष्टी प्रलंबित"
+            SignatureArchitectureStatus.SIGNATURE_METADATA_INCOMPLETE -> "पुष्टी मेटाडेटा अपूर्ण — स्वाक्षरी स्थिती सत्यापित नाही"
+            SignatureArchitectureStatus.SIGNED_BY_BOTH_DEVICES -> "दोन्ही डिव्हाइसच्या पुष्टी स्वाक्षऱ्या नोंदवल्या — निर्यात फाइल डिजिटल स्वाक्षरीत नाही"
         }
         isHindi(languageCode) -> when (value) {
             SignatureArchitectureStatus.NOT_YET_SIGNED -> "ढाँचा तैयार — क्रिप्टोग्राफ़िक हस्ताक्षर लंबित"
@@ -397,6 +555,11 @@ internal object ConsentReportLocalization {
             ReportFormat.DOCX -> "ಸಂಪಾದಿಸಬಹುದಾದ ಪ್ರತಿ (ಅನುಕೂಲಕ್ಕಾಗಿ ಮಾತ್ರ)"
             ReportFormat.XLSX -> "ಸಂಪಾದಿಸಬಹುದಾದ ಪ್ರತಿ (ಅನುಕೂಲಕ್ಕಾಗಿ ಮಾತ್ರ)"
         }
+        isMarathi(languageCode) -> when (value) {
+            ReportFormat.PDF -> "प्राथमिक पुरावा-केंद्रित स्वरूप"
+            ReportFormat.DOCX -> "संपादनयोग्य प्रत (फक्त सोयीसाठी)"
+            ReportFormat.XLSX -> "संपादनयोग्य प्रत (फक्त सोयीसाठी)"
+        }
         isHindi(languageCode) -> when (value) {
             ReportFormat.PDF -> "प्राथमिक साक्ष्य-केंद्रित प्रारूप"
             ReportFormat.DOCX -> "संपादन योग्य प्रति (केवल सुविधा हेतु)"
@@ -407,25 +570,28 @@ internal object ConsentReportLocalization {
 
     fun nonIrrevocableNotice(languageCode: String): String = when {
         isKannada(languageCode) -> "ದಾಖಲಿಸಿದ ಆಯ್ಕೆಗಳು ಸಂಬಂಧಿತ ದಾಖಲಾದ ಸಮಯದಲ್ಲಿ ಭಾಗವಹಿಸುವವರು ಸ್ವತಂತ್ರವಾಗಿ ಘೋಷಿಸಿದ ನಿರ್ಧಾರಗಳನ್ನು ಮಾತ್ರ ಪ್ರತಿನಿಧಿಸುತ್ತವೆ — ಇವು ಹಿಂಪಡೆಯಲಾಗದ ಅನುಮತಿ ಅಲ್ಲ, ಯಾವುದೇ ಭೇಟಿ ಅಥವಾ ಸಂಬಂಧಕ್ಕೆ ಸಾರ್ವತ್ರಿಕ ಒಪ್ಪಿಗೆ ಅಲ್ಲ ಮತ್ತು ನಿರಂತರ ಒಪ್ಪಿಗೆಯ ಪುರಾವೆಯೂ ಅಲ್ಲ."
+        isMarathi(languageCode) -> "नोंदवलेल्या निवडी केवळ संबंधित नोंदवलेल्या वेळी सहभागी व्यक्तींनी स्वतंत्रपणे जाहीर केलेले निर्णय दर्शवतात — ही अपरिवर्तनीय परवानगी नाही, कोणत्याही भेटीसाठी किंवा नात्यासाठी सार्वत्रिक संमती नाही आणि सतत संमतीचा पुरावाही नाही."
         isHindi(languageCode) -> "दर्ज चयन केवल संबंधित दर्ज समय पर प्रतिभागियों द्वारा स्वतंत्र रूप से घोषित निर्णय दर्शाते हैं — ये न तो अपरिवर्तनीय अनुमति हैं, न किसी मुलाकात या संबंध के लिए सार्वभौमिक सहमति, और न ही निरंतर सहमति का प्रमाण।"
         else -> "Recorded selections represent participants' independently declared decisions at the relevant recorded time only — NOT irrevocable permission, NOT universal consent for an encounter or relationship, and NOT proof of continuing consent."
     }
 
     fun medicalCapacityNotice(languageCode: String): String = when {
         isKannada(languageCode) -> "ಶೈಕ್ಷಣಿಕ ಮತ್ತು ಲೈಂಗಿಕ ಆರೋಗ್ಯ ಟಿಪ್ಪಣಿಗಳು ಸಾಮಾನ್ಯ ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ; ಅವು ವೈದ್ಯಕೀಯ ಅಥವಾ ಕಾನೂನು ಸಲಹೆಯಲ್ಲ. ಈ ಪ್ರಶ್ನಾವಳಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸುವುದರಿಂದ ಮದ್ಯಪಾನವಿಲ್ಲದಿರುವಿಕೆ, ಮತ್ತಿನ ಅಭಾವ ಅಥವಾ ಕಾನೂನುಬದ್ಧ ನಿರ್ಧಾರ ಸಾಮರ್ಥ್ಯವನ್ನು ಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+        isMarathi(languageCode) -> "शैक्षणिक आणि लैंगिक आरोग्यविषयक नोंदी केवळ सर्वसाधारण माहितीसाठी आहेत; त्या वैद्यकीय किंवा कायदेशीर सल्ला नाहीत. ही प्रश्नावली पूर्ण केल्याने शुद्धी, नशेचा अभाव किंवा कायदेशीर निर्णयक्षमता सिद्ध होत नाही."
         isHindi(languageCode) -> "शैक्षिक और यौन-स्वास्थ्य संबंधी टिप्पणियाँ केवल सामान्य जानकारी हैं; ये चिकित्सा या कानूनी सलाह नहीं हैं। इस प्रश्नावली को पूरा करना नशामुक्ति, नशे के प्रभाव का अभाव या कानूनी निर्णय क्षमता सिद्ध नहीं कर सकता।"
         else -> "Educational & sexual-health notes are general information only, NOT medical or legal advice. Completing this questionnaire cannot establish sobriety, absence of intoxication, or legal decision-making capacity."
     }
 
     fun syntheticWatermark(languageCode: String): String = when {
         isKannada(languageCode) -> "ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ — ಕೃತಕ ಡೇಟಾ — ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"
+        isMarathi(languageCode) -> "डेव्हलपर चाचणी — कृत्रिम डेटा — वैध पुरावा नाही"
         isHindi(languageCode) -> "डेवलपर परीक्षण — कृत्रिम डेटा — वैध साक्ष्य नहीं"
         else -> "DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE"
     }
 
     fun systemText(value: String, languageCode: String): String {
-        if (!isKannada(languageCode)) return value
-        return when {
+        if (!isKannada(languageCode) && !isMarathi(languageCode)) return value
+        if (isMarathi(languageCode)) return when {\n            value == "Unavailable" -> "उपलब्ध नाही"\n            value == "Unavailable on this device/API" -> "या डिव्हाइस/API वर उपलब्ध नाही"\n            value == "No active GNSS time lock" -> "सक्रिय GNSS वेळ लॉक नाही"\n            value == "Automatic network time enabled" -> "स्वयंचलित नेटवर्क वेळ सुरू आहे"\n            value == "Automatic time disabled" -> "स्वयंचलित वेळ बंद आहे"\n            value == "Automatic network time disabled" -> "स्वयंचलित नेटवर्क वेळ बंद आहे"\n            value == "Capture device location to evaluate timezone alignment." -> "वेळ क्षेत्रातील सुसंगती तपासण्यासाठी डिव्हाइसचे स्थान नोंदवा."\n            value == "Location required to evaluate solar timezone alignment." -> "सौर वेळ क्षेत्रातील सुसंगती तपासण्यासाठी स्थान आवश्यक आहे."\n            value == "Build tags contain test-keys" -> "बिल्ड टॅगमध्ये test-keys आहेत"\n            value.startsWith("Root indicators detected:") -> value.replace("Root indicators detected:", "रूट निर्देशक आढळले:")\n            value.startsWith("No root indicators detected") -> value.replace("No root indicators detected", "कोणतेही रूट निर्देशक आढळले नाहीत")\n            else -> value\n        }\n        return when {
             value == "Unavailable" -> "ಲಭ್ಯವಿಲ್ಲ"
             value == "Unavailable on this device/API" -> "ಈ ಸಾಧನ/API ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ"
             value == "Android SystemClock GNSS" -> "Android SystemClock GNSS (ಉಪಗ್ರಹ ಸಮಯ)"
