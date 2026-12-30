@@ -58,6 +58,18 @@ class MarathiLocalizationCoverageTest {
         bluetoothStatuses.forEach { source ->
             assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
         }
+        val selfieStatuses = listOf(
+            "Encrypted locally; active Bluetooth connection is required before partner can approve this image.",
+            "Partner phone was notified that the previous selfie was cleared.",
+            "Previous selfie cleared on this device. Partner notification was not delivered; reconnect before continuing.",
+            "You rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session.",
+            "Your partner rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session.",
+            "Approved on this phone. Waiting for partner's independent approval...",
+            "Partner approved. Review the image and make your independent decision."
+        )
+        selfieStatuses.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
     }
 
     @Test
