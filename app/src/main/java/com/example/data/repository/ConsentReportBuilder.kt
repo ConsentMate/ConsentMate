@@ -391,8 +391,9 @@ internal object ConsentReportBuilder {
             )
             val localizedSections = linkedMapOf<String, String>()
             sections.forEach { (heading, body) ->
-                val number = sectionNumbers[heading] ?: 0
-                val localizedHeading = ConsentReportLocalization.section(number, heading, heading, languageCode)
+                val normalizedHeading = heading.substringAfter(". ", heading)
+                val number = sectionNumbers[normalizedHeading] ?: 0
+                val localizedHeading = ConsentReportLocalization.section(number, normalizedHeading, normalizedHeading, languageCode)
                 val localizedBody = body.lineSequence().joinToString("\n") { line ->
                     localizedUiTextForLocale(line, languageCode)
                 }
