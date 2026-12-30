@@ -1245,108 +1245,108 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Quiet lighting & phone switched off" to "मंद प्रकाश आणि फोन बंद केला",
         exactMarathi[english]?.let { return it }
         return when {
-            english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: "),
-            english.startsWith("Local participant selected ") -> "स्थानिक सहभागीने निवडले: " + english.removePrefix("Local participant selected "),
-            english.startsWith("Updated clarifying note on ") -> "यावरील स्पष्टीकरणात्मक नोंद अद्यतनित केली: " + english.removePrefix("Updated clarifying note on "),
-            english.startsWith("Custom Agreement Added: ") -> "सानुकूल करार जोडला: " + english.removePrefix("Custom Agreement Added: "),
-            english.startsWith("Added under ") && english.contains(" Stored separately") -> english.replaceFirst("Added under ", "या वर्गाखाली जोडले: ").replace(" Stored separately from standard catalogue; requires independent responses from both participants.", ". मानक सूचीपासून स्वतंत्रपणे संग्रहित; दोन्ही सहभागींचे स्वतंत्र प्रतिसाद आवश्यक."),
-            english.startsWith("Added custom agreement ") -> "सानुकूल करार जोडला: " + english.removePrefix("Added custom agreement "),
-            english.startsWith("Condition Attached: ") -> "अट जोडली: " + english.removePrefix("Condition Attached: "),
-            english.contains(" Requires mutual acknowledgement before finalisation.") -> english.replace(" Requires mutual acknowledgement before finalisation.", ". अंतिमीकरणापूर्वी परस्पर मान्यता आवश्यक."),
-            english.startsWith("Attached condition ") -> "अट जोडली: " + english.removePrefix("Attached condition "),
-            english.startsWith("Local participant marked ") -> "स्थानिक सहभागीने चिन्हांकित केले: " + english.removePrefix("Local participant marked "),
-            english.startsWith("Updated condition ") -> "अट अद्यतनित केली: " + english.removePrefix("Updated condition "),
-            english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replaceFirst("Local Participant Confirmed Parameter Version", "स्थानिक सहभागीने घटक आवृत्तीची पुष्टी केली"),
-            english.startsWith("Signed digest ") -> "स्वाक्षरी केलेला डायजेस्ट " + english.removePrefix("Signed digest "),
-            english.startsWith("Consent withdrawn locally: ") -> "स्थानिकरीत्या संमती मागे घेतली: " + english.removePrefix("Consent withdrawn locally: "),
-            english.startsWith("Ignored stale partner update for ") -> "या घटकासाठी भागीदाराचे कालबाह्य अद्यतन दुर्लक्षित केले: " + english.removePrefix("Ignored stale partner update for "),
-            english.startsWith("Ignored a partner parameter or confirmation update") -> "भागीदाराचे घटक किंवा पुष्टी अद्यतन दुर्लक्षित केले: " + english.removePrefix("Ignored a partner parameter or confirmation update"),
-            english.startsWith("Partner Updated Response: ") -> "भागीदाराने प्रतिसाद अद्यतनित केला: " + english.removePrefix("Partner Updated Response: "),
-            english.startsWith("Partner selected ") -> "भागीदाराने निवडले: " + english.removePrefix("Partner selected "),
-            english.startsWith("Partner updated ") -> "भागीदाराने अद्यतनित केले: " + english.removePrefix("Partner updated "),
-            english.startsWith("Rejected custom item ") -> "सानुकूल घटक नाकारला: " + english.removePrefix("Rejected custom item "),
-            english.startsWith("Partner Added Custom Agreement: ") -> "भागीदाराने सानुकूल करार जोडला: " + english.removePrefix("Partner Added Custom Agreement: "),
-            english.startsWith("Partner added custom agreement ") -> "भागीदाराने सानुकूल करार जोडला: " + english.removePrefix("Partner added custom agreement "),
-            english.startsWith("Rejected condition ") -> "अट नाकारली: " + english.removePrefix("Rejected condition "),
-            english.startsWith("Partner Attached Condition: ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner Attached Condition: "),
-            english.contains(" — requires local review.") -> english.replace(" — requires local review.", " — स्थानिक पुनरावलोकन आवश्यक."),
-            english.startsWith("Partner Updated Condition: ") -> "भागीदाराने अट अद्यतनित केली: " + english.removePrefix("Partner Updated Condition: "),
-            english.startsWith("Partner marked condition ") -> "भागीदाराने अट चिन्हांकित केली: " + english.removePrefix("Partner marked condition "),
-            english.startsWith("Partner attempted final confirmation while ") -> "भागीदाराने अंतिम पुष्टी करण्याचा प्रयत्न केला; अद्याप निराकरण बाकी: " + english.removePrefix("Partner attempted final confirmation while "),
-            english.startsWith("Partner confirmation digest ") -> "भागीदार पुष्टी डायजेस्ट " + english.removePrefix("Partner confirmation digest "),
-            english.startsWith("Partner confirmed canonical digest ") -> "भागीदाराने प्रमाणित डायजेस्टची पुष्टी केली: " + english.removePrefix("Partner confirmed canonical digest "),
-            english.startsWith("Consent withdrawn by partner: ") -> "भागीदाराने संमती मागे घेतली: " + english.removePrefix("Consent withdrawn by partner: "),
-            english.startsWith("Reconciled offline partner withdrawal: ") -> "ऑफलाइन भागीदार संमती-माघार जुळवली: " + english.removePrefix("Reconciled offline partner withdrawal: "),
-            english.startsWith("Both devices match on v") -> english.replaceFirst("Both devices match on", "दोन्ही डिव्हाइसवर जुळणारी आवृत्ती"),
-            english.startsWith("Reconciled version after reconnection ") -> "पुनर्जोडणीनंतर आवृत्ती जुळवली: " + english.removePrefix("Reconciled version after reconnection "),
-            english.startsWith("Reconciled Diverged Version -> v") -> english.replaceFirst("Reconciled Diverged Version ->", "विसंगत आवृत्ती जुळवली ->"),
-            english.startsWith("Sandbox Scenario Loaded: ") -> "सँडबॉक्स परिस्थिती लोड केली: " + english.removePrefix("Sandbox Scenario Loaded: "),
-            english.startsWith("Previous session history, version records, and exported drafts cleared on device.") -> "डिव्हाइसवरील मागील सत्र इतिहास, आवृत्ती नोंदी आणि निर्यात केलेले मसुदे पुसले.",
-            english.startsWith("Stored session data was not loaded because ") -> "साठवलेला सत्र डेटा लोड केला नाही, कारण " + english.removePrefix("Stored session data was not loaded because "),
-            english.startsWith("Stored workspace could not be decoded.") -> "साठवलेले कार्यक्षेत्र डीकोड करता आले नाही. कोणतीही अंशतः स्थिती लागू केली नाही; कूटबद्ध मूळ फाइल तपासणीसाठी जशीच्या तशी ठेवली.",
-            english.startsWith("Partner sent a selfie, but on-device detection found ") -> "भागीदाराने सेल्फी पाठवली; डिव्हाइसवरील तपासणीत चेहरे आढळले: " + english.removePrefix("Partner sent a selfie, but on-device detection found ").replace(" face(s). Exactly two participants must be visible.", " चेहरे. नेमके दोन सहभागी दिसणे आवश्यक आहे."),
-            english.startsWith("Partner captured joint selfie (") -> "भागीदाराने संयुक्त सेल्फी टिपली (" + english.removePrefix("Partner captured joint selfie (").replace(" faces detected). Both participants must independently approve this exact image.", " चेहरे आढळले). दोन्ही सहभागीनी याच प्रतिमेला स्वतंत्रपणे मंजुरी देणे आवश्यक आहे."),
-            english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") -> "आढळलेले चेहरे: " + english.removePrefix("Detected ").replace(" face(s). Exactly two participants", ". पुढे जाण्यापूर्वी नेमके दोन सहभागींचे चेहरे स्पष्टपणे आढळणे आवश्यक आहे."),
-            english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. या प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा."),
-            english.startsWith("Activity ") && english.contains(" updated to ") -> english.replaceFirst("Activity ", "कृती ").replace(" updated to ", " अद्यतनित: ").replace(" (local: ", " (स्थानिक: ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित"),
-            english.startsWith("Condition ") && english.contains(": ") && !english.contains(" marked ") -> english.replaceFirst("Condition ", "अट ").replace("Acknowledged", "मान्य").replace("Declined", "नाकारले"),
-            english.startsWith("Local participant selected ") -> "स्थानिक सहभागीने निवडले: " + english.removePrefix("Local participant selected ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित"),
-            english.startsWith("Partner marked condition ") -> "भागीदाराने अट चिन्हांकित केली: " + english.removePrefix("Partner marked condition "),
-            english.startsWith("Partner Withdrew Consent") -> "भागीदाराने संमती मागे घेतली",
-            english.startsWith("Partner confirmed canonical digest ") -> "भागीदाराने प्रमाणित डायजेस्टची पुष्टी केली: " + english.removePrefix("Partner confirmed canonical digest "),
-            english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replaceFirst("Local Participant Confirmed Parameter Version", "स्थानिक सहभागीने घटक आवृत्तीची पुष्टी केली"),
-            english.startsWith("Partner Confirmed Exact Parameter Version v") -> english.replaceFirst("Partner Confirmed Exact Parameter Version", "भागीदाराने घटकाच्या अचूक आवृत्तीची पुष्टी केली"),
-            english.startsWith("Reconciled Withdrawal After Reconnection") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जुळवली",
-            english.startsWith("Version Reconciled After Reconnect") -> "पुनर्जोडणीनंतर आवृत्ती जुळवली",
-            english.startsWith("Reconciled session end from authenticated partner snapshot") -> "प्रमाणित भागीदार स्नॅपशॉटमधील सत्र-समाप्ती स्थिती जुळवली — पुढील संपादने अनुमत नाहीत",
-            english.startsWith("Local Session Reset") -> "स्थानिक सत्र रीसेट केले",
-            english.startsWith("Partner Identity Rejected") -> "भागीदाराची ओळख नाकारली",
-            english.startsWith("Workspace Restore Blocked") -> "कार्यस्थळ पुनर्संचयित करणे रोखले — अखंडता तपासणी अयशस्वी",
-            english.startsWith("Workspace Restore Failed") -> "कार्यस्थळ पुनर्संचयित करणे अयशस्वी",
-            english.startsWith("Developer Sandbox Scenario: ") -> "डेव्हलपर सँडबॉक्स परिस्थिती: " + english.removePrefix("Developer Sandbox Scenario: "),
-            english.startsWith("Added ") && english.contains("synced to partner") -> "जोडले: " + english.removePrefix("Added "),
-            english.startsWith("Attached condition ") && english.contains("synced for independent partner review") -> "अट जोडली: " + english.removePrefix("Attached condition "),
-            english.startsWith("Ongoing clarity check-in #") -> "सातत्यपूर्ण स्पष्टता तपासणी क्रमांक " + english.removePrefix("Ongoing clarity check-in #").replace(" logged with UTC & location snapshot.", " UTC आणि स्थान स्नॅपशॉटसह नोंदवली."),
-            english.contains(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.") -> english.replace(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.", " — या डिव्हाइसवर ऑफलाइन असतानाही तात्काळ प्रभावी. आधीच्या सर्व घटक पुष्ट्या अवैध ठरवल्या."),
-            english.startsWith("Rejected Stale Partner Confirmation") -> "भागीदाराची कालबाह्य पुष्टी नाकारली",
-            english.startsWith("Partner confirmation targeted v") -> english.replaceFirst("Partner confirmation targeted", "भागीदाराची पुष्टी लक्ष्यित आवृत्ती").replace("; current expected version is", "; सध्याची अपेक्षित आवृत्ती").replace(". Fresh confirmation required.", ". नवीन पुष्टी आवश्यक."),
-            english.endsWith(" — All prior confirmations ceased immediately.") -> english.removeSuffix(" — All prior confirmations ceased immediately.") + " — आधीच्या सर्व पुष्ट्या तात्काळ निष्प्रभ झाल्या.",
+            english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: ")
+            english.startsWith("Local participant selected ") -> "स्थानिक सहभागीने निवडले: " + english.removePrefix("Local participant selected ")
+            english.startsWith("Updated clarifying note on ") -> "यावरील स्पष्टीकरणात्मक नोंद अद्यतनित केली: " + english.removePrefix("Updated clarifying note on ")
+            english.startsWith("Custom Agreement Added: ") -> "सानुकूल करार जोडला: " + english.removePrefix("Custom Agreement Added: ")
+            english.startsWith("Added under ") && english.contains(" Stored separately") -> english.replaceFirst("Added under ", "या वर्गाखाली जोडले: ").replace(" Stored separately from standard catalogue; requires independent responses from both participants.", ". मानक सूचीपासून स्वतंत्रपणे संग्रहित; दोन्ही सहभागींचे स्वतंत्र प्रतिसाद आवश्यक.")
+            english.startsWith("Added custom agreement ") -> "सानुकूल करार जोडला: " + english.removePrefix("Added custom agreement ")
+            english.startsWith("Condition Attached: ") -> "अट जोडली: " + english.removePrefix("Condition Attached: ")
+            english.contains(" Requires mutual acknowledgement before finalisation.") -> english.replace(" Requires mutual acknowledgement before finalisation.", ". अंतिमीकरणापूर्वी परस्पर मान्यता आवश्यक.")
+            english.startsWith("Attached condition ") -> "अट जोडली: " + english.removePrefix("Attached condition ")
+            english.startsWith("Local participant marked ") -> "स्थानिक सहभागीने चिन्हांकित केले: " + english.removePrefix("Local participant marked ")
+            english.startsWith("Updated condition ") -> "अट अद्यतनित केली: " + english.removePrefix("Updated condition ")
+            english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replaceFirst("Local Participant Confirmed Parameter Version", "स्थानिक सहभागीने घटक आवृत्तीची पुष्टी केली")
+            english.startsWith("Signed digest ") -> "स्वाक्षरी केलेला डायजेस्ट " + english.removePrefix("Signed digest ")
+            english.startsWith("Consent withdrawn locally: ") -> "स्थानिकरीत्या संमती मागे घेतली: " + english.removePrefix("Consent withdrawn locally: ")
+            english.startsWith("Ignored stale partner update for ") -> "या घटकासाठी भागीदाराचे कालबाह्य अद्यतन दुर्लक्षित केले: " + english.removePrefix("Ignored stale partner update for ")
+            english.startsWith("Ignored a partner parameter or confirmation update") -> "भागीदाराचे घटक किंवा पुष्टी अद्यतन दुर्लक्षित केले: " + english.removePrefix("Ignored a partner parameter or confirmation update")
+            english.startsWith("Partner Updated Response: ") -> "भागीदाराने प्रतिसाद अद्यतनित केला: " + english.removePrefix("Partner Updated Response: ")
+            english.startsWith("Partner selected ") -> "भागीदाराने निवडले: " + english.removePrefix("Partner selected ")
+            english.startsWith("Partner updated ") -> "भागीदाराने अद्यतनित केले: " + english.removePrefix("Partner updated ")
+            english.startsWith("Rejected custom item ") -> "सानुकूल घटक नाकारला: " + english.removePrefix("Rejected custom item ")
+            english.startsWith("Partner Added Custom Agreement: ") -> "भागीदाराने सानुकूल करार जोडला: " + english.removePrefix("Partner Added Custom Agreement: ")
+            english.startsWith("Partner added custom agreement ") -> "भागीदाराने सानुकूल करार जोडला: " + english.removePrefix("Partner added custom agreement ")
+            english.startsWith("Rejected condition ") -> "अट नाकारली: " + english.removePrefix("Rejected condition ")
+            english.startsWith("Partner Attached Condition: ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner Attached Condition: ")
+            english.contains(" — requires local review.") -> english.replace(" — requires local review.", " — स्थानिक पुनरावलोकन आवश्यक.")
+            english.startsWith("Partner Updated Condition: ") -> "भागीदाराने अट अद्यतनित केली: " + english.removePrefix("Partner Updated Condition: ")
+            english.startsWith("Partner marked condition ") -> "भागीदाराने अट चिन्हांकित केली: " + english.removePrefix("Partner marked condition ")
+            english.startsWith("Partner attempted final confirmation while ") -> "भागीदाराने अंतिम पुष्टी करण्याचा प्रयत्न केला; अद्याप निराकरण बाकी: " + english.removePrefix("Partner attempted final confirmation while ")
+            english.startsWith("Partner confirmation digest ") -> "भागीदार पुष्टी डायजेस्ट " + english.removePrefix("Partner confirmation digest ")
+            english.startsWith("Partner confirmed canonical digest ") -> "भागीदाराने प्रमाणित डायजेस्टची पुष्टी केली: " + english.removePrefix("Partner confirmed canonical digest ")
+            english.startsWith("Consent withdrawn by partner: ") -> "भागीदाराने संमती मागे घेतली: " + english.removePrefix("Consent withdrawn by partner: ")
+            english.startsWith("Reconciled offline partner withdrawal: ") -> "ऑफलाइन भागीदार संमती-माघार जुळवली: " + english.removePrefix("Reconciled offline partner withdrawal: ")
+            english.startsWith("Both devices match on v") -> english.replaceFirst("Both devices match on", "दोन्ही डिव्हाइसवर जुळणारी आवृत्ती")
+            english.startsWith("Reconciled version after reconnection ") -> "पुनर्जोडणीनंतर आवृत्ती जुळवली: " + english.removePrefix("Reconciled version after reconnection ")
+            english.startsWith("Reconciled Diverged Version -> v") -> english.replaceFirst("Reconciled Diverged Version ->", "विसंगत आवृत्ती जुळवली ->")
+            english.startsWith("Sandbox Scenario Loaded: ") -> "सँडबॉक्स परिस्थिती लोड केली: " + english.removePrefix("Sandbox Scenario Loaded: ")
+            english.startsWith("Previous session history, version records, and exported drafts cleared on device.") -> "डिव्हाइसवरील मागील सत्र इतिहास, आवृत्ती नोंदी आणि निर्यात केलेले मसुदे पुसले."
+            english.startsWith("Stored session data was not loaded because ") -> "साठवलेला सत्र डेटा लोड केला नाही, कारण " + english.removePrefix("Stored session data was not loaded because ")
+            english.startsWith("Stored workspace could not be decoded.") -> "साठवलेले कार्यक्षेत्र डीकोड करता आले नाही. कोणतीही अंशतः स्थिती लागू केली नाही; कूटबद्ध मूळ फाइल तपासणीसाठी जशीच्या तशी ठेवली."
+            english.startsWith("Partner sent a selfie, but on-device detection found ") -> "भागीदाराने सेल्फी पाठवली; डिव्हाइसवरील तपासणीत चेहरे आढळले: " + english.removePrefix("Partner sent a selfie, but on-device detection found ").replace(" face(s). Exactly two participants must be visible.", " चेहरे. नेमके दोन सहभागी दिसणे आवश्यक आहे.")
+            english.startsWith("Partner captured joint selfie (") -> "भागीदाराने संयुक्त सेल्फी टिपली (" + english.removePrefix("Partner captured joint selfie (").replace(" faces detected). Both participants must independently approve this exact image.", " चेहरे आढळले). दोन्ही सहभागीनी याच प्रतिमेला स्वतंत्रपणे मंजुरी देणे आवश्यक आहे.")
+            english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") -> "आढळलेले चेहरे: " + english.removePrefix("Detected ").replace(" face(s). Exactly two participants", ". पुढे जाण्यापूर्वी नेमके दोन सहभागींचे चेहरे स्पष्टपणे आढळणे आवश्यक आहे.")
+            english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. या प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा.")
+            english.startsWith("Activity ") && english.contains(" updated to ") -> english.replaceFirst("Activity ", "कृती ").replace(" updated to ", " अद्यतनित: ").replace(" (local: ", " (स्थानिक: ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित")
+            english.startsWith("Condition ") && english.contains(": ") && !english.contains(" marked ") -> english.replaceFirst("Condition ", "अट ").replace("Acknowledged", "मान्य").replace("Declined", "नाकारले")
+            english.startsWith("Local participant selected ") -> "स्थानिक सहभागीने निवडले: " + english.removePrefix("Local participant selected ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित")
+            english.startsWith("Partner marked condition ") -> "भागीदाराने अट चिन्हांकित केली: " + english.removePrefix("Partner marked condition ")
+            english.startsWith("Partner Withdrew Consent") -> "भागीदाराने संमती मागे घेतली"
+            english.startsWith("Partner confirmed canonical digest ") -> "भागीदाराने प्रमाणित डायजेस्टची पुष्टी केली: " + english.removePrefix("Partner confirmed canonical digest ")
+            english.startsWith("Local Participant Confirmed Parameter Version v") -> english.replaceFirst("Local Participant Confirmed Parameter Version", "स्थानिक सहभागीने घटक आवृत्तीची पुष्टी केली")
+            english.startsWith("Partner Confirmed Exact Parameter Version v") -> english.replaceFirst("Partner Confirmed Exact Parameter Version", "भागीदाराने घटकाच्या अचूक आवृत्तीची पुष्टी केली")
+            english.startsWith("Reconciled Withdrawal After Reconnection") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जुळवली"
+            english.startsWith("Version Reconciled After Reconnect") -> "पुनर्जोडणीनंतर आवृत्ती जुळवली"
+            english.startsWith("Reconciled session end from authenticated partner snapshot") -> "प्रमाणित भागीदार स्नॅपशॉटमधील सत्र-समाप्ती स्थिती जुळवली — पुढील संपादने अनुमत नाहीत"
+            english.startsWith("Local Session Reset") -> "स्थानिक सत्र रीसेट केले"
+            english.startsWith("Partner Identity Rejected") -> "भागीदाराची ओळख नाकारली"
+            english.startsWith("Workspace Restore Blocked") -> "कार्यस्थळ पुनर्संचयित करणे रोखले — अखंडता तपासणी अयशस्वी"
+            english.startsWith("Workspace Restore Failed") -> "कार्यस्थळ पुनर्संचयित करणे अयशस्वी"
+            english.startsWith("Developer Sandbox Scenario: ") -> "डेव्हलपर सँडबॉक्स परिस्थिती: " + english.removePrefix("Developer Sandbox Scenario: ")
+            english.startsWith("Added ") && english.contains("synced to partner") -> "जोडले: " + english.removePrefix("Added ")
+            english.startsWith("Attached condition ") && english.contains("synced for independent partner review") -> "अट जोडली: " + english.removePrefix("Attached condition ")
+            english.startsWith("Ongoing clarity check-in #") -> "सातत्यपूर्ण स्पष्टता तपासणी क्रमांक " + english.removePrefix("Ongoing clarity check-in #").replace(" logged with UTC & location snapshot.", " UTC आणि स्थान स्नॅपशॉटसह नोंदवली.")
+            english.contains(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.") -> english.replace(" — Effective immediately on this device, including while offline. All prior parameter confirmations invalidated.", " — या डिव्हाइसवर ऑफलाइन असतानाही तात्काळ प्रभावी. आधीच्या सर्व घटक पुष्ट्या अवैध ठरवल्या.")
+            english.startsWith("Rejected Stale Partner Confirmation") -> "भागीदाराची कालबाह्य पुष्टी नाकारली"
+            english.startsWith("Partner confirmation targeted v") -> english.replaceFirst("Partner confirmation targeted", "भागीदाराची पुष्टी लक्ष्यित आवृत्ती").replace("; current expected version is", "; सध्याची अपेक्षित आवृत्ती").replace(". Fresh confirmation required.", ". नवीन पुष्टी आवश्यक.")
+            english.endsWith(" — All prior confirmations ceased immediately.") -> english.removeSuffix(" — All prior confirmations ceased immediately.") + " — आधीच्या सर्व पुष्ट्या तात्काळ निष्प्रभ झाल्या."
             english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
-            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला",
-            english.startsWith("A Bluetooth-authenticated device failed partner identity continuity checks: ") -> "Bluetooth-प्रमाणित डिव्हाइस भागीदार ओळख सातत्य तपासणीत अयशस्वी: " + english.removePrefix("A Bluetooth-authenticated device failed partner identity continuity checks: "),
-            english.startsWith("Saved self-declared 18+ profile & coordinates") -> english.replaceFirst("Saved self-declared 18+ profile & coordinates", "स्वयंघोषित 18+ प्रोफाइल आणि स्थान-निर्देशांक जतन केले"),
-            english.startsWith("Generated hardware-backed EC P-256 key ") -> "हार्डवेअर-समर्थित EC P-256 की तयार केली: " + english.removePrefix("Generated hardware-backed EC P-256 key "),
-            english.startsWith("Launcher preset updated to ") -> "लाँचरचे पूर्वनियोजन अद्यतनित केले: " + english.removePrefix("Launcher preset updated to "),
-            english.startsWith("Developer Mode: Underage profile saved") -> "डेव्हलपर मोड: अल्पवयीन प्रोफाइल जतन केले (17 वर्षे). पात्रता नियमांनुसार सत्र प्रतिबंधित केले.",
-            english.startsWith("Developer Mode: GPS mock flag set") -> "डेव्हलपर मोड: GPS बनावट-स्थान निर्देशक सेट करून अखंडता माहितीमध्ये नोंदवला.",
-            english.startsWith("Developer Mode: Version divergence simulated") -> "डेव्हलपर मोड: आवृत्तीतील विसंगतीचे अनुकरण केले. जुळवणी सूचना दाखवली.",
-            english.startsWith("Developer Mode: Full 1-to-1 session unlocked") -> "डेव्हलपर मोड: स्वतंत्र सँडबॉक्समध्ये संपूर्ण 1-ते-1 सत्र यशस्वीरीत्या अनलॉक केले.",
-            english.startsWith("Condition ") && english.contains(" marked ") && english.endsWith(" by partner.") -> english.replaceFirst("Condition ", "अट ").replace(" marked ", " चिन्हांकित: ").replace(" by partner.", " (भागीदाराने)."),
-            english.contains(" — ") && english.contains("Requires mutual acknowledgement before finalisation.") -> run { val conditionName = english.substringBefore(" — "); localizedUiTextForLocale(conditionName, localeCode) + " — " + english.substringAfter(" — ").replace("Requires mutual acknowledgement before finalisation.", "अंतिमीकरणापूर्वी परस्पर मान्यता आवश्यक.") },
-            english.contains(" — requires local review.") && english.contains(" (") -> run { val conditionName = english.substringBefore(" ("); localizedUiTextForLocale(conditionName, localeCode) + english.substringAfter(" (").replace(") — requires local review.", ") — स्थानिक पुनरावलोकन आवश्यक.") },
-            english.startsWith("Partner attached condition ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner attached condition "),
-            english.startsWith("Withdrawal state (") && english.endsWith(") preserved across reconnect.") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जतन केली: " + english.removePrefix("Withdrawal state (").removeSuffix(") preserved across reconnect."),
-            english.startsWith("Merged partner updates after Bluetooth reconnect") -> "Bluetooth पुनर्जोडणीनंतर भागीदाराची अद्यतने एकत्र केली; दोन्ही डिव्हाइसवर आवृत्तीची नव्याने पुष्टी आवश्यक.",
+            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला"
+            english.startsWith("A Bluetooth-authenticated device failed partner identity continuity checks: ") -> "Bluetooth-प्रमाणित डिव्हाइस भागीदार ओळख सातत्य तपासणीत अयशस्वी: " + english.removePrefix("A Bluetooth-authenticated device failed partner identity continuity checks: ")
+            english.startsWith("Saved self-declared 18+ profile & coordinates") -> english.replaceFirst("Saved self-declared 18+ profile & coordinates", "स्वयंघोषित 18+ प्रोफाइल आणि स्थान-निर्देशांक जतन केले")
+            english.startsWith("Generated hardware-backed EC P-256 key ") -> "हार्डवेअर-समर्थित EC P-256 की तयार केली: " + english.removePrefix("Generated hardware-backed EC P-256 key ")
+            english.startsWith("Launcher preset updated to ") -> "लाँचरचे पूर्वनियोजन अद्यतनित केले: " + english.removePrefix("Launcher preset updated to ")
+            english.startsWith("Developer Mode: Underage profile saved") -> "डेव्हलपर मोड: अल्पवयीन प्रोफाइल जतन केले (17 वर्षे). पात्रता नियमांनुसार सत्र प्रतिबंधित केले."
+            english.startsWith("Developer Mode: GPS mock flag set") -> "डेव्हलपर मोड: GPS बनावट-स्थान निर्देशक सेट करून अखंडता माहितीमध्ये नोंदवला."
+            english.startsWith("Developer Mode: Version divergence simulated") -> "डेव्हलपर मोड: आवृत्तीतील विसंगतीचे अनुकरण केले. जुळवणी सूचना दाखवली."
+            english.startsWith("Developer Mode: Full 1-to-1 session unlocked") -> "डेव्हलपर मोड: स्वतंत्र सँडबॉक्समध्ये संपूर्ण 1-ते-1 सत्र यशस्वीरीत्या अनलॉक केले."
+            english.startsWith("Condition ") && english.contains(" marked ") && english.endsWith(" by partner.") -> english.replaceFirst("Condition ", "अट ").replace(" marked ", " चिन्हांकित: ").replace(" by partner.", " (भागीदाराने).")
+            english.contains(" — ") && english.contains("Requires mutual acknowledgement before finalisation.") -> run { val conditionName = english.substringBefore(" — "); localizedUiTextForLocale(conditionName, localeCode) + " — " + english.substringAfter(" — ").replace("Requires mutual acknowledgement before finalisation.", "अंतिमीकरणापूर्वी परस्पर मान्यता आवश्यक.") }
+            english.contains(" — requires local review.") && english.contains(" (") -> run { val conditionName = english.substringBefore(" ("); localizedUiTextForLocale(conditionName, localeCode) + english.substringAfter(" (").replace(") — requires local review.", ") — स्थानिक पुनरावलोकन आवश्यक.") }
+            english.startsWith("Partner attached condition ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner attached condition ")
+            english.startsWith("Withdrawal state (") && english.endsWith(") preserved across reconnect.") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जतन केली: " + english.removePrefix("Withdrawal state (").removeSuffix(") preserved across reconnect.")
+            english.startsWith("Merged partner updates after Bluetooth reconnect") -> "Bluetooth पुनर्जोडणीनंतर भागीदाराची अद्यतने एकत्र केली; दोन्ही डिव्हाइसवर आवृत्तीची नव्याने पुष्टी आवश्यक."
             english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
-            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला",
-            english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा."),
-            english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: "),
-            english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: "),
-            english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n"),
-            english.startsWith("Partner: ") -> "भागीदार: " + english.removePrefix("Partner: "),
-            english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: "),
-            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android ("),
-            english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage ("),
-            english.contains(" session milestones recorded") && english.contains(" of ") -> english.replace(" of ", " पैकी ").replace(" session milestones recorded", " सत्र टप्पे नोंदवले"),
-            english.startsWith("No parameter status differences between v") -> "आवृत्त्यांमध्ये घटक स्थितीतील कोणताही फरक नाही: " + english.removePrefix("No parameter status differences between "),
-            english.startsWith("Confirmed by Local: ") -> english.replaceFirst("Confirmed by Local:", "स्थानिक पुष्टी:").replace("Partner:", "भागीदार पुष्टी:"),
-            english.startsWith("Param Digest: ") -> "घटक डायजेस्ट: " + english.removePrefix("Param Digest: "),
-            english.startsWith("• ") -> "• " + localizedUiTextForLocale(english.removePrefix("• "), localeCode),
+            english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला"
+            english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा.")
+            english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: ")
+            english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: ")
+            english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n")
+            english.startsWith("Partner: ") -> "भागीदार: " + english.removePrefix("Partner: ")
+            english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: ")
+            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (")
+            english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage (")
+            english.contains(" session milestones recorded") && english.contains(" of ") -> english.replace(" of ", " पैकी ").replace(" session milestones recorded", " सत्र टप्पे नोंदवले")
+            english.startsWith("No parameter status differences between v") -> "आवृत्त्यांमध्ये घटक स्थितीतील कोणताही फरक नाही: " + english.removePrefix("No parameter status differences between ")
+            english.startsWith("Confirmed by Local: ") -> english.replaceFirst("Confirmed by Local:", "स्थानिक पुष्टी:").replace("Partner:", "भागीदार पुष्टी:")
+            english.startsWith("Param Digest: ") -> "घटक डायजेस्ट: " + english.removePrefix("Param Digest: ")
+            english.startsWith("• ") -> "• " + localizedUiTextForLocale(english.removePrefix("• "), localeCode)
             english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
             english.startsWith("Bluetooth discovery failed: ") -> "Bluetooth उपकरण शोध अयशस्वी: " + english.removePrefix("Bluetooth discovery failed: ")
-            english.startsWith("Connection to ") && english.contains(" dropped. Reconnect to the same partner or close session.") -> "भागीदार डिव्हाइसशी जोडणी तुटली: " + english.removePrefix("Connection to ").replace(" dropped. Reconnect to the same partner or close session.", ". त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा."),
+            english.startsWith("Connection to ") && english.contains(" dropped. Reconnect to the same partner or close session.") -> "भागीदार डिव्हाइसशी जोडणी तुटली: " + english.removePrefix("Connection to ").replace(" dropped. Reconnect to the same partner or close session.", ". त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा.")
             english.startsWith("Connecting to ") && english.endsWith("...") -> "जोडणी सुरू आहे: " + english.removePrefix("Connecting to ").removeSuffix("...")
             english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") -> "सहभागी हँडशेकची देवाणघेवाण सुरू आहे: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
             english.startsWith("Version ") -> english.replace("Version ", "आवृत्ती ")
