@@ -325,8 +325,8 @@ class CatalogueUiAndReportTest {
         assertEquals("PREVIOUS_HASH", report.previousVersionSha256)
         assertEquals(11, report.previewSections.size)
         report.previewSections.forEach { (heading, body) ->
-            assertTrue("Expected Kannada heading: $heading", heading.any { it in '\\u0C80'..'\\u0CFF' })
-            assertTrue("Expected Kannada report body in section: $heading", body.any { it in '\\u0C80'..'\\u0CFF' })
+            assertTrue("Expected Kannada heading: $heading", heading.any { it in '\u0C80'..'\u0CFF' })
+            assertTrue("Expected Kannada report body in section: $heading", body.any { it in '\u0C80'..'\u0CFF' })
         }
         assertTrue(report.previewSections.values.joinToString("\\n").contains("SHA-256"))
         assertTrue(report.previewSections.values.joinToString("\\n").contains(timestamp))
@@ -413,7 +413,7 @@ class CatalogueUiAndReportTest {
             val docXml = zip.getInputStream(zip.getEntry("word/document.xml")).bufferedReader().readText()
             assertTrue(docXml.contains("ಡೆವಲಪರ್ ಪರೀಕ್ಷೆ"))
             assertTrue(docXml.contains("ಮಾನ್ಯ ಸಾಕ್ಷ್ಯವಲ್ಲ"))
-            assertTrue(docXml.contains("w:lang w:val=\\"kn-IN\\""))
+            assertTrue(docXml.contains("w:lang w:val=\"kn-IN\""))
         }
 
         val kannadaXlsxFile = exporter.exportReport(
