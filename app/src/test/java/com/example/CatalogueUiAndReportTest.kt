@@ -284,6 +284,55 @@ class CatalogueUiAndReportTest {
     }
 
     @Test
+    fun reportBuilder_localizesAllKannadaEvidenceSectionsAndPreservesRecordIdentifiers() {
+        val timestamp = "2026-12-30T00:00:00Z"
+        val version = SessionRecordVersion(
+            versionNumber = 2,
+            createdAtMillis = 1_798_588_800_000L,
+            utcIsoTimestamp = timestamp,
+            changeSummary = "ಕನ್ನಡ ಪರೀಕ್ಷಾ ಬದಲಾವಣೆ",
+            previousVersionSha256 = "PREVIOUS_HASH",
+            recordSha256 = "RECORD_HASH",
+            confirmedByLocal = true,
+            confirmedByPartner = true,
+            selfieSha256 = "SELFIE_HASH",
+            parameterSnapshot = emptyList(),
+            eventSequenceIds = emptyList(),
+            integritySnapshot = TimeIntegritySnapshot(
+                capturedAtWallClockMillis = 1_798_588_800_000L,
+                utcIsoTimestamp = timestamp,
+                timezoneId = "Asia/Kolkata",
+                timezoneOffsetLabel = "+05:30"
+            )
+        )
+        val report = ConsentReportBuilder.buildReport(
+            format = ReportFormat.PDF,
+            committedVersion = version,
+            currentSession = ConsentSessionState(status = SessionLifecycleStatus.ACTIVE),
+            allVersions = listOf(version),
+            allEvents = emptyList(),
+            profile = ParticipantProfile(firstName = "ಕನ್ನಡ", adultDeclarationConfirmed = true),
+            connectionState = testConn,
+            selfieState = testSelfie,
+            deviceKeyMetadata = DeviceKeyMetadata(),
+            publisherInfo = PublisherAttestationInfo("com.consentmate.app", "1.0.0", 1L, "CERT"),
+            isSimulated = true,
+            languageCode = "kn-IN"
+        )
+
+        assertTrue(report.title.contains("ದಾಖಲೆ ಆವೃತ್ತಿ"))
+        assertEquals("RECORD_HASH", report.recordSha256)
+        assertEquals("PREVIOUS_HASH", report.previousVersionSha256)
+        assertEquals(11, report.previewSections.size)
+        report.previewSections.forEach { (heading, body) ->
+            assertTrue("Expected Kannada heading: $heading", heading.any { it in '\\u0C80'..'\\u0CFF' })
+            assertTrue("Expected Kannada report body in section: $heading", body.any { it in '\\u0C80'..'\\u0CFF' })
+        }
+        assertTrue(report.previewSections.values.joinToString("\\n").contains("SHA-256"))
+        assertTrue(report.previewSections.values.joinToString("\\n").contains(timestamp))
+    }
+
+    @Test
     fun reportExporter_embedsSyntheticWatermarkInDocxAndXlsx() {
         val ctx = RuntimeEnvironment.getApplication()
         val exporter = LocalReportDocumentExporter(ctx)
