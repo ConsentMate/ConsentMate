@@ -190,6 +190,9 @@ private fun TimeAndLocationIntegrityCard(
     onOpenVersionHistory: () -> Unit
 ) {
     val language = LocalAppLanguage.current
+    val localizeIntegrityText: (String) -> String = { value ->
+        if (language.localeCode == "mr-IN") ConsentReportLocalization.systemText(value, language.localeCode) else value
+    }
     val ext = LocalConsentMateColors.current
     ConsentMateCard(
         borderColor = if (integrity.clockDiscrepancyDetected || !integrity.continuityIntact) {
@@ -276,9 +279,9 @@ private fun TimeAndLocationIntegrityCard(
                 stringResource(R.string.ui_localized_timeline_boot_value, bootCountLabel, continuityLabel)
             )
             val gnssSuffix = integrity.gnssTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), ConsentReportLocalization.systemText(integrity.gnssTimeSource, language.localeCode) + gnssSuffix)
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), localizeIntegrityText(integrity.gnssTimeSource) + gnssSuffix)
             val netSuffix = integrity.networkTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_network_time), ConsentReportLocalization.systemText(integrity.networkTimeSource, language.localeCode) + netSuffix)
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_network_time), localizeIntegrityText(integrity.networkTimeSource) + netSuffix)
             TelemetryRow(
                 localizedUiText("GPS Coordinates"),
                 if (profile.hasLocation) {
@@ -295,7 +298,7 @@ private fun TimeAndLocationIntegrityCard(
                     localizedUiText("Not yet captured")
                 }
             )
-            TelemetryRow(localizedUiText("Timezone / Location"), ConsentReportLocalization.systemText(integrity.timezoneLocationNote, language.localeCode))
+            TelemetryRow(localizedUiText("Timezone / Location"), localizeIntegrityText(integrity.timezoneLocationNote))
             TelemetryRow(
                 localizedUiText("Cross-Device Clock"),
                 integrity.crossDeviceClockSkewMillis?.let {
@@ -304,7 +307,7 @@ private fun TimeAndLocationIntegrityCard(
                 } ?: "${localizedUiText("Pair partner to compare clocks")} · " +
                     "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
             )
-            TelemetryRow(localizedUiText("Root Check (Info Only)"), ConsentReportLocalization.systemText(integrity.rootIndicatorDetails, language.localeCode))
+            TelemetryRow(localizedUiText("Root Check (Info Only)"), localizeIntegrityText(integrity.rootIndicatorDetails))
 
             Surface(
                 shape = MaterialTheme.shapes.small,
