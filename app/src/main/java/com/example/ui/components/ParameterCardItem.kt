@@ -58,6 +58,7 @@ import com.example.ui.util.localizedConditionTypeLabel
 import com.example.ui.util.localizedConditionAckStatus
 import com.example.ui.util.localizedCatalogueEntryName
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedMarathiParticipantLabel
 import com.example.ui.util.localizedCatalogueDefinition
 import com.example.ui.util.localizedParameterStatusLabel
 import com.example.ui.util.localizedVoteLabel
@@ -216,13 +217,13 @@ fun ParameterItemCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "${localizedUiText(localParticipantLabel)}: ${localizedVoteLabel(parameter.localVote)}",
+                    text = "${localizedMarathiParticipantLabel(localParticipantLabel)}: ${localizedVoteLabel(parameter.localVote)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = if (hidePartnerVote) {
-                        "${localizedUiText(partnerParticipantLabel)}: ${stringResource(R.string.parameter_partner_hidden)}"
+                        "${localizedMarathiParticipantLabel(partnerParticipantLabel)}: ${stringResource(R.string.parameter_partner_hidden)}"
                     } else {
                         "${localizedUiText(partnerParticipantLabel)}: ${localizedVoteLabel(parameter.partnerVote)}"
                     },
