@@ -294,7 +294,7 @@ internal object ConsentReportBuilder {
                 appendLine("चिकित्सा और निर्णय क्षमता सूचना: ${ConsentReportLocalization.medicalCapacityNotice(languageCode)}")
                                 append("निर्मित प्रारूप: ${ConsentReportLocalization.formatLabel(format, languageCode)} (${ConsentReportLocalization.classification(format, languageCode)}). ConsentMate केवल प्रतिभागियों द्वारा स्वतंत्र रूप से घोषित प्राथमिकताओं और तकनीकी घटनाओं को दर्ज करता है। देखभाल-पश्चात प्रविष्टियाँ बताई गई प्राथमिकताएँ हैं, कानूनी रूप से प्रवर्तनीय वचन नहीं। वास्तविक सहमति स्वैच्छिक, विशिष्ट, निरंतर और वापस ली जा सकने वाली होती है। यह रिपोर्ट कानूनी पहचान, आयु, मानसिक क्षमता, नशे के प्रभाव से मुक्त होने या वास्तविक / निरंतर सहमति का प्रमाण नहीं है। यह भारतीय साक्ष्य अधिनियम (BSA), 2023 की धाराओं 57, 61 या 63 अथवा किसी अन्य कानून के अंतर्गत कानूनी प्रवर्तनीयता या न्यायालय में स्वीकार्यता की गारंटी भी नहीं देती।")
             }
- else if (ConsentReportLocalization.isKannada(languageCode)) {
+        } else if (ConsentReportLocalization.isKannada(languageCode)) {
             sections.clear()
             if (isSimulated) sections[ConsentReportLocalization.section(0, "Developer Sandbox Watermark", "", languageCode)] =
                 ConsentReportLocalization.syntheticWatermark(languageCode) + " — ವೈಯಕ್ತಿಕ ಪರಿಶೀಲನೆಗಾಗಿ ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಮೋಡ್‌ನಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ."
