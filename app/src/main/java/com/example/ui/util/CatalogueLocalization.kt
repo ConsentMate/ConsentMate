@@ -811,6 +811,95 @@ fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
  * English source text remains the canonical fallback for every other locale.
  */
 fun localizedUiTextForLocale(english: String, localeCode: String): String {
+    if (localeCode == "mr-IN") {
+        val exactMarathi = mapOf(
+            "Developer Mode" to "डेव्हलपर मोड",
+            "Direct Solo Testing Access" to "थेट स्वतंत्र चाचणी प्रवेश",
+            "Developer Mode Disabled" to "डेव्हलपर मोड अक्षम केला आहे",
+            "Developer Mode is unavailable in this build." to "या बिल्डमध्ये डेव्हलपर मोड उपलब्ध नाही.",
+            "Access Code" to "प्रवेश संकेतांक",
+            "Hide code" to "संकेतांक लपवा",
+            "Show code" to "संकेतांक दाखवा",
+            "Verify Developer Code" to "डेव्हलपर संकेतांक पडताळा",
+            "Return to Normal Launch" to "सामान्य प्रारंभाकडे परत जा",
+            "Developer Test Dashboard" to "डेव्हलपर चाचणी डॅशबोर्ड",
+            "Quick Solo Setup" to "जलद स्वतंत्र मांडणी",
+            "Open Session Dashboard" to "सत्र डॅशबोर्ड उघडा",
+            "Test Underage Rejection" to "अल्पवयीन नकाराची चाचणी",
+            "Test Selfie Rejection" to "सेल्फी नकाराची चाचणी",
+            "Test Version Conflict" to "आवृत्ती-विरोधाची चाचणी",
+            "Test Immediate Withdrawal" to "तात्काळ माघारीची चाचणी",
+            "Sandbox Maintenance" to "सँडबॉक्स देखभाल",
+            "Exit Developer Mode" to "डेव्हलपर मोडमधून बाहेर पडा",
+            "No Timeline Events Match Filter" to "फिल्टरशी जुळणाऱ्या कालरेषेवरील घटना नाहीत",
+            "Clear Filter" to "फिल्टर काढा",
+            "Simulated" to "अनुकरण केलेले",
+            "UTC & Timezone" to "UTC आणि वेळ क्षेत्र",
+            "GNSS Time" to "GNSS वेळ",
+            "Network Time" to "नेटवर्क वेळ",
+            "Confirm Mutual Authentication Code" to "परस्पर प्रमाणीकरण संकेतांकाची पुष्टी करा",
+            "Partner Profile Summary" to "भागीदार प्रोफाइल सारांश",
+            "18+ Declared" to "18 वर्षांपेक्षा अधिक वय घोषित",
+            "Check Age" to "वय तपासा",
+            "Self-declared; not government-verified" to "स्वतः घोषित केलेले; शासनाकडून पडताळलेले नाही",
+            "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect." to "Bluetooth जोडणी तुटली. पुन्हा जोडणी होईपर्यंत सामायिक संपादने आणि पुष्ट्या थांबवल्या आहेत.",
+            "Unable to add custom agreement." to "सानुकूल करार जोडता आला नाही.",
+            "Unable to attach condition." to "अट जोडता आली नाही.",
+            "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "संमती तात्काळ मागे घेतली. आधीच्या पुष्ट्या आता वैध नाहीत आणि स्थानिक संयुक्त सेल्फी हटवली आहे.",
+            "Unable to generate report." to "अहवाल तयार करता आला नाही.",
+            "Camera unavailable." to "कॅमेरा उपलब्ध नाही.",
+            "Running on-device face detection..." to "डिव्हाइसवरच चेहरा शोध सुरू आहे...",
+            "Camera capture failed." to "कॅमेऱ्याद्वारे प्रतिमा टिपणे अयशस्वी झाले.",
+            "Faces Detected" to "चेहरे आढळले",
+            "Acknowledge Condition" to "अट मान्य करा",
+            "Acknowledged ✓" to "मान्य केले ✓",
+            "Decline Condition" to "अट नाकारा",
+            "Declined ✕" to "नाकारले ✕",
+            "Partner:" to "भागीदार:",
+            "Local Response: " to "स्थानिक प्रतिसाद: ",
+            "Custom Agreement Added: " to "सानुकूल करार जोडला: ",
+            "Condition Attached: " to "अट जोडली: ",
+            "Condition Acknowledged: " to "अट मान्य केली: ",
+            "Condition Declined: " to "अट नाकारली: ",
+            "Partner Updated Response: " to "भागीदाराचा प्रतिसाद अद्ययावत केला: ",
+            "Partner Added Custom Agreement: " to "भागीदाराने सानुकूल करार जोडला: ",
+            "Partner Attached Condition: " to "भागीदाराने अट जोडली: ",
+            "Partner Updated Condition: " to "भागीदाराने अट अद्ययावत केली: ",
+            "Legal & Identity Disclosures Accepted" to "कायदेशीर आणि ओळखविषयक खुलासे मान्य केले",
+            "Encrypted Local Profile Saved" to "कूटबद्ध स्थानिक प्रोफाइल जतन केले",
+            "SAS Pairing Code Confirmed Locally" to "SAS जोडणी संकेतांकाची स्थानिक पुष्टी केली",
+            "Partner Session Disconnected" to "भागीदाराचे सत्र डिस्कनेक्ट झाले",
+            "Joint Selfie Approval Sent" to "संयुक्त सेल्फीची मंजुरी पाठवली",
+            "Joint Selfie Rejected Locally" to "संयुक्त सेल्फी स्थानिक पातळीवर नाकारली",
+            "Elapsed:" to "गेलेला कालावधी:",
+            "Uptime:" to "कार्यरत कालावधी:",
+            "Boot count:" to "बूट संख्या:",
+            "Continuity intact:" to "सातत्य अबाधित:",
+            "Not yet captured" to "अद्याप टिपलेले नाही",
+            "Timezone / Location" to "वेळ क्षेत्र / स्थान",
+            "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
+            "Root Check (Info Only)" to "रूट तपासणी (फक्त माहितीसाठी)",
+            "Tag:" to "टॅग:",
+            "Coords:" to "निर्देशांक:",
+            "Reported Location:" to "नोंदवलेले स्थान:",
+            "Installation ID:" to "स्थापना ID:",
+            "Unavailable" to "उपलब्ध नाही",
+            "Pending" to "प्रलंबित"
+        )
+        exactMarathi[english]?.let { return it }
+        return when {
+            english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
+            english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
+            english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
+            english.startsWith("Bluetooth discovery failed: ") -> "Bluetooth उपकरण शोध अयशस्वी: " + english.removePrefix("Bluetooth discovery failed: ")
+            english.startsWith("Connecting to ") && english.endsWith("...") -> "जोडणी सुरू आहे: " + english.removePrefix("Connecting to ").removeSuffix("...")
+            english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") -> "सहभागी हँडशेकची देवाणघेवाण सुरू आहे: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
+            english.startsWith("Version ") -> english.replace("Version ", "आवृत्ती ")
+            english.startsWith("Boot #") -> english.replace("Boot #", "बूट क्रमांक ")
+            english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
+            else -> english
+        }
+    }
     if (localeCode == "kn-IN") {
         val exactKannada = mapOf(
             "Developer Mode" to "ಡೆವಲಪರ್ ಮೋಡ್",
