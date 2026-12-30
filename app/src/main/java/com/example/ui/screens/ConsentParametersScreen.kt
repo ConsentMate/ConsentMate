@@ -5,6 +5,7 @@ import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCatalogueSearchText
 import com.example.ui.util.localizedConsentParameterTitle
 import com.example.ui.util.localizedOutstandingParticipants
+import com.example.ui.util.localizedMarathiParticipantLabel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -592,11 +593,11 @@ fun ConsentParametersScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(text = "${localizedUiText(localParticipantLabel)}: ${stringResource(if (sessionState.localParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
+                                    Text(text = "${localizedMarathiParticipantLabel(localParticipantLabel)}: ${stringResource(if (sessionState.localParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.localParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Text(text = "${localizedUiText(partnerParticipantLabel)}: ${stringResource(if (sessionState.partnerParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
+                                    Text(text = "${localizedMarathiParticipantLabel(partnerParticipantLabel)}: ${stringResource(if (sessionState.partnerParametersConfirmed) R.string.params_status_confirmed else R.string.params_status_pending)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = if (sessionState.partnerParametersConfirmed) ext.success else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
