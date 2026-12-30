@@ -123,6 +123,60 @@ class ExampleInstrumentedTest {
         }
     }
 
+    /**
+     * Exercises the actual ConsentMate PDF report renderer with long Marathi content.
+     * This validates Devanagari shaping and pagination on API 24/25 Android runtimes.
+     */
+    @Test
+    fun consentMatePdfExporterRendersMultipageMarathiReport() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val exporter = com.example.data.service.LocalReportDocumentExporter(context)
+        val output = File(context.cacheDir, "consentmate-mr-${UUID.randomUUID()}.pdf")
+        val repeatedMarathi = ("हा कृत्रिम चाचणी परिच्छेद आहे. देवनागरी अक्षरे, मात्रा, जोडाक्षरे, " +
+            "लांब वर्णने आणि पृष्ठ-विभाजन तपासले जात आहे. ").repeat(80)
+        val report = ConsentReport(
+            id = "mr-pdf-instrumentation-${UUID.randomUUID()}",
+            title = "मराठी संमती अहवाल — बहुपृष्ठ चाचणी",
+            format = ReportFormat.PDF,
+            createdAtMillis = System.currentTimeMillis(),
+            utcIsoTimestamp = "2026-12-30T00:00:00Z",
+            sessionId = "synthetic-mr-session",
+            versionNumber = 1,
+            recordSha256 = "a".repeat(64),
+            previousVersionSha256 = "0".repeat(64),
+            participantsSummary = "कृत्रिम चाचणी सहभागी",
+            agreedCount = 1,
+            pendingCount = 0,
+            rejectedCount = 0,
+            withdrawnCount = 0,
+            timelineCount = 1,
+            selfieSha256Preview = "b".repeat(16),
+            previewSections = linkedMapOf(
+                "डेव्हलपर चाचणी सूचना" to "डेव्हलपर चाचणी — कृत्रिम डेटा — वैध पुरावा नाही.",
+                "मराठी अहवाल मजकूर" to repeatedMarathi,
+                "कायदेशीर व्याप्ती" to "हा अहवाल कायदेशीर ओळख, वय, मानसिक क्षमता किंवा वास्तविक संमतीचा पुरावा नाही."
+            ),
+            isSimulated = true
+        )
+
+        try {
+            val writePdf = exporter.javaClass
+                .getDeclaredMethod("writePdf", File::class.java, ConsentReport::class.java, String::class.java)
+                .apply { isAccessible = true }
+            writePdf.invoke(exporter, output, report, "mr-IN")
+
+            assertTrue("Marathi PDF must be created", output.isFile)
+            assertTrue("Marathi PDF must contain a non-empty document", output.length() > 700L)
+            val bytes = output.readBytes()
+            assertEquals("%PDF-", bytes.copyOfRange(0, 5).toString(Charsets.US_ASCII))
+            val pdfStructure = bytes.toString(Charsets.ISO_8859_1)
+            val pageObjects = Regex("/Type\\s*/Page\\b").findAll(pdfStructure).count()
+            assertTrue("Long Marathi report should paginate to multiple PDF pages", pageObjects >= 2)
+        } finally {
+            output.delete()
+        }
+    }
+
     @Test
     fun useAppContext() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
