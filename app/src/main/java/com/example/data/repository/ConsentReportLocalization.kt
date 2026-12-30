@@ -445,7 +445,10 @@ internal object ConsentReportLocalization {
             value.startsWith("Root binary indicator detected (") ->
                 value.replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (").replace(" path)", " ಮಾರ್ಗ)")
             value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
-                value.replace(". Recorded for transparency only — device access is NOT restricted.", ". ಪಾರದರ್ಶಕತೆಗಾಗಿ ಮಾತ್ರ ದಾಖಲಿಸಲಾಗಿದೆ — ಸಾಧನ ಪ್ರವೇಶವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ.")
+                value.replace("Build tags contain test-keys", "ಬಿಲ್ಡ್ ಟ್ಯಾಗ್‌ಗಳಲ್ಲಿ test-keys ಇವೆ")
+                    .replace("Root binary indicator detected (", "ರೂಟ್ ಬೈನರಿ ಸೂಚಕ ಪತ್ತೆಯಾಗಿದೆ (")
+                    .replace(" path)", " ಮಾರ್ಗ)")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". ಪಾರದರ್ಶಕತೆಗಾಗಿ ಮಾತ್ರ ದಾಖಲಿಸಲಾಗಿದೆ — ಸಾಧನ ಪ್ರವೇಶವನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ.")
             value == "Identifies software build only. Developer does NOT witness, verify, or certify participant identity or interaction truth." ->
                 "ಇದು ಸಾಫ್ಟ್‌ವೇರ್ ಬಿಲ್ಡ್ ಅನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ. ಡೆವಲಪರ್ ಭಾಗವಹಿಸುವವರ ಗುರುತು ಅಥವಾ ಸಂವಹನದ ಸತ್ಯತೆಯನ್ನು ವೀಕ್ಷಿಸುವುದಿಲ್ಲ, ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ ಅಥವಾ ಪ್ರಮಾಣೀಕರಿಸುವುದಿಲ್ಲ."
             value.startsWith("Timezone (") && value.contains(" aligns within normal political/solar bounds for ") -> {
