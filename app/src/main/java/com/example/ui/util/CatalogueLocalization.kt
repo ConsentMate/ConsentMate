@@ -1099,7 +1099,6 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Developer Mode: Bluetooth connection dropped. Shared edits paused." to "डेव्हलपर मोड: Bluetooth जोडणी तुटली. सामायिक संपादने थांबवली.",
             "Developer Mode: Joint selfie approved by both participants (2 faces detected)." to "डेव्हलपर मोड: दोन्ही सहभागीनी संयुक्त सेल्फी मंजूर केली (2 चेहरे आढळले).",
             "Developer Mode: " to "डेव्हलपर मोड: ",
-        )
             "Local Workspace Initialized" to "स्थानिक कार्यक्षेत्र सुरू केले.",
             "Prepared offline session workspace with monotonic and UTC time tracking." to "मोनोटोनिक आणि UTC वेळ नोंदीसह ऑफलाइन सत्र कार्यक्षेत्र तयार केले.",
             "Developer Sandbox Workspace" to "डेव्हलपर सँडबॉक्स कार्यक्षेत्र",
@@ -1242,9 +1241,8 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Not selected" to "निवडलेले नाही",
             "This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios." to "या डिव्हाइस किंवा एम्युलेटरमध्ये Bluetooth हार्डवेअर अडॅप्टर उपलब्ध नाही. प्रत्यक्ष Bluetooth रेडिओशिवाय भागीदाराशी जोडणी करता येणार नाही.",
             "Profile Ready -> Bluetooth 1:1 -> Fresh Selfie -> Mutual Image Approval -> Parameters Unlocked -> Mutual Version Confirm -> Report Available" to "प्रोफाइल तयार -> Bluetooth 1:1 जोडणी -> नवीन संयुक्त सेल्फी -> प्रतिमेला परस्पर मंजुरी -> घटक अनलॉक -> आवृत्तीची परस्पर पुष्टी -> अहवाल उपलब्ध",
-            "Quiet lighting & phone switched off" to "मंद प्रकाश आणि फोन बंद केला",
-)
-            "Consent Withdrawn Immediately" to "संमती तात्काळ मागे घेतली",
+            "Quiet lighting & phone switched off" to "मंद प्रकाश आणि फोन बंद केला",            "Consent Withdrawn Immediately" to "संमती तात्काळ मागे घेतली",
+        )
         exactMarathi[english]?.let { return it }
         return when {
             english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: ")
