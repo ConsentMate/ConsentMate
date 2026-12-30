@@ -89,3 +89,17 @@ def main():
         else:
             print(f"PASS {directory.name}: {len(translated)} strings; keys/placeholders match" + ("; all non-empty values contain expected locale script" if directory.name in {"values-kn-rIN", "values-mr-rIN"} else ""))
 
+
+    if errors:
+        print(f"Localization validation failed for {len(errors)} locale(s).")
+        return 1
+    print("All locale resources passed validation.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(1)
