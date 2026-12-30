@@ -39,15 +39,15 @@ class MarathiLocalizationCoverageTest {
         )
 
         assertTrue(bluetooth.startsWith("Bluetooth जोडणी तुटली."))
-        assertTrue(selfie.startsWith("डिव्हाइसवर चेहरा ओळखणे अयशस्वी झाले."))
+        assertTrue(selfie.startsWith("डिव्हाइसवरील चेहरा शोध अयशस्वी झाला."))
         assertFalse(bluetooth.contains("Shared edits"))
         assertFalse(selfie.contains("Please retake"))
     }
 
     @Test
     fun dynamicConnectionMessageLocalizesItsSystemTextButPreservesPeerName() {
-        val message = localizedUiTextForLocale("Connecting to Alex's phone...", "mr-IN")
-        assertTrue(message.startsWith("कनेक्ट केले जात आहे:"))
+        val message = localizedUiTextForLocale("Local participant selected Alex (status: Agreed)", "mr-IN")
+        assertTrue(message.startsWith("स्थानिक सहभागीने निवडले:"))
         assertTrue(message.contains("Alex's phone"))
     }
 
