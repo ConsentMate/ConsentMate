@@ -892,6 +892,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Not yet captured" to "अद्याप टिपलेले नाही",
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
+            "GPS Coordinates" to "GPS स्थान-निर्देशांक",
+            "vs partner" to "भागीदाराच्या तुलनेत",
+            "BT interruptions" to "Bluetooth व्यत्यय",
+            "Pair partner to compare clocks" to "घड्याळांची तुलना करण्यासाठी भागीदाराशी जोडा",
             "Root Check (Info Only)" to "रूट तपासणी (फक्त माहितीसाठी)",
             "Tag:" to "टॅग:",
             "Coords:" to "निर्देशांक:",
@@ -1428,6 +1432,13 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
             english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
+            english.contains("Wall clock drifted ") ||
+                english.contains("Android reported ") ||
+                english.contains("Timezone and GPS longitude show an offset discrepancy.") ||
+                english.contains("Device reported mock-location indicator on coordinate capture.") ||
+                english.contains("Cross-device clock difference is ") ||
+                english.contains("Device boot count changed during session") ->
+                localizedMarathiIntegrityReason(english)
             else -> english
         }
     }
@@ -2233,6 +2244,34 @@ fun localizedOutstandingParticipants(
 }
 
 @Composable
+private fun localizedMarathiIntegrityReason(reason: String): String {
+    var localized = reason
+    localized = localized.replace(Regex("Wall clock drifted (\\\\d+)s relative to monotonic elapsed time\\\\.")) { match ->
+        "घड्याळ आणि मोनोटोनिक गेलेल्या वेळेत ${match.groupValues[1]} सेकंदांचा फरक आढळला."
+    }
+    localized = localized.replace(Regex("Android reported (\\\\d+) system clock change event\\\\(s\\\\) during session\\\\.")) { match ->
+        "या सत्रादरम्यान Android ने प्रणाली घड्याळातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Android reported (\\\\d+) timezone change event\\\\(s\\\\) during session\\\\.")) { match ->
+        "या सत्रादरम्यान Android ने वेळ क्षेत्रातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Device boot count changed during session \\\\(([^)]*) -> ([^)]*)\\\\)\\\\.")) { match ->
+        "सत्रादरम्यान डिव्हाइसचा बूट क्रमांक बदलला (${match.groupValues[1]} → ${match.groupValues[2]})."
+    }
+    localized = localized.replace(Regex("Cross-device clock difference is (-?\\\\d+)s\\\\.")) { match ->
+        "डिव्हाइसांमधील घड्याळात ${match.groupValues[1]} सेकंदांचा फरक आहे."
+    }
+    localized = localized.replace(
+        "Timezone and GPS longitude show an offset discrepancy.",
+        "वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत आढळली."
+    )
+    localized = localized.replace(
+        "Device reported mock-location indicator on coordinate capture.",
+        "स्थान-निर्देशांक नोंदवताना डिव्हाइसने बनावट स्थान निर्देशक नोंदवला."
+    )
+    return localized
+}
+
 fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
     localizedCategoryTitle(entry.category),
     localizedCategorySubtitle(entry.category),
