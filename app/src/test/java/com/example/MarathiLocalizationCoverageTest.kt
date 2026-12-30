@@ -45,6 +45,7 @@ class MarathiLocalizationCoverageTest {
         assertFalse(bluetooth.contains("Shared edits"))
         assertFalse(selfie.contains("Please retake"))
         val bluetoothStatuses = listOf(
+            "Scan finished. Select a paired ConsentMate device or start Host Listening.",
             "No Bluetooth hardware radio is available on this device/emulator.",
             "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner.",
             "Scanning nearby Bluetooth devices...",
@@ -70,6 +71,9 @@ class MarathiLocalizationCoverageTest {
         selfieStatuses.forEach { source ->
             assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
         }
+        val dashboard = localizedUiTextForLocale("Locked 1:1 with Alex Phone · Interruptions: 2", "mr-IN")
+        assertTrue(dashboard.contains("Alex Phone"))
+        assertTrue(dashboard.contains("व्यत्यय: 2"))
     }
 
     @Test
