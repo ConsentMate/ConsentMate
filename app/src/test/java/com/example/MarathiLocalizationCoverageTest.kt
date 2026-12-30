@@ -192,6 +192,7 @@ class MarathiLocalizationCoverageTest {
         assertEquals("सहभागी अ", localizedUiTextForLocale("Participant A", "mr-IN"))
         assertEquals("सहभागी अ (तुम्ही)", localizedUiTextForLocale("Participant A (You)", "mr-IN"))
         assertEquals("प्रमाणित भागीदार", localizedUiTextForLocale("Authenticated Partner", "mr-IN"))
+        assertEquals("Alex (तुम्ही)", localizedUiTextForLocale("Alex (You)", "mr-IN"))
         assertEquals("तुम्ही", localizedUiTextForLocale("You", "mr-IN"))
         assertEquals(
             "भागीदार: भागीदार जोडलेला नाही",
