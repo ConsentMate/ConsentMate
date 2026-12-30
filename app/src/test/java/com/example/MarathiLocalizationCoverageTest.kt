@@ -3,6 +3,7 @@ package com.example
 import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCustomActivityValidationError
 import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedMarathiIntegrityReasonForUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,6 +22,7 @@ class MarathiLocalizationCoverageTest {
         assertEquals("डेव्हलपर मोड", localizedUiTextForLocale("Developer Mode", "mr-IN"))
         assertEquals("अहवाल तयार करा", localizedUiTextForLocale("Report Generate", "mr-IN"))
         assertEquals("चेहरे आढळले", localizedUiTextForLocale("Faces Detected", "mr-IN"))
+        assertEquals("PackageManager कडून माहिती उपलब्ध नाही", localizedUiTextForLocale("Unavailable from PackageManager", "mr-IN"))
         assertEquals(
             "अहवाल तयार करता आला नाही.",
             localizedUiTextForLocale("Unable to generate report.", "mr-IN")
@@ -42,6 +44,32 @@ class MarathiLocalizationCoverageTest {
         assertTrue(selfie.startsWith("डिव्हाइसवरील चेहरा शोध अयशस्वी झाला."))
         assertFalse(bluetooth.contains("Shared edits"))
         assertFalse(selfie.contains("Please retake"))
+        val bluetoothStatuses = listOf(
+            "No Bluetooth hardware radio is available on this device/emulator.",
+            "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner.",
+            "Scanning nearby Bluetooth devices...",
+            "Android could not start Bluetooth discovery.",
+            "Code confirmed locally. Waiting for partner to confirm on their phone...",
+            "Partner confirmed the code. Confirm on this device to complete pairing.",
+            "1-to-1 partner session authenticated and locked.",
+            "Encrypted participant profile received. Waiting for partner acknowledgement...",
+            "Partner acknowledged your encrypted profile. Waiting for their profile..."
+        )
+        bluetoothStatuses.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
+        val selfieStatuses = listOf(
+            "Encrypted locally; active Bluetooth connection is required before partner can approve this image.",
+            "Partner phone was notified that the previous selfie was cleared.",
+            "Previous selfie cleared on this device. Partner notification was not delivered; reconnect before continuing.",
+            "You rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session.",
+            "Your partner rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session.",
+            "Approved on this phone. Waiting for partner's independent approval...",
+            "Partner approved. Review the image and make your independent decision."
+        )
+        selfieStatuses.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
     }
 
     @Test
@@ -140,6 +168,30 @@ class MarathiLocalizationCoverageTest {
     fun spreadsheetScopeNoticeLabelIsMarathiWithoutChangingEnglishDefault() {
         assertEquals("व्याप्तीविषयक सूचना", ConsentReportLocalization.scopeNoticeLabel("mr-IN"))
         assertEquals("Scope Notice", ConsentReportLocalization.scopeNoticeLabel("en-IN"))
+    }
+
+    @Test
+    fun timelineIntegrityReasonsAreMarathiAndKeepMeasuredValues() {
+        val reason = "Wall clock drifted 12s relative to monotonic elapsed time. " +
+            "Android reported 2 system clock change event(s) during session. " +
+            "Timezone and GPS longitude show an offset discrepancy. " +
+            "Device reported mock-location indicator on coordinate capture. " +
+            "Device boot count changed during session (10 -> 11). " +
+            "Cross-device clock difference is -45s."
+        val localized = localizedMarathiIntegrityReasonForUi(reason, "mr-IN")
+
+        assertTrue(localized.contains("12 सेकंदांचा फरक"))
+        assertTrue(localized.contains("2 घटना"))
+        assertTrue(localized.contains("वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत"))
+        assertTrue(localized.contains("बनावट स्थान निर्देशक"))
+        assertTrue(localized.contains("बूट क्रमांक बदलला (10 → 11)"))
+        assertTrue(localized.contains("-45 सेकंदांचा फरक"))
+        assertFalse(localized.contains("Wall clock drifted"))
+        assertFalse(localized.contains("Android reported"))
+        assertEquals(reason, localizedMarathiIntegrityReasonForUi(reason, "en-IN"))
+        assertEquals("GPS स्थान-निर्देशांक", localizedUiTextForLocale("GPS Coordinates", "mr-IN"))
+        assertEquals("होय", localizedUiTextForLocale("Yes", "mr-IN"))
+        assertEquals("नाही", localizedUiTextForLocale("No", "mr-IN"))
     }
 
     @Test
