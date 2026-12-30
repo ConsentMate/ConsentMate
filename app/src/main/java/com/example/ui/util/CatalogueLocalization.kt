@@ -892,12 +892,19 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Not yet captured" to "अद्याप टिपलेले नाही",
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
+            "GPS Coordinates" to "GPS स्थान-निर्देशांक",
+            "Yes" to "होय",
+            "No" to "नाही",
+            "vs partner" to "भागीदाराच्या तुलनेत",
+            "BT interruptions" to "Bluetooth व्यत्यय",
+            "Pair partner to compare clocks" to "घड्याळांची तुलना करण्यासाठी भागीदाराशी जोडा",
             "Root Check (Info Only)" to "रूट तपासणी (फक्त माहितीसाठी)",
             "Tag:" to "टॅग:",
             "Coords:" to "निर्देशांक:",
             "Reported Location:" to "नोंदवलेले स्थान:",
             "Installation ID:" to "स्थापना ID:",
             "Unavailable" to "उपलब्ध नाही",
+            "Unavailable from PackageManager" to "PackageManager कडून माहिती उपलब्ध नाही",
             "Pending" to "प्रलंबित",
             "Ready" to "तयार",
             "Active" to "सक्रिय",
@@ -1054,6 +1061,16 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie." to "टिपलेली प्रतिमा रिकामी आहे किंवा 8 MiB हस्तांतरण मर्यादेपेक्षा मोठी आहे. कृपया पुन्हा सेल्फी घ्या.",
             "Both participants confirmed the code. Exchanging encrypted participant profiles..." to "दोन्ही सहभागीनी संकेतांकाची पुष्टी केली. कूटबद्ध सहभागी प्रोफाइलची देवाणघेवाण सुरू आहे...",
             "Scan finished. No nearby ConsentMate devices detected." to "शोध पूर्ण झाला. जवळपास कोणतेही ConsentMate डिव्हाइस आढळले नाही.",
+            "Scan finished. Select a paired ConsentMate device or start Host Listening." to "शोध पूर्ण झाला. जोडलेले ConsentMate डिव्हाइस निवडा किंवा होस्ट म्हणून जोडणीची प्रतीक्षा सुरू करा.",
+            "No Bluetooth hardware radio is available on this device/emulator." to "या डिव्हाइस/इम्युलेटरमध्ये Bluetooth रेडिओ उपलब्ध नाही.",
+            "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner." to "Bluetooth बंद आहे. भागीदार शोधण्यासाठी किंवा त्याच्या जोडणीची प्रतीक्षा करण्यासाठी Bluetooth सुरू करा.",
+            "Scanning nearby Bluetooth devices..." to "जवळील Bluetooth डिव्हाइस शोधत आहे...",
+            "Android could not start Bluetooth discovery." to "Android ला Bluetooth उपकरणांचा शोध सुरू करता आला नाही.",
+            "Code confirmed locally. Waiting for partner to confirm on their phone..." to "संकेतांकाची स्थानिक पुष्टी झाली. भागीदाराच्या फोनवरील पुष्टीची प्रतीक्षा आहे...",
+            "Partner confirmed the code. Confirm on this device to complete pairing." to "भागीदाराने संकेतांकाची पुष्टी केली. जोडणी पूर्ण करण्यासाठी या डिव्हाइसवर पुष्टी करा.",
+            "1-to-1 partner session authenticated and locked." to "1-ते-1 भागीदार सत्राचे प्रमाणीकरण झाले आणि ते लॉक केले.",
+            "Encrypted participant profile received. Waiting for partner acknowledgement..." to "कूटबद्ध सहभागी प्रोफाइल प्राप्त झाले. भागीदाराच्या पोचपावतीची प्रतीक्षा आहे...",
+            "Partner acknowledged your encrypted profile. Waiting for their profile..." to "भागीदाराने तुमच्या कूटबद्ध प्रोफाइलची पोचपावती दिली. त्यांच्या प्रोफाइलची प्रतीक्षा आहे...",
             "Bluetooth discovery stopped." to "Bluetooth उपकरण शोध थांबवला.",
             "Bluetooth adapter ready to scan or listen." to "Bluetooth अडॅप्टर शोध किंवा जोडणीसाठी प्रतीक्षेस तयार आहे.",
             "Bluetooth scan/connect permissions are required." to "Bluetooth शोध/जोडणीसाठी परवानग्या आवश्यक आहेत.",
@@ -1076,6 +1093,13 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Secure Bluetooth key agreement failed. Pairing was stopped." to "सुरक्षित Bluetooth की करार अयशस्वी झाला. जोडणी थांबवली.",
             "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "प्राप्त सेल्फी प्रतिमा अखंडता तपासणी किंवा चेहरा-मोजणी पडताळणीत अयशस्वी झाली. कोणतीही प्रतिमा स्वीकारली नाही.",
             "Received selfie image could not be decoded." to "प्राप्त सेल्फी प्रतिमा डीकोड करता आली नाही.",
+            "Encrypted locally; active Bluetooth connection is required before partner can approve this image." to "प्रतिमा स्थानिकरीत्या कूटबद्ध केली आहे; भागीदाराने मंजुरी देण्यापूर्वी सक्रिय Bluetooth जोडणी आवश्यक आहे.",
+            "Partner phone was notified that the previous selfie was cleared." to "मागील सेल्फी हटवल्याची सूचना भागीदाराच्या फोनवर पाठवली.",
+            "Previous selfie cleared on this device. Partner notification was not delivered; reconnect before continuing." to "या डिव्हाइसवरील मागील सेल्फी हटवली. भागीदाराला सूचना पोहोचली नाही; पुढे जाण्यापूर्वी पुन्हा जोडणी करा.",
+            "You rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session." to "तुम्ही ही संयुक्त सेल्फी नाकारली. मंजुऱ्या अवैध ठरवल्या आहेत. नवीन सेल्फी घ्या किंवा सत्र बंद करा.",
+            "Your partner rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session." to "तुमच्या भागीदाराने ही संयुक्त सेल्फी नाकारली. मंजुऱ्या अवैध ठरवल्या आहेत. नवीन सेल्फी घ्या किंवा सत्र बंद करा.",
+            "Approved on this phone. Waiting for partner's independent approval..." to "या फोनवर मंजुरी दिली. भागीदाराच्या स्वतंत्र मंजुरीची प्रतीक्षा आहे...",
+            "Partner approved. Review the image and make your independent decision." to "भागीदाराने मंजुरी दिली. प्रतिमेचे पुनरावलोकन करा आणि स्वतंत्र निर्णय घ्या.",
             "Validating partner selfie on this device..." to "या डिव्हाइसवर भागीदाराच्या सेल्फीची पडताळणी सुरू आहे...",
             "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "भागीदाराने नवीन प्रतिमेसाठी आधीची सेल्फी हटवली. नवीन संयुक्त सेल्फी घ्या.",
             "Validating captured selfie on this device..." to "टिपलेल्या सेल्फीची या डिव्हाइसवर पडताळणी सुरू आहे...",
@@ -1390,7 +1414,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Partner ECDSA Signature:") -> english.replace("Partner ECDSA Signature:", "भागीदार ECDSA स्वाक्षरी:").replace("(Key:", "(की:")
             english.startsWith("Signature Scope:") -> english.replace("Signature Scope:", "स्वाक्षरीची व्याप्ती:").replace("they are NOT digital signatures of this exported", "त्या निर्यात केलेल्या फाइलच्या डिजिटल स्वाक्षऱ्या नाहीत:")
             english.startsWith("Verification Scope:") -> english.replace("Verification Scope:", "पडताळणीची व्याप्ती:")
-            english.startsWith("Software Publisher APK Cert SHA-256:") -> english.replace("Software Publisher APK Cert SHA-256:", "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256:")
+            english.startsWith("Software Publisher APK Cert SHA-256:") -> "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256: " + localizedUiTextForLocale(english.substringAfter(": "), localeCode)
             english.startsWith("PROMINENT NOTICE:") -> english.replace("PROMINENT NOTICE:", "महत्त्वाची सूचना:")
             english.startsWith("MEDICAL & CAPACITY NOTICE:") -> english.replace("MEDICAL & CAPACITY NOTICE:", "वैद्यकीय आणि निर्णयक्षमता सूचना:")
             english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences and technical events only.") -> {
@@ -1428,6 +1452,13 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
             english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
+            english.contains("Wall clock drifted ") ||
+                english.contains("Android reported ") ||
+                english.contains("Timezone and GPS longitude show an offset discrepancy.") ||
+                english.contains("Device reported mock-location indicator on coordinate capture.") ||
+                english.contains("Cross-device clock difference is ") ||
+                english.contains("Device boot count changed during session") ->
+                localizedMarathiIntegrityReason(english)
             else -> english
         }
     }
@@ -2233,6 +2264,37 @@ fun localizedOutstandingParticipants(
 }
 
 @Composable
+fun localizedMarathiIntegrityReasonForUi(reason: String, localeCode: String): String =
+    if (localeCode == "mr-IN") localizedMarathiIntegrityReason(reason) else reason
+
+private fun localizedMarathiIntegrityReason(reason: String): String {
+    var localized = reason
+    localized = localized.replace(Regex("Wall clock drifted (\\d+)s relative to monotonic elapsed time\\.")) { match ->
+        "घड्याळ आणि मोनोटोनिक गेलेल्या वेळेत ${match.groupValues[1]} सेकंदांचा फरक आढळला."
+    }
+    localized = localized.replace(Regex("Android reported (\\d+) system clock change event\\(s\\) during session\\.")) { match ->
+        "या सत्रादरम्यान Android ने प्रणाली घड्याळातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Android reported (\\d+) timezone change event\\(s\\) during session\\.")) { match ->
+        "या सत्रादरम्यान Android ने वेळ क्षेत्रातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Device boot count changed during session \\(([^)]*) -> ([^)]*)\\)\\.")) { match ->
+        "सत्रादरम्यान डिव्हाइसचा बूट क्रमांक बदलला (${match.groupValues[1]} → ${match.groupValues[2]})."
+    }
+    localized = localized.replace(Regex("Cross-device clock difference is (-?\\d+)s\\.")) { match ->
+        "डिव्हाइसांमधील घड्याळात ${match.groupValues[1]} सेकंदांचा फरक आहे."
+    }
+    localized = localized.replace(
+        "Timezone and GPS longitude show an offset discrepancy.",
+        "वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत आढळली."
+    )
+    localized = localized.replace(
+        "Device reported mock-location indicator on coordinate capture.",
+        "स्थान-निर्देशांक नोंदवताना डिव्हाइसने बनावट स्थान निर्देशक नोंदवला."
+    )
+    return localized
+}
+
 fun localizedCatalogueSearchText(entry: CatalogueEntryDefinition): String = listOf(
     localizedCategoryTitle(entry.category),
     localizedCategorySubtitle(entry.category),
