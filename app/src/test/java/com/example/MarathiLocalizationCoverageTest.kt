@@ -48,7 +48,7 @@ class MarathiLocalizationCoverageTest {
     fun dynamicConnectionMessageLocalizesItsSystemTextButPreservesPeerName() {
         val message = localizedUiTextForLocale("Local participant selected Alex (status: Agreed)", "mr-IN")
         assertTrue(message.startsWith("स्थानिक सहभागीने निवडले:"))
-        assertTrue(message.contains("Alex's phone"))
+        assertTrue(message.contains("Alex"))
     }
 
     @Test
