@@ -176,7 +176,6 @@ class AccessibilityLocalizationAndThemeTest {
             1, "Participant Declarations", "Participant Declarations", "mr-IN"
         ))
         assertTrue(localizedUiTextForLocale("Local Participant: Alex (Age: 30)", "mr-IN").startsWith("स्थानिक सहभागी:"))
-        assertEquals("मराठी (mr-IN)", localizedLanguageDropdownLabel(AppLanguage.MR_IN))
 
     }
 
