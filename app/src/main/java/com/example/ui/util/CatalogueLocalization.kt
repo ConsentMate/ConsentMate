@@ -878,6 +878,15 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Authenticated Partner" to "प्रमाणित भागीदार",
             "Partner" to "भागीदार",
             "Session Started" to "सत्र सुरू झाले",
+            "Consent was withdrawn. This session cannot be finalised; earlier exported reports remain preserved." to "संमती मागे घेण्यात आली आहे. हे सत्र अंतिम करता येणार नाही; यापूर्वी निर्यात केलेले अहवाल जतन केलेले राहतील.",
+            "Session has ended and can no longer be finalised." to "सत्र समाप्त झाले आहे आणि आता ते अंतिम करता येणार नाही.",
+            "Both participants must capture and independently approve the mandatory joint selfie first." to "दोन्ही सहभागीनी प्रथम अनिवार्य संयुक्त सेल्फी टिपून स्वतंत्रपणे मंजूर करणे आवश्यक आहे.",
+            "Active 1-to-1 Bluetooth authentication is required before finalising." to "अंतिम करण्यापूर्वी सक्रिय 1-ते-1 Bluetooth प्रमाणीकरण आवश्यक आहे.",
+            "Version reconciliation after reconnect must finish before finalising." to "पुन्हा जोडणी झाल्यानंतर आवृत्ती समेट पूर्ण होणे अंतिम करण्यापूर्वी आवश्यक आहे.",
+            "At least one consent activity must be present in the catalogue." to "सूचीमध्ये किमान एक संमती कृती असणे आवश्यक आहे.",
+            "All custom agreements must contain specific, unambiguous wording before finalising." to "अंतिम करण्यापूर्वी सर्व सानुकूल करारांमध्ये विशिष्ट आणि संदिग्धतारहित शब्दरचना असणे आवश्यक आहे.",
+            "Your consent record cannot be finalised yet. All attached activity conditions and protection requirements must be mutually acknowledged without conflict." to "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. जोडलेल्या सर्व कृती-अटी आणि संरक्षणाच्या आवश्यकता मतभेदाशिवाय परस्पर मान्य झाल्या पाहिजेत.",
+            "Recorded selections represent participants' independently declared decisions at the relevant recorded time only — NOT irrevocable permission, NOT universal consent for an encounter or relationship, and NOT proof of continuing consent." to "नोंदवलेल्या निवडी केवळ संबंधित नोंदवेळी सहभागीनी स्वतंत्रपणे जाहीर केलेले निर्णय दर्शवतात — त्या अपरिवर्तनीय परवानगी नाहीत, कोणत्याही भेटीसाठी किंवा नात्यासाठी सार्वत्रिक संमती नाहीत आणि सततची संमती असल्याचा पुरावाही नाहीत.",
             "Your consent record cannot be finalised yet. Both participants must independently resolve every listed activity as either Agree or Do Not Agree." to "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे.",
             "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry." to "मंजुरी नोंदवली गेली नाही. सध्याच्या सेल्फीची आणि प्रमाणित भागीदार जोडणीची पुष्टी करून पुन्हा प्रयत्न करा.",
             "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record." to "संमती-माघारीची नोंदच अधिकृत राहते; UI कार्यप्रवाह समाप्त केल्याने माघारीची नोंद बदलता किंवा पुसता येत नाही.",
@@ -1467,6 +1476,13 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                     )
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
+            english.startsWith("Parameters mutually resolved & confirmed for report export.") ->
+                "अहवाल निर्यातीसाठी मापदंड परस्पर सोडवले आणि पुष्टी केले." +
+                    english.substringAfter(". ").takeIf { it.isNotBlank() }?.let { " " + localizedUiTextForLocale(it, localeCode) }.orEmpty()
+            english.startsWith("Both participants must independently confirm the exact same catalogue version (") ->
+                "दोन्ही सहभागीनी समान सूची आवृत्तीची स्वतंत्रपणे पुष्टी करणे आवश्यक आहे (" + english.substringAfter("catalogue version (")
+            english.startsWith("Both participants independently resolved all activities and confirmed version v") ->
+                "दोन्ही सहभागीनी सर्व कृती स्वतंत्रपणे सोडवल्या आणि आवृत्ती v" + english.substringAfter("confirmed version v")
             english.startsWith("Your consent record cannot be finalised yet.") -> {
                 val outstanding = english.substringAfter(" Outstanding:", "").trim()
                 "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे." +
