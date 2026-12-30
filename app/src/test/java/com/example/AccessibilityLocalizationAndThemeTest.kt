@@ -128,7 +128,7 @@ class AccessibilityLocalizationAndThemeTest {
             assertTrue("Expected Kannada for: $source", localized != source)
             assertTrue("Expected Kannada script for: $source", localized.any { it in '\\u0C80'..'\\u0CFF' })
         }
-        assertEquals("ಸಹಮತಿಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ", ConsentReportLocalization.status(
+        assertEquals("ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದಾರೆ", ConsentReportLocalization.status(
             com.example.domain.model.AgreementStatus.MUTUALLY_DECLINED, "kn-IN"
         ))
         assertEquals("ಕೈ ಹಿಡಿಯುವುದು", ConsentReportLocalization.activityTitle(
