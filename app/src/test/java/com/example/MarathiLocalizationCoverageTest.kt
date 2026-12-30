@@ -43,6 +43,20 @@ class MarathiLocalizationCoverageTest {
         assertTrue(selfie.startsWith("डिव्हाइसवरील चेहरा शोध अयशस्वी झाला."))
         assertFalse(bluetooth.contains("Shared edits"))
         assertFalse(selfie.contains("Please retake"))
+        val bluetoothStatuses = listOf(
+            "No Bluetooth hardware radio is available on this device/emulator.",
+            "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner.",
+            "Scanning nearby Bluetooth devices...",
+            "Android could not start Bluetooth discovery.",
+            "Code confirmed locally. Waiting for partner to confirm on their phone...",
+            "Partner confirmed the code. Confirm on this device to complete pairing.",
+            "1-to-1 partner session authenticated and locked.",
+            "Encrypted participant profile received. Waiting for partner acknowledgement...",
+            "Partner acknowledged your encrypted profile. Waiting for their profile..."
+        )
+        bluetoothStatuses.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
     }
 
     @Test
