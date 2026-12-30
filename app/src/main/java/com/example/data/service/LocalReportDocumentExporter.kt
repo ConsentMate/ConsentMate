@@ -613,9 +613,9 @@ class LocalReportDocumentExporter(
             version.parameterSnapshot.forEach { param ->
                 val condStr = param.conditions.joinToString("; ") {
                     "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (" +
-                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಸ್ಥಳೀಯ=" else if (ConsentReportLocalization.isHindi(languageCode)) "स्थानीय=" else "Local=") +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಸ್ಥಳೀಯ=" else "स्थानीय=") +
                         ConsentReportLocalization.acknowledgement(it.localAck, languageCode) + ", " +
-                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಪಾಲುದಾರ=" else if (ConsentReportLocalization.isHindi(languageCode)) "साथी=" else "Partner=") +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಪಾಲುದಾರ=" else "साथी=") +
                         ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode) + ")"
                 }
                 rows.add(
