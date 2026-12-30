@@ -209,6 +209,7 @@ class AccessibilityLocalizationAndThemeTest {
             "Detected 1 face(s). Exactly two participants' faces must be clearly detected before continuing.",
             "1 faces detected. Review this image and confirm independently on both phones.",
             "Ongoing clarity check-in #3 logged with UTC & location snapshot.",
+            "Consent Withdrawn Immediately",
             "Consent withdrawn locally: participant asked to stop",
             "Both devices match on v2 (aabbccddeeff). Shared controls unlocked.",
             "Partner confirmation targeted v2; current expected version is v3. Fresh confirmation required.",
