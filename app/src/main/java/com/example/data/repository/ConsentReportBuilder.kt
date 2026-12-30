@@ -441,7 +441,7 @@ internal object ConsentReportBuilder {
     }
 
     private fun formatUtcMillis(millis: Long?, languageCode: String): String {
-        if (millis == null) return when (languageCode) { "kn-IN" -> "ಬಾಕಿ ಇದೆ"; "hi-IN" -> "लंबित"; else -> "Pending" }
+        if (millis == null) return if (languageCode == "kn-IN") "ಬಾಕಿ ಇದೆ" else "Pending"
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }
