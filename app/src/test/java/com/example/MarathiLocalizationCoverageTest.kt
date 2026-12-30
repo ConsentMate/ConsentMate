@@ -202,6 +202,23 @@ class MarathiLocalizationCoverageTest {
     }
 
     @Test
+    fun finalisationGateAndOutstandingParticipantsAreMarathi() {
+        val base = com.example.domain.model.ConsentFinalisationEvaluator.UNRESOLVED_GATE_MESSAGE
+        val localizedBase = localizedUiTextForLocale(base, "mr-IN")
+        assertTrue(localizedBase.contains("तुमची संमती नोंद"))
+        assertFalse(localizedBase.contains("Your consent record"))
+
+        val dynamic = "$base Outstanding: Quiet lighting [Local (Not Decided), Partner (Do Not Agree)]."
+        val localized = localizedUiTextForLocale(dynamic, "mr-IN")
+        assertTrue(localized.contains("प्रलंबित तपशील"))
+        assertTrue(localized.contains("स्थानिक (निर्णय बाकी)"))
+        assertTrue(localized.contains("भागीदार (असहमत)"))
+        assertTrue(localized.contains("Quiet lighting"))
+        assertFalse(localized.contains("Outstanding:"))
+        assertEquals(dynamic, localizedUiTextForLocale(dynamic, "en-IN"))
+    }
+
+    @Test
     fun timelineIntegrityReasonsAreMarathiAndKeepMeasuredValues() {
         val reason = "Wall clock drifted 12s relative to monotonic elapsed time. " +
             "Android reported 2 system clock change event(s) during session. " +
