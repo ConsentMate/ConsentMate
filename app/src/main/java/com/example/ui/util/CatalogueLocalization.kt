@@ -1244,6 +1244,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Profile Ready -> Bluetooth 1:1 -> Fresh Selfie -> Mutual Image Approval -> Parameters Unlocked -> Mutual Version Confirm -> Report Available" to "प्रोफाइल तयार -> Bluetooth 1:1 जोडणी -> नवीन संयुक्त सेल्फी -> प्रतिमेला परस्पर मंजुरी -> घटक अनलॉक -> आवृत्तीची परस्पर पुष्टी -> अहवाल उपलब्ध",
             "Quiet lighting & phone switched off" to "मंद प्रकाश आणि फोन बंद केला",
 )
+            "Consent Withdrawn Immediately" to "संमती तात्काळ मागे घेतली",
         exactMarathi[english]?.let { return it }
         return when {
             english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: ")
