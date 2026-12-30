@@ -375,6 +375,34 @@ internal object ConsentReportBuilder {
             }
         }
 
+        if (ConsentReportLocalization.isMarathi(languageCode)) {
+            val sectionNumbers = mapOf(
+                "Developer Sandbox Watermark" to 0,
+                "Participant Declarations" to 1,
+                "Session Reference & Confirmation Timestamps" to 2,
+                "Joint Selfie Evidence & Hash" to 3,
+                "Mutual Confirmations" to 4,
+                "Activity Breakdown & Classifications" to 5,
+                "Withdrawals, Version Changes & Event History" to 6,
+                "Location & Time-Integrity Observations" to 7,
+                "Device & Application Information" to 8,
+                "Cryptographic Integrity Manifest" to 9,
+                "Legal Scope, Medical & Non-Irrevocability Notice" to 10
+            )
+            val localizedSections = linkedMapOf<String, String>()
+            sections.forEach { (heading, body) ->
+                val normalizedHeading = heading.substringAfter(". ", heading)
+                val number = sectionNumbers[normalizedHeading] ?: 0
+                val localizedHeading = ConsentReportLocalization.section(number, normalizedHeading, normalizedHeading, languageCode)
+                val localizedBody = body.lineSequence().joinToString("\n") { line ->
+                    localizedUiTextForLocale(line, languageCode)
+                }
+                localizedSections[localizedHeading] = localizedBody
+            }
+            sections.clear()
+            sections.putAll(localizedSections)
+        }
+
         return ConsentReport(
             id = reportId,
             title = when {
@@ -382,6 +410,8 @@ internal object ConsentReportBuilder {
                     if (isSimulated) "[ಕೃತಕ] ConsentMate ದಾಖಲೆ ಆವೃತ್ತಿ v${committedVersion.versionNumber}" else "ConsentMate ದಾಖಲೆ ಆವೃತ್ತಿ v${committedVersion.versionNumber}"
                 ConsentReportLocalization.isHindi(languageCode) ->
                     if (isSimulated) "[कृत्रिम] ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}" else "ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}"
+                ConsentReportLocalization.isMarathi(languageCode) ->
+                    if (isSimulated) "[कृत्रिम] ConsentMate नोंद आवृत्ती v${committedVersion.versionNumber}" else "ConsentMate नोंद आवृत्ती v${committedVersion.versionNumber}"
                 isSimulated -> "[SYNTHETIC] ConsentMate Record v${committedVersion.versionNumber}"
                 else -> "ConsentMate Record v${committedVersion.versionNumber}"
             },
@@ -425,9 +455,9 @@ internal object ConsentReportBuilder {
         param.status == AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline } ->
             when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों में मतभेद के कारण अवरುದ್ಧ"; else -> "Blocked by Condition Conflict" }
         param.status == AgreementStatus.AGREED && param.hasUnresolvedOrConflictingConditions ->
-            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों की समीक्षा लंबित"; else -> "Pending Condition Review" }
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ"; ConsentReportLocalization.isMarathi(languageCode) -> "अटींचे पुनरावलोकन प्रलंबित"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों की समीक्षा लंबित"; else -> "Pending Condition Review" }
         param.status == AgreementStatus.AGREED && param.conditions.isNotEmpty() ->
-            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತುಗಳೊಂದಿಗೆ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों सहित आपसी सहमति"; else -> "Mutually Agreed (With Conditions)" }
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತುಗಳೊಂದಿಗೆ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ"; ConsentReportLocalization.isMarathi(languageCode) -> "अटींसह परस्पर संमती"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों सहित आपसी सहमति"; else -> "Mutually Agreed (With Conditions)" }
         else -> ConsentReportLocalization.status(param.status, languageCode)
     }
 
@@ -441,7 +471,7 @@ internal object ConsentReportBuilder {
     }
 
     private fun formatUtcMillis(millis: Long?, languageCode: String): String {
-        if (millis == null) return if (languageCode == "kn-IN") "ಬಾಕಿ ಇದೆ" else "Pending"
+        if (millis == null) return when (languageCode) { "kn-IN" -> "ಬಾಕಿ ಇದೆ"; "mr-IN" -> "प्रलंबित"; else -> "Pending" }
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }

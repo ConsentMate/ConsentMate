@@ -811,6 +811,336 @@ fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
  * English source text remains the canonical fallback for every other locale.
  */
 fun localizedUiTextForLocale(english: String, localeCode: String): String {
+    if (localeCode == "mr-IN") {
+        val exactMarathi = mapOf(
+            "Developer Mode" to "डेव्हलपर मोड",
+            "Direct Solo Testing Access" to "थेट स्वतंत्र चाचणी प्रवेश",
+            "Developer Mode Disabled" to "डेव्हलपर मोड अक्षम केला आहे",
+            "Developer Mode is unavailable in this build." to "या बिल्डमध्ये डेव्हलपर मोड उपलब्ध नाही.",
+            "Access Code" to "प्रवेश संकेतांक",
+            "Hide code" to "संकेतांक लपवा",
+            "Show code" to "संकेतांक दाखवा",
+            "Verify Developer Code" to "डेव्हलपर संकेतांक पडताळा",
+            "Return to Normal Launch" to "सामान्य प्रारंभाकडे परत जा",
+            "Developer Test Dashboard" to "डेव्हलपर चाचणी डॅशबोर्ड",
+            "Quick Solo Setup" to "जलद स्वतंत्र मांडणी",
+            "Open Session Dashboard" to "सत्र डॅशबोर्ड उघडा",
+            "Test Underage Rejection" to "अल्पवयीन नकाराची चाचणी",
+            "Test Selfie Rejection" to "सेल्फी नकाराची चाचणी",
+            "Test Version Conflict" to "आवृत्ती-विरोधाची चाचणी",
+            "Test Immediate Withdrawal" to "तात्काळ माघारीची चाचणी",
+            "Sandbox Maintenance" to "सँडबॉक्स देखभाल",
+            "Exit Developer Mode" to "डेव्हलपर मोडमधून बाहेर पडा",
+            "No Timeline Events Match Filter" to "फिल्टरशी जुळणाऱ्या कालरेषेवरील घटना नाहीत",
+            "Clear Filter" to "फिल्टर काढा",
+            "Simulated" to "अनुकरण केलेले",
+            "UTC & Timezone" to "UTC आणि वेळ क्षेत्र",
+            "GNSS Time" to "GNSS वेळ",
+            "Network Time" to "नेटवर्क वेळ",
+            "Confirm Mutual Authentication Code" to "परस्पर प्रमाणीकरण संकेतांकाची पुष्टी करा",
+            "Partner Profile Summary" to "भागीदार प्रोफाइल सारांश",
+            "18+ Declared" to "18 वर्षांपेक्षा अधिक वय घोषित",
+            "Check Age" to "वय तपासा",
+            "Self-declared; not government-verified" to "स्वतः घोषित केलेले; शासनाकडून पडताळलेले नाही",
+            "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect." to "Bluetooth जोडणी तुटली. पुन्हा जोडणी होईपर्यंत सामायिक संपादने आणि पुष्ट्या थांबवल्या आहेत.",
+            "Unable to add custom agreement." to "सानुकूल करार जोडता आला नाही.",
+            "Unable to attach condition." to "अट जोडता आली नाही.",
+            "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "संमती तात्काळ मागे घेतली. आधीच्या पुष्ट्या आता वैध नाहीत आणि स्थानिक संयुक्त सेल्फी हटवली आहे.",
+            "Unable to generate report." to "अहवाल तयार करता आला नाही.",
+            "Camera unavailable." to "कॅमेरा उपलब्ध नाही.",
+            "Running on-device face detection..." to "डिव्हाइसवरच चेहरा शोध सुरू आहे...",
+            "Camera capture failed." to "कॅमेऱ्याद्वारे प्रतिमा टिपणे अयशस्वी झाले.",
+            "Faces Detected" to "चेहरे आढळले",
+            "Acknowledge Condition" to "अट मान्य करा",
+            "Acknowledged ✓" to "मान्य केले ✓",
+            "Decline Condition" to "अट नाकारा",
+            "Declined ✕" to "नाकारले ✕",
+            "Partner:" to "भागीदार:",
+            "Local Response: " to "स्थानिक प्रतिसाद: ",
+            "Custom Agreement Added: " to "सानुकूल करार जोडला: ",
+            "Condition Attached: " to "अट जोडली: ",
+            "Condition Acknowledged: " to "अट मान्य केली: ",
+            "Condition Declined: " to "अट नाकारली: ",
+            "Partner Updated Response: " to "भागीदाराचा प्रतिसाद अद्ययावत केला: ",
+            "Partner Added Custom Agreement: " to "भागीदाराने सानुकूल करार जोडला: ",
+            "Partner Attached Condition: " to "भागीदाराने अट जोडली: ",
+            "Partner Updated Condition: " to "भागीदाराने अट अद्ययावत केली: ",
+            "Legal & Identity Disclosures Accepted" to "कायदेशीर आणि ओळखविषयक खुलासे मान्य केले",
+            "Encrypted Local Profile Saved" to "कूटबद्ध स्थानिक प्रोफाइल जतन केले",
+            "SAS Pairing Code Confirmed Locally" to "SAS जोडणी संकेतांकाची स्थानिक पुष्टी केली",
+            "Partner Session Disconnected" to "भागीदाराचे सत्र डिस्कनेक्ट झाले",
+            "Joint Selfie Approval Sent" to "संयुक्त सेल्फीची मंजुरी पाठवली",
+            "Joint Selfie Rejected Locally" to "संयुक्त सेल्फी स्थानिक पातळीवर नाकारली",
+            "Elapsed:" to "गेलेला कालावधी:",
+            "Uptime:" to "कार्यरत कालावधी:",
+            "Boot count:" to "बूट संख्या:",
+            "Continuity intact:" to "सातत्य अबाधित:",
+            "Not yet captured" to "अद्याप टिपलेले नाही",
+            "Timezone / Location" to "वेळ क्षेत्र / स्थान",
+            "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
+            "Root Check (Info Only)" to "रूट तपासणी (फक्त माहितीसाठी)",
+            "Tag:" to "टॅग:",
+            "Coords:" to "निर्देशांक:",
+            "Reported Location:" to "नोंदवलेले स्थान:",
+            "Installation ID:" to "स्थापना ID:",
+            "Unavailable" to "उपलब्ध नाही",
+            "Pending" to "प्रलंबित",
+            "Ready" to "तयार",
+            "Active" to "सक्रिय",
+            "Paused" to "विरामित",
+            "Withdrawn" to "मागे घेतले",
+            "Ended" to "समाप्त",
+            "Agreed" to "सहमत",
+            "Not Mutually Agreed" to "परस्पर संमती नाही",
+            "Mutually Declined" to "दोघांनी नकार दिला",
+            "Do Not Agree" to "सहमत नाही",
+            "Discuss First" to "आधी चर्चा करा",
+            "Not Decided" to "निर्णय घेतलेला नाही",
+            "None" to "काहीही नाही",
+            "N/A" to "लागू नाही",
+            "Male" to "पुरुष",
+            "Female" to "महिला",
+            "Development Convenience Access" to "विकासासाठी सोयीचा प्रवेश",
+            "16-Digit Developer Access Code" to "16-अंकी डेव्हलपर प्रवेश संकेतांक",
+            "Maximum retry attempts exceeded. Please restart Developer Mode." to "कमाल पुनर्प्रयत्न मर्यादा ओलांडली. कृपया डेव्हलपर मोड पुन्हा सुरू करा.",
+            "Synthetic Solo Testing & Sandbox Controls" to "कृत्रिम स्वतंत्र चाचणी आणि सँडबॉक्स नियंत्रणे",
+            "DEVELOPER TEST MODE — SYNTHETIC SANDBOX" to "डेव्हलपर चाचणी मोड — कृत्रिम सँडबॉक्स",
+            "Production records and real consent workflows are isolated. Use simulation tools below for solo testing." to "उत्पादन नोंदी आणि वास्तविक संमती कार्यप्रवाह वेगळे ठेवले आहेत. स्वतंत्र चाचणीसाठी खालील अनुकरण साधने वापरा.",
+            "Simulate Full 1-to-1 Unlock" to "पूर्ण 1-ते-1 अनलॉकचे अनुकरण करा",
+            "Targeted Scenario Simulation" to "निवडक परिस्थितीचे अनुकरण",
+            "Report Generation & Watermark Test" to "अहवाल निर्मिती आणि वॉटरमार्क चाचणी",
+            "Reset Test Environment Only" to "फक्त चाचणी वातावरण रीसेट करा",
+            "Clear the filter chip above to view all captured integrity, parameter, and confirmation events." to "नोंदवलेल्या सर्व अखंडता, घटक आणि पुष्टी घटना पाहण्यासाठी वरील फिल्टर काढा.",
+            "Monotonic / Uptime" to "मोनोटोनिक वेळ / कार्यकाल",
+            "Boot Count & Continuity" to "बूट संख्या आणि सातत्य",
+            "Confirmed Here — Completing Secure Pairing" to "येथे पुष्टी केली — सुरक्षित जोडणी पूर्ण होत आहे",
+            "Developer Mode: Bluetooth link dropped. Shared edits paused safely." to "डेव्हलपर मोड: Bluetooth जोडणी तुटली. सामायिक संपादने सुरक्षितपणे थांबवली.",
+            "Developer Mode: Joint selfie rejected. Approvals invalidated." to "डेव्हलपर मोड: संयुक्त सेल्फी नाकारली. मंजुऱ्या अवैध ठरवल्या.",
+            "Developer Mode: Consent withdrawn immediately offline." to "डेव्हलपर मोड: ऑफलाइन असतानाच संमती त्वरित मागे घेतली.",
+            "Reconciling latest parameter version with partner..." to "भागीदारासोबत घटकाची नवीनतम आवृत्ती जुळवली जात आहे...",
+            "Sent version synchronization snapshot to partner." to "आवृत्ती समक्रमणाचा स्नॅपशॉट भागीदाराला पाठवला.",
+            "Starting a new session phase requires a fresh joint selfie approved by both devices." to "सत्राचा नवीन टप्पा सुरू करण्यासाठी दोन्ही डिव्हाइसनी मंजूर केलेली नवीन संयुक्त सेल्फी आवश्यक आहे.",
+            "Session locked until Bluetooth sync, version reconciliation, and dual-approved selfie are complete." to "Bluetooth समक्रमण, आवृत्ती जुळवणी आणि दोघांनी मंजूर केलेली सेल्फी पूर्ण होईपर्यंत सत्र लॉक राहील.",
+            "Mutual check-in recorded with time & location telemetry." to "वेळ आणि स्थानविषयक माहितीसमवेत परस्पर चौकशी नोंदवली.",
+            "Android Keystore EC P-256 public key registered locally." to "Android Keystore EC P-256 सार्वजनिक की स्थानिक पातळीवर नोंदवली.",
+            "Report and exported local file removed." to "अहवाल आणि निर्यात केलेली स्थानिक फाइल हटवली.",
+            "Cleared app-private exported PDF/DOCX/XLSX copies." to "ॲपच्या खाजगी संचयनातील PDF/DOCX/XLSX निर्यात प्रती हटवल्या.",
+            "Session history, versions, selfie, and exports cleared." to "सत्र इतिहास, आवृत्त्या, सेल्फी आणि निर्यात प्रती हटवल्या.",
+            "Exited Developer Mode. Production data preserved." to "डेव्हलपर मोडमधून बाहेर पडलो. उत्पादन डेटा जतन केला आहे.",
+            "All encrypted profiles, photos, versions, and app-private exports deleted." to "सर्व कूटबद्ध प्रोफाइल, छायाचित्रे, आवृत्त्या आणि ॲपच्या खाजगी निर्यात प्रती हटवल्या.",
+            "Authenticated · 1-to-1 Locked" to "प्रमाणित · 1-ते-1 लॉक",
+            "Disconnected (Recoverable)" to "जोडणी तुटली (पुन्हा जोडता येईल)",
+            "Verify 6-Digit Code" to "6-अंकी संकेतांक पडताळा",
+            "Unable to decode captured camera frame." to "कॅमेऱ्यात टिपलेली प्रतिमा डीकोड करता आली नाही.",
+            "Blocked 3rd-Party Connection" to "तृतीय-पक्ष जोडणी रोखली",
+            "Confirmed self-declared profile limits, revocable consent, and selfie scope." to "स्वयंघोषित प्रोफाइल मर्यादा, मागे घेता येणारी संमती आणि सेल्फीची व्याप्ती पुष्ट केली.",
+            "Confirmed matching 6-digit authentication code for 1-to-1 partner link." to "1-ते-1 भागीदार जोडणीसाठी जुळणाऱ्या 6-अंकी प्रमाणीकरण संकेतांकाची पुष्टी केली.",
+            "Closed 1-to-1 Bluetooth partner link and cleared active session selfie." to "1-ते-1 Bluetooth भागीदार जोडणी बंद केली आणि सक्रिय सत्रातील सेल्फी हटवली.",
+            "Device Signing Key Ready in Android Keystore" to "Android Keystore मध्ये डिव्हाइस स्वाक्षरी की तयार आहे",
+            "Detached record signing remains reserved for multi-device PKI verification." to "स्वतंत्र नोंदीवरील स्वाक्षरी बहु-डिव्हाइस PKI पडताळणीसाठी राखीव आहे.",
+            "Simulated GPS Mock Flag" to "अनुकरण केलेला GPS बनावट-स्थान निर्देशक",
+            "Sandbox location flagged as mocked provider in integrity telemetry." to "अखंडता माहितीमध्ये सँडबॉक्स स्थान बनावट स्थान-स्रोत म्हणून चिन्हांकित केले.",
+            "Mock flag:" to "बनावट-स्थान निर्देशक:",
+            "Boot #" to "बूट क्रमांक ",
+            "Mutual Confirm Required" to "परस्पर पुष्टी आवश्यक",
+            "Both Device Confirmations Recorded" to "दोन्ही डिव्हाइसच्या पुष्ट्या नोंदवल्या",
+            "Local Device Key / Signature Unverified" to "स्थानिक डिव्हाइस की / स्वाक्षरी अपडताळलेली",
+            "Partner Signature Recorded / Unverified" to "भागीदाराची स्वाक्षरी नोंदवली / अपडताळलेली",
+            "Signature Metadata Incomplete" to "स्वाक्षरी मेटाडेटा अपूर्ण",
+            "Keystore Pending" to "Keystore प्रक्रिया प्रलंबित",
+            "Participant A" to "सहभागी अ",
+            "Local Participant" to "स्थानिक सहभागी",
+            "Authenticated Partner (Masked)" to "प्रमाणित भागीदार (आंशिकरीत्या लपवलेला)",
+            "Uncommitted" to "अंतिम नोंद न केलेले",
+            "Verified 1-to-1 session workspace" to "पडताळलेले 1-ते-1 सत्र कार्यक्षेत्र",
+            "All 83 Resolved (Mutually Agreed + Condom Condition)" to "सर्व 83 निराकरण झाले (परस्पर संमती + कंडोमची अट)",
+            "Both devices resolve all 83 catalogue activities and mutually acknowledge a condom requirement on vaginal intercourse." to "दोन्ही डिव्हाइस सर्व 83 सूचीतील कृतींचे निराकरण करतात आणि योनीसंभोगासाठी कंडोम आवश्यक असल्याची परस्पर पुष्टी करतात.",
+            "Mixed: Agreed, Disagreed & Mutually Declined" to "मिश्र: सहमत, मतभेद आणि दोघांनी नकार",
+            "Blocked Gate: Discuss First, Not Decided & Pending Condition" to "अवरोधित प्रवेशद्वार: आधी चर्चा, निर्णय नाही आणि अट प्रलंबित",
+            "Category 12 Custom Entry + Declined Condition Conflict" to "वर्ग 12 सानुकूल नोंद + नाकारलेल्या अटीतील मतभेद",
+            "Instantly configure valid synthetic profile, Bluetooth 1:1 authentication, and dual-approved selfie to test all downstream screens." to "पुढील सर्व स्क्रीन तपासण्यासाठी वैध कृत्रिम प्रोफाइल, Bluetooth 1:1 प्रमाणीकरण आणि दोघांनी मंजूर केलेली सेल्फी त्वरित तयार करा.",
+            "Simulate Partner B selections across all 83 standard items, attached conditions, custom agreements, and gate states." to "सर्व 83 मानक घटकांवरील भागीदार ब ची निवड, जोडलेल्या अटी, सानुकूल करार आणि प्रवेशद्वार स्थितीचे अनुकरण करा.",
+            "No further confirmations active." to "यापुढील कोणतीही पुष्टी सक्रिय नाही.",
+            "Reconnection detected" to "पुन्हा जोडणी आढळली",
+            "Start Fresh Active Phase" to "नवीन सक्रिय टप्पा सुरू करा",
+            "No Version Yet" to "अद्याप कोणतीही आवृत्ती नाही",
+            "Parameters mutually resolved & confirmed for report export." to "अहवाल निर्यातीसाठी घटकांचे परस्पर निराकरण आणि पुष्टी झाली.",
+            "Unresolved" to "अनिर्णित",
+            "Not Agreed" to "सहमत नाही",
+            "Declined" to "नाकारले",
+            "Locked 1:1" to "1:1 लॉक केले",
+            "Check Link" to "जोडणी तपासा",
+            "Mutual Selfie Confirmation" to "संयुक्त सेल्फीची परस्पर पुष्टी",
+            "Dual approval required" to "दोघांची मंजुरी आवश्यक",
+            "Unlocked" to "अनलॉक केले",
+            "Consent withdrawn:" to "संमती मागे घेतली:",
+            "Approved" to "मंजूर",
+            "Locked" to "लॉक केले",
+            "Adult Self-Declaration Status" to "प्रौढत्व स्वयंघोषणा स्थिती",
+            "Both participants must declare 18+ eligibility" to "दोन्ही सहभागींचे वय 18 वर्षांपेक्षा अधिक असल्याची स्वयंघोषणा आवश्यक आहे",
+            "Both 18+" to "दोघेही 18 वर्षांपेक्षा अधिक",
+            "Incomplete" to "अपूर्ण",
+            "Location Capture Status" to "स्थान नोंद स्थिती",
+            "Mock flag detected" to "बनावट-स्थान निर्देशक आढळला",
+            "No mock indicator" to "बनावट-स्थान निर्देशक नाही",
+            "Device coordinates missing" to "डिव्हाइसचे निर्देशांक उपलब्ध नाहीत",
+            "Missing" to "अनुपलब्ध",
+            "Mock Flag" to "बनावट-स्थान निर्देशक",
+            "Captured" to "नोंदवले",
+            "Time-Integrity Status" to "वेळ-अखंडता स्थिती",
+            "Discrepancy flagged" to "विसंगती चिन्हांकित केली",
+            "Consistent" to "सुसंगत",
+            "Inspect" to "तपासा",
+            "Consent Parameters & Final Confirm" to "संमती घटक आणि अंतिम पुष्टी",
+            "mutually agreed" to "परस्पर संमतीने मान्य",
+            "unresolved" to "अनिर्णित",
+            "mutual confirmation required for reports" to "अहवालांसाठी परस्पर पुष्टी आवश्यक",
+            "Confirmed" to "पुष्टी झाली",
+            "Review" to "पुनरावलोकन",
+            "Time & Location Integrity Timeline" to "वेळ आणि स्थान अखंडता कालरेषा",
+            "View" to "पहा",
+            "Immutable Version History" to "अपरिवर्तनीय आवृत्ती इतिहास",
+            "No committed versions yet" to "अद्याप कोणतीही अंतिम आवृत्ती नोंदलेली नाही",
+            "Open" to "उघडा",
+            "Base Version:" to "मूळ आवृत्ती:",
+            "Compare Against:" to "याच्याशी तुलना करा:",
+            "Withdrawal" to "माघार",
+            "Both Confirmed" to "दोघांनी पुष्टी केली",
+            "Partial Confirm" to "अंशतः पुष्टी",
+            "Modified" to "बदलले",
+            "Confirmed by Local:" to "स्थानिक सहभागीने पुष्टी केली:",
+            "Param Digest:" to "घटक डायजेस्ट:",
+            "Preceding Hash:" to "मागील हॅश:",
+            "GENESIS (Initial Record)" to "GENESIS (प्रारंभिक नोंद)",
+            "Session joint selfie for independent review" to "स्वतंत्र पुनरावलोकनासाठी सत्रातील संयुक्त सेल्फी",
+            "WCAG 2.2 AA accessibility conformance mark" to "WCAG 2.2 AA प्रवेशयोग्यता अनुरूपता चिन्ह",
+            "Independent Cyber Litigation Advisor" to "स्वतंत्र सायबर वादविवाद सल्लागार",
+            "Bluetooth Connection Status" to "Bluetooth जोडणी स्थिती",
+            "Report Centre (PDF / DOCX / XLSX)" to "अहवाल केंद्र (PDF / DOCX / XLSX)",
+            "Developer Test Mode" to "डेव्हलपर चाचणी मोड",
+            "Scanning Nearby" to "जवळील उपकरणे शोधत आहे",
+            "Hosting 1-to-1 Listener" to "1-ते-1 जोडणीसाठी प्रतीक्षा सुरू",
+            "Handshaking..." to "हँडशेक सुरू आहे...",
+            "Connection Error" to "जोडणी त्रुटी",
+            "Paired" to "जोडणी झाली",
+            "Rejected" to "नाकारले",
+            "Added" to "जोडले",
+            "Removed" to "हटवले",
+            "Session is locked to two participants. Close the active session to pair with someone else." to "सत्र दोन सहभागींपुरते लॉक आहे. दुसऱ्या व्यक्तीशी जोडणी करण्यासाठी सक्रिय सत्र बंद करा.",
+            "Active 1-to-1 session already locked. Third participants cannot join." to "सक्रिय 1-ते-1 सत्र आधीच लॉक आहे. तिसरा सहभागी जोडला जाऊ शकत नाही.",
+            "Session locked to your active partner. Third participants are blocked." to "सत्र तुमच्या सक्रिय भागीदारासोबत लॉक आहे. तृतीय सहभागी रोखले आहेत.",
+            "This device could not create the temporary Bluetooth encryption key. Pairing was stopped." to "या डिव्हाइसला तात्पुरती Bluetooth कूटबद्धीकरण की तयार करता आली नाही. जोडणी थांबवली.",
+            "A valid Android Keystore participant signing key is unavailable. Secure pairing was stopped." to "वैध Android Keystore सहभागी स्वाक्षरी की उपलब्ध नाही. सुरक्षित जोडणी थांबवली.",
+            "This device could not sign its Bluetooth handshake identity. Secure pairing was stopped." to "या डिव्हाइसला Bluetooth हँडशेक ओळखीवर स्वाक्षरी करता आली नाही. सुरक्षित जोडणी थांबवली.",
+            "Secure selfie event processing fell behind. The Bluetooth session was closed to avoid silently losing a consent event." to "सुरक्षित सेल्फी घटना प्रक्रिया मागे पडली. संमतीची घटना नकळत हरवू नये म्हणून Bluetooth सत्र बंद केले.",
+            "Partner uses an unsupported Bluetooth security protocol. Update both devices before pairing." to "भागीदार असमर्थित Bluetooth सुरक्षा प्रोटोकॉल वापरतो. जोडणीपूर्वी दोन्ही डिव्हाइस अद्ययावत करा.",
+            "Partner sent participant profile data before SAS confirmation. Secure pairing was stopped." to "भागीदाराने SAS पुष्टीपूर्वी सहभागी प्रोफाइल डेटा पाठवला. सुरक्षित जोडणी थांबवली.",
+            "Partner's phone is already in a locked 1-to-1 session." to "भागीदाराचा फोन आधीच लॉक केलेल्या 1-ते-1 सत्रात आहे.",
+            "Received selfie dimensions are invalid or exceed the safe on-device processing limit." to "प्राप्त सेल्फीचे परिमाण अवैध आहेत किंवा डिव्हाइसवरील सुरक्षित प्रक्रिया मर्यादेपेक्षा जास्त आहेत.",
+            "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie." to "टिपलेली प्रतिमा रिकामी आहे किंवा 8 MiB हस्तांतरण मर्यादेपेक्षा मोठी आहे. कृपया पुन्हा सेल्फी घ्या.",
+            "Both participants confirmed the code. Exchanging encrypted participant profiles..." to "दोन्ही सहभागीनी संकेतांकाची पुष्टी केली. कूटबद्ध सहभागी प्रोफाइलची देवाणघेवाण सुरू आहे...",
+            "Scan finished. No nearby ConsentMate devices detected." to "शोध पूर्ण झाला. जवळपास कोणतेही ConsentMate डिव्हाइस आढळले नाही.",
+            "Bluetooth discovery stopped." to "Bluetooth उपकरण शोध थांबवला.",
+            "Bluetooth adapter ready to scan or listen." to "Bluetooth अडॅप्टर शोध किंवा जोडणीसाठी प्रतीक्षेस तयार आहे.",
+            "Bluetooth scan/connect permissions are required." to "Bluetooth शोध/जोडणीसाठी परवानग्या आवश्यक आहेत.",
+            "Bluetooth connect permission required." to "Bluetooth जोडणी परवानगी आवश्यक आहे.",
+            "Listening for one ConsentMate partner connection..." to "एका ConsentMate भागीदाराच्या जोडणीची प्रतीक्षा सुरू आहे...",
+            "Secure Bluetooth key agreement is unavailable. Pairing was stopped." to "सुरक्षित Bluetooth की करार उपलब्ध नाही. जोडणी थांबवली.",
+            "Your SAS confirmation could not be transmitted. Pairing remains incomplete." to "तुमची SAS पुष्टी पाठवता आली नाही. जोडणी अद्याप अपूर्ण आहे.",
+            "Partner session closed." to "भागीदाराचे सत्र बंद केले.",
+            "Bluetooth security handshake timed out. Reconnect to the same trusted partner." to "Bluetooth सुरक्षा हँडशेकची वेळ संपली. त्याच विश्वसनीय भागीदाराशी पुन्हा जोडणी करा.",
+            "Secure pairing did not complete within the allowed time." to "निर्धारित वेळेत सुरक्षित जोडणी पूर्ण झाली नाही.",
+            "Bluetooth connection closed before authentication." to "प्रमाणीकरणापूर्वी Bluetooth जोडणी बंद झाली.",
+            "Verify 6-digit code matches partner's phone." to "6-अंकी संकेतांक भागीदाराच्या फोनवरील संकेतांकाशी जुळतो याची खात्री करा.",
+            "Partner does not satisfy the 18+ age requirement. Pairing was stopped." to "भागीदार 18+ वयाची अट पूर्ण करत नाही. जोडणी थांबवली.",
+            "Partner has not independently confirmed the adult declaration. Pairing was stopped." to "भागीदाराने प्रौढत्वाच्या घोषणेची स्वतंत्र पुष्टी केलेली नाही. जोडणी थांबवली.",
+            "The secure Bluetooth handshake could not be sent." to "सुरक्षित Bluetooth हँडशेक पाठवता आला नाही.",
+            "The encrypted participant-profile acknowledgement could not be sent." to "कूटबद्ध सहभागी प्रोफाइलची पोचपावती पाठवता आली नाही.",
+            "The encrypted participant profile could not be sent. Pairing was stopped." to "कूटबद्ध सहभागी प्रोफाइल पाठवता आले नाही. जोडणी थांबवली.",
+            "Partner signing identity is missing or invalid. Secure pairing was stopped." to "भागीदाराची स्वाक्षरी ओळख उपलब्ध नाही किंवा अवैध आहे. सुरक्षित जोडणी थांबवली.",
+            "Partner handshake is incomplete or invalid. Secure pairing was stopped." to "भागीदाराचा हँडशेक अपूर्ण किंवा अवैध आहे. सुरक्षित जोडणी थांबवली.",
+            "Secure Bluetooth key agreement failed. Pairing was stopped." to "सुरक्षित Bluetooth की करार अयशस्वी झाला. जोडणी थांबवली.",
+            "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "प्राप्त सेल्फी प्रतिमा अखंडता तपासणी किंवा चेहरा-मोजणी पडताळणीत अयशस्वी झाली. कोणतीही प्रतिमा स्वीकारली नाही.",
+            "Received selfie image could not be decoded." to "प्राप्त सेल्फी प्रतिमा डीकोड करता आली नाही.",
+            "Validating partner selfie on this device..." to "या डिव्हाइसवर भागीदाराच्या सेल्फीची पडताळणी सुरू आहे...",
+            "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "भागीदाराने नवीन प्रतिमेसाठी आधीची सेल्फी हटवली. नवीन संयुक्त सेल्फी घ्या.",
+            "Validating captured selfie on this device..." to "टिपलेल्या सेल्फीची या डिव्हाइसवर पडताळणी सुरू आहे...",
+            "On-device face detection failed. Please retake in clear lighting." to "डिव्हाइसवरील चेहरा शोध अयशस्वी झाला. कृपया चांगल्या प्रकाशात पुन्हा सेल्फी घ्या.",
+            "Captured image is not a valid, integrity-checked JPEG. Please retake the selfie." to "टिपलेली प्रतिमा वैध आणि अखंडता-पडताळलेली JPEG नाही. कृपया पुन्हा सेल्फी घ्या.",
+            "Position both participants clearly inside the live camera frame." to "लाइव्ह कॅमेरा चौकटीत दोन्ही सहभागी स्पष्टपणे दिसतील अशी स्थिती घ्या.",
+            "Both participants independently approved the exact same joint selfie." to "दोन्ही सहभागीनी त्याच संयुक्त सेल्फीला स्वतंत्रपणे मंजुरी दिली.",
+            "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "मंजुरी भागीदाराच्या फोनवर पाठवली गेली नाही. पुन्हा जोडणी करून प्रयत्न करा; या डिव्हाइसने मंजुरी नोंदवलेली नाही.",
+            "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed." to "प्रमाणित Bluetooth वाहतुकीने निर्णय संदेश पाठवण्यासाठी स्वीकारल्यानंतर या डिव्हाइसने तीच संयुक्त सेल्फी मंजूर केली; दूरच्या डिव्हाइसवर ती मिळाल्याची स्वतंत्र पुष्टी झालेली नाही.",
+            "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation." to "या डिव्हाइसने संयुक्त सेल्फी नाकारली आणि स्थानिक मंजुऱ्या अवैध ठरवल्या. भागीदाराला सूचना पोहोचवता आली नाही; भागीदाराची स्थिती जुळवणे आवश्यक आहे.",
+            "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed." to "या डिव्हाइसने संयुक्त सेल्फी नाकारली आणि स्थानिक मंजुऱ्या अवैध ठरवल्या; नकार संदेश प्रमाणित Bluetooth जोडणीवरून पाठवण्यासाठी स्वीकारला गेला; दूरच्या डिव्हाइसवर तो मिळाल्याची स्वतंत्र पुष्टी नाही.",
+            "Resolves all 83 items across all 4 valid states (Mutually Agreed, Disagreement, Mutually Declined) with protection condition." to "संरक्षणाची अट ठेवून सर्व 83 घटकांचे चार वैध स्थितींमध्ये निराकरण करते (परस्पर संमती, मतभेद, दोघांनी नकार).",
+            "Leaves specific oral/anal/media items unresolved plus a pending barrier condition to verify the strict finalisation gate." to "कडक अंतिमीकरण तपासणीसाठी काही मुख/गुद/माध्यम घटक अनिर्णित ठेवते आणि अडथळा संरक्षणाची अट प्रलंबित ठेवते.",
+            "Adds a Category 12 custom activity and a conflicting condition to verify exact custom wording, versioning, and gate blocking." to "अचूक सानुकूल शब्दरचना, आवृत्तीकरण आणि अंतिमीकरण रोखण्याची तपासणी करण्यासाठी वर्ग 12 मधील सानुकूल कृती आणि विरोधी अट जोडते.",
+            "No parameter status differences between" to "यांच्यात घटक स्थितीतील कोणताही फरक नाही:",
+            "Independent Cyber Security Advisor" to "स्वतंत्र सायबर सुरक्षा सल्लागार",
+            "Attach condition or protection requirement for" to "यासाठी अट किंवा संरक्षणाची आवश्यकता जोडा:",
+            "Add or edit note for" to "यासाठी नोंद जोडा किंवा संपादित करा:",
+            "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state." to "या डिव्हाइसने सेल्फी नाकारून स्थानिक प्रत हटवली; मात्र नकार भागीदाराच्या फोनवर पोहोचला नाही. भागीदाराने दाखवलेल्या स्थितीवर अवलंबून राहण्यापूर्वी पुन्हा जोडणी करून स्थिती जुळवा.",
+            "Developer Mode: Authenticated 1-to-1 Bluetooth link with Alex Taylor." to "डेव्हलपर मोड: Alex Taylor सोबत प्रमाणित 1-ते-1 Bluetooth जोडणी.",
+            "Developer Mode: Bluetooth connection dropped. Shared edits paused." to "डेव्हलपर मोड: Bluetooth जोडणी तुटली. सामायिक संपादने थांबवली.",
+            "Developer Mode: Joint selfie approved by both participants (2 faces detected)." to "डेव्हलपर मोड: दोन्ही सहभागीनी संयुक्त सेल्फी मंजूर केली (2 चेहरे आढळले).",
+            "Developer Mode: " to "डेव्हलपर मोड: ",
+        )
+        exactMarathi[english]?.let { return it }
+        return when {
+            english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
+            english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
+            english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
+            english.startsWith("Bluetooth discovery failed: ") -> "Bluetooth उपकरण शोध अयशस्वी: " + english.removePrefix("Bluetooth discovery failed: ")
+            english.startsWith("Connecting to ") && english.endsWith("...") -> "जोडणी सुरू आहे: " + english.removePrefix("Connecting to ").removeSuffix("...")
+            english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") -> "सहभागी हँडशेकची देवाणघेवाण सुरू आहे: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
+            english.startsWith("Version ") -> english.replace("Version ", "आवृत्ती ")
+            english.startsWith("Boot #") -> english.replace("Boot #", "बूट क्रमांक ")
+            english.startsWith("Local Participant:") -> english.replace("Local Participant:", "स्थानिक सहभागी:").replace("Age:", "वय:").replace("Gender:", "लिंग:").replace("18+ Self-Declared:", "18+ स्वयंघोषणा:")
+            english.startsWith("Partner Participant:") -> english.replace("Partner Participant:", "भागीदार सहभागी:").replace("Age:", "वय:").replace("Gender:", "लिंग:").replace("18+ Self-Declared:", "18+ स्वयंघोषणा:")
+            english.startsWith("Disclosure:") -> english.replace("Disclosure:", "खुलासा:")
+            english.startsWith("Session ID:") -> english.replace("Session ID:", "सत्र ID:").replace("Record Version:", "नोंद आवृत्ती:").replace("Status:", "स्थिती:").replace("Version Created UTC:", "आवृत्ती निर्मिती UTC:")
+            english.startsWith("Local Confirmation UTC:") -> english.replace("Local Confirmation UTC:", "स्थानिक पुष्टी UTC:")
+            english.startsWith("Partner Confirmation UTC:") -> english.replace("Partner Confirmation UTC:", "भागीदार पुष्टी UTC:")
+            english.startsWith("Faces Detected") -> english.replace("Faces Detected", "आढळलेले चेहरे").replace("Local Approval:", "स्थानिक मंजुरी:").replace("Partner Approval:", "भागीदार मंजुरी:").replace("Image SHA-256:", "प्रतिमा SHA-256:")
+            english.startsWith("Bluetooth 1:1 Lock:") -> english.replace("Bluetooth 1:1 Lock:", "Bluetooth 1:1 लॉक:").replace("Local Final Confirm:", "स्थानिक अंतिम पुष्टी:").replace("Partner Final Confirm:", "भागीदार अंतिम पुष्टी:").replace("Digest Match:", "डायजेस्ट जुळणी:")
+            english.startsWith("Summary Counts:") -> english.replace("Summary Counts:", "एकूण मोजणी:").replace("Total=", "एकूण=").replace("Mutually Agreed=", "परस्पर सहमत=").replace("Mutually Declined=", "परस्पर नकार=").replace("Participant Disagreements (Not Mutually Agreed)=", "सहभागींतील मतभेद=").replace("Unresolved in Final=", "अंतिम नोंदीतील अनिर्णित=")
+            english.startsWith("Individual Selections:") -> english.replace("Individual Selections:", "वैयक्तिक निवडी:").replace("Agreed=", "सहमत=").replace("Declined=", "नकार=")
+            english.startsWith("Mutually Agreed Activities") -> english.replace("Mutually Agreed Activities", "परस्पर मान्य कृती")
+            english.startsWith("Mutually Declined Activities") -> english.replace("Mutually Declined Activities", "परस्पर नाकारलेल्या कृती").replace("Non-Consent", "संमती नाही")
+            english.startsWith("Participant Disagreements") -> english.replace("Participant Disagreements", "सहभागींतील मतभेद").replace("Not Consent", "संमती नाही")
+            english.startsWith("Activity-Specific Conditions") -> english.replace("Activity-Specific Conditions", "कृतीनुसार अटी").replace("Local=", "स्थानिक=").replace("Partner=", "भागीदार=")
+            english.startsWith("Protection & Contraception Selections") -> english.replace("Protection & Contraception Selections", "संरक्षण आणि गर्भनिरोधक निवडी")
+            english.startsWith("Custom Agreements") -> english.replace("Custom Agreements", "सानुकूल करार")
+            english.startsWith("Prior Draft Unresolved Entries") -> english.replace("Prior Draft Unresolved Entries", "मागील मसुद्यातील अनिर्णित नोंदी")
+            english.startsWith("Detailed Catalogue Entries:") -> english.replace("Detailed Catalogue Entries:", "सूचीतील सविस्तर नोंदी:")
+            english.startsWith("Total Version Changes:") -> english.replace("Total Version Changes:", "आवृत्तीतील एकूण बदल:").replace("Total Withdrawals Recorded:", "नोंदवलेल्या एकूण माघारी:")
+            english.startsWith("Version History:") -> english.replace("Version History:", "आवृत्ती इतिहास:")
+            english.startsWith("Timeline Events:") -> english.replace("Timeline Events:", "कालरेषेवरील घटना:")
+            english.startsWith("No parameter modifications or withdrawals recorded.") -> "घटकांमध्ये बदल किंवा संमती माघारी नोंदवलेली नाही."
+            english.startsWith("Device Location:") -> english.replace("Device Location:", "डिव्हाइसचे स्थान:").replace("Accuracy:", "अचूकता:").replace("Mock indicator:", "बनावट-स्थान निर्देशक:")
+            english.startsWith("Wall UTC:") -> english.replace("Wall UTC:", "सिस्टम UTC:").replace("Timezone:", "वेळ क्षेत्र:")
+            english.startsWith("Monotonic Elapsed:") -> english.replace("Monotonic Elapsed:", "मोनोटोनिक गेलेला कालावधी:").replace("Boot Count:", "बूट संख्या:").replace("Continuity Intact:", "सातत्य अबाधित:")
+            english.startsWith("GNSS Time:") -> english.replace("GNSS Time:", "GNSS वेळ:").replace("Network Time:", "नेटवर्क वेळ:")
+            english.startsWith("Timezone/Location Check:") -> english.replace("Timezone/Location Check:", "वेळ क्षेत्र/स्थान तपासणी:")
+            english.startsWith("Cross-Device Clock Skew:") -> english.replace("Cross-Device Clock Skew:", "डिव्हाइसांमधील घड्याळातील फरक:").replace("BT Interruptions:", "Bluetooth व्यत्यय:")
+            english.startsWith("Root Indicator (Informational Only):") -> english.replace("Root Indicator (Informational Only):", "रूट निर्देशक (फक्त माहितीसाठी):")
+            english.startsWith("App: ConsentMate") -> english.replace("App:", "ॲप:").replace("Package:", "पॅकेज:").replace("Device:", "डिव्हाइस:")
+            english.startsWith("Record SHA-256:") -> english.replace("Record SHA-256:", "नोंद SHA-256:")
+            english.startsWith("Previous Version SHA-256:") -> english.replace("Previous Version SHA-256:", "मागील आवृत्ती SHA-256:")
+            english.startsWith("Canonical Parameter Digest:") -> english.replace("Canonical Parameter Digest:", "प्रमाणित घटक डायजेस्ट:")
+            english.startsWith("Local Keystore ECDSA Signature:") -> english.replace("Local Keystore ECDSA Signature:", "स्थानिक Keystore ECDSA स्वाक्षरी:").replace("(Key:", "(की:")
+            english.startsWith("Partner ECDSA Signature:") -> english.replace("Partner ECDSA Signature:", "भागीदार ECDSA स्वाक्षरी:").replace("(Key:", "(की:")
+            english.startsWith("Signature Scope:") -> english.replace("Signature Scope:", "स्वाक्षरीची व्याप्ती:").replace("they are NOT digital signatures of this exported", "त्या निर्यात केलेल्या फाइलच्या डिजिटल स्वाक्षऱ्या नाहीत:")
+            english.startsWith("Verification Scope:") -> english.replace("Verification Scope:", "पडताळणीची व्याप्ती:")
+            english.startsWith("Software Publisher APK Cert SHA-256:") -> english.replace("Software Publisher APK Cert SHA-256:", "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256:")
+            english.startsWith("PROMINENT NOTICE:") -> english.replace("PROMINENT NOTICE:", "महत्त्वाची सूचना:")
+            english.startsWith("MEDICAL & CAPACITY NOTICE:") -> english.replace("MEDICAL & CAPACITY NOTICE:", "वैद्यकीय आणि निर्णयक्षमता सूचना:")
+            english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences") -> "निर्मित स्वरूप: ${english.substringAfter("Generated ")}. ConsentMate केवळ सहभागींच्या स्वतंत्रपणे जाहीर केलेल्या पसंती आणि तांत्रिक घटना नोंदवते."
+            english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
+            else -> english
+        }
+    }
     if (localeCode == "kn-IN") {
         val exactKannada = mapOf(
             "Developer Mode" to "ಡೆವಲಪರ್ ಮೋಡ್",
@@ -1509,6 +1839,21 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
             AppLanguage.OR_IN -> "ಒಡಿಯಾ (or-IN)"
             AppLanguage.BN_IN -> "ಬಂಗಾಳಿ (bn-IN)"
         }
+        "mr-IN" -> return when (language) {
+            AppLanguage.EN_IN -> "इंग्रजी (en-IN)"
+            AppLanguage.SA_IN -> "संस्कृत (sa-IN)"
+            AppLanguage.HI_IN -> "हिंदी (hi-IN)"
+            AppLanguage.MR_IN -> "मराठी (mr-IN)"
+            AppLanguage.GU_IN -> "गुजराती (gu-IN)"
+            AppLanguage.UR_IN -> "उर्दू (ur-IN)"
+            AppLanguage.PA_IN -> "पंजाबी (pa-IN)"
+            AppLanguage.TA_IN -> "तमिळ (ta-IN)"
+            AppLanguage.ML_IN -> "मल्याळम (ml-IN)"
+            AppLanguage.KN_IN -> "कन्नड (kn-IN)"
+            AppLanguage.TE_IN -> "तेलुगू (te-IN)"
+            AppLanguage.OR_IN -> "ओडिया (or-IN)"
+            AppLanguage.BN_IN -> "बंगाली (bn-IN)"
+        }
         "hi-IN" -> Unit
         else -> return language.dropdownLabel
     }
@@ -1530,6 +1875,17 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
 }
 
 fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
+    if (localeCode == "mr-IN") return when {
+        message == "Custom activity wording cannot be empty." ->
+            "सानुकूल क्रियेचे वर्णन रिकामे ठेवता येणार नाही."
+        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
+            "किमान 4 अक्षरे किंवा अंक असलेले विशिष्ट आणि संदिग्धतारहित वर्णन द्या."
+        message == "Custom clarifying description cannot be a vague placeholder." ->
+            "सानुकूल स्पष्टीकरण अस्पष्ट किंवा सर्वसाधारण शब्दरूप असू शकत नाही."
+        message.contains(" is too ambiguous for a consent record.") ->
+            message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " हे संमती नोंदीसाठी खूप संदिग्ध आहे. विशिष्ट कृती किंवा अपेक्षा स्पष्टपणे वर्णन करा.")
+        else -> message
+    }
     if (localeCode == "kn-IN") return when {
         message == "Custom activity wording cannot be empty." ->
             "ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆಯ ವಿವರಣೆಯನ್ನು ಖಾಲಿ ಬಿಡಬಾರದು."
@@ -1554,7 +1910,6 @@ fun localizedCustomActivityValidationError(message: String, localeCode: String):
         else -> message
     }
 }
-
 @Composable
 fun localizedConsentParameterTitle(parameter: ConsentParameter): String {
     val entry = StandardIntimacyCatalogue.findById(parameter.id)
