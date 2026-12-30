@@ -3,6 +3,7 @@ package com.example
 import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCustomActivityValidationError
 import com.example.ui.util.localizedUiTextForLocale
+import com.example.ui.util.localizedMarathiIntegrityReasonForUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -142,6 +143,22 @@ class MarathiLocalizationCoverageTest {
         assertEquals("Scope Notice", ConsentReportLocalization.scopeNoticeLabel("en-IN"))
     }
 
+    @Test
+    fun timelineIntegrityReasonsAreMarathiAndKeepMeasuredValues() {
+        val reason = "Wall clock drifted 12s relative to monotonic elapsed time. " +
+            "Android reported 2 system clock change event(s) during session. " +
+            "Timezone and GPS longitude show an offset discrepancy. " +
+            "Device reported mock-location indicator on coordinate capture."
+        val localized = localizedMarathiIntegrityReasonForUi(reason, "mr-IN")
+
+        assertTrue(localized.contains("12 सेकंदांचा फरक"))
+        assertTrue(localized.contains("2 घटना"))
+        assertTrue(localized.contains("वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत"))
+        assertTrue(localized.contains("बनावट स्थान निर्देशक"))
+        assertFalse(localized.contains("Wall clock drifted"))
+        assertFalse(localized.contains("Android reported"))
+        assertEquals(reason, localizedMarathiIntegrityReasonForUi(reason, "en-IN"))
+    }
     @Test
     fun conditionConflictReportStatusIsMarathi() {
         assertEquals(
