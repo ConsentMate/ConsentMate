@@ -189,6 +189,7 @@ private fun TimeAndLocationIntegrityCard(
     profile: ParticipantProfile,
     onOpenVersionHistory: () -> Unit
 ) {
+    val language = LocalAppLanguage.current
     val ext = LocalConsentMateColors.current
     ConsentMateCard(
         borderColor = if (integrity.clockDiscrepancyDetected || !integrity.continuityIntact) {
