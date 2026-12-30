@@ -856,7 +856,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "18+ Declared" to "18 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರು ಎಂದು ಘೋಷಿಸಲಾಗಿದೆ",
             "Check Age" to "ವಯಸ್ಸು ಪರಿಶೀಲಿಸಿ",
             "Self-declared; not government-verified" to "ಸ್ವಯಂ-ಘೋಷಿತ; ಸರ್ಕಾರದಿಂದ ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ",
-            "Return to Normal Launch" to "ಸಾಮಾನ್ಯ ಆರಂಭಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+
             "Developer Mode: Bluetooth link dropped. Shared edits paused safely." to "ಡೆವಲಪರ್ ಮೋಡ್: Bluetooth ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಹಂಚಿದ ಸಂಪಾದನೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.",
             "Developer Mode: Joint selfie rejected. Approvals invalidated." to "ಡೆವಲಪರ್ ಮೋಡ್: ಜಂಟಿ ಸೆಲ್ಫಿಯನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ಅನುಮೋದನೆಗಳನ್ನು ಅಮಾನ್ಯಗೊಳಿಸಲಾಗಿದೆ.",
             "Developer Mode: Consent withdrawn immediately offline." to "ಡೆವಲಪರ್ ಮೋಡ್: ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿಯೇ ಒಪ್ಪಿಗೆಯನ್ನು ತಕ್ಷಣ ಹಿಂಪಡೆಯಲಾಗಿದೆ.",
