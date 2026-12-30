@@ -1277,7 +1277,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Detected ") && english.contains(" face(s). Exactly two participants") -> "आढळलेले चेहरे: " + english.removePrefix("Detected ").replace(" face(s). Exactly two participants", ". पुढे जाण्यापूर्वी नेमके दोन सहभागींचे चेहरे स्पष्टपणे आढळणे आवश्यक आहे."),
             english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. या प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा."),
             english.startsWith("Activity ") && english.contains(" updated to ") -> english.replaceFirst("Activity ", "कृती ").replace(" updated to ", " अद्यतनित: ").replace(" (local: ", " (स्थानिक: ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित"),
-            english.startsWith("Condition ") && english.contains(": ") -> english.replaceFirst("Condition ", "अट "),
+            english.startsWith("Condition ") && english.contains(": ") && !english.contains(" marked ") -> english.replaceFirst("Condition ", "अट ").replace("Acknowledged", "मान्य").replace("Declined", "नाकारले"),
             english.startsWith("Local participant selected ") -> "स्थानिक सहभागीने निवडले: " + english.removePrefix("Local participant selected ").replace("Agreed", "सहमत").replace("Declined", "नकार").replace("Pending", "प्रलंबित"),
             english.startsWith("Partner marked condition ") -> "भागीदाराने अट चिन्हांकित केली: " + english.removePrefix("Partner marked condition "),
             english.startsWith("Partner Withdrew Consent") -> "भागीदाराने संमती मागे घेतली",
