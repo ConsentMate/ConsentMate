@@ -147,6 +147,34 @@ class AccessibilityLocalizationAndThemeTest {
     }
 
     @Test
+    fun `Marathi dynamic feedback and report labels use Marathi rather than English or Hindi`() {
+        val dynamicMessages = listOf(
+            "Developer Mode",
+            "No Timeline Events Match Filter",
+            "Confirm Mutual Authentication Code",
+            "Unable to generate report.",
+            "Bluetooth link dropped. Shared edits & confirmations are paused until reconnect.",
+            "Legal & Identity Disclosures Accepted",
+            "Joint Selfie Approval Sent"
+        )
+        dynamicMessages.forEach { source ->
+            val localized = localizedUiTextForLocale(source, "mr-IN")
+            assertTrue("Expected Marathi for: $source", localized != source)
+            assertTrue("Expected Devanagari script for: $source", localized.any { it in '\u0900'..'\u097F' })
+        }
+        assertEquals("दोघांनीही नकार दिला", ConsentReportLocalization.status(
+            com.example.domain.model.AgreementStatus.MUTUALLY_DECLINED, "mr-IN"
+        ))
+        assertEquals("हातात हात धरणे", ConsentReportLocalization.activityTitle(
+            "aff-holding-hands", "Holding hands", "mr-IN"
+        ))
+        assertEquals("मी सहमत आहे", ConsentReportLocalization.vote(ParameterParticipantVote.AGREE, "mr-IN"))
+        assertTrue(ConsentReportLocalization.nonIrrevocableNotice("mr-IN").any { it in '\u0900'..'\u097F' })
+        assertEquals("स्वयंचलित नेटवर्क वेळ सुरू आहे", ConsentReportLocalization.systemText("Automatic network time enabled", "mr-IN"))
+        assertEquals("प्रलंबित", localizedUiTextForLocale("Pending", "mr-IN"))
+    }
+
+    @Test
     fun `text scaling covers 50 to 200 percent in exact 5 percent steps without double scaling`() {
         val valid = AccessibilityScaleSpec.VALID_PERCENTS
         assertEquals(31, valid.size)
