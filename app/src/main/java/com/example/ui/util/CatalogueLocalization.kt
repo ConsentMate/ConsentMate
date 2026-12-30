@@ -982,6 +982,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Discrepancy flagged" to "ವ್ಯತ್ಯಾಸವನ್ನು ಗುರುತಿಸಲಾಗಿದೆ",
             "Consistent" to "ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ",
             "Inspect" to "ಪರಿಶೀಲಿಸಿ"
+        )
 
         exactKannada[english]?.let { return it }
         return when {
