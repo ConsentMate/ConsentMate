@@ -294,6 +294,84 @@ internal object ConsentReportBuilder {
                 appendLine("चिकित्सा और निर्णय क्षमता सूचना: ${ConsentReportLocalization.medicalCapacityNotice(languageCode)}")
                                 append("निर्मित प्रारूप: ${ConsentReportLocalization.formatLabel(format, languageCode)} (${ConsentReportLocalization.classification(format, languageCode)}). ConsentMate केवल प्रतिभागियों द्वारा स्वतंत्र रूप से घोषित प्राथमिकताओं और तकनीकी घटनाओं को दर्ज करता है। देखभाल-पश्चात प्रविष्टियाँ बताई गई प्राथमिकताएँ हैं, कानूनी रूप से प्रवर्तनीय वचन नहीं। वास्तविक सहमति स्वैच्छिक, विशिष्ट, निरंतर और वापस ली जा सकने वाली होती है। यह रिपोर्ट कानूनी पहचान, आयु, मानसिक क्षमता, नशे के प्रभाव से मुक्त होने या वास्तविक / निरंतर सहमति का प्रमाण नहीं है। यह भारतीय साक्ष्य अधिनियम (BSA), 2023 की धाराओं 57, 61 या 63 अथवा किसी अन्य कानून के अंतर्गत कानूनी प्रवर्तनीयता या न्यायालय में स्वीकार्यता की गारंटी भी नहीं देती।")
             }
+ else if (ConsentReportLocalization.isKannada(languageCode)) {
+            sections.clear()
+            if (isSimulated) sections[ConsentReportLocalization.section(0, "Developer Sandbox Watermark", "", languageCode)] =
+                ConsentReportLocalization.syntheticWatermark(languageCode) + " — ವೈಯಕ್ತಿಕ ಪರಿಶೀಲನೆಗಾಗಿ ಡೆವಲಪರ್ ಪರೀಕ್ಷಾ ಮೋಡ್‌ನಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ."
+            sections[ConsentReportLocalization.section(1, "Participant Declarations", "", languageCode)] = buildString {
+                val localGender = when (profile.gender?.name) { "MALE" -> "ಪುರುಷ"; "FEMALE" -> "ಮಹಿಳೆ"; else -> "ಲಭ್ಯವಿಲ್ಲ" }
+                val partnerGender = when (connectionState.partnerSummary?.genderLabel) { "Male" -> "ಪುರುಷ"; "Female" -> "ಮಹಿಳೆ"; else -> connectionState.partnerSummary?.genderLabel ?: "ಲಭ್ಯವಿಲ್ಲ" }
+                appendLine("ಸ್ಥಳೀಯ ಭಾಗವಹಿಸುವವರು: $participantA (ವಯಸ್ಸು: " + (profile.calculatedAgeYears() ?: "ಲಭ್ಯವಿಲ್ಲ") + ", ಲಿಂಗ: " + localGender + ", 18+ ಸ್ವಯಂ ಘೋಷಣೆ: " + profile.adultDeclarationConfirmed + ")")
+                val partner = connectionState.partnerSummary
+                appendLine("ಪಾಲುದಾರ ಭಾಗವಹಿಸುವವರು: $participantB (ವಯಸ್ಸು: " + (partner?.calculatedAge ?: "ಲಭ್ಯವಿಲ್ಲ") + ", ಲಿಂಗ: " + partnerGender + ", 18+ ಸ್ವಯಂ ಘೋಷಣೆ: " + (partner?.adultDeclared ?: false) + ")")
+                append("ಘೋಷಣೆ: ಹೆಸರು, ಜನ್ಮದಿನಾಂಕ, ಲಿಂಗ ಮತ್ತು ಘೋಷಣೆಗಳನ್ನು ಭಾಗವಹಿಸುವವರೇ ಸ್ವತಃ ನೀಡಿದ್ದಾರೆ; ಸರ್ಕಾರದಿಂದ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ.")
+            }
+            sections[ConsentReportLocalization.section(2, "Session Reference & Confirmation Timestamps", "", languageCode)] = buildString {
+                appendLine("ಸೆಷನ್ ID: " + currentSession.sessionId + " | ದಾಖಲೆ ಆವೃತ್ತಿ: v" + committedVersion.versionNumber + " | ಸ್ಥಿತಿ: " + ConsentReportLocalization.session(currentSession.status, languageCode) + " | ಆವೃತ್ತಿ ರಚನೆ UTC: " + committedVersion.utcIsoTimestamp)
+                appendLine("ಸ್ಥಳೀಯ ದೃಢೀಕರಣ UTC: " + formatUtcMillis(committedVersion.localConfirmTimestampMillis, languageCode))
+                append("ಪಾಲುದಾರರ ದೃಢೀಕರಣ UTC: " + formatUtcMillis(committedVersion.partnerConfirmTimestampMillis, languageCode))
+            }
+            sections[ConsentReportLocalization.section(3, "Joint Selfie Evidence & Hash", "", languageCode)] =
+                "ಸಾಧನದಲ್ಲಿ ML Kit ಪತ್ತೆಹಚ್ಚಿದ ಮುಖಗಳು: " + selfieState.detectedFaceCount + " | ಸ್ಥಳೀಯ ಅನುಮೋದನೆ: " + ConsentReportLocalization.approval(selfieState.localDecision, languageCode) + " | ಪಾಲುದಾರರ ಅನುಮೋದನೆ: " + ConsentReportLocalization.approval(selfieState.partnerDecision, languageCode) + " | ಚಿತ್ರದ SHA-256: " + (selfieState.imageSha256 ?: "ಲಗತ್ತಿಸಲಾಗಿಲ್ಲ")
+            sections[ConsentReportLocalization.section(4, "Mutual Confirmations", "", languageCode)] =
+                "Bluetooth 1:1 ಲಾಕ್: " + connectionState.isAuthenticated + " (SAS: " + (connectionState.sasVerificationCode ?: "ಲಭ್ಯವಿಲ್ಲ") + ") | ಸ್ಥಳೀಯ ಅಂತಿಮ ದೃಢೀಕರಣ: " + committedVersion.confirmedByLocal + " | ಪಾಲುದಾರರ ಅಂತಿಮ ದೃಢೀಕರಣ: " + committedVersion.confirmedByPartner + " | ಡೈಜೆಸ್ಟ್ ಹೊಂದಾಣಿಕೆ: " + committedVersion.canonicalParameterDigest.take(16)
+            sections[ConsentReportLocalization.section(5, "Activity Breakdown & Classifications", "", languageCode)] = buildString {
+                appendLine("ಒಟ್ಟು ಲೆಕ್ಕ: ಒಟ್ಟು=" + currentParams.size + " | ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ=$agreed | ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ್ದು=$withdrawn | ಭಿನ್ನಾಭಿಪ್ರಾಯ=$rejected | ಅಂತಿಮಗೊಳಿಸದವು=$pending")
+                appendLine("ವೈಯಕ್ತಿಕ ಆಯ್ಕೆಗಳು: $participantA (ಒಪ್ಪಿಗೆ=$localAgreed, ನಿರಾಕರಣೆ=$localDeclined) | $participantB (ಒಪ್ಪಿಗೆ=$partnerAgreed, ನಿರಾಕರಣೆ=$partnerDeclined)")
+                appendLine("ಪರಸ್ಪರ ಒಪ್ಪಿದ ಚಟುವಟಿಕೆಗಳು (" + mutuallyAgreedItems.size + "): " + mutuallyAgreedItems.joinToString("; ") { formatActivityCompact(it, languageCode) }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ಇಬ್ಬರೂ ನಿರಾಕರಿಸಿದ ಚಟುವಟಿಕೆಗಳು (" + mutuallyDeclinedItems.size + "): " + mutuallyDeclinedItems.joinToString("; ") { reportActivityTitle(it, languageCode) }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ಭಾಗವಹಿಸುವವರ ಭಿನ್ನಾಭಿಪ್ರಾಯದ ಚಟುವಟಿಕೆಗಳು (" + disagreementItems.size + "): " + disagreementItems.joinToString("; ") { p -> reportActivityTitle(p, languageCode) + " (ಸ್ಥಳೀಯ: " + ConsentReportLocalization.vote(p.localVote, languageCode) + ", ಪಾಲುದಾರ: " + ConsentReportLocalization.vote(p.partnerVote, languageCode) + ")" }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ಚಟುವಟಿಕೆ-ನಿರ್ದಿಷ್ಟ ಷರತ್ತುಗಳು (" + conditionEntries.size + "): " + conditionEntries.joinToString("; ") { (p, c) -> reportActivityTitle(p, languageCode) + " -> [" + ConsentReportLocalization.condition(c.type, languageCode) + ": " + c.description + " | ಸ್ಥಳೀಯ=" + ConsentReportLocalization.acknowledgement(c.localAck, languageCode) + ", ಪಾಲುದಾರ=" + ConsentReportLocalization.acknowledgement(c.partnerAck, languageCode) + "]" }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ಸುರಕ್ಷತೆ ಮತ್ತು ಗರ್ಭನಿರೋಧಕ ಆಯ್ಕೆಗಳು (" + protectionItems.size + "): " + protectionItems.joinToString("; ") { formatActivityCompact(it, languageCode) }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ಕಸ್ಟಮ್ ಒಪ್ಪಂದಗಳು (" + customItems.size + "): " + customItems.joinToString("; ") { p -> "[v" + p.versionIntroduced + " | " + ConsentReportLocalization.category(p.category, languageCode) + "] " + p.title + ": '" + p.description + "' (" + ConsentReportLocalization.status(p.status, languageCode) + ", ಸ್ಥಳೀಯ=" + ConsentReportLocalization.vote(p.localVote, languageCode) + ", ಪಾಲುದಾರ=" + ConsentReportLocalization.vote(p.partnerVote, languageCode) + ")" }.ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                val localizedPriorDraftUnresolved = allVersions.flatMap { ver ->
+                    ver.parameterSnapshot.filter { !it.localVote.isResolved || !it.partnerVote.isResolved || it.hasUnresolvedOrConflictingConditions }.map { p ->
+                        "v" + ver.versionNumber + ": " + reportActivityTitle(p, languageCode) + " (ಸ್ಥಳೀಯ: " + ConsentReportLocalization.vote(p.localVote, languageCode) + ", ಪಾಲುದಾರ: " + ConsentReportLocalization.vote(p.partnerVote, languageCode) + ")"
+                    }
+                }.distinct()
+                appendLine("ಹಿಂದಿನ ಕರಡುಗಳ ಇತ್ಯರ್ಥವಾಗದ ನಮೂದುಗಳು (" + localizedPriorDraftUnresolved.size + "): " + localizedPriorDraftUnresolved.take(12).joinToString("; ").ifBlank { "ಯಾವುದೂ ಇಲ್ಲ" })
+                appendLine("ವಿವರವಾದ ಪಟ್ಟಿ ನಮೂದುಗಳು:")
+                currentParams.forEach { p ->
+                    val condSuffix = if (p.conditions.isNotEmpty()) " | ಷರತ್ತುಗಳು: " + p.conditions.joinToString(", ") { ConsentReportLocalization.condition(it.type, languageCode) + " (" + it.description + ")" } else ""
+                    val customPrefix = if (!p.isStandardCatalogueItem) "[ಕಸ್ಟಮ್] " else ""
+                    appendLine("• " + customPrefix + "[" + p.category.number + ". " + ConsentReportLocalization.category(p.category, languageCode) + "] " + reportActivityTitle(p, languageCode) + ": " + reportStatusLabel(p, languageCode) + " (ಸ್ಥಳೀಯ: " + ConsentReportLocalization.vote(p.localVote, languageCode) + ", ಪಾಲುದಾರ: " + ConsentReportLocalization.vote(p.partnerVote, languageCode) + ")" + condSuffix + if (p.note.isNotBlank()) " — ಟಿಪ್ಪಣಿ: " + p.note else "")
+                }
+            }.trimEnd()
+            sections[ConsentReportLocalization.section(6, "Withdrawals, Version Changes & Event History", "", languageCode)] = buildString {
+                appendLine("ಒಟ್ಟು ಆವೃತ್ತಿ ಬದಲಾವಣೆಗಳು: $versionCount | ದಾಖಲಿಸಿದ ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆಗಳು: " + withdrawalEvents.size)
+                appendLine("ಆವೃತ್ತಿ ಇತಿಹಾಸ:")
+                allVersions.take(12).forEach { v -> appendLine("• v" + v.versionNumber + " [" + v.utcIsoTimestamp + "] " + (if (v.isWithdrawalVersion) "[ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ] " else "") + v.changeSummary) }
+                appendLine("ಕಾಲರೇಖೆಯ ಘಟನೆಗಳು:")
+                val eventsText = allEvents.filter { it.type == TimelineEventType.WITHDRAWAL || it.type == TimelineEventType.PARAMETER || it.type == TimelineEventType.VERSION }.take(16)
+                    .joinToString("\n") { e -> "[" + e.utcIsoTimestamp + "] (" + ConsentReportLocalization.timeline(e.type, languageCode) + ") " + e.title + ": " + e.detail }
+                append(eventsText.ifBlank { "ಯಾವುದೇ ಅಂಶ ಬದಲಾವಣೆ ಅಥವಾ ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ ದಾಖಲಾಗಿಲ್ಲ." })
+            }
+            sections[ConsentReportLocalization.section(7, "Location & Time-Integrity Observations", "", languageCode)] = buildString {
+                appendLine("ಸಾಧನದ ಸ್ಥಳ: " + profile.meetingLatitude + ", " + profile.meetingLongitude + " (ನಿಖರತೆ: " + (profile.locationAccuracyMeters ?: "ಲಭ್ಯವಿಲ್ಲ") + " ಮೀಟರ್, ನಕಲಿ ಸ್ಥಳ ಸೂಚಕ: " + integrity.mockLocationIndicator + ")")
+                appendLine("ಗೋಡೆಗಡಿಯಾರದ UTC: " + integrity.utcIsoTimestamp + " | ಸಮಯ ವಲಯ: " + integrity.timezoneId + " (" + integrity.timezoneOffsetLabel + ")")
+                appendLine("ಮೋನೋಟೋನಿಕ್ ಕಳೆದ ಸಮಯ: " + integrity.monotonicElapsedRealtimeMillis + " ಮಿಲಿಸೆಕೆಂಡ್ | ಬೂಟ್ ಎಣಿಕೆ: " + (integrity.bootCount ?: "ಲಭ್ಯವಿಲ್ಲ") + " | ನಿರಂತರತೆ ಅಖಂಡವಾಗಿದೆ: " + integrity.continuityIntact)
+                appendLine("GNSS ಸಮಯ: " + integrity.gnssTimeSource + " | ನೆಟ್‌ವರ್ಕ್ ಸಮಯ: " + integrity.networkTimeSource)
+                appendLine("ಸಮಯ ವಲಯ / ಸ್ಥಳ ಪರಿಶೀಲನೆ: " + integrity.timezoneLocationNote)
+                appendLine("ಸಾಧನಗಳ ನಡುವಿನ ಗಡಿಯಾರದ ವ್ಯತ್ಯಾಸ: " + (integrity.crossDeviceClockSkewMillis?.let { "$it ಮಿಲಿಸೆಕೆಂಡ್" } ?: "ಲಭ್ಯವಿಲ್ಲ") + " | Bluetooth ಅಡಚಣೆಗಳು: " + integrity.bluetoothInterruptionCount)
+                append("ರೂಟ್ ಸೂಚಕ (ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ): " + integrity.rootIndicatorDetails)
+            }
+            sections[ConsentReportLocalization.section(8, "Device & Application Information", "", languageCode)] =
+                "ಆ್ಯಪ್: ConsentMate " + publisherInfo.versionName + " (" + publisherInfo.versionCode + ") | ಪ್ಯಾಕೇಜ್: " + publisherInfo.packageId + " | ಸಾಧನ: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " (Android SDK " + android.os.Build.VERSION.SDK_INT + ")"
+            sections[ConsentReportLocalization.section(9, "Cryptographic Integrity Manifest", "", languageCode)] = buildString {
+                appendLine("ದಾಖಲೆ SHA-256: " + committedVersion.recordSha256)
+                appendLine("ಹಿಂದಿನ ಆವೃತ್ತಿಯ SHA-256: " + committedVersion.previousVersionSha256)
+                appendLine("ಕ್ಯಾನೊನಿಕಲ್ ಪ್ಯಾರಾಮೀಟರ್ ಡೈಜೆಸ್ಟ್: " + committedVersion.canonicalParameterDigest)
+                appendLine("ಸ್ಥಳೀಯ Keystore ECDSA ಸಹಿ: " + (committedVersion.localSignatureBase64?.take(24) ?: "ಲಭ್ಯವಿಲ್ಲ") + " (ಕೀ: " + (committedVersion.localSignerKeySha256?.take(16) ?: deviceKeyMetadata.publicKeySha256Preview) + ")")
+                appendLine("ಪಾಲುದಾರರ ECDSA ಸಹಿ: " + (committedVersion.partnerSignatureBase64?.take(24) ?: "ಬಾಕಿ ಇದೆ / ಇಲ್ಲ") + " (ಕೀ: " + (committedVersion.partnerSignerKeySha256?.take(16) ?: "ಲಭ್ಯವಿಲ್ಲ") + ")")
+                appendLine("ಸಹಿಯ ವ್ಯಾಪ್ತಿ: ಸಾಧನದ ಸಹಿಗಳು ಆವೃತ್ತಿಗೆ ಸಂಬಂಧಿಸಿದ ಭಾಗವಹಿಸುವವರ ದೃಢೀಕರಣ ಪೇಲೋಡ್‌ಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತವೆ; ಅವು ರಫ್ತು ಮಾಡಿದ PDF/DOCX/XLSX ಫೈಲ್‌ನ ಡಿಜಿಟಲ್ ಸಹಿಗಳಲ್ಲ.")
+                appendLine("ಪರಿಶೀಲನೆಯ ವ್ಯಾಪ್ತಿ: ಸ್ವೀಕರಿಸಿದಾಗ ಪಾಲುದಾರರ ಸಹಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ; ಈ ರಫ್ತು ಸಂಗ್ರಹಿತ ಸಹಿ ಸ್ಥಿತಿಯನ್ನು ದಾಖಲಿಸುತ್ತದೆ ಮತ್ತು ಯಾವುದೇ ಸಹಿಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಮರುಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.")
+                append("ಸಾಫ್ಟ್‌ವೇರ್ ಪ್ರಕಾಶಕರ APK ಪ್ರಮಾಣಪತ್ರ SHA-256: " + publisherInfo.apkSigningCertSha256 + " (" + publisherInfo.attestationNote + ")")
+            }
+            sections[ConsentReportLocalization.section(10, "Legal Scope, Medical & Non-Irrevocability Notice", "", languageCode)] = buildString {
+                appendLine("ಮುಖ್ಯ ಸೂಚನೆ: " + ConsentReportLocalization.nonIrrevocableNotice(languageCode))
+                appendLine("ವೈದ್ಯಕೀಯ ಮತ್ತು ನಿರ್ಧಾರ ಸಾಮರ್ಥ್ಯದ ಸೂಚನೆ: " + ConsentReportLocalization.medicalCapacityNotice(languageCode))
+                append("ರಚಿಸಿದ ಸ್ವರೂಪ: " + ConsentReportLocalization.formatLabel(format, languageCode) + " (" + ConsentReportLocalization.classification(format, languageCode) + "). ConsentMate ಭಾಗವಹಿಸುವವರು ಸ್ವತಂತ್ರವಾಗಿ ಘೋಷಿಸಿದ ಆದ್ಯತೆಗಳು ಮತ್ತು ತಾಂತ್ರಿಕ ಘಟನೆಗಳನ್ನು ಮಾತ್ರ ದಾಖಲಿಸುತ್ತದೆ. ನಂತರದ ಆರೈಕೆಯ ನಮೂದುಗಳು ತಿಳಿಸಿದ ಆದ್ಯತೆಗಳು ಮಾತ್ರ; ಕಾನೂನುಬದ್ಧವಾಗಿ ಜಾರಿಗೊಳಿಸಬಹುದಾದ ವಾಗ್ದಾನಗಳಲ್ಲ. ನಿಜವಾದ ಒಪ್ಪಿಗೆ ಸ್ವಯಂಪ್ರೇರಿತ, ನಿರ್ದಿಷ್ಟ, ನಿರಂತರ ಮತ್ತು ಹಿಂಪಡೆಯಬಹುದಾದದ್ದು. ಈ ವರದಿ ಕಾನೂನುಬದ್ಧ ಗುರುತು, ವಯಸ್ಸು, ಮಾನಸಿಕ ಸಾಮರ್ಥ್ಯ, ಮತ್ತಿನ ಅಭಾವ ಅಥವಾ ನೈಜ/ನಿರಂತರ ಒಪ್ಪಿಗೆಯ ಪುರಾವೆಯಲ್ಲ. ಭಾರತೀಯ ಸಾಕ್ಷ್ಯ ಅಧಿನಿಯಮ (BSA), 2023ರ ಸೆಕ್ಷನ್ 57, 61 ಅಥವಾ 63 ಅಥವಾ ಇತರ ಯಾವುದೇ ಕಾನೂನಿನಡಿ ಕಾನೂನು ಜಾರಿಗೊಳಿಸುವಿಕೆ ಅಥವಾ ನ್ಯಾಯಾಲಯದ ಸ್ವೀಕಾರಾರ್ಹತೆಯನ್ನು ಇದು ಖಾತರಿಪಡಿಸುವುದಿಲ್ಲ.")
+            }
         }
 
         return ConsentReport(
