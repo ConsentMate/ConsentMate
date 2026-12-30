@@ -88,6 +88,29 @@ class MarathiLocalizationCoverageTest {
     }
 
     @Test
+    fun generatedReportLegalScopePreservesAndLocalizesEveryCaveat() {
+        val source = "Generated PDF (Primary Evidence-Oriented Format). " +
+            "ConsentMate records independently declared preferences and technical events only. " +
+            "Aftercare entries represent stated preferences, not enforceable legal promises. " +
+            "Actual consent remains voluntary, specific, ongoing, and revocable. " +
+            "This report does NOT prove legal identity, age, mental capacity, sobriety, or genuine/continuing consent, " +
+            "and does NOT guarantee legal enforceability or admissibility under Bharatiya Sakshya Adhiniyam (BSA) " +
+            "2023 Sections 57, 61, or 63 or any other statute."
+
+        val localized = localizedUiTextForLocale(source, "mr-IN")
+
+        assertTrue(localized.startsWith("निर्मित स्वरूप: PDF (प्राथमिक पुरावा-केंद्रित स्वरूप)."))
+        assertTrue(localized.contains("स्वतंत्रपणे जाहीर केलेल्या पसंती"))
+        assertTrue(localized.contains("कायदेशीररीत्या अंमलात आणता येणारी आश्वासने नाहीत"))
+        assertTrue(localized.contains("स्वेच्छेची, विशिष्ट, सातत्यपूर्ण"))
+        assertTrue(localized.contains("कायदेशीर ओळख, वय, मानसिक क्षमता"))
+        assertTrue(localized.contains("भारतीय साक्ष्य अधिनियम (BSA), 2023"))
+        assertTrue(localized.contains("न्यायालयीन ग्राह्यता"))
+        assertFalse(localized.contains("ConsentMate records"))
+        assertFalse(localized.contains("This report does NOT prove"))
+    }
+
+    @Test
     fun canonicalParticipantAuthoredTextIsNotRewritten() {
         val participantText = "Please call me Alex"
         assertEquals(participantText, localizedUiTextForLocale(participantText, "mr-IN"))
