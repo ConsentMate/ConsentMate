@@ -652,8 +652,22 @@ internal object ConsentReportLocalization {
             "Cryptographic Integrity Manifest" to "ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ಸಮಗ್ರತಾ ವಿವರಪಟ್ಟಿ",
             "Legal Scope, Medical & Non-Irrevocability Notice" to "ಕಾನೂನು ವ್ಯಾಪ್ತಿ, ವೈದ್ಯಕೀಯ ಮತ್ತು ಹಿಂಪಡೆಯಬಹುದಾದ ಒಪ್ಪಿಗೆಯ ಸೂಚನೆ"
         )
+        val marathi = mapOf(
+            "Developer Sandbox Watermark" to "डेव्हलपर सँडबॉक्स सूचना",
+            "Participant Declarations" to "सहभागी व्यक्तींची घोषणापत्रे",
+            "Session Reference & Confirmation Timestamps" to "सत्र संदर्भ आणि पुष्टी वेळ-मुद्रा",
+            "Joint Selfie Evidence & Hash" to "संयुक्त सेल्फी पुरावा आणि हॅश",
+            "Mutual Confirmations" to "परस्पर पुष्ट्या",
+            "Activity Breakdown & Classifications" to "कृतींचा तपशील आणि वर्गीकरण",
+            "Withdrawals, Version Changes & Event History" to "माघारी, आवृत्ती बदल आणि घटना इतिहास",
+            "Location & Time-Integrity Observations" to "स्थान आणि वेळ-अखंडतेची निरीक्षणे",
+            "Device & Application Information" to "डिव्हाइस आणि अनुप्रयोग माहिती",
+            "Cryptographic Integrity Manifest" to "क्रिप्टोग्राफिक अखंडता घोषणापत्र",
+            "Legal Scope, Medical & Non-Irrevocability Notice" to "कायदेशीर व्याप्ती, वैद्यकीय आणि संमती-माघारीची सूचना"
+        )
         val label = when {
             isKannada(languageCode) -> kannada[english] ?: english
+            isMarathi(languageCode) -> marathi[english] ?: english
             isHindi(languageCode) -> hindi
             else -> english
         }
