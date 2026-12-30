@@ -1070,6 +1070,21 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Position both participants clearly inside the live camera frame." to "लाइव्ह कॅमेरा चौकटीत दोन्ही सहभागी स्पष्टपणे दिसतील अशी स्थिती घ्या.",
             "Both participants independently approved the exact same joint selfie." to "दोन्ही सहभागीनी त्याच संयुक्त सेल्फीला स्वतंत्रपणे मंजुरी दिली.",
             "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "मंजुरी भागीदाराच्या फोनवर पाठवली गेली नाही. पुन्हा जोडणी करून प्रयत्न करा; या डिव्हाइसने मंजुरी नोंदवलेली नाही.",
+            "This device approved the exact joint selfie after the authenticated Bluetooth transport accepted the decision frame for transmission; remote receipt is not independently confirmed." to "प्रमाणित Bluetooth वाहतुकीने निर्णय संदेश पाठवण्यासाठी स्वीकारल्यानंतर या डिव्हाइसने तीच संयुक्त सेल्फी मंजूर केली; दूरच्या डिव्हाइसवर ती मिळाल्याची स्वतंत्र पुष्टी झालेली नाही.",
+            "This device rejected the joint selfie and invalidated local approvals. Partner notification could not be delivered; partner state requires reconciliation." to "या डिव्हाइसने संयुक्त सेल्फी नाकारली आणि स्थानिक मंजुऱ्या अवैध ठरवल्या. भागीदाराला सूचना पोहोचवता आली नाही; भागीदाराची स्थिती जुळवणे आवश्यक आहे.",
+            "This device rejected the joint selfie and invalidated local approvals; the rejection frame was accepted for transmission over the authenticated Bluetooth link; remote receipt is not independently confirmed." to "या डिव्हाइसने संयुक्त सेल्फी नाकारली आणि स्थानिक मंजुऱ्या अवैध ठरवल्या; नकार संदेश प्रमाणित Bluetooth जोडणीवरून पाठवण्यासाठी स्वीकारला गेला; दूरच्या डिव्हाइसवर तो मिळाल्याची स्वतंत्र पुष्टी नाही.",
+            "Resolves all 83 items across all 4 valid states (Mutually Agreed, Disagreement, Mutually Declined) with protection condition." to "संरक्षणाची अट ठेवून सर्व 83 घटकांचे चार वैध स्थितींमध्ये निराकरण करते (परस्पर संमती, मतभेद, दोघांनी नकार).",
+            "Leaves specific oral/anal/media items unresolved plus a pending barrier condition to verify the strict finalisation gate." to "कडक अंतिमीकरण तपासणीसाठी काही मुख/गुद/माध्यम घटक अनिर्णित ठेवते आणि अडथळा संरक्षणाची अट प्रलंबित ठेवते.",
+            "Adds a Category 12 custom activity and a conflicting condition to verify exact custom wording, versioning, and gate blocking." to "अचूक सानुकूल शब्दरचना, आवृत्तीकरण आणि अंतिमीकरण रोखण्याची तपासणी करण्यासाठी वर्ग 12 मधील सानुकूल कृती आणि विरोधी अट जोडते.",
+            "No parameter status differences between" to "यांच्यात घटक स्थितीतील कोणताही फरक नाही:",
+            "Independent Cyber Security Advisor" to "स्वतंत्र सायबर सुरक्षा सल्लागार",
+            "Attach condition or protection requirement for" to "यासाठी अट किंवा संरक्षणाची आवश्यकता जोडा:",
+            "Add or edit note for" to "यासाठी नोंद जोडा किंवा संपादित करा:",
+            "This device rejected and cleared the selfie locally, but the rejection could not be delivered to the partner phone. Reconnect and reconcile before relying on the partner's displayed state." to "या डिव्हाइसने सेल्फी नाकारून स्थानिक प्रत हटवली; मात्र नकार भागीदाराच्या फोनवर पोहोचला नाही. भागीदाराने दाखवलेल्या स्थितीवर अवलंबून राहण्यापूर्वी पुन्हा जोडणी करून स्थिती जुळवा.",
+            "Developer Mode: Authenticated 1-to-1 Bluetooth link with Alex Taylor." to "डेव्हलपर मोड: Alex Taylor सोबत प्रमाणित 1-ते-1 Bluetooth जोडणी.",
+            "Developer Mode: Bluetooth connection dropped. Shared edits paused." to "डेव्हलपर मोड: Bluetooth जोडणी तुटली. सामायिक संपादने थांबवली.",
+            "Developer Mode: Joint selfie approved by both participants (2 faces detected)." to "डेव्हलपर मोड: दोन्ही सहभागीनी संयुक्त सेल्फी मंजूर केली (2 चेहरे आढळले).",
+            "Developer Mode: " to "डेव्हलपर मोड: ",
         )
         exactMarathi[english]?.let { return it }
         return when {
