@@ -2332,6 +2332,12 @@ private fun localizedMarathiOutstandingDetails(details: String): String {
     localized = localized.replace(" (Not Decided)", " (निर्णय बाकी)")
     localized = localized.replace("Condition declined/conflicting: ", "अट नाकारली/मतभेद: ")
     localized = localized.replace("Condition awaiting mutual review: ", "अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: ")
+    localized = localized.replace(Regex("अट नाकारली/मतभेद: ([^;,]+)")) { match ->
+        "अट नाकारली/मतभेद: " + localizedUiTextForLocale(match.groupValues[1].trim(), "mr-IN")
+    }
+    localized = localized.replace(Regex("अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: ([^;,]+)")) { match ->
+        "अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: " + localizedUiTextForLocale(match.groupValues[1].trim(), "mr-IN")
+    }
     listOf(
         "Custom activity wording cannot be empty.",
         "Enter specific, unambiguous wording (at least 4 alphanumeric characters).",
