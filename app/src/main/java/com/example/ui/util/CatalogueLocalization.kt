@@ -1312,7 +1312,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Rejected Stale Partner Confirmation") -> "भागीदाराची कालबाह्य पुष्टी नाकारली"
             english.startsWith("Partner confirmation targeted v") -> english.replaceFirst("Partner confirmation targeted", "भागीदाराची पुष्टी लक्ष्यित आवृत्ती").replace("; current expected version is", "; सध्याची अपेक्षित आवृत्ती").replace(". Fresh confirmation required.", ". नवीन पुष्टी आवश्यक.")
             english.endsWith(" — All prior confirmations ceased immediately.") -> english.removeSuffix(" — All prior confirmations ceased immediately.") + " — आधीच्या सर्व पुष्ट्या तात्काळ निष्प्रभ झाल्या."
-            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
+            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: ")
             english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला"
             english.startsWith("A Bluetooth-authenticated device failed partner identity continuity checks: ") -> "Bluetooth-प्रमाणित डिव्हाइस भागीदार ओळख सातत्य तपासणीत अयशस्वी: " + english.removePrefix("A Bluetooth-authenticated device failed partner identity continuity checks: ")
             english.startsWith("Saved self-declared 18+ profile & coordinates") -> english.replaceFirst("Saved self-declared 18+ profile & coordinates", "स्वयंघोषित 18+ प्रोफाइल आणि स्थान-निर्देशांक जतन केले")
@@ -1328,7 +1328,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Partner attached condition ") -> "भागीदाराने अट जोडली: " + english.removePrefix("Partner attached condition ")
             english.startsWith("Withdrawal state (") && english.endsWith(") preserved across reconnect.") -> "पुनर्जोडणीनंतर संमती-माघार स्थिती जतन केली: " + english.removePrefix("Withdrawal state (").removeSuffix(") preserved across reconnect.")
             english.startsWith("Merged partner updates after Bluetooth reconnect") -> "Bluetooth पुनर्जोडणीनंतर भागीदाराची अद्यतने एकत्र केली; दोन्ही डिव्हाइसवर आवृत्तीची नव्याने पुष्टी आवश्यक."
-            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
+            english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: ")
             english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला"
             english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा.")
             english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: ")
