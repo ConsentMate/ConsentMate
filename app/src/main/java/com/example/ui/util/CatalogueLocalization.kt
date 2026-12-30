@@ -884,7 +884,22 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Reported Location:" to "नोंदवलेले स्थान:",
             "Installation ID:" to "स्थापना ID:",
             "Unavailable" to "उपलब्ध नाही",
-            "Pending" to "प्रलंबित"
+            "Pending" to "प्रलंबित",
+            "Ready" to "तयार",
+            "Active" to "सक्रिय",
+            "Paused" to "विरामित",
+            "Withdrawn" to "मागे घेतले",
+            "Ended" to "समाप्त",
+            "Agreed" to "सहमत",
+            "Not Mutually Agreed" to "परस्पर संमती नाही",
+            "Mutually Declined" to "दोघांनी नकार दिला",
+            "Do Not Agree" to "सहमत नाही",
+            "Discuss First" to "आधी चर्चा करा",
+            "Not Decided" to "निर्णय घेतलेला नाही",
+            "None" to "काहीही नाही",
+            "N/A" to "लागू नाही",
+            "Male" to "पुरुष",
+            "Female" to "महिला"
         )
         exactMarathi[english]?.let { return it }
         return when {
@@ -896,8 +911,8 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Exchanging participant handshake with ") && english.endsWith("...") -> "सहभागी हँडशेकची देवाणघेवाण सुरू आहे: " + english.removePrefix("Exchanging participant handshake with ").removeSuffix("...")
             english.startsWith("Version ") -> english.replace("Version ", "आवृत्ती ")
             english.startsWith("Boot #") -> english.replace("Boot #", "बूट क्रमांक ")
-            english.startsWith("Local Participant:") -> english.replace("Local Participant:", "स्थानिक सहभागी:")
-            english.startsWith("Partner Participant:") -> english.replace("Partner Participant:", "भागीदार सहभागी:")
+            english.startsWith("Local Participant:") -> english.replace("Local Participant:", "स्थानिक सहभागी:").replace("Age:", "वय:").replace("Gender:", "लिंग:").replace("18+ Self-Declared:", "18+ स्वयंघोषणा:")
+            english.startsWith("Partner Participant:") -> english.replace("Partner Participant:", "भागीदार सहभागी:").replace("Age:", "वय:").replace("Gender:", "लिंग:").replace("18+ Self-Declared:", "18+ स्वयंघोषणा:")
             english.startsWith("Disclosure:") -> english.replace("Disclosure:", "खुलासा:")
             english.startsWith("Session ID:") -> english.replace("Session ID:", "सत्र ID:").replace("Record Version:", "नोंद आवृत्ती:").replace("Status:", "स्थिती:").replace("Version Created UTC:", "आवृत्ती निर्मिती UTC:")
             english.startsWith("Local Confirmation UTC:") -> english.replace("Local Confirmation UTC:", "स्थानिक पुष्टी UTC:")
