@@ -298,12 +298,13 @@ internal object ConsentReportBuilder {
 
         return ConsentReport(
             id = reportId,
-            title = if (ConsentReportLocalization.isHindi(languageCode)) {
-                if (isSimulated) "[कृत्रिम] ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}" else "ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}"
-            } else if (isSimulated) {
-                "[SYNTHETIC] ConsentMate Record v${committedVersion.versionNumber}"
-            } else {
-                "ConsentMate Record v${committedVersion.versionNumber}"
+            title = when {
+                ConsentReportLocalization.isKannada(languageCode) ->
+                    if (isSimulated) "[ಕೃತಕ] ConsentMate ದಾಖಲೆ ಆವೃತ್ತಿ v${committedVersion.versionNumber}" else "ConsentMate ದಾಖಲೆ ಆವೃತ್ತಿ v${committedVersion.versionNumber}"
+                ConsentReportLocalization.isHindi(languageCode) ->
+                    if (isSimulated) "[कृत्रिम] ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}" else "ConsentMate अभिलेख संस्करण v${committedVersion.versionNumber}"
+                isSimulated -> "[SYNTHETIC] ConsentMate Record v${committedVersion.versionNumber}"
+                else -> "ConsentMate Record v${committedVersion.versionNumber}"
             },
             format = format,
             createdAtMillis = committedVersion.createdAtMillis,
@@ -343,11 +344,11 @@ internal object ConsentReportBuilder {
 
     private fun reportStatusLabel(param: ConsentParameter, languageCode: String): String = when {
         param.status == AgreementStatus.AGREED && param.conditions.any { it.hasConflictOrDecline } ->
-            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों में मतभेद के कारण अवरुद्ध" else "Blocked by Condition Conflict"
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों में मतभेद के कारण अवरುದ್ಧ"; else -> "Blocked by Condition Conflict" }
         param.status == AgreementStatus.AGREED && param.hasUnresolvedOrConflictingConditions ->
-            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों की समीक्षा लंबित" else "Pending Condition Review"
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತಿನ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों की समीक्षा लंबित"; else -> "Pending Condition Review" }
         param.status == AgreementStatus.AGREED && param.conditions.isNotEmpty() ->
-            if (ConsentReportLocalization.isHindi(languageCode)) "शर्तों सहित आपसी सहमति" else "Mutually Agreed (With Conditions)"
+            when { ConsentReportLocalization.isKannada(languageCode) -> "ಷರತ್ತುಗಳೊಂದಿಗೆ ಪರಸ್ಪರ ಒಪ್ಪಿಗೆ"; ConsentReportLocalization.isHindi(languageCode) -> "शर्तों सहित आपसी सहमति"; else -> "Mutually Agreed (With Conditions)" }
         else -> ConsentReportLocalization.status(param.status, languageCode)
     }
 
