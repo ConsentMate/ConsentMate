@@ -2297,6 +2297,12 @@ fun localizedConsentParameterTitle(item: OutstandingActivity): String {
 }
 
 @Composable
+fun localizedMarathiParticipantLabel(label: String): String {
+    val localeCode = LocalAppLanguage.current.localeCode
+    return if (localeCode == "mr-IN") localizedUiTextForLocale(label, localeCode) else label
+}
+
+@Composable
 fun localizedOutstandingParticipants(
     item: OutstandingActivity,
     localLabel: String,
@@ -2304,8 +2310,8 @@ fun localizedOutstandingParticipants(
 ): String {
     val languageCode = LocalAppLanguage.current.localeCode
     val parts = buildList {
-        if (item.needsLocalResponse) add("${localizedUiTextForLocale(localLabel, languageCode)} (${localizedVoteLabel(item.localVote)})")
-        if (item.needsPartnerResponse) add("${localizedUiTextForLocale(partnerLabel, languageCode)} (${localizedVoteLabel(item.partnerVote)})")
+        if (item.needsLocalResponse) add("${localizedMarathiParticipantLabel(localLabel)} (${localizedVoteLabel(item.localVote)})")
+        if (item.needsPartnerResponse) add("${localizedMarathiParticipantLabel(partnerLabel)} (${localizedVoteLabel(item.partnerVote)})")
         item.conditionIssueSummary?.takeIf { it.isNotBlank() }?.let {
             add(localizedUiTextForLocale(it, languageCode))
         }
