@@ -245,6 +245,7 @@ class MarathiLocalizationCoverageTest {
         val customDetails = "$base Outstanding: Custom title [Local (Not Decided), Partner (Not Decided), 'stuff' is too ambiguous for a consent record. Describe the specific activity or expectation clearly.]."
         val localizedCustomDetails = localizedUiTextForLocale(customDetails, "mr-IN")
         assertTrue(localizedCustomDetails.contains("stuff हे संमती नोंदीसाठी खूप संदिग्ध आहे"))
+        assertFalse(localizedCustomDetails.contains("Describe the specific activity or expectation clearly"))
     }
 
     @Test
