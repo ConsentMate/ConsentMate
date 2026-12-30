@@ -1598,6 +1598,21 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
             AppLanguage.OR_IN -> "ಒಡಿಯಾ (or-IN)"
             AppLanguage.BN_IN -> "ಬಂಗಾಳಿ (bn-IN)"
         }
+        "mr-IN" -> return when (language) {
+            AppLanguage.EN_IN -> "इंग्रजी (en-IN)"
+            AppLanguage.SA_IN -> "संस्कृत (sa-IN)"
+            AppLanguage.HI_IN -> "हिंदी (hi-IN)"
+            AppLanguage.MR_IN -> "मराठी (mr-IN)"
+            AppLanguage.GU_IN -> "गुजराती (gu-IN)"
+            AppLanguage.UR_IN -> "उर्दू (ur-IN)"
+            AppLanguage.PA_IN -> "पंजाबी (pa-IN)"
+            AppLanguage.TA_IN -> "तमिळ (ta-IN)"
+            AppLanguage.ML_IN -> "मल्याळम (ml-IN)"
+            AppLanguage.KN_IN -> "कन्नड (kn-IN)"
+            AppLanguage.TE_IN -> "तेलुगू (te-IN)"
+            AppLanguage.OR_IN -> "ओडिया (or-IN)"
+            AppLanguage.BN_IN -> "बंगाली (bn-IN)"
+        }
         "hi-IN" -> Unit
         else -> return language.dropdownLabel
     }
