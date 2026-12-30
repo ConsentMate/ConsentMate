@@ -148,13 +148,17 @@ class MarathiLocalizationCoverageTest {
         val reason = "Wall clock drifted 12s relative to monotonic elapsed time. " +
             "Android reported 2 system clock change event(s) during session. " +
             "Timezone and GPS longitude show an offset discrepancy. " +
-            "Device reported mock-location indicator on coordinate capture."
+            "Device reported mock-location indicator on coordinate capture. " +
+            "Device boot count changed during session (10 -> 11). " +
+            "Cross-device clock difference is -45s."
         val localized = localizedMarathiIntegrityReasonForUi(reason, "mr-IN")
 
         assertTrue(localized.contains("12 सेकंदांचा फरक"))
         assertTrue(localized.contains("2 घटना"))
         assertTrue(localized.contains("वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत"))
         assertTrue(localized.contains("बनावट स्थान निर्देशक"))
+        assertTrue(localized.contains("बूट क्रमांक बदलला (10 → 11)"))
+        assertTrue(localized.contains("-45 सेकंदांचा फरक"))
         assertFalse(localized.contains("Wall clock drifted"))
         assertFalse(localized.contains("Android reported"))
         assertEquals(reason, localizedMarathiIntegrityReasonForUi(reason, "en-IN"))
