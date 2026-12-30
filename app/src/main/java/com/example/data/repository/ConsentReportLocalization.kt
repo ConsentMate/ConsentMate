@@ -521,6 +521,13 @@ internal object ConsentReportLocalization {
         else -> status(value.status, languageCode)
     }
 
+    fun conditionConflictStatus(languageCode: String): String = when {
+        isKannada(languageCode) -> "ಷರತ್ತಿನ ಸಂಘರ್ಷದಿಂದ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ"
+        isHindi(languageCode) -> "शर्तों में मतभेद के कारण अवरुद्ध"
+        isMarathi(languageCode) -> "अटींमधील मतभेदामुळे अवरोधित"
+        else -> "Blocked by Condition Conflict"
+    }
+
     fun formatLabel(value: ReportFormat, languageCode: String): String = when { isMarathi(languageCode) -> when(value) { ReportFormat.PDF -> "PDF अहवाल"; ReportFormat.DOCX -> "Word अहवाल"; ReportFormat.XLSX -> "Excel अहवाल" }; else -> value.label }
 
 
@@ -602,6 +609,32 @@ internal object ConsentReportLocalization {
             value == "Network time enabled (no recent sync fix)" -> "नेटवर्क वेळ सुरू आहे (अलीकडील समक्रमण उपलब्ध नाही)"
             value == "Automatic network time disabled" -> "स्वयंचलित नेटवर्क वेळ बंद आहे"
             value == "Capture device location to evaluate timezone alignment." -> "वेळ क्षेत्रातील सुसंगती तपासण्यासाठी डिव्हाइसचे स्थान नोंदवा."
+            value == "Identifies software build only. Developer does NOT witness, verify, or certify participant identity or interaction truth." ->
+                "हे केवळ सॉफ्टवेअर बिल्डची ओळख दर्शवते. विकसक सहभागी व्यक्तींची ओळख किंवा परस्परसंवादाची सत्यता पाहत नाही, पडताळत नाही किंवा प्रमाणित करत नाही."
+            value.startsWith("Timezone (") && value.contains(" aligns within normal political/solar bounds for ") -> {
+                val zone = value.substringAfter("Timezone (").substringBefore(")")
+                val longitude = value.substringAfter("for ").substringBefore("°")
+                "वेळ क्षेत्र ($zone) $longitude° रेखांशासाठीच्या सामान्य राजकीय/सौर मर्यादांशी सुसंगत आहे."
+            }
+            value.startsWith("Timezone (") && value.contains(" differs by ") -> {
+                val zone = value.substringAfter("Timezone (").substringBefore(")")
+                val difference = value.substringAfter("differs by ").substringBefore(" from")
+                val longitude = value.substringAfter("estimate (").substringBefore("°")
+                "वेळ क्षेत्र ($zone) सौर रेखांशाच्या अंदाजापेक्षा $difference ने वेगळे आहे ($longitude°)."
+            }
+            value.startsWith("Root binary indicator detected (") ->
+                value.replace("Root binary indicator detected (", "रूट बायनरी निर्देशक आढळला (")
+                    .replace(" path)", " मार्ग)")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
+            value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
+                value.replace("Build tags contain test-keys", "बिल्ड टॅगमध्ये test-keys आहेत")
+                    .replace("Root binary indicator detected (", "रूट बायनरी निर्देशक आढळला (")
+                    .replace(" path)", " मार्ग)")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
+            value.startsWith("Root indicators detected:") ->
+                value.replace("Root indicators detected:", "रूट निर्देशक आढळले:")
+            value.startsWith("No root indicators detected") ->
+                value.replace("No root indicators detected", "कोणतेही रूट निर्देशक आढळले नाहीत")
             value == "Location required to evaluate solar timezone alignment." -> "सौर वेळ क्षेत्रातील सुसंगती तपासण्यासाठी स्थान आवश्यक आहे."
             value == "Informational check only; rooted devices are not blocked." ||
                 value == "No common root indicators observed (informational check only; rooted devices are never blocked)." ->
