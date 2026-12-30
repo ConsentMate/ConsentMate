@@ -175,6 +175,28 @@ class MarathiLocalizationCoverageTest {
     }
 
     @Test
+    fun systemGeneratedSessionAndFeedbackMessagesAreMarathi() {
+        val messages = listOf(
+            "Session Started",
+            "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry.",
+            "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record.",
+            "The session is already ended. Repeated end actions do not create another lifecycle transition.",
+            "Participant-entered custom agreement recorded separately from the standard catalogue.",
+            "Participant exercised right to withdraw consent.",
+            "Keep overhead lights dimmed and silence notifications during intimacy."
+        )
+        messages.forEach { source ->
+            assertTrue(localizedUiTextForLocale(source, "mr-IN") != source)
+        }
+        assertEquals("भागीदार जोडलेला नाही", localizedUiTextForLocale("No Partner Linked", "mr-IN"))
+        assertEquals(
+            "भागीदार: भागीदार जोडलेला नाही",
+            localizedUiTextForLocale("Partner: No Partner Linked", "mr-IN")
+        )
+        assertEquals("भागीदार: Alex", localizedUiTextForLocale("Partner: Alex", "mr-IN"))
+    }
+
+    @Test
     fun timelineIntegrityReasonsAreMarathiAndKeepMeasuredValues() {
         val reason = "Wall clock drifted 12s relative to monotonic elapsed time. " +
             "Android reported 2 system clock change event(s) during session. " +
