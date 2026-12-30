@@ -813,6 +813,20 @@ fun localizedCatalogueSynonyms(entry: CatalogueEntryDefinition): List<String> {
 fun localizedUiTextForLocale(english: String, localeCode: String): String {
     if (localeCode == "mr-IN") {
         val exactMarathi = mapOf(
+            "Passed: Full session unlocked with synthetic participant and confirmed selfie." to "यशस्वी: कृत्रिम सहभागी आणि पुष्टी केलेल्या सेल्फीसह संपूर्ण सत्र अनलॉक झाले.",
+            "12-Category Catalogue Scenario Simulation" to "12-वर्गीय सूची परिस्थितीचे अनुकरण",
+            "Applied" to "लागू केले",
+            "Passed: Underage profile (17 yrs) correctly blocked by eligibility rules." to "यशस्वी: पात्रता नियमांनुसार अल्पवयीन प्रोफाइल (17 वर्षे) योग्यरीत्या अवरोधित केले.",
+            "Test GPS Mock Flag" to "GPS बनावट-स्थान निर्देशकाची चाचणी",
+            "Passed: Mock location indicator and accuracy telemetry recorded." to "यशस्वी: बनावट स्थान निर्देशक आणि अचूकतेशी संबंधित माहिती नोंदवली.",
+            "Test Bluetooth Drop" to "Bluetooth जोडणी तुटण्याची चाचणी",
+            "Passed: Bluetooth link dropped; shared edits paused safely." to "यशस्वी: Bluetooth जोडणी तुटली; सामायिक संपादने सुरक्षितपणे थांबवली.",
+            "Passed: Selfie rejected; approvals invalidated." to "यशस्वी: सेल्फी नाकारली; मंजुऱ्या अवैध ठरवल्या.",
+            "Passed: Diverged version reconciliation and side-by-side conflict prompt surfaced." to "यशस्वी: विसंगत आवृत्त्यांची जुळवणी झाली आणि तुलनात्मक मतभेद सूचना दाखवली.",
+            "Passed: Consent withdrawn immediately offline." to "यशस्वी: ऑफलाइन असतानाच संमती तात्काळ मागे घेतली.",
+            "Generate synthetic reports. All developer test reports are automatically watermarked: DEVELOPER TEST — SYNTHETIC DATA — NOT VALID EVIDENCE." to "कृत्रिम अहवाल तयार करा. सर्व डेव्हलपर चाचणी अहवालांवर आपोआप हा वॉटरमार्क लावला जातो: डेव्हलपर चाचणी — कृत्रिम डेटा — वैध पुरावा नाही.",
+            "Report Generate" to "अहवाल तयार करा",
+            "Reset: Cleared synthetic test records without affecting production data." to "रीसेट: उत्पादन डेटावर परिणाम न करता कृत्रिम चाचणी नोंदी पुसल्या.",
             "Developer Mode" to "डेव्हलपर मोड",
             "Direct Solo Testing Access" to "थेट स्वतंत्र चाचणी प्रवेश",
             "Developer Mode Disabled" to "डेव्हलपर मोड अक्षम केला आहे",
