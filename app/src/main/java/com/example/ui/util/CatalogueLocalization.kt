@@ -1451,6 +1451,11 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                     )
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
+            english.startsWith("Locked 1:1 with ") && english.contains(" · Interruptions: ") -> {
+                val peerName = english.substringAfter("Locked 1:1 with ").substringBefore(" · Interruptions: ")
+                val interruptions = english.substringAfter(" · Interruptions: ")
+                "1:1 जोडणी लॉक केली: $peerName · व्यत्यय: $interruptions"
+            }
             english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
             english.contains("Wall clock drifted ") ||
                 english.contains("Android reported ") ||
