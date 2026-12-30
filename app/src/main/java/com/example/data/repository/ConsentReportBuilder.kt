@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import com.example.ui.util.localizedUiTextForLocale
 import com.example.domain.model.AgreementStatus
 import com.example.domain.model.ConsentFinalisationEvaluator
 import com.example.domain.model.ConsentParameter
@@ -173,10 +174,10 @@ internal object ConsentReportBuilder {
             appendLine("Device Location: ${profile.meetingLatitude}, ${profile.meetingLongitude} (Accuracy: ${profile.locationAccuracyMeters ?: "N/A"} m, Mock indicator: ${integrity.mockLocationIndicator})")
             appendLine("Wall UTC: ${integrity.utcIsoTimestamp} | Timezone: ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
             appendLine("Monotonic Elapsed: ${integrity.monotonicElapsedRealtimeMillis} ms | Boot Count: ${integrity.bootCount ?: "N/A"} | Continuity Intact: ${integrity.continuityIntact}")
-            appendLine("GNSS Time: ${integrity.gnssTimeSource} | Network Time: ${integrity.networkTimeSource}")
-            appendLine("Timezone/Location Check: ${integrity.timezoneLocationNote}")
+            appendLine("GNSS Time: ${ConsentReportLocalization.systemText(integrity.gnssTimeSource, languageCode)} | Network Time: ${ConsentReportLocalization.systemText(integrity.networkTimeSource, languageCode)}")
+            appendLine("Timezone/Location Check: ${ConsentReportLocalization.systemText(integrity.timezoneLocationNote, languageCode)}")
             appendLine("Cross-Device Clock Skew: ${integrity.crossDeviceClockSkewMillis?.let { "${it} ms" } ?: "N/A"} | BT Interruptions: ${integrity.bluetoothInterruptionCount}")
-            append("Root Indicator (Informational Only): ${integrity.rootIndicatorDetails}")
+            append("Root Indicator (Informational Only): ${ConsentReportLocalization.systemText(integrity.rootIndicatorDetails, languageCode)}")
         }
         sections["8. Device & Application Information"] =
             "App: ConsentMate ${publisherInfo.versionName} (${publisherInfo.versionCode}) | Package: ${publisherInfo.packageId} | Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} (Android SDK ${android.os.Build.VERSION.SDK_INT})"
@@ -188,7 +189,7 @@ internal object ConsentReportBuilder {
             appendLine("Partner ECDSA Signature: ${committedVersion.partnerSignatureBase64?.take(24) ?: "Pending/None"} (Key: ${committedVersion.partnerSignerKeySha256?.take(16) ?: "N/A"})")
             appendLine("Signature Scope: Device signatures apply to the version-bound participant confirmation payloads only; they are NOT digital signatures of this exported PDF/DOCX/XLSX file.")
             appendLine("Verification Scope: Partner signatures are checked when received; this export records the stored signature state and does not independently re-verify either signature.")
-            append("Software Publisher APK Cert SHA-256: ${publisherInfo.apkSigningCertSha256} (${publisherInfo.attestationNote})")
+            append("Software Publisher APK Cert SHA-256: ${publisherInfo.apkSigningCertSha256} (${ConsentReportLocalization.systemText(publisherInfo.attestationNote, languageCode)})")
         }
         sections["10. Legal Scope, Medical & Non-Irrevocability Notice"] = buildString {
             appendLine("PROMINENT NOTICE: ${ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE}")
@@ -340,10 +341,10 @@ internal object ConsentReportBuilder {
             sections[ConsentReportLocalization.section(6, "Withdrawals, Version Changes & Event History", "", languageCode)] = buildString {
                 appendLine("ಒಟ್ಟು ಆವೃತ್ತಿ ಬದಲಾವಣೆಗಳು: $versionCount | ದಾಖಲಿಸಿದ ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆಗಳು: " + withdrawalEvents.size)
                 appendLine("ಆವೃತ್ತಿ ಇತಿಹಾಸ:")
-                allVersions.take(12).forEach { v -> appendLine("• v" + v.versionNumber + " [" + v.utcIsoTimestamp + "] " + (if (v.isWithdrawalVersion) "[ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ] " else "") + v.changeSummary) }
+                allVersions.take(12).forEach { v -> appendLine("• v" + v.versionNumber + " [" + v.utcIsoTimestamp + "] " + (if (v.isWithdrawalVersion) "[ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ] " else "") + localizedUiTextForLocale(v.changeSummary, languageCode)) }
                 appendLine("ಕಾಲರೇಖೆಯ ಘಟನೆಗಳು:")
                 val eventsText = allEvents.filter { it.type == TimelineEventType.WITHDRAWAL || it.type == TimelineEventType.PARAMETER || it.type == TimelineEventType.VERSION }.take(16)
-                    .joinToString("\n") { e -> "[" + e.utcIsoTimestamp + "] (" + ConsentReportLocalization.timeline(e.type, languageCode) + ") " + e.title + ": " + e.detail }
+                    .joinToString("\n") { e -> "[" + e.utcIsoTimestamp + "] (" + ConsentReportLocalization.timeline(e.type, languageCode) + ") " + localizedUiTextForLocale(e.title, languageCode) + ": " + localizedUiTextForLocale(e.detail, languageCode) }
                 append(eventsText.ifBlank { "ಯಾವುದೇ ಅಂಶ ಬದಲಾವಣೆ ಅಥವಾ ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯುವಿಕೆ ದಾಖಲಾಗಿಲ್ಲ." })
             }
             sections[ConsentReportLocalization.section(7, "Location & Time-Integrity Observations", "", languageCode)] = buildString {
