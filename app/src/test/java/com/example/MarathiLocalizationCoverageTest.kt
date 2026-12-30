@@ -158,6 +158,9 @@ class MarathiLocalizationCoverageTest {
         assertFalse(localized.contains("Wall clock drifted"))
         assertFalse(localized.contains("Android reported"))
         assertEquals(reason, localizedMarathiIntegrityReasonForUi(reason, "en-IN"))
+        assertEquals("GPS स्थान-निर्देशांक", localizedUiTextForLocale("GPS Coordinates", "mr-IN"))
+        assertEquals("होय", localizedUiTextForLocale("Yes", "mr-IN"))
+        assertEquals("नाही", localizedUiTextForLocale("No", "mr-IN"))
     }
     @Test
     fun conditionConflictReportStatusIsMarathi() {
