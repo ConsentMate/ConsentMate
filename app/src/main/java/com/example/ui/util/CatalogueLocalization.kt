@@ -893,6 +893,8 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
             "GPS Coordinates" to "GPS स्थान-निर्देशांक",
+            "Yes" to "होय",
+            "No" to "नाही",
             "vs partner" to "भागीदाराच्या तुलनेत",
             "BT interruptions" to "Bluetooth व्यत्यय",
             "Pair partner to compare clocks" to "घड्याळांची तुलना करण्यासाठी भागीदाराशी जोडा",
