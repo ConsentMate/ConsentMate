@@ -57,6 +57,7 @@ fun PrivacyPolicyScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag("privacy_policy_screen")
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {

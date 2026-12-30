@@ -119,7 +119,9 @@ fun CatalogueEducationSheet(
             Text(
                 text = localizedCatalogueEntryName(entry),
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() }
+                modifier = Modifier
+                    .semantics { heading() }
+                    .testTag("education_sheet_title")
             )
 
             EducationSectionBlock(

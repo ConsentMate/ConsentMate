@@ -94,6 +94,7 @@ fun ThemeAndLanguageScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag("themes_languages_screen")
             .windowInsetsPadding(WindowInsets.statusBars)
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
