@@ -292,7 +292,7 @@ private fun TimeAndLocationIntegrityCard(
             TelemetryRow(
                 localizedUiText("Cross-Device Clock"),
                 integrity.crossDeviceClockSkewMillis?.let {
-                    "${LocaleFormatters.formatInteger(it, language)} ms ${localizedUiText("vs partner")} · " +
+                    "${it} ms ${localizedUiText("vs partner")} · " +
                         "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
                 } ?: "${localizedUiText("Pair partner to compare clocks")} · " +
                     "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
