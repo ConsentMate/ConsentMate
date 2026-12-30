@@ -2271,8 +2271,8 @@ fun localizedOutstandingParticipants(
 ): String {
     val languageCode = LocalAppLanguage.current.localeCode
     val parts = buildList {
-        if (item.needsLocalResponse) add("$localLabel (${localizedVoteLabel(item.localVote)})")
-        if (item.needsPartnerResponse) add("$partnerLabel (${localizedVoteLabel(item.partnerVote)})")
+        if (item.needsLocalResponse) add("${localizedUiTextForLocale(localLabel, languageCode)} (${localizedVoteLabel(item.localVote)})")
+        if (item.needsPartnerResponse) add("${localizedUiTextForLocale(partnerLabel, languageCode)} (${localizedVoteLabel(item.partnerVote)})")
         item.conditionIssueSummary?.takeIf { it.isNotBlank() }?.let {
             add(localizedUiTextForLocale(it, languageCode))
         }
