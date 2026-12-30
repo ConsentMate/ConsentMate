@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedMarathiIntegrityReasonForUi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -188,6 +189,10 @@ private fun TimeAndLocationIntegrityCard(
     profile: ParticipantProfile,
     onOpenVersionHistory: () -> Unit
 ) {
+    val language = LocalAppLanguage.current
+    val localizeIntegrityText: (String) -> String = { value ->
+        if (language.localeCode == "mr-IN") ConsentReportLocalization.systemText(value, language.localeCode) else value
+    }
     val ext = LocalConsentMateColors.current
     ConsentMateCard(
         borderColor = if (integrity.clockDiscrepancyDetected || !integrity.continuityIntact) {
@@ -257,7 +262,7 @@ private fun TimeAndLocationIntegrityCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = integrity.clockDiscrepancyReason,
+                            text = localizedMarathiIntegrityReasonForUi(integrity.clockDiscrepancyReason, language.localeCode),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -267,33 +272,42 @@ private fun TimeAndLocationIntegrityCard(
 
             TelemetryRow(stringResource(R.string.ui_localized_timeline_utc_timezone), "${integrity.utcIsoTimestamp} · ${integrity.timezoneId} (${integrity.timezoneOffsetLabel})")
             TelemetryRow(stringResource(R.string.ui_localized_timeline_monotonic_uptime), stringResource(R.string.ui_localized_timeline_elapsed, integrity.monotonicElapsedRealtimeMillis.toString(), integrity.uptimeMillis.toString()))
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_boot_continuity), stringResource(R.string.ui_localized_timeline_boot_value, integrity.bootCount?.toString() ?: "N/A", integrity.continuityIntact.toString()))
-            val gnssSuffix = integrity.gnssTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), integrity.gnssTimeSource + gnssSuffix)
-            val netSuffix = integrity.networkTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
-            TelemetryRow(stringResource(R.string.ui_localized_timeline_network_time), integrity.networkTimeSource + netSuffix)
+            val bootCountLabel = integrity.bootCount?.toString() ?: localizedUiText("N/A")
+            val continuityLabel = localizedUiText(if (integrity.continuityIntact) "Yes" else "No")
             TelemetryRow(
-                "GPS Coordinates",
+                stringResource(R.string.ui_localized_timeline_boot_continuity),
+                stringResource(R.string.ui_localized_timeline_boot_value, bootCountLabel, continuityLabel)
+            )
+            val gnssSuffix = integrity.gnssTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_gnss_time), localizeIntegrityText(integrity.gnssTimeSource) + gnssSuffix)
+            val netSuffix = integrity.networkTimeMillis?.let { " (${rememberLocalizedDateTime(it)})" } ?: ""
+            TelemetryRow(stringResource(R.string.ui_localized_timeline_network_time), localizeIntegrityText(integrity.networkTimeSource) + netSuffix)
+            TelemetryRow(
+                localizedUiText("GPS Coordinates"),
                 if (profile.hasLocation) {
                     String.format(
                         Locale.US,
-                        "%.5f°, %.5f° (±%.0f m) · Mock flag: %s",
+                        "%.5f°, %.5f° (±%.0f m)",
                         profile.meetingLatitude,
                         profile.meetingLongitude,
-                        profile.locationAccuracyMeters ?: 0f,
-                        integrity.mockLocationIndicator
+                        profile.locationAccuracyMeters ?: 0f
+                    ) + " · " + localizedUiText(
+                        if (integrity.mockLocationIndicator) "Mock flag detected" else "No mock indicator"
                     )
                 } else {
                     localizedUiText("Not yet captured")
                 }
             )
-            TelemetryRow(localizedUiText("Timezone / Location"), integrity.timezoneLocationNote)
+            TelemetryRow(localizedUiText("Timezone / Location"), localizeIntegrityText(integrity.timezoneLocationNote))
             TelemetryRow(
                 localizedUiText("Cross-Device Clock"),
-                integrity.crossDeviceClockSkewMillis?.let { "${it} ms vs partner · BT interruptions: ${integrity.bluetoothInterruptionCount}" }
-                    ?: "Pair partner to compare clocks · BT interruptions: ${integrity.bluetoothInterruptionCount}"
+                integrity.crossDeviceClockSkewMillis?.let {
+                    "${it} ms ${localizedUiText("vs partner")} · " +
+                        "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
+                } ?: "${localizedUiText("Pair partner to compare clocks")} · " +
+                    "${localizedUiText("BT interruptions")}: ${LocaleFormatters.formatInteger(integrity.bluetoothInterruptionCount, language)}"
             )
-            TelemetryRow(localizedUiText("Root Check (Info Only)"), integrity.rootIndicatorDetails)
+            TelemetryRow(localizedUiText("Root Check (Info Only)"), localizeIntegrityText(integrity.rootIndicatorDetails))
 
             Surface(
                 shape = MaterialTheme.shapes.small,

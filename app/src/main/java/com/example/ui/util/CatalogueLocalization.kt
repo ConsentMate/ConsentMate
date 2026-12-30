@@ -870,6 +870,38 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Decline Condition" to "अट नाकारा",
             "Declined ✕" to "नाकारले ✕",
             "Partner:" to "भागीदार:",
+            "No Partner Linked" to "भागीदार जोडलेला नाही",
+            "Participant A" to "सहभागी अ",
+            "Participant B" to "सहभागी ब",
+            "Participant A (You)" to "सहभागी अ (तुम्ही)",
+            "You" to "तुम्ही",
+            "Authenticated Partner" to "प्रमाणित भागीदार",
+            "Partner" to "भागीदार",
+            "Session Started" to "सत्र सुरू झाले",
+            "Condom Required" to "कंडोम आवश्यक",
+            "Specific Barrier Protection Required" to "अडथळा-आधारित संरक्षण आवश्यक",
+            "Only Under Specified Circumstances" to "विशिष्ट परिस्थितीतच",
+            "No Photography" to "छायाचित्रणास मनाई",
+            "No Audio or Video Recording" to "ध्वनी किंवा व्हिडिओ नोंदणीस मनाई",
+            "Particular Physical Boundary" to "शारीरिक मर्यादा",
+            "Specific Comfort / Hygiene Requirement" to "आराम आणि स्वच्छतेची विशिष्ट अट",
+            "Custom Condition" to "सानुकूल अट",
+            "Consent was withdrawn. This session cannot be finalised; earlier exported reports remain preserved." to "संमती मागे घेण्यात आली आहे. हे सत्र अंतिम करता येणार नाही; यापूर्वी निर्यात केलेले अहवाल जतन केलेले राहतील.",
+            "Session has ended and can no longer be finalised." to "सत्र समाप्त झाले आहे आणि आता ते अंतिम करता येणार नाही.",
+            "Both participants must capture and independently approve the mandatory joint selfie first." to "दोन्ही सहभागीनी प्रथम अनिवार्य संयुक्त सेल्फी टिपून स्वतंत्रपणे मंजूर करणे आवश्यक आहे.",
+            "Active 1-to-1 Bluetooth authentication is required before finalising." to "अंतिम करण्यापूर्वी सक्रिय 1-ते-1 Bluetooth प्रमाणीकरण आवश्यक आहे.",
+            "Version reconciliation after reconnect must finish before finalising." to "पुन्हा जोडणी झाल्यानंतर आवृत्ती समेट पूर्ण होणे अंतिम करण्यापूर्वी आवश्यक आहे.",
+            "At least one consent activity must be present in the catalogue." to "सूचीमध्ये किमान एक संमती कृती असणे आवश्यक आहे.",
+            "All custom agreements must contain specific, unambiguous wording before finalising." to "अंतिम करण्यापूर्वी सर्व सानुकूल करारांमध्ये विशिष्ट आणि संदिग्धतारहित शब्दरचना असणे आवश्यक आहे.",
+            "Your consent record cannot be finalised yet. All attached activity conditions and protection requirements must be mutually acknowledged without conflict." to "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. जोडलेल्या सर्व कृती-अटी आणि संरक्षणाच्या आवश्यकता मतभेदाशिवाय परस्पर मान्य झाल्या पाहिजेत.",
+            "Recorded selections represent participants' independently declared decisions at the relevant recorded time only — NOT irrevocable permission, NOT universal consent for an encounter or relationship, and NOT proof of continuing consent." to "नोंदवलेल्या निवडी केवळ संबंधित नोंदवेळी सहभागीनी स्वतंत्रपणे जाहीर केलेले निर्णय दर्शवतात — त्या अपरिवर्तनीय परवानगी नाहीत, कोणत्याही भेटीसाठी किंवा नात्यासाठी सार्वत्रिक संमती नाहीत आणि सततची संमती असल्याचा पुरावाही नाहीत.",
+            "Your consent record cannot be finalised yet. Both participants must independently resolve every listed activity as either Agree or Do Not Agree." to "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे.",
+            "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry." to "मंजुरी नोंदवली गेली नाही. सध्याच्या सेल्फीची आणि प्रमाणित भागीदार जोडणीची पुष्टी करून पुन्हा प्रयत्न करा.",
+            "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record." to "संमती-माघारीची नोंदच अधिकृत राहते; UI कार्यप्रवाह समाप्त केल्याने माघारीची नोंद बदलता किंवा पुसता येत नाही.",
+            "The session is already ended. Repeated end actions do not create another lifecycle transition." to "सत्र आधीच समाप्त झाले आहे. समाप्तीची कृती पुन्हा केल्याने जीवनचक्रात आणखी बदल होत नाही.",
+            "Participant-entered custom agreement recorded separately from the standard catalogue." to "सहभागीने नोंदवलेला सानुकूल करार मानक सूचीपासून स्वतंत्रपणे नोंदवला आहे.",
+            "Participant exercised right to withdraw consent." to "सहभागीने संमती मागे घेण्याचा अधिकार वापरला.",
+            "Keep overhead lights dimmed and silence notifications during intimacy." to "जवळीकतेदरम्यान छतावरील दिवे मंद ठेवा आणि अधिसूचना शांत करा.",
             "Local Response: " to "स्थानिक प्रतिसाद: ",
             "Custom Agreement Added: " to "सानुकूल करार जोडला: ",
             "Condition Attached: " to "अट जोडली: ",
@@ -890,14 +922,22 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Boot count:" to "बूट संख्या:",
             "Continuity intact:" to "सातत्य अबाधित:",
             "Not yet captured" to "अद्याप टिपलेले नाही",
+            "Just now" to "आत्ताच",
             "Timezone / Location" to "वेळ क्षेत्र / स्थान",
             "Cross-Device Clock" to "डिव्हाइसांमधील घड्याळ",
+            "GPS Coordinates" to "GPS स्थान-निर्देशांक",
+            "Yes" to "होय",
+            "No" to "नाही",
+            "vs partner" to "भागीदाराच्या तुलनेत",
+            "BT interruptions" to "Bluetooth व्यत्यय",
+            "Pair partner to compare clocks" to "घड्याळांची तुलना करण्यासाठी भागीदाराशी जोडा",
             "Root Check (Info Only)" to "रूट तपासणी (फक्त माहितीसाठी)",
             "Tag:" to "टॅग:",
             "Coords:" to "निर्देशांक:",
             "Reported Location:" to "नोंदवलेले स्थान:",
             "Installation ID:" to "स्थापना ID:",
             "Unavailable" to "उपलब्ध नाही",
+            "Unavailable from PackageManager" to "PackageManager कडून माहिती उपलब्ध नाही",
             "Pending" to "प्रलंबित",
             "Ready" to "तयार",
             "Active" to "सक्रिय",
@@ -962,7 +1002,6 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Partner Signature Recorded / Unverified" to "भागीदाराची स्वाक्षरी नोंदवली / अपडताळलेली",
             "Signature Metadata Incomplete" to "स्वाक्षरी मेटाडेटा अपूर्ण",
             "Keystore Pending" to "Keystore प्रक्रिया प्रलंबित",
-            "Participant A" to "सहभागी अ",
             "Local Participant" to "स्थानिक सहभागी",
             "Authenticated Partner (Masked)" to "प्रमाणित भागीदार (आंशिकरीत्या लपवलेला)",
             "Uncommitted" to "अंतिम नोंद न केलेले",
@@ -1054,6 +1093,16 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Captured image is empty or exceeds the 8 MiB transfer limit. Please retake the selfie." to "टिपलेली प्रतिमा रिकामी आहे किंवा 8 MiB हस्तांतरण मर्यादेपेक्षा मोठी आहे. कृपया पुन्हा सेल्फी घ्या.",
             "Both participants confirmed the code. Exchanging encrypted participant profiles..." to "दोन्ही सहभागीनी संकेतांकाची पुष्टी केली. कूटबद्ध सहभागी प्रोफाइलची देवाणघेवाण सुरू आहे...",
             "Scan finished. No nearby ConsentMate devices detected." to "शोध पूर्ण झाला. जवळपास कोणतेही ConsentMate डिव्हाइस आढळले नाही.",
+            "Scan finished. Select a paired ConsentMate device or start Host Listening." to "शोध पूर्ण झाला. जोडलेले ConsentMate डिव्हाइस निवडा किंवा होस्ट म्हणून जोडणीची प्रतीक्षा सुरू करा.",
+            "No Bluetooth hardware radio is available on this device/emulator." to "या डिव्हाइस/इम्युलेटरमध्ये Bluetooth रेडिओ उपलब्ध नाही.",
+            "Bluetooth is turned off. Enable Bluetooth to discover or listen for your partner." to "Bluetooth बंद आहे. भागीदार शोधण्यासाठी किंवा त्याच्या जोडणीची प्रतीक्षा करण्यासाठी Bluetooth सुरू करा.",
+            "Scanning nearby Bluetooth devices..." to "जवळील Bluetooth डिव्हाइस शोधत आहे...",
+            "Android could not start Bluetooth discovery." to "Android ला Bluetooth उपकरणांचा शोध सुरू करता आला नाही.",
+            "Code confirmed locally. Waiting for partner to confirm on their phone..." to "संकेतांकाची स्थानिक पुष्टी झाली. भागीदाराच्या फोनवरील पुष्टीची प्रतीक्षा आहे...",
+            "Partner confirmed the code. Confirm on this device to complete pairing." to "भागीदाराने संकेतांकाची पुष्टी केली. जोडणी पूर्ण करण्यासाठी या डिव्हाइसवर पुष्टी करा.",
+            "1-to-1 partner session authenticated and locked." to "1-ते-1 भागीदार सत्राचे प्रमाणीकरण झाले आणि ते लॉक केले.",
+            "Encrypted participant profile received. Waiting for partner acknowledgement..." to "कूटबद्ध सहभागी प्रोफाइल प्राप्त झाले. भागीदाराच्या पोचपावतीची प्रतीक्षा आहे...",
+            "Partner acknowledged your encrypted profile. Waiting for their profile..." to "भागीदाराने तुमच्या कूटबद्ध प्रोफाइलची पोचपावती दिली. त्यांच्या प्रोफाइलची प्रतीक्षा आहे...",
             "Bluetooth discovery stopped." to "Bluetooth उपकरण शोध थांबवला.",
             "Bluetooth adapter ready to scan or listen." to "Bluetooth अडॅप्टर शोध किंवा जोडणीसाठी प्रतीक्षेस तयार आहे.",
             "Bluetooth scan/connect permissions are required." to "Bluetooth शोध/जोडणीसाठी परवानग्या आवश्यक आहेत.",
@@ -1076,6 +1125,13 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Secure Bluetooth key agreement failed. Pairing was stopped." to "सुरक्षित Bluetooth की करार अयशस्वी झाला. जोडणी थांबवली.",
             "Received selfie failed its image integrity check or face-count validation. No image was accepted." to "प्राप्त सेल्फी प्रतिमा अखंडता तपासणी किंवा चेहरा-मोजणी पडताळणीत अयशस्वी झाली. कोणतीही प्रतिमा स्वीकारली नाही.",
             "Received selfie image could not be decoded." to "प्राप्त सेल्फी प्रतिमा डीकोड करता आली नाही.",
+            "Encrypted locally; active Bluetooth connection is required before partner can approve this image." to "प्रतिमा स्थानिकरीत्या कूटबद्ध केली आहे; भागीदाराने मंजुरी देण्यापूर्वी सक्रिय Bluetooth जोडणी आवश्यक आहे.",
+            "Partner phone was notified that the previous selfie was cleared." to "मागील सेल्फी हटवल्याची सूचना भागीदाराच्या फोनवर पाठवली.",
+            "Previous selfie cleared on this device. Partner notification was not delivered; reconnect before continuing." to "या डिव्हाइसवरील मागील सेल्फी हटवली. भागीदाराला सूचना पोहोचली नाही; पुढे जाण्यापूर्वी पुन्हा जोडणी करा.",
+            "You rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session." to "तुम्ही ही संयुक्त सेल्फी नाकारली. मंजुऱ्या अवैध ठरवल्या आहेत. नवीन सेल्फी घ्या किंवा सत्र बंद करा.",
+            "Your partner rejected this joint selfie. Approvals have been invalidated. Capture a new selfie or close the session." to "तुमच्या भागीदाराने ही संयुक्त सेल्फी नाकारली. मंजुऱ्या अवैध ठरवल्या आहेत. नवीन सेल्फी घ्या किंवा सत्र बंद करा.",
+            "Approved on this phone. Waiting for partner's independent approval..." to "या फोनवर मंजुरी दिली. भागीदाराच्या स्वतंत्र मंजुरीची प्रतीक्षा आहे...",
+            "Partner approved. Review the image and make your independent decision." to "भागीदाराने मंजुरी दिली. प्रतिमेचे पुनरावलोकन करा आणि स्वतंत्र निर्णय घ्या.",
             "Validating partner selfie on this device..." to "या डिव्हाइसवर भागीदाराच्या सेल्फीची पडताळणी सुरू आहे...",
             "Partner cleared prior selfie for a fresh capture. Capture a new joint selfie." to "भागीदाराने नवीन प्रतिमेसाठी आधीची सेल्फी हटवली. नवीन संयुक्त सेल्फी घ्या.",
             "Validating captured selfie on this device..." to "टिपलेल्या सेल्फीची या डिव्हाइसवर पडताळणी सुरू आहे...",
@@ -1334,9 +1390,10 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: ")
             english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: ")
             english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n")
-            english.startsWith("Partner: ") -> "भागीदार: " + english.removePrefix("Partner: ")
+            english.startsWith("Partner: ") -> "भागीदार: " + localizedUiTextForLocale(english.removePrefix("Partner: "), localeCode)
+            english.endsWith(" (You)") -> english.removeSuffix(" (You)") + " (तुम्ही)"
             english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: ")
-            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (")
+            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (").replace("Just now", "आत्ताच")
             english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage (")
             english.contains(" session milestones recorded") && english.contains(" of ") -> english.replace(" of ", " पैकी ").replace(" session milestones recorded", " सत्र टप्पे नोंदवले")
             english.startsWith("No parameter status differences between v") -> "आवृत्त्यांमध्ये घटक स्थितीतील कोणताही फरक नाही: " + english.removePrefix("No parameter status differences between ")
@@ -1390,7 +1447,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Partner ECDSA Signature:") -> english.replace("Partner ECDSA Signature:", "भागीदार ECDSA स्वाक्षरी:").replace("(Key:", "(की:")
             english.startsWith("Signature Scope:") -> english.replace("Signature Scope:", "स्वाक्षरीची व्याप्ती:").replace("they are NOT digital signatures of this exported", "त्या निर्यात केलेल्या फाइलच्या डिजिटल स्वाक्षऱ्या नाहीत:")
             english.startsWith("Verification Scope:") -> english.replace("Verification Scope:", "पडताळणीची व्याप्ती:")
-            english.startsWith("Software Publisher APK Cert SHA-256:") -> english.replace("Software Publisher APK Cert SHA-256:", "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256:")
+            english.startsWith("Software Publisher APK Cert SHA-256:") -> "सॉफ्टवेअर प्रकाशक APK प्रमाणपत्र SHA-256: " + localizedUiTextForLocale(english.substringAfter(": "), localeCode)
             english.startsWith("PROMINENT NOTICE:") -> english.replace("PROMINENT NOTICE:", "महत्त्वाची सूचना:")
             english.startsWith("MEDICAL & CAPACITY NOTICE:") -> english.replace("MEDICAL & CAPACITY NOTICE:", "वैद्यकीय आणि निर्णयक्षमता सूचना:")
             english.startsWith("Generated ") && english.contains("ConsentMate records independently declared preferences and technical events only.") -> {
@@ -1427,7 +1484,34 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
                     )
                 "निर्मित स्वरूप: $localizedFormat ($localizedClassification). $localizedLegalText"
             }
+            english.startsWith("Applied: ") -> "लागू केले: " + localizedUiTextForLocale(english.removePrefix("Applied: "), localeCode)
+            english.startsWith("Gate Blocked: ") -> "अंतिमकरण रोखले: " + localizedUiTextForLocale(english.removePrefix("Gate Blocked: "), localeCode)
+            english.startsWith("Passed: Generated watermarked ") -> "यशस्वी: " + localizedUiTextForLocale(english.removePrefix("Passed: "), localeCode)
+            english.startsWith("Parameters mutually resolved & confirmed for report export.") ->
+                "अहवाल निर्यातीसाठी मापदंड परस्पर सोडवले आणि पुष्टी केले." +
+                    english.substringAfter(". ").takeIf { it.isNotBlank() }?.let { " " + localizedUiTextForLocale(it, localeCode) }.orEmpty()
+            english.startsWith("Both participants must independently confirm the exact same catalogue version (") ->
+                "दोन्ही सहभागीनी समान सूची आवृत्तीची स्वतंत्रपणे पुष्टी करणे आवश्यक आहे (" + english.substringAfter("catalogue version (")
+            english.startsWith("Both participants independently resolved all activities and confirmed version v") ->
+                "दोन्ही सहभागीनी सर्व कृती स्वतंत्रपणे सोडवल्या आणि आवृत्ती v" + english.substringAfter("confirmed version v")
+            english.startsWith("Your consent record cannot be finalised yet.") -> {
+                val outstanding = english.substringAfter(" Outstanding:", "").trim()
+                "तुमची संमती नोंद अद्याप अंतिम करता येणार नाही. दोन्ही सहभागीनी सूचीतील प्रत्येक कृतीसाठी स्वतंत्रपणे “सहमत” किंवा “असहमत” निवडणे आवश्यक आहे." +
+                    if (outstanding.isBlank()) "" else " प्रलंबित तपशील: ${localizedMarathiOutstandingDetails(outstanding)}"
+            }
+            english.startsWith("Locked 1:1 with ") && english.contains(" · Interruptions: ") -> {
+                val peerName = english.substringAfter("Locked 1:1 with ").substringBefore(" · Interruptions: ")
+                val interruptions = english.substringAfter(" · Interruptions: ")
+                "1:1 जोडणी लॉक केली: $peerName · व्यत्यय: $interruptions"
+            }
             english.startsWith("Export ") && english.endsWith(" Report") -> english.removePrefix("Export ").removeSuffix(" Report") + " अहवाल निर्यात करा"
+            english.contains("Wall clock drifted ") ||
+                english.contains("Android reported ") ||
+                english.contains("Timezone and GPS longitude show an offset discrepancy.") ||
+                english.contains("Device reported mock-location indicator on coordinate capture.") ||
+                english.contains("Cross-device clock difference is ") ||
+                english.contains("Device boot count changed during session") ->
+                localizedMarathiIntegrityReason(english)
             else -> english
         }
     }
@@ -2213,6 +2297,12 @@ fun localizedConsentParameterTitle(item: OutstandingActivity): String {
 }
 
 @Composable
+fun localizedMarathiParticipantLabel(label: String): String {
+    val localeCode = LocalAppLanguage.current.localeCode
+    return if (localeCode == "mr-IN") localizedUiTextForLocale(label, localeCode) else label
+}
+
+@Composable
 fun localizedOutstandingParticipants(
     item: OutstandingActivity,
     localLabel: String,
@@ -2220,8 +2310,8 @@ fun localizedOutstandingParticipants(
 ): String {
     val languageCode = LocalAppLanguage.current.localeCode
     val parts = buildList {
-        if (item.needsLocalResponse) add("$localLabel (${localizedVoteLabel(item.localVote)})")
-        if (item.needsPartnerResponse) add("$partnerLabel (${localizedVoteLabel(item.partnerVote)})")
+        if (item.needsLocalResponse) add("${localizedMarathiParticipantLabel(localLabel)} (${localizedVoteLabel(item.localVote)})")
+        if (item.needsPartnerResponse) add("${localizedMarathiParticipantLabel(partnerLabel)} (${localizedVoteLabel(item.partnerVote)})")
         item.conditionIssueSummary?.takeIf { it.isNotBlank() }?.let {
             add(localizedUiTextForLocale(it, languageCode))
         }
@@ -2230,6 +2320,72 @@ fun localizedOutstandingParticipants(
         }
     }
     return parts.joinToString(", ")
+}
+
+private fun localizedMarathiOutstandingDetails(details: String): String {
+    var localized = details
+    localized = localized.replace(" (You) (", " (तुम्ही) (")
+    localized = localized.replace("Participant A (तुम्ही) (", "सहभागी अ (तुम्ही) (")
+    localized = localized.replace("Participant B (", "सहभागी ब (")
+    localized = localized.replace("You (", "तुम्ही (")
+    localized = localized.replace("Authenticated Partner (", "प्रमाणित भागीदार (")
+    localized = localized.replace("No Partner Linked (", "भागीदार जोडलेला नाही (")
+    localized = localized.replace("Local (", "स्थानिक (")
+    localized = localized.replace("Partner (", "भागीदार (")
+    localized = localized.replace(" (Agree)", " (सहमत)")
+    localized = localized.replace(" (Do Not Agree)", " (असहमत)")
+    localized = localized.replace(" (Discuss First)", " (आधी चर्चा करा)")
+    localized = localized.replace(" (Not Decided)", " (निर्णय बाकी)")
+    localized = localized.replace("Condition declined/conflicting: ", "अट नाकारली/मतभेद: ")
+    localized = localized.replace("Condition awaiting mutual review: ", "अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: ")
+    localized = localized.replace(Regex("अट नाकारली/मतभेद: ([^;,\\]]+)")) { match ->
+        "अट नाकारली/मतभेद: " + localizedUiTextForLocale(match.groupValues[1].trim(), "mr-IN")
+    }
+    localized = localized.replace(Regex("अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: ([^;,\\]]+)")) { match ->
+        "अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: " + localizedUiTextForLocale(match.groupValues[1].trim(), "mr-IN")
+    }
+    listOf(
+        "Custom activity wording cannot be empty.",
+        "Enter specific, unambiguous wording (at least 4 alphanumeric characters).",
+        "Custom clarifying description cannot be a vague placeholder."
+    ).forEach { error ->
+        localized = localized.replace(error, localizedCustomActivityValidationError(error, "mr-IN"))
+    }
+    localized = localized.replace(Regex("'(.+?)' is too ambiguous for a consent record\\. Describe the specific activity or expectation clearly\\.")) { match ->
+        localizedCustomActivityValidationError(match.value, "mr-IN")
+    }
+    return localized
+}
+
+fun localizedMarathiIntegrityReasonForUi(reason: String, localeCode: String): String =
+    if (localeCode == "mr-IN") localizedMarathiIntegrityReason(reason) else reason
+
+private fun localizedMarathiIntegrityReason(reason: String): String {
+    var localized = reason
+    localized = localized.replace(Regex("Wall clock drifted (\\d+)s relative to monotonic elapsed time\\.")) { match ->
+        "घड्याळ आणि मोनोटोनिक गेलेल्या वेळेत ${match.groupValues[1]} सेकंदांचा फरक आढळला."
+    }
+    localized = localized.replace(Regex("Android reported (\\d+) system clock change event\\(s\\) during session\\.")) { match ->
+        "या सत्रादरम्यान Android ने प्रणाली घड्याळातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Android reported (\\d+) timezone change event\\(s\\) during session\\.")) { match ->
+        "या सत्रादरम्यान Android ने वेळ क्षेत्रातील बदलाच्या ${match.groupValues[1]} घटना नोंदवल्या."
+    }
+    localized = localized.replace(Regex("Device boot count changed during session \\(([^)]*) -> ([^)]*)\\)\\.")) { match ->
+        "सत्रादरम्यान डिव्हाइसचा बूट क्रमांक बदलला (${match.groupValues[1]} → ${match.groupValues[2]})."
+    }
+    localized = localized.replace(Regex("Cross-device clock difference is (-?\\d+)s\\.")) { match ->
+        "डिव्हाइसांमधील घड्याळात ${match.groupValues[1]} सेकंदांचा फरक आहे."
+    }
+    localized = localized.replace(
+        "Timezone and GPS longitude show an offset discrepancy.",
+        "वेळ क्षेत्र आणि GPS रेखांशामध्ये तफावत आढळली."
+    )
+    localized = localized.replace(
+        "Device reported mock-location indicator on coordinate capture.",
+        "स्थान-निर्देशांक नोंदवताना डिव्हाइसने बनावट स्थान निर्देशक नोंदवला."
+    )
+    return localized
 }
 
 @Composable

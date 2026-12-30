@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.domain.model.ParticipantProgressSummary
 import com.example.ui.theme.LocalConsentMateColors
+import com.example.ui.util.localizedMarathiParticipantLabel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,7 +96,7 @@ private fun ParticipantProgressRow(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = summary.participantLabel,
+                    text = localizedMarathiParticipantLabel(summary.participantLabel),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)

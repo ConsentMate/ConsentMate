@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedMarathiParticipantLabel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -116,7 +117,7 @@ fun SessionDashboardScreen(
     val partnerName = if (discreet && uiState.connectionState.isAuthenticated) {
         localizedUiText("Authenticated Partner (Masked)")
     } else {
-        uiState.sessionState.partnerDisplayName
+        localizedMarathiParticipantLabel(uiState.sessionState.partnerDisplayName)
     }
 
     val agreedCount = uiState.parameters.count { it.status == AgreementStatus.AGREED }
@@ -489,7 +490,11 @@ fun SessionDashboardScreen(
                     )
 
                     Text(
-                        text = if (uiState.finalisationGate.isMutuallyFinalised) {
+                        text = if (language.localeCode == "mr-IN") localizedUiText(if (uiState.finalisationGate.isMutuallyFinalised) {
+                            "Parameters mutually resolved & confirmed for report export. ${ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE}"
+                        } else {
+                            uiState.finalisationGate.summaryMessage
+                        }) else if (uiState.finalisationGate.isMutuallyFinalised) {
                             "Parameters mutually resolved & confirmed for report export. ${ConsentFinalisationEvaluator.NON_IRREVOCABLE_NOTICE}"
                         } else {
                             uiState.finalisationGate.summaryMessage
@@ -545,7 +550,7 @@ fun SessionDashboardScreen(
                 icon = Icons.Rounded.Bluetooth,
                 title = localizedUiText("Bluetooth Connection Status"),
                 subtitle = if (peerAuthenticated) {
-                    "Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}"
+                    if (language.localeCode == "mr-IN") localizedUiText("Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}") else "Locked 1:1 with ${uiState.connectionState.connectedPeer?.deviceName} · Interruptions: ${LocaleFormatters.formatInteger(uiState.connectionState.bluetoothInterruptionCount, language)}"
                 } else {
                     localizedUiText(uiState.connectionState.statusMessage)
                 },

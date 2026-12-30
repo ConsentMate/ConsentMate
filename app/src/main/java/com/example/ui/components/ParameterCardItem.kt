@@ -58,6 +58,7 @@ import com.example.ui.util.localizedConditionTypeLabel
 import com.example.ui.util.localizedConditionAckStatus
 import com.example.ui.util.localizedCatalogueEntryName
 import com.example.ui.util.localizedUiText
+import com.example.ui.util.localizedMarathiParticipantLabel
 import com.example.ui.util.localizedCatalogueDefinition
 import com.example.ui.util.localizedParameterStatusLabel
 import com.example.ui.util.localizedVoteLabel
@@ -216,15 +217,15 @@ fun ParameterItemCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "$localParticipantLabel: ${localizedVoteLabel(parameter.localVote)}",
+                    text = "${localizedMarathiParticipantLabel(localParticipantLabel)}: ${localizedVoteLabel(parameter.localVote)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = if (hidePartnerVote) {
-                        "$partnerParticipantLabel: ${stringResource(R.string.parameter_partner_hidden)}"
+                        "${localizedMarathiParticipantLabel(partnerParticipantLabel)}: ${stringResource(R.string.parameter_partner_hidden)}"
                     } else {
-                        "$partnerParticipantLabel: ${localizedVoteLabel(parameter.partnerVote)}"
+                        "${localizedUiText(partnerParticipantLabel)}: ${localizedVoteLabel(parameter.partnerVote)}"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (hidePartnerVote) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
@@ -394,7 +395,7 @@ private fun ConditionRowCard(
                 style = MaterialTheme.typography.bodySmall
             )
             Text(
-                text = "$localParticipantLabel: ${localizedConditionAckStatus(condition.localAck)} • $partnerParticipantLabel: ${localizedConditionAckStatus(condition.partnerAck)}",
+                text = "${localizedUiText(localParticipantLabel)}: ${localizedConditionAckStatus(condition.localAck)} • ${localizedUiText(partnerParticipantLabel)}: ${localizedConditionAckStatus(condition.partnerAck)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
