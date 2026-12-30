@@ -870,6 +870,14 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Decline Condition" to "अट नाकारा",
             "Declined ✕" to "नाकारले ✕",
             "Partner:" to "भागीदार:",
+            "No Partner Linked" to "भागीदार जोडलेला नाही",
+            "Session Started" to "सत्र सुरू झाले",
+            "Approval was not recorded. Confirm the current selfie and authenticated partner connection, then retry." to "मंजुरी नोंदवली गेली नाही. सध्याच्या सेल्फीची आणि प्रमाणित भागीदार जोडणीची पुष्टी करून पुन्हा प्रयत्न करा.",
+            "The withdrawal state remains authoritative; ending the UI workflow cannot replace or erase the withdrawal record." to "संमती-माघारीची नोंदच अधिकृत राहते; UI कार्यप्रवाह समाप्त केल्याने माघारीची नोंद बदलता किंवा पुसता येत नाही.",
+            "The session is already ended. Repeated end actions do not create another lifecycle transition." to "सत्र आधीच समाप्त झाले आहे. समाप्तीची कृती पुन्हा केल्याने जीवनचक्रात आणखी बदल होत नाही.",
+            "Participant-entered custom agreement recorded separately from the standard catalogue." to "सहभागीने नोंदवलेला सानुकूल करार मानक सूचीपासून स्वतंत्रपणे नोंदवला आहे.",
+            "Participant exercised right to withdraw consent." to "सहभागीने संमती मागे घेण्याचा अधिकार वापरला.",
+            "Keep overhead lights dimmed and silence notifications during intimacy." to "जवळीकतेदरम्यान छतावरील दिवे मंद ठेवा आणि अधिसूचना शांत करा.",
             "Local Response: " to "स्थानिक प्रतिसाद: ",
             "Custom Agreement Added: " to "सानुकूल करार जोडला: ",
             "Condition Attached: " to "अट जोडली: ",
@@ -1358,7 +1366,7 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: ")
             english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: ")
             english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n")
-            english.startsWith("Partner: ") -> "भागीदार: " + english.removePrefix("Partner: ")
+            english.startsWith("Partner: ") -> "भागीदार: " + localizedUiTextForLocale(english.removePrefix("Partner: "), localeCode)
             english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: ")
             english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android (")
             english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage (")
