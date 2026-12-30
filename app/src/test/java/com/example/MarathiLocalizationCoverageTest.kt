@@ -111,6 +111,44 @@ class MarathiLocalizationCoverageTest {
     }
 
     @Test
+    fun marathiSystemIntegrityReportValuesAreLocalizedWithoutLosingTechnicalIdentifiers() {
+        val attestation = ConsentReportLocalization.systemText(
+            "Identifies software build only. Developer does NOT witness, verify, or certify participant identity or interaction truth.",
+            "mr-IN"
+        )
+        val timezone = ConsentReportLocalization.systemText(
+            "Timezone (UTC+05:30) aligns within normal political/solar bounds for 73.86° longitude.",
+            "mr-IN"
+        )
+        val root = ConsentReportLocalization.systemText(
+            "Root binary indicator detected (2 path). Recorded for transparency only — device access is NOT restricted.",
+            "mr-IN"
+        )
+
+        assertTrue(attestation.contains("सॉफ्टवेअर बिल्डची ओळख"))
+        assertFalse(attestation.contains("Developer does NOT"))
+        assertTrue(timezone.contains("वेळ क्षेत्र"))
+        assertTrue(timezone.contains("UTC+05:30"))
+        assertTrue(timezone.contains("73.86°"))
+        assertFalse(timezone.contains("aligns within"))
+        assertTrue(root.contains("रूट बायनरी निर्देशक आढळला"))
+        assertTrue(root.contains("2 मार्ग"))
+        assertFalse(root.contains("Recorded for transparency"))
+    }
+
+    @Test
+    fun conditionConflictReportStatusIsMarathi() {
+        assertEquals(
+            "अटींमधील मतभेदामुळे अवरोधित",
+            ConsentReportLocalization.conditionConflictStatus("mr-IN")
+        )
+        assertEquals(
+            "Blocked by Condition Conflict",
+            ConsentReportLocalization.conditionConflictStatus("en-IN")
+        )
+    }
+
+    @Test
     fun canonicalParticipantAuthoredTextIsNotRewritten() {
         val participantText = "Please call me Alex"
         assertEquals(participantText, localizedUiTextForLocale(participantText, "mr-IN"))
