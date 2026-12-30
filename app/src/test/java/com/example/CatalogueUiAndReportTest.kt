@@ -330,6 +330,13 @@ class CatalogueUiAndReportTest {
         }
         assertTrue(report.previewSections.values.joinToString("\\n").contains("SHA-256"))
         assertTrue(report.previewSections.values.joinToString("\\n").contains(timestamp))
+        val combinedBody = report.previewSections.values.joinToString("\\n")
+        assertTrue(combinedBody.contains("ಸೌರ ಸಮಯ ವಲಯ ಹೊಂದಾಣಿಕೆಯನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಸಾಧನದ ಸ್ಥಳ ಅಗತ್ಯ"))
+        assertTrue(combinedBody.contains("ರೂಟ್ ಮಾಡಿದ ಸಾಧನಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗುವುದಿಲ್ಲ"))
+        assertTrue(combinedBody.contains("ಸಾಫ್ಟ್‌ವೇರ್ ಬಿಲ್ಡ್ ಅನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ"))
+        assertFalse(combinedBody.contains("Location required to evaluate solar timezone alignment"))
+        assertFalse(combinedBody.contains("Informational check only; rooted devices are not blocked"))
+        assertFalse(combinedBody.contains("Identifies software build only"))
     }
 
     @Test
