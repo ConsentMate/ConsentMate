@@ -278,11 +278,12 @@ private fun TimeAndLocationIntegrityCard(
                 if (profile.hasLocation) {
                     String.format(
                         Locale.US,
-                        "%.5f°, %.5f° (±%.0f m) · Mock flag: %s",
+                        "%.5f°, %.5f° (±%.0f m)",
                         profile.meetingLatitude,
                         profile.meetingLongitude,
-                        profile.locationAccuracyMeters ?: 0f,
-                        integrity.mockLocationIndicator
+                        profile.locationAccuracyMeters ?: 0f
+                    ) + " · " + localizedUiText(
+                        if (integrity.mockLocationIndicator) "Mock flag detected" else "No mock indicator"
                     )
                 } else {
                     localizedUiText("Not yet captured")
