@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.util.localizedUiText
+import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCatalogueSearchText
 import com.example.ui.util.localizedConsentParameterTitle
 import com.example.ui.util.localizedOutstandingParticipants
@@ -829,7 +830,7 @@ fun ConsentParametersScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = ConsentFinalisationEvaluator.MEDICAL_AND_CAPACITY_NOTICE,
+                                    text = ConsentReportLocalization.medicalCapacityNotice(language.localeCode),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
