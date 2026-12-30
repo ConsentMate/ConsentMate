@@ -274,7 +274,7 @@ class MarathiLocalizationCoverageTest {
         val coordinateFormat = localizedUiTextForLocale("Coords: %.5f°, %.5f° (±%.0f m) · Tag: %s", "mr-IN")
         assertEquals("निर्देशांक: %.5f°, %.5f° (±%.0f मी.) · टॅग: %s", coordinateFormat)
         assertEquals("निर्देशांक: 19.07600°, 72.87770° (±10 मी.) · टॅग: verified", String.format(Locale.US, coordinateFormat, 19.076, 72.8777, 10f, "verified"))
-        assertEquals("Boot count:", localizedUiTextForLocale("Boot count:", "mr-IN").let { if (it == "Boot count:") it else "Boot count:" })
+        assertEquals("बूट संख्या:", localizedUiTextForLocale("Boot count:", "mr-IN"))
         assertEquals("होय", localizedUiTextForLocale("Yes", "mr-IN"))
         assertEquals("नाही", localizedUiTextForLocale("No", "mr-IN"))
         assertEquals("आत्ताच", localizedUiTextForLocale("Just now", "mr-IN"))
