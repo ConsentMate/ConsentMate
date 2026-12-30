@@ -2292,6 +2292,9 @@ fun localizedOutstandingParticipants(
 private fun localizedMarathiOutstandingDetails(details: String): String {
     var localized = details
     localized = localized.replace(" (You) (", " (तुम्ही) (")
+    localized = localized.replace("Participant A (तुम्ही) (", "सहभागी अ (तुम्ही) (")
+    localized = localized.replace("Participant B (", "सहभागी ब (")
+    localized = localized.replace("You (", "तुम्ही (")
     localized = localized.replace("Authenticated Partner (", "प्रमाणित भागीदार (")
     localized = localized.replace("No Partner Linked (", "भागीदार जोडलेला नाही (")
     localized = localized.replace("Local (", "स्थानिक (")
