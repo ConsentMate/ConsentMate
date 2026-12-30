@@ -626,15 +626,14 @@ internal object ConsentReportLocalization {
                 value.replace("Root binary indicator detected (", "रूट बायनरी निर्देशक आढळला (")
                     .replace(" path)", " मार्ग)")
                     .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
-            value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
-                value.replace("Build tags contain test-keys", "बिल्ड टॅगमध्ये test-keys आहेत")
-                    .replace("Root binary indicator detected (", "रूट बायनरी निर्देशक आढळला (")
-                    .replace(" path)", " मार्ग)")
-                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
             value.startsWith("Root indicators detected:") ->
                 value.replace("Root indicators detected:", "रूट निर्देशक आढळले:")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
             value.startsWith("No root indicators detected") ->
                 value.replace("No root indicators detected", "कोणतेही रूट निर्देशक आढळले नाहीत")
+            value.endsWith(". Recorded for transparency only — device access is NOT restricted.") ->
+                value.replace("Build tags contain test-keys", "बिल्ड टॅगमध्ये test-keys आहेत")
+                    .replace(". Recorded for transparency only — device access is NOT restricted.", ". पारदर्शकतेसाठी नोंदवले आहे — डिव्हाइसचा प्रवेश प्रतिबंधित केलेला नाही.")
             value == "Location required to evaluate solar timezone alignment." -> "सौर वेळ क्षेत्रातील सुसंगती तपासण्यासाठी स्थान आवश्यक आहे."
             value == "Informational check only; rooted devices are not blocked." ||
                 value == "No common root indicators observed (informational check only; rooted devices are never blocked)." ->
