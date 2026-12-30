@@ -1235,6 +1235,14 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Unable to open Bluetooth listener." to "Bluetooth श्रोता सुरू करता आला नाही.",
             "Connection to the partner device was lost. Reconnect to the same partner or close the session." to "भागीदार डिव्हाइसशी जोडणी तुटली. त्याच भागीदाराशी पुन्हा जोडा किंवा सत्र बंद करा.",
             "Consent withdrawn immediately. Previous confirmations are no longer valid, and the local joint selfie has been cleared." to "संमती तात्काळ मागे घेतली. आधीच्या पुष्ट्या आता वैध नाहीत आणि स्थानिक संयुक्त सेल्फी हटवली आहे.",
+            "Monotonic" to "एकदिश कालमापक",
+            "Needs" to "आवश्यक",
+            "Preserved Earlier" to "पूर्वीचे जतन केले",
+            "Previewing" to "पूर्वावलोकन सुरू आहे",
+            "Not selected" to "निवडलेले नाही",
+            "This device or emulator does not expose a Bluetooth hardware adapter. Real peer pairing cannot occur without physical Bluetooth radios." to "या डिव्हाइस किंवा एम्युलेटरमध्ये Bluetooth हार्डवेअर अडॅप्टर उपलब्ध नाही. प्रत्यक्ष Bluetooth रेडिओशिवाय भागीदाराशी जोडणी करता येणार नाही.",
+            "Profile Ready -> Bluetooth 1:1 -> Fresh Selfie -> Mutual Image Approval -> Parameters Unlocked -> Mutual Version Confirm -> Report Available" to "प्रोफाइल तयार -> Bluetooth 1:1 जोडणी -> नवीन संयुक्त सेल्फी -> प्रतिमेला परस्पर मंजुरी -> घटक अनलॉक -> आवृत्तीची परस्पर पुष्टी -> अहवाल उपलब्ध",
+            "Quiet lighting & phone switched off" to "मंद प्रकाश आणि फोन बंद केला",
         exactMarathi[english]?.let { return it }
         return when {
             english.startsWith("Local Response: ") -> "स्थानिक प्रतिसाद: " + english.removePrefix("Local Response: "),
@@ -1322,6 +1330,18 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             english.contains(" exported to ") && english.contains(" (") -> english.replace(" exported to ", " येथे निर्यात केला: "),
             english == "Quiet lighting & phone switched off" -> "मंद प्रकाश आणि फोन बंद केला",
             english.contains(" faces detected. Review this image and confirm independently on both phones.") -> english.replace(" faces detected. Review this image and confirm independently on both phones.", " चेहरे आढळले. प्रतिमेचे पुनरावलोकन करून दोन्ही फोनवर स्वतंत्रपणे पुष्टी करा."),
+            english.startsWith("Coords: ") -> "निर्देशांक: " + english.removePrefix("Coords: "),
+            english.startsWith("Tag: ") -> "टॅग: " + english.removePrefix("Tag: "),
+            english.startsWith("APK SHA-256: ") -> "APK SHA-256: " + english.removePrefix("APK SHA-256: ").lineSequence().map { line -> localizedUiTextForLocale(line, localeCode) }.joinToString("\n"),
+            english.startsWith("Partner: ") -> "भागीदार: " + english.removePrefix("Partner: "),
+            english.startsWith("Bound Image SHA-256: ") -> "प्रतिमेचा SHA-256 बंधन: " + english.removePrefix("Bound Image SHA-256: "),
+            english.startsWith("Derived from Android (") -> "Android वरून प्राप्त (" + english.removePrefix("Derived from Android ("),
+            english.startsWith("Session Flow Stage (") -> "सत्र कार्यप्रवाह टप्पा (" + english.removePrefix("Session Flow Stage ("),
+            english.contains(" session milestones recorded") && english.contains(" of ") -> english.replace(" of ", " पैकी ").replace(" session milestones recorded", " सत्र टप्पे नोंदवले"),
+            english.startsWith("No parameter status differences between v") -> "आवृत्त्यांमध्ये घटक स्थितीतील कोणताही फरक नाही: " + english.removePrefix("No parameter status differences between "),
+            english.startsWith("Confirmed by Local: ") -> english.replaceFirst("Confirmed by Local:", "स्थानिक पुष्टी:").replace("Partner:", "भागीदार पुष्टी:"),
+            english.startsWith("Param Digest: ") -> "घटक डायजेस्ट: " + english.removePrefix("Param Digest: "),
+            english.startsWith("• ") -> "• " + localizedUiTextForLocale(english.removePrefix("• "), localeCode),
             english.startsWith("Developer Mode: ") -> "डेव्हलपर मोड: " + localizedUiTextForLocale(english.removePrefix("Developer Mode: "), localeCode)
             english.startsWith("Connection failed: ") -> "जोडणी अयशस्वी: " + english.removePrefix("Connection failed: ")
             english.startsWith("Unable to open Bluetooth listener: ") -> "Bluetooth श्रोता सुरू करता आला नाही: " + english.removePrefix("Unable to open Bluetooth listener: ")
