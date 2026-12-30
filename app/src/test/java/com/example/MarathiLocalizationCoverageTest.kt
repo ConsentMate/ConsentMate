@@ -216,6 +216,10 @@ class MarathiLocalizationCoverageTest {
         assertTrue(localized.contains("Quiet lighting"))
         assertFalse(localized.contains("Outstanding:"))
         assertEquals(dynamic, localizedUiTextForLocale(dynamic, "en-IN"))
+        val genericLabels = "$base Outstanding: Boundary [Participant A (You) (Not Decided), Authenticated Partner (Agree)]."
+        val localizedGenericLabels = localizedUiTextForLocale(genericLabels, "mr-IN")
+        assertTrue(localizedGenericLabels.contains("सहभागी अ (तुम्ही) (निर्णय बाकी)"))
+        assertTrue(localizedGenericLabels.contains("प्रमाणित भागीदार (सहमत)"))
     }
 
     @Test
