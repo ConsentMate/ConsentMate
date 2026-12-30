@@ -409,7 +409,7 @@ class LocalReportDocumentExporter(
                 pdf.writeTo(output)
             }
         } catch (failure: IllegalStateException) {
-            if (ConsentReportLocalization.isHindi(languageCode)) throw failure
+            if (ConsentReportLocalization.isLocalized(languageCode)) throw failure
             writeFallbackAsciiPdf(file, report, languageCode)
         } finally {
             pdf.close()
@@ -612,7 +612,11 @@ class LocalReportDocumentExporter(
             })
             version.parameterSnapshot.forEach { param ->
                 val condStr = param.conditions.joinToString("; ") {
-                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (स्थानीय=${ConsentReportLocalization.acknowledgement(it.localAck, languageCode)}, साथी=${ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode)})"
+                    "${ConsentReportLocalization.condition(it.type, languageCode)}: ${it.description} (" +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಸ್ಥಳೀಯ=" else if (ConsentReportLocalization.isHindi(languageCode)) "स्थानीय=" else "Local=") +
+                        ConsentReportLocalization.acknowledgement(it.localAck, languageCode) + ", " +
+                        (if (ConsentReportLocalization.isKannada(languageCode)) "ಪಾಲುದಾರ=" else if (ConsentReportLocalization.isHindi(languageCode)) "साथी=" else "Partner=") +
+                        ConsentReportLocalization.acknowledgement(it.partnerAck, languageCode) + ")"
                 }
                 rows.add(
                     listOf(
