@@ -878,6 +878,14 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
             "Authenticated Partner" to "प्रमाणित भागीदार",
             "Partner" to "भागीदार",
             "Session Started" to "सत्र सुरू झाले",
+            "Condom Required" to "कंडोम आवश्यक",
+            "Specific Barrier Protection Required" to "अडथळा-आधारित संरक्षण आवश्यक",
+            "Only Under Specified Circumstances" to "विशिष्ट परिस्थितीतच",
+            "No Photography" to "छायाचित्रणास मनाई",
+            "No Audio or Video Recording" to "ध्वनी किंवा व्हिडिओ नोंदणीस मनाई",
+            "Particular Physical Boundary" to "शारीरिक मर्यादा",
+            "Specific Comfort / Hygiene Requirement" to "आराम आणि स्वच्छतेची विशिष्ट अट",
+            "Custom Condition" to "सानुकूल अट",
             "Consent was withdrawn. This session cannot be finalised; earlier exported reports remain preserved." to "संमती मागे घेण्यात आली आहे. हे सत्र अंतिम करता येणार नाही; यापूर्वी निर्यात केलेले अहवाल जतन केलेले राहतील.",
             "Session has ended and can no longer be finalised." to "सत्र समाप्त झाले आहे आणि आता ते अंतिम करता येणार नाही.",
             "Both participants must capture and independently approve the mandatory joint selfie first." to "दोन्ही सहभागीनी प्रथम अनिवार्य संयुक्त सेल्फी टिपून स्वतंत्रपणे मंजूर करणे आवश्यक आहे.",
@@ -2322,6 +2330,18 @@ private fun localizedMarathiOutstandingDetails(details: String): String {
     localized = localized.replace(" (Do Not Agree)", " (असहमत)")
     localized = localized.replace(" (Discuss First)", " (आधी चर्चा करा)")
     localized = localized.replace(" (Not Decided)", " (निर्णय बाकी)")
+    localized = localized.replace("Condition declined/conflicting: ", "अट नाकारली/मतभेद: ")
+    localized = localized.replace("Condition awaiting mutual review: ", "अट परस्पर पुनरावलोकनाच्या प्रतीक्षेत: ")
+    listOf(
+        "Custom activity wording cannot be empty.",
+        "Enter specific, unambiguous wording (at least 4 alphanumeric characters).",
+        "Custom clarifying description cannot be a vague placeholder."
+    ).forEach { error ->
+        localized = localized.replace(error, localizedCustomActivityValidationError(error, "mr-IN"))
+    }
+    localized = localized.replace(Regex("'([^'']+)' is too ambiguous for a consent record\\. Describe the specific activity or expectation clearly\\.")) { match ->
+        localizedCustomActivityValidationError(match.value, "mr-IN")
+    }
     return localized
 }
 
