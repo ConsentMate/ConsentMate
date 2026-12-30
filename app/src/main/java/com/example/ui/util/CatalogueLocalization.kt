@@ -1619,7 +1619,7 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
 }
 
 fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
-    if (localeCode == "kn-IN") return when {
+    if (localeCode == "mr-IN") return when {\n        message.contains("cannot be blank", ignoreCase = true) -> "हे क्षेत्र रिकामे ठेवता येणार नाही."\n        message.contains("required", ignoreCase = true) -> "हे क्षेत्र आवश्यक आहे."\n        message.contains("too long", ignoreCase = true) -> "मजकूर खूप मोठा आहे."\n        message.contains("invalid", ignoreCase = true) -> "दिलेली माहिती अवैध आहे."\n        else -> message\n    }\n    if (localeCode == "kn-IN") return when {
         message == "Custom activity wording cannot be empty." ->
             "ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆಯ ವಿವರಣೆಯನ್ನು ಖಾಲಿ ಬಿಡಬಾರದು."
         message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
