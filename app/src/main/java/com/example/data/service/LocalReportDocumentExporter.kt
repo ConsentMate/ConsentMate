@@ -601,12 +601,10 @@ class LocalReportDocumentExporter(
                 ConsentReportLocalization.isMarathi(languageCode) -> "ConsentMate नोंद निर्यात"
                 else -> "ConsentMate Record Export"
             }, ConsentReportLocalization.classification(report.format, languageCode), report.id, report.utcIsoTimestamp))
-            rows.add(listOf(when {
-                ConsentReportLocalization.isKannada(languageCode) -> "ವ್ಯಾಪ್ತಿ ಸೂಚನೆ"
-                ConsentReportLocalization.isHindi(languageCode) -> "व्याप्ती सूचना"
-                ConsentReportLocalization.isMarathi(languageCode) -> "व्याप्ती सूचना"
-                else -> "Scope Notice"
-            }, ConsentReportLocalization.nonIrrevocableNotice(languageCode)))
+            rows.add(listOf(
+                ConsentReportLocalization.scopeNoticeLabel(languageCode),
+                ConsentReportLocalization.nonIrrevocableNotice(languageCode)
+            ))
             rows.add(when {
                 ConsentReportLocalization.isKannada(languageCode) -> listOf("ವಿಭಾಗ", "ವಿವರ / ವಿಷಯ")
                 ConsentReportLocalization.isHindi(languageCode) -> listOf("अनुभाग", "विवरण / सामग्री")

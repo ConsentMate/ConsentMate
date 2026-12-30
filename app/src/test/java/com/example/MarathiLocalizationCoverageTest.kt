@@ -137,6 +137,12 @@ class MarathiLocalizationCoverageTest {
     }
 
     @Test
+    fun spreadsheetScopeNoticeLabelIsMarathiWithoutChangingEnglishDefault() {
+        assertEquals("व्याप्तीविषयक सूचना", ConsentReportLocalization.scopeNoticeLabel("mr-IN"))
+        assertEquals("Scope Notice", ConsentReportLocalization.scopeNoticeLabel("en-IN"))
+    }
+
+    @Test
     fun conditionConflictReportStatusIsMarathi() {
         assertEquals(
             "अटींमधील मतभेदामुळे अवरोधित",

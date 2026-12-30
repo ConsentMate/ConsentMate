@@ -528,6 +528,13 @@ internal object ConsentReportLocalization {
         else -> "Blocked by Condition Conflict"
     }
 
+    fun scopeNoticeLabel(languageCode: String): String = when {
+        isKannada(languageCode) -> "ವ್ಯಾಪ್ತಿ ಸೂಚನೆ"
+        isHindi(languageCode) -> "व्याप्ति सूचना"
+        isMarathi(languageCode) -> "व्याप्तीविषयक सूचना"
+        else -> "Scope Notice"
+    }
+
     fun formatLabel(value: ReportFormat, languageCode: String): String = when { isMarathi(languageCode) -> when(value) { ReportFormat.PDF -> "PDF अहवाल"; ReportFormat.DOCX -> "Word अहवाल"; ReportFormat.XLSX -> "Excel अहवाल" }; else -> value.label }
 
 
