@@ -287,7 +287,7 @@ class LocalReportDocumentExporter(
             }
 
             fun footerText() =
-                "ConsentMate ${report.id} · ${if (ConsentReportLocalization.isHindi(languageCode)) "पृष्ठ" else "Page"} $pageNumber"
+                "ConsentMate ${report.id} · ${when { ConsentReportLocalization.isKannada(languageCode) -> "ಪುಟ"; ConsentReportLocalization.isHindi(languageCode) -> "पृष्ठ"; else -> "Page" }} $pageNumber"
 
             fun drawFooter() {
                 drawShapedTextAt(footerText(), footerPaint, margin, pageHeight - 38f, maxTextWidth.toInt())
@@ -300,13 +300,17 @@ class LocalReportDocumentExporter(
                 "${ConsentReportLocalization.classification(report.format, languageCode)} · ${report.id} · ${report.utcIsoTimestamp}"
             val noticeText = if (report.isSimulated) {
                 ConsentReportLocalization.syntheticWatermark(languageCode)
+            } else if (ConsentReportLocalization.isKannada(languageCode)) {
+                "ದಾಖಲಿಸಿದ ನಿರ್ಧಾರಗಳು ಸಂಬಂಧಿತ ಸಮಯಕ್ಕೆ ಮಾತ್ರ — ಹಿಂಪಡೆಯಲಾಗದ ಅಥವಾ ಸಾರ್ವತ್ರಿಕ ಒಪ್ಪಿಗೆ ಅಲ್ಲ"
             } else if (ConsentReportLocalization.isHindi(languageCode)) {
                 "दर्ज निर्णय केवल संबंधित समय के लिए हैं — अपरिवर्तनीय या सार्वभौमिक सहमति नहीं"
             } else {
                 "Recorded Decisions at Relevant Time Only — Not Irrevocable or Universal Consent"
             }
             val syntheticDetailText = if (report.isSimulated) {
-                if (ConsentReportLocalization.isHindi(languageCode)) {
+                if (ConsentReportLocalization.isKannada(languageCode)) {
+                    "ದಾಖಲಿಸಿದ ನಿರ್ಧಾರಗಳು ಸಂಬಂಧಿತ ಸಮಯಕ್ಕೆ ಮಾತ್ರ — ಕೃತಕ ಪರೀಕ್ಷಾ ದಾಖಲೆ"
+                } else if (ConsentReportLocalization.isHindi(languageCode)) {
                     "दर्ज निर्णय केवल संबंधित समय के लिए — कृत्रिम परीक्षण रिकॉर्ड"
                 } else {
                     "Recorded Decisions at Relevant Time Only — Synthetic Test Record"
