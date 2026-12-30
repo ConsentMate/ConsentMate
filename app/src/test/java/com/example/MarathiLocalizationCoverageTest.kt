@@ -4,6 +4,7 @@ import com.example.data.repository.ConsentReportLocalization
 import com.example.ui.util.localizedCustomActivityValidationError
 import com.example.ui.util.localizedUiTextForLocale
 import com.example.ui.util.localizedMarathiIntegrityReasonForUi
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
