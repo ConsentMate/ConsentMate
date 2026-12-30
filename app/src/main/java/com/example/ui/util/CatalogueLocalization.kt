@@ -1074,6 +1074,18 @@ fun localizedUiTextForLocale(english: String, localeCode: String): String {
         "Both participants independently approved the exact same joint selfie." to "दोनों प्रतिभागियों ने उसी संयुक्त सेल्फ़ी को स्वतंत्र रूप से स्वीकृत किया।",
         "Approval was not sent to the partner phone. Reconnect and retry; this device has not recorded approval." to "स्वीकृति साथी के फ़ोन पर नहीं भेजी गई। फिर से कनेक्ट करके प्रयास करें; इस डिवाइस ने स्वीकृति दर्ज नहीं की है।"
     )
+        english.startsWith("Saved self-declared 18+ profile & coordinates (acc: ") ->
+            "स्व-घोषित 18+ प्रोफ़ाइल और निर्देशांक Android Keystore संग्रहण में सहेजे गए (सटीकता: " + english.substringAfter("(acc: ").substringBefore(") in Android Keystore storage.") + " मीटर)।"
+        english.startsWith("Both participants independently confirmed version v") ->
+            "दोनों प्रतिभागियों ने संस्करण " + english.substringAfter("version v").substringBefore(". Reports unlocked.") + " की स्वतंत्र रूप से पुष्टि की। रिपोर्ट उपलब्ध हैं।"
+        english.startsWith("Local confirmation signed (v") ->
+            "स्थानीय पुष्टि पर हस्ताक्षर किए गए (संस्करण " + english.substringAfter("(v").substringBefore("). Waiting") + ")। साथी की पुष्टि की प्रतीक्षा है।"
+        english.startsWith("Generated watermarked synthetic ") ->
+            "वॉटरमार्क वाली कृत्रिम " + english.removePrefix("Generated watermarked synthetic ").substringBefore(" (") + " रिपोर्ट बनाई गई (" + english.substringAfter(" (").removeSuffix(").") + ")।"
+        english.startsWith("Generated ") && english.contains(" (") && english.endsWith(").") ->
+            english.removePrefix("Generated ").substringBefore(" (") + " रिपोर्ट बनाई गई (" + english.substringAfter(" (").removeSuffix(").") + ")।"
+        english.startsWith("Launcher preset updated to '") ->
+            "लॉन्चर प्रीसेट अपडेट किया गया: '" + english.substringAfter("Launcher preset updated to '").substringBefore("'. Android launchers") + "'। Android लॉन्चर को अपडेट होने में कुछ सेकंड लग सकते हैं।"
     return exact[english] ?: when {
         english.startsWith("Connecting to ") && english.endsWith("...") ->
             "कनेक्ट किया जा रहा है: " + english.removePrefix("Connecting to ").removeSuffix("...")
