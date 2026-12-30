@@ -1619,7 +1619,18 @@ fun localizedLanguageDropdownLabel(language: AppLanguage): String {
 }
 
 fun localizedCustomActivityValidationError(message: String, localeCode: String): String {
-    if (localeCode == "mr-IN") return when {\n        message == "Custom activity wording cannot be empty." -> "सानुकूल क्रियेचे वर्णन रिकामे ठेवता येणार नाही."\n        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." -> "किमान 4 अक्षरे किंवा अंक असलेले विशिष्ट आणि संदिग्धतारहित वर्णन द्या."\n        message == "Custom clarifying description cannot be a vague placeholder." -> "सानुकूल स्पष्टीकरण अस्पष्ट किंवा सर्वसाधारण शब्दरूप असू शकत नाही."\n        message.contains(" is too ambiguous for a consent record.") -> message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " हे संमती नोंदीसाठी खूप संदिग्ध आहे. विशिष्ट कृती किंवा अपेक्षा स्पष्टपणे वर्णन करा.")\n        else -> message\n    }\n    if (localeCode == "kn-IN") return when {
+    if (localeCode == "mr-IN") return when {
+        message == "Custom activity wording cannot be empty." ->
+            "सानुकूल क्रियेचे वर्णन रिकामे ठेवता येणार नाही."
+        message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
+            "किमान 4 अक्षरे किंवा अंक असलेले विशिष्ट आणि संदिग्धतारहित वर्णन द्या."
+        message == "Custom clarifying description cannot be a vague placeholder." ->
+            "सानुकूल स्पष्टीकरण अस्पष्ट किंवा सर्वसाधारण शब्दरूप असू शकत नाही."
+        message.contains(" is too ambiguous for a consent record.") ->
+            message.replace(" is too ambiguous for a consent record. Describe the specific activity or expectation clearly.", " हे संमती नोंदीसाठी खूप संदिग्ध आहे. विशिष्ट कृती किंवा अपेक्षा स्पष्टपणे वर्णन करा.")
+        else -> message
+    }
+    if (localeCode == "kn-IN") return when {
         message == "Custom activity wording cannot be empty." ->
             "ಕಸ್ಟಮ್ ಚಟುವಟಿಕೆಯ ವಿವರಣೆಯನ್ನು ಖಾಲಿ ಬಿಡಬಾರದು."
         message == "Enter specific, unambiguous wording (at least 4 alphanumeric characters)." ->
@@ -1643,7 +1654,6 @@ fun localizedCustomActivityValidationError(message: String, localeCode: String):
         else -> message
     }
 }
-
 @Composable
 fun localizedConsentParameterTitle(parameter: ConsentParameter): String {
     val entry = StandardIntimacyCatalogue.findById(parameter.id)
