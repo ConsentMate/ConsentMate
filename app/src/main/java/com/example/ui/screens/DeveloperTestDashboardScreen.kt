@@ -192,7 +192,7 @@ fun DeveloperTestDashboardScreen(
                                 text = localize(scenario.label),
                                 onClick = {
                                     onSimulateCatalogueScenario(scenario)
-                                    lastTestResultMessage = "${localize("Applied")}: ${scenario.description}"
+                                    lastTestResultMessage = localize("Applied: ${scenario.description}")
                                 },
                                 testTag = "dev_scenario_${scenario.name.lowercase()}"
                             )
@@ -279,11 +279,11 @@ fun DeveloperTestDashboardScreen(
                                 text = "${fmt.label} ${localize("Report Generate")}",
                                 onClick = {
                                     onGenerateSyntheticReport(fmt)
-                                    lastTestResultMessage = if (uiState.finalisationGate.isMutuallyFinalised) {
+                                    lastTestResultMessage = localize(if (uiState.finalisationGate.isMutuallyFinalised) {
                                         "Passed: Generated watermarked ${fmt.label} synthetic report."
                                     } else {
                                         "Gate Blocked: ${uiState.finalisationGate.summaryMessage}"
-                                    }
+                                    })
                                 },
                                 testTag = "dev_gen_report_${fmt.name.lowercase()}"
                             )
